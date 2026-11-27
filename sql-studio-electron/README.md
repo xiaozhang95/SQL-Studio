@@ -24,7 +24,7 @@ pnpm install --frozen-lockfile
 
 调试时，在 `sql-studio-backend` 目录手动执行 `go run main.go`，在 `sql-studio-frontend` 目录手动执行 `pnpm dev`，最后在本目录执行 `pnpm start`。Electron 检查 `http://127.0.0.1:15173` 上的 Vite 服务和它转发到 Go `127.0.0.1:18080` 的 `/api/health`。检查失败时，终端和弹窗会提示对应的启动命令。调试窗口直接加载 Vite 提供的前端源码，支持热更新。
 
-桌面端主进程拦截 `Ctrl+R` 和 `Ctrl+F5`，调试版和发行版均适用。
+桌面端禁用整页刷新与强制刷新。主进程拦截 macOS 的 `⌘+R`、`⌘+Shift+R`，以及 `Ctrl+R`、`Ctrl+Shift+R`、`F5`、`Ctrl+F5`、`Shift+F5` 等刷新组合键。应用菜单的重新加载和强制重新加载项也设为禁用。调试版和发行版均适用。
 
 打包时只需执行 `pnpm build`。它将前端静态资源和 Go 可执行文件构建到 `build/runtime/`，再通过 `extraResources` 随应用打包。后端可执行文件位于 ASAR 外。
 

@@ -3,7 +3,7 @@ import path from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 
-import { app, BrowserWindow, clipboard, dialog, ipcMain, nativeImage, nativeTheme } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, nativeTheme } from 'electron'
 
 import { startBackend, waitForService } from './backend.mjs'
 import { createClipboardWriter } from './clipboard.mjs'
@@ -304,7 +304,10 @@ if (dataError) {
 } else {
   app.on('web-contents-created', (_event, contents) => {
     contents.on('before-input-event', (event, input) => {
-      if (input.control && !input.shift && !input.alt && !input.meta && (input.key === 'F5' || input.key.toLowerCase() === 'r')) event.preventDefault()
+      if (input.alt) return
+      const key = input.key.toLowerCase()
+      // Shift 用于强制刷新；保留 macOS 的 Command+F5 辅助功能快捷键。
+      if ((key === 'r' && (input.control || input.meta)) || (key === 'f5' && !input.meta)) event.preventDefault()
     })
   })
   app.on('second-instance', () => {
@@ -321,6 +324,12 @@ if (dataError) {
   startupTask = app
     .whenReady()
     .then(async () => {
+      for (const { submenu } of Menu.getApplicationMenu()?.items ?? []) {
+        for (const item of submenu?.items ?? []) {
+          const role = item.role?.toLowerCase()
+          if (role === 'reload' || role === 'forcereload') item.enabled = false
+        }
+      }
       const appearance = await readStartupAppearance(stateDirectory, nativeTheme.shouldUseDarkColors)
       const messages = desktopMessages[appearance.language]
       if (!app.isPackaged) await checkDevelopmentServices(startupAbort.signal, messages)
