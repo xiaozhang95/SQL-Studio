@@ -1,6 +1,7 @@
 import { Flex, theme } from 'antd'
 import type { ReactNode } from 'react'
 
+import { workspaceToolbarContentGap } from '../../constant/layout'
 import type { WorkspaceModel } from '../../hooks/useWorkspace'
 import ScopeSelects from '../scopeSelects'
 
@@ -23,7 +24,7 @@ export default function QueryToolbar({ model, disabled, runActions, children }: 
         flex: 'none',
         position: 'relative',
         zIndex: 1,
-        paddingBlockEnd: token.paddingXXS,
+        paddingBlockEnd: workspaceToolbarContentGap,
         columnGap: token.marginXS,
         rowGap: token.marginXXS,
         userSelect: 'none'

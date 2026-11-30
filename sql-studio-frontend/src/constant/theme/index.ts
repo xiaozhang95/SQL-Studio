@@ -104,7 +104,8 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
     token: {
       colorPrimary: logoPrimary,
       fontSize: uiFontSizes[fontSizeMode],
-      borderRadius: 5,
+      borderRadius: 4,
+      borderRadiusLG: 5,
       lineWidthFocus: 1,
       controlHeight: 30,
       colorBorder: borderColor,

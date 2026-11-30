@@ -19,6 +19,7 @@ export const resultToolbarIconInset = 'calc((var(--ant-control-height) - var(--a
 export const workspaceTabLayout = { width: 200, headerHeight: 46, menuWidth: 336, menuListHeight: 320 } as const
 
 export const workspaceInset = 'var(--workspace-inset)'
+export const workspaceToolbarContentGap = 'var(--ant-padding-sm)'
 export const resultToolbarSpacing = {
   paddingBlock: 'var(--ant-padding-xxs)',
   gap: 'var(--ant-margin-xs)'
@@ -55,7 +56,13 @@ export function workspaceCardSections(token: Parameters<typeof cardDockStyles>[0
 export const sqlCompletionLayout = { width: 360, height: 256 } as const
 export const connectionFormLabelWidth = { 'zh-CN': '7.5em', 'en-US': 'clamp(7.5em, 36%, 10.5em)' } as const
 export const scopeCloseDialogLayout = { width: 560 } as const
-export const objectTreeLayout = { rowHeight: 30, switcherWidth: 20, scrollSaveDelay: 150 } as const
+export const objectTreeLayout = {
+  rowHeight: 30,
+  switcherWidth: 20,
+  scrollSaveDelay: 150,
+  // 在虚拟滚动的裁剪边界内为节点阴影留出空间。
+  itemStyle: { paddingInlineEnd: 'var(--ant-padding-sm)' } satisfies CSSProperties
+} as const
 /** Redis 键浏览与发布订阅的双栏宽度。 */
 export const redisPanelLayout = { sidebarWidth: 280, sidebarMaxWidth: '55%', valueHeight: 'clamp(150px, calc(100dvh - 384px), 650px)' } as const
 

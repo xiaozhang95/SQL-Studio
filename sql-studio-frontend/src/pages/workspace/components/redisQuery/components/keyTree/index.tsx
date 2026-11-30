@@ -123,6 +123,7 @@ export default function KeyTree({ keys, selected, expandedKeys, onExpand, onSele
           height={Math.min(height, visibleCount(nodes, expanded) * objectTreeLayout.rowHeight)}
           styles={{
             root: { background: 'transparent' },
+            item: objectTreeLayout.itemStyle,
             itemSwitcher: { width: objectTreeLayout.switcherWidth, flexBasis: objectTreeLayout.switcherWidth },
             itemTitle: { display: 'block', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }
           }}

@@ -2,7 +2,7 @@
 
 `createThemeConfig(themeMode, fontSizeMode = 'standard')` 返回 App 使用的 Ant Design `ThemeConfig`。`themeMode` 选择亮色或暗色算法，`fontSizeMode` 通过主题和设置预览共用的 `uiFontSizes` 选择 11、13 或 15px，默认 13px。控件高度为 30px。函数无状态、请求和持久化。
 
-亮暗主题的 `colorPrimary` 都使用 [Logo 放大镜描边](../../../public/studio.svg) 的蓝色 `#2569DF`。Ant Design 按当前算法派生悬浮色、按下色、信息色和其他语义色。亮色布局底为 `#eeeeee`，工作台、编辑器、Redis 终端和应用加载界面共用容器底 `#f2f2f2`。暗色布局底为 `#000000`，容器底为 `#141414`。亮色浮层底为 `#f5f5f5`，暗色浮层底为接近主内容背景的 `#181818`。字体族沿用组件默认值。基础圆角为 5px，组件和卡片从主题令牌派生各自的圆角。Typography 的正文、标题和次级说明、Statistic 的指标标签以及 Tabs 页签的正常交互状态共用全局正文色 `colorText`。亮色主题将 `colorText` 和 `colorTextSecondary` 设为纯黑 `#000`。链接和状态文字使用各自的语义色。普通浮层复用主题二级卡片。Modal 与 Drawer 遮罩使用 Ant Design 的 `colorBgMask` 派生色和 10px 背景模糊。
+亮暗主题的 `colorPrimary` 都使用 [Logo 放大镜描边](../../../public/studio.svg) 的蓝色 `#2569DF`。Ant Design 按当前算法派生悬浮色、按下色、信息色和其他语义色。亮色布局底为 `#eeeeee`，工作台、编辑器、Redis 终端和应用加载界面共用容器底 `#f2f2f2`。暗色布局底为 `#000000`，容器底为 `#141414`。亮色浮层底为 `#f5f5f5`，暗色浮层底为接近主内容背景的 `#181818`。字体族沿用组件默认值。基础圆角为 4px，较大圆角为 5px。组件和卡片从主题令牌派生各自的圆角。Typography 的正文、标题和次级说明、Statistic 的指标标签以及 Tabs 页签的正常交互状态共用全局正文色 `colorText`。亮色主题将 `colorText` 和 `colorTextSecondary` 设为纯黑 `#000`。链接和状态文字使用各自的语义色。普通浮层复用主题二级卡片。Modal 与 Drawer 遮罩使用 Ant Design 的 `colorBgMask` 派生色和 10px 背景模糊。
 
 CSS 变量键为 `sql-studio-theme`。工作区、Agent 与弹窗通过这个作用域读取 Ant Design CSS 变量。字号和主题由 `useThemePreference` 保存后应用。app.scss 将页签、按钮、表单控件、表格和其他组件各自的字号变量连接到 `--ant-font-size`，并保留标题、正文和小号文字的层级。`--selection` 从当前主色派生，供页面文本和 SQL 编辑器选区共用。
 

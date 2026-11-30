@@ -63,6 +63,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
   const joinEditor = tabs.find(({ id }) => id === activeTab)?.kind === 'query'
   const { header, body } = workspaceCardSections(token)
   const canAdd = model.workspaceReady && !model.running
+  const showCancel = Boolean(runningTabId && !model.activeRunning)
   const addLabel = t('新建查询')
   const pages = tabs.map((item) => {
     const connection = connections.find((value) => value.id === item.connectionId)
@@ -124,8 +125,8 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
       tabBarExtraContent={{
         left: <span aria-hidden="true" style={{ display: 'block', width: body.paddingInline }} />,
         right: (
-          <Flex align="center" gap="small" style={{ paddingInlineEnd: body.paddingInline }}>
-            {runningTabId && !model.activeRunning && <ToolbarButton label="取消执行" danger icon={<StopOutlined />} onClick={model.cancelQuery} />}
+          <Flex align="center" gap={token.marginXS} style={{ paddingInlineStart: pages.length > 0 || showCancel ? token.marginXS : 0, paddingInlineEnd: body.paddingInline }}>
+            {showCancel && <ToolbarButton label="取消执行" danger icon={<StopOutlined />} onClick={model.cancelQuery} />}
             {pages.length > 0 && (
               <OpenPagesMenu
                 pages={pages.map(({ item, connection, icon }) => ({
@@ -145,7 +146,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
           </Flex>
         )
       }}
-      tabBarGutter={8}
+      tabBarGutter={token.marginXS}
       activeKey={activeTab}
       onChange={selectTab}
       onEdit={(key, action) => {

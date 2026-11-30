@@ -28,7 +28,7 @@ model 通过 Pick 消费 connections、objects、running，以及 connectionActi
 
 失败连接在 Tree 的 loadedKeys 中表示本次加载已结束，阻止受控展开状态自动重复调用 loadData；这不表示连接成功，图标及功能权限仍依据 error/connected 状态。
 
-搜索框位于对象栏标题下方，使用与 AI 助手共用的 [SidebarSearch](../../../../components/sidebarControls/README.md)。搜索行下方使用 `paddingXXS` 留出 4px 顶部间距，与 Redis 键浏览对齐。间距位于树体独立滚动区域之外。选中行使用淡灰底与主题正文色，悬停或键盘聚焦时保持选中色。普通行悬停使用 `controlItemBgHover`。可用节点选中或悬停时显示同一套主题色外阴影。
+搜索框位于对象栏标题下方，使用与 AI 助手共用的 [SidebarSearch](../../../../components/sidebarControls/README.md)。搜索行下方使用 `paddingXXS` 留出 4px 顶部间距，与 Redis 键浏览对齐。间距位于树体独立滚动区域之外。选中行使用淡灰底与主题正文色，悬停或键盘聚焦时保持选中色。普通行悬停使用 `controlItemBgHover`。可用节点选中或悬停时显示同一套主题色外阴影。节点内容与滚动区右沿之间留出 `paddingSM` 绘制阴影。
 
 双击通过原生 Tree expandAction=doubleClick 与箭头共用展开、loadData 和加载状态；表可展开字段、索引及支持引擎的外键，视图保持叶节点。图标容器统一 flex 居中，连接图标外层也使用 flex，覆盖原生 inline-block 的基线偏移；图标和文字在最小 28px 的选中背景内垂直居中，上下各留 2px，节点不额外加 padding-block；覆盖原生 margin-bottom 为 2px，行距约 30px。
 

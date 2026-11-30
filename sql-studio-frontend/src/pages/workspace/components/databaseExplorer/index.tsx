@@ -440,7 +440,7 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
             ) : (
               <Tree<ExplorerNode>
                 disabled={running}
-                styles={{ root: { background: 'transparent' }, itemTitle: { display: 'block', flex: 1, minWidth: 0 } }}
+                styles={{ root: { background: 'transparent' }, item: objectTreeLayout.itemStyle, itemTitle: { display: 'block', flex: 1, minWidth: 0 } }}
                 ref={treeRef}
                 aria-label={t('数据库连接树')}
                 showIcon={false}

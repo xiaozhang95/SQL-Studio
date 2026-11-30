@@ -1,12 +1,12 @@
 import { EyeOutlined, ReloadOutlined, SaveOutlined } from '@ant-design/icons'
 import { Alert, Space, Spin, theme, Typography } from 'antd'
 
-import { appearance } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { ThemeMode } from '@/typings/theme'
 
+import { workspaceInset, workspaceToolbarContentGap } from '../../constant/layout'
 import { useTableDesigner } from '../../hooks/useTableDesigner'
 import type { TableDesignerOptions } from '../../hooks/useTableDesigner'
 import ObjectManagementForm from '../objectManagementForm'
@@ -33,14 +33,14 @@ export default function TableDesigner({ themeMode, available, active, ...options
       <div
         className="editor-toolbar"
         style={{
-          minHeight: appearance.panelHeaderHeight,
           flex: 'none',
           display: 'flex',
           alignItems: 'center',
           gap: token.marginXS,
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          paddingInline: token.padding,
+          paddingInline: workspaceInset,
+          paddingBlockStart: token.paddingXS,
           userSelect: 'none'
         }}
       >
@@ -51,7 +51,7 @@ export default function TableDesigner({ themeMode, available, active, ...options
           {manager.dirty && <Typography.Text type="secondary">{t('未保存')}</Typography.Text>}
         </Space>
       </div>
-      <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: 'var(--workspace-inset)' }}>
+      <div style={{ flex: 1, minHeight: 0, overflow: 'auto', paddingInline: workspaceInset, paddingBlockStart: workspaceToolbarContentGap, paddingBlockEnd: workspaceInset }}>
         {!available && <Alert type="warning" showIcon title={t('连接未打开，请重新打开连接后保存。')} style={{ marginBottom: 12 }} />}
         <Spin spinning={manager.loading}>
           <ObjectManagementForm manager={manager} themeMode={themeMode} showErrors={false} />
