@@ -1,4 +1,4 @@
-import { Button, Divider, theme, Tooltip } from 'antd'
+import { Button, Divider, theme } from 'antd'
 import { useState } from 'react'
 
 import StudioIcon from '@/components/studioIcon'
@@ -74,35 +74,32 @@ export default function AppRail({ section, themeMode, disabled = false, onOpenWo
     >
       <nav style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: token.marginSM, width: '100%' }} aria-label={t('工作区')}>
         {items.map((item) => (
-          <Tooltip key={item.key} title={t(item.label)} placement="right" trigger={['focus']}>
-            <Button
-              type="text"
-              className="app-rail-button"
-              style={railButtonStyle}
-              icon={item.icon}
-              aria-label={t(item.label)}
-              aria-current={section === item.key ? 'page' : undefined}
-              disabled={navigationDisabled}
-              onClick={item.onClick}
-            />
-          </Tooltip>
+          <Button
+            key={item.key}
+            type="text"
+            className="app-rail-button"
+            style={railButtonStyle}
+            icon={item.icon}
+            aria-label={t(item.label)}
+            aria-current={section === item.key ? 'page' : undefined}
+            disabled={navigationDisabled}
+            onClick={item.onClick}
+          />
         ))}
       </nav>
       <div style={{ flex: 1 }} />
       <UpdateIndicator updates={updates} disabled={disabled} />
       <Divider style={{ width: token.controlHeightSM, minWidth: 0, marginBlock: token.marginXXS }} />
-      <Tooltip title={t('切换主题')} placement="right" trigger={['focus']}>
-        <Button
-          type="text"
-          className="app-rail-button"
-          style={railUtilityButtonStyle}
-          icon={<StudioIcon name={themeMode === 'dark' ? 'sun' : 'moon'} size={appearance.railUtilityIconSize} />}
-          aria-label={t('切换主题')}
-          loading={savingTheme && { icon: <StudioIcon name="spinner" size={appearance.railUtilityIconSize} /> }}
-          disabled={!preferences.themeReady}
-          onClick={() => void toggleTheme()}
-        />
-      </Tooltip>
+      <Button
+        type="text"
+        className="app-rail-button"
+        style={railUtilityButtonStyle}
+        icon={<StudioIcon name={themeMode === 'dark' ? 'sun' : 'moon'} size={appearance.railUtilityIconSize} />}
+        aria-label={t('切换主题')}
+        loading={savingTheme && { icon: <StudioIcon name="spinner" size={appearance.railUtilityIconSize} /> }}
+        disabled={!preferences.themeReady}
+        onClick={() => void toggleTheme()}
+      />
       <SystemSettings variant="rail" updates={updates} {...preferences} themeReady={preferences.themeReady} />
     </aside>
   )

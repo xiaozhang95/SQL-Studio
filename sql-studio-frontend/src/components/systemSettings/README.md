@@ -2,7 +2,7 @@
 
 加载及保存错误通过共享 ErrorNotice 展示，保留当前草稿。
 
-SystemSettings 接收 AppearancePreferences（已应用主题、字号、语言、异步 onAppearanceSave 和可选 themeReady，默认 true）以及 AppRail 传入的 `updates`，由 AppRail 在全局导航底部挂载。`variant="rail"` 时使用 18px 滑块图标，点击区域复用 Dock 按钮外观，文字提示由焦点触发。默认 variant 使用齿轮图标加文字。界面文案通过 useTranslation 跟随已保存语言。
+SystemSettings 接收 AppearancePreferences（已应用主题、字号、语言、异步 onAppearanceSave 和可选 themeReady，默认 true）以及 AppRail 传入的 `updates`，由 AppRail 在全局导航底部挂载。`variant="rail"` 时使用 18px 滑块图标，点击区域复用 Dock 按钮外观，并提供可访问名称。默认 variant 使用齿轮图标加文字。界面文案通过 useTranslation 跟随已保存语言。
 
 ## 弹窗
 

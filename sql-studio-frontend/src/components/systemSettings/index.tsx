@@ -26,19 +26,17 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
   return (
     <>
       {variant === 'rail' ? (
-        <Tooltip title={t('系统设置')} placement="right" trigger={['focus']}>
-          <Button
-            type="text"
-            className="app-rail-button"
-            style={railUtilityButtonStyle}
-            aria-label={t('系统设置')}
-            aria-haspopup="dialog"
-            aria-expanded={settings.open}
-            icon={<StudioIcon name="sliders" size={appearance.railUtilityIconSize} />}
-            disabled={preferences.themeReady === false}
-            onClick={settings.show}
-          />
-        </Tooltip>
+        <Button
+          type="text"
+          className="app-rail-button"
+          style={railUtilityButtonStyle}
+          aria-label={t('系统设置')}
+          aria-haspopup="dialog"
+          aria-expanded={settings.open}
+          icon={<StudioIcon name="sliders" size={appearance.railUtilityIconSize} />}
+          disabled={preferences.themeReady === false}
+          onClick={settings.show}
+        />
       ) : (
         <Button
           type="text"

@@ -1,4 +1,4 @@
-import { Button, Flex, Tooltip } from 'antd'
+import { Button, Flex } from 'antd'
 
 import StudioIcon from '@/components/studioIcon'
 import { appearance, railUtilityButtonStyle } from '@/constant/appearance'
@@ -41,17 +41,16 @@ export default function UpdateIndicator({ updates, disabled }: Props) {
   const action = installReady ? 'install' : result.canDownload ? 'download' : 'openRelease'
   const label = t(installReady ? '重启并安装' : result.canDownload ? '下载更新' : '手动下载')
   return (
-    <Tooltip title={error ? t(error) : label} placement="right" trigger={['focus']}>
-      <Button
-        type="text"
-        className="app-rail-button"
-        style={railUtilityButtonStyle}
-        icon={<StudioIcon name={installReady ? 'restart' : 'download'} size={size} />}
-        aria-label={label}
-        loading={pending === action && { icon: spinner }}
-        disabled={disabled || Boolean(pending)}
-        onClick={() => void run(action)}
-      />
-    </Tooltip>
+    <Button
+      type="text"
+      className="app-rail-button"
+      style={railUtilityButtonStyle}
+      icon={<StudioIcon name={installReady ? 'restart' : 'download'} size={size} />}
+      aria-label={label}
+      aria-description={error ? t(error) : undefined}
+      loading={pending === action && { icon: spinner }}
+      disabled={disabled || Boolean(pending)}
+      onClick={() => void run(action)}
+    />
   )
 }
