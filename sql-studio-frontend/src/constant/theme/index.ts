@@ -6,15 +6,14 @@ import type { FontSizePreference, ThemeMode } from '@/typings/theme'
 const logoPrimary = '#2569df'
 const lightTextColor = '#000'
 const defaultTextColor = 'var(--ant-color-text)'
-const selectedBackground = 'var(--ant-color-primary)'
-const selectedText = 'var(--ant-color-text-light-solid)'
+const focusBorderColor = 'var(--focus-border)'
+const selectedBackground = 'var(--surface-selected)'
 const darkAlgorithm: typeof antdTheme.darkAlgorithm = (seed, map) => ({
   ...antdTheme.darkAlgorithm(seed, map),
   colorPrimary: seed.colorPrimary
 })
 
-const defaultFontSize = antdTheme.defaultSeed.fontSize
-export const uiFontSizes = { small: defaultFontSize - 2, standard: defaultFontSize, large: defaultFontSize + 2 } as const satisfies Record<FontSizePreference, number>
+export const uiFontSizes = { small: 11, standard: 13, large: 15 } as const satisfies Record<FontSizePreference, number>
 
 /** Dock、内容面板和控件的层次共用 Ant Design 主题色与中性色。 */
 export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['token']) {
@@ -27,18 +26,17 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
   const shadow = byScheme(lightShadow, mix(darkShadowTint, 13))
   const contactShadow = byScheme(lightShadow, 'rgb(0 0 0 / 50%)')
   const panelShadow = `0 0 24px -7px ${shadow}, 0 0 8px -2px ${contactShadow}`
-  const rim = `inset 0 1px 0 ${edge}`
   const surface = {
     border: `${token.lineWidth}px solid ${edge}`,
     boxSizing: 'border-box',
     minWidth: 0,
     background: mix(token.colorBgElevated, 58),
     borderRadius: token.borderRadiusLG * 3,
-    boxShadow: `${panelShadow}, ${rim}`,
+    boxShadow: panelShadow,
     backdropFilter: 'blur(24px) saturate(1.35)'
   } satisfies CSSProperties
   const control = {
-    boxShadow: `0 0 6px -2px ${shadow}, ${rim}`,
+    boxShadow: `0 0 6px -2px ${shadow}`,
     borderRadius: token.borderRadiusLG
   } satisfies CSSProperties
   const glassControl = {
@@ -61,10 +59,15 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
       ].join(', ')
     } satisfies CSSProperties,
     surface,
-    panelShadow,
     dock: {
       ...surface,
       borderRadius: token.borderRadiusLG * 4
+    } satisfies CSSProperties,
+    modal: {
+      ...surface,
+      background: token.colorBgElevated,
+      backdropFilter: 'none',
+      boxShadow: byScheme('0 12px 44px rgb(17 24 39 / 24%), 0 2px 10px rgb(17 24 39 / 12%)', `0 12px 44px rgb(0 0 0 / 70%), 0 0 30px -4px ${mix(darkShadowTint, 26)}`)
     } satisfies CSSProperties,
     detail,
     selectedDetail: {
@@ -77,7 +80,6 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
       border: `${token.lineWidth}px solid ${edge}`,
       borderRadius: token.borderRadiusLG * 2,
       background: `light-dark(${token.colorBgElevated}, color-mix(in srgb, ${token.colorBgContainer} 75%, ${token.colorBgLayout}))`,
-      boxShadow: `inset 0 1px 0 ${byScheme(mix(token.colorWhite, 86), mix(token.colorWhite, 8))}`,
       overflow: 'hidden'
     } satisfies CSSProperties,
     control,
@@ -89,13 +91,17 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
   const dark = themeMode === 'dark'
   const borderColor = dark ? '#242424' : '#e2e2e2'
   const pressedBackground = dark ? '#303030' : '#e6e6e6'
-  const hoverForeground = dark ? selectedText : defaultTextColor
+  const hoverForeground = dark ? 'var(--ant-color-text-light-solid)' : defaultTextColor
   const hoverBackground = `color-mix(in srgb, var(--ant-color-bg-container) ${dark ? 95 : 97}%, ${hoverForeground})`
   return {
     algorithm: dark ? darkAlgorithm : antdTheme.defaultAlgorithm,
     token: {
       colorPrimary: logoPrimary,
       fontSize: uiFontSizes[fontSizeMode],
+      borderRadius: 5,
+      lineWidthFocus: 1,
+      controlOutlineWidth: 0,
+      controlOutline: 'transparent',
       controlHeight: 30,
       colorBorder: borderColor,
       colorBorderSecondary: borderColor,
@@ -116,13 +122,22 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
           })
     },
     components: {
-      Button: { defaultHoverBorderColor: 'var(--ant-color-border)', defaultActiveBorderColor: 'var(--ant-color-border)' },
+      Button: { lineWidthFocus: 0, defaultHoverBorderColor: 'var(--ant-color-border)', defaultActiveBorderColor: 'var(--ant-color-border)' },
       Card: { actionsBg: 'transparent' },
+      DatePicker: { activeBorderColor: focusBorderColor },
       Dropdown: { controlItemBgActive: selectedBackground, controlItemBgActiveHover: selectedBackground },
-      Menu: { itemSelectedBg: selectedBackground, itemSelectedColor: selectedText },
-      Select: { optionSelectedBg: selectedBackground, optionSelectedColor: selectedText, controlItemBgActiveHover: selectedBackground },
+      Input: { activeBorderColor: focusBorderColor },
+      InputNumber: { activeBorderColor: focusBorderColor },
+      Menu: { itemSelectedBg: selectedBackground, itemSelectedColor: defaultTextColor, subMenuItemSelectedColor: defaultTextColor },
+      Pagination: { itemActiveBg: selectedBackground, itemActiveColor: defaultTextColor, itemActiveColorHover: defaultTextColor },
+      Select: {
+        activeBorderColor: focusBorderColor,
+        optionSelectedBg: selectedBackground,
+        optionSelectedColor: 'var(--option-selected-text, var(--ant-color-text))',
+        controlItemBgActiveHover: selectedBackground
+      },
       Table: { rowHoverBg: 'var(--ant-control-item-bg-hover)', rowSelectedBg: selectedBackground, rowSelectedHoverBg: selectedBackground },
-      Tree: { nodeSelectedBg: selectedBackground, nodeSelectedColor: selectedText },
+      Tree: { nodeSelectedBg: selectedBackground, nodeSelectedColor: defaultTextColor },
       Typography: { colorTextDescription: defaultTextColor },
       Statistic: { colorTextDescription: defaultTextColor },
       Tabs: { itemHoverColor: defaultTextColor, itemActiveColor: defaultTextColor, itemSelectedColor: defaultTextColor }

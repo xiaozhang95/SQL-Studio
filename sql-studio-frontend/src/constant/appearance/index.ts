@@ -42,10 +42,10 @@ export function overlayDefaults(token: Parameters<typeof cardDockStyles>[0]) {
   const floating = floatingPanelStyle(token)
   const bubble = { arrow: false, styles: { container: floating } }
   const picker = { styles: { popup: { container: floating } } }
-  const mask = { background: `color-mix(in srgb, ${token.colorBgMask} 75%, transparent)`, backdropFilter: 'blur(8px)' }
+  const mask = { background: `color-mix(in srgb, ${token.colorBgMask} 75%, transparent)`, backdropFilter: 'blur(10px)' }
   const nonSelectable = { userSelect: 'none' } satisfies CSSProperties
   return {
-    modal: { okButtonProps: { type: 'default' }, styles: { container: { ...cardDockStyles(token).surface, background: token.colorBgElevated }, mask } },
+    modal: { okButtonProps: { type: 'default' }, styles: { container: cardDockStyles(token).modal, mask } },
     drawer: { styles: { mask } },
     popover: bubble,
     popconfirm: bubble,

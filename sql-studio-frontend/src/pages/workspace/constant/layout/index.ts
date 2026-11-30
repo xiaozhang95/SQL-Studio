@@ -33,22 +33,20 @@ export const workspaceTabBarStyle = {
 
 /** 查询页在接缝处裁剪独立的投影层，控件阴影可越过接缝。 */
 export function workspaceCardSections(token: Parameters<typeof cardDockStyles>[0]) {
-  const { surface, panelShadow } = cardDockStyles(token)
-  const section = { ...surface, position: 'relative', boxShadow: 'none' } satisfies CSSProperties
+  const { surface } = cardDockStyles(token)
+  const section = { ...surface, position: 'relative', boxShadow: 'none', '--workspace-query-shadow': surface.boxShadow } as const
   return {
     header: {
       ...section,
       borderEndStartRadius: 0,
       borderEndEndRadius: 0,
-      borderBlockEndColor: 'transparent',
-      '--workspace-query-shadow': surface.boxShadow
+      borderBlockEndColor: 'transparent'
     },
     body: {
       ...section,
       borderStartStartRadius: 0,
       borderStartEndRadius: 0,
       borderBlockStart: 0,
-      '--workspace-query-shadow': panelShadow,
       paddingInline: token.paddingSM,
       paddingBlockEnd: token.paddingSM
     }

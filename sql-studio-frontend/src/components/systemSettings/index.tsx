@@ -156,7 +156,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
                     disabled={settings.busy}
                     options={fontSizeOptions.map((option) => ({
                       ...option,
-                      label: t(option.label),
+                      label: t(option.label, { value1: option.fontSize }),
                       preview: (
                         <div
                           style={{

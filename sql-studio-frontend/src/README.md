@@ -2,7 +2,7 @@
 
 开发前阅读并遵守 [前端开发规范](../../docs/FRONTEND_STANDARDS.md)。全局控件约定统一使用 appearance；数据库能力通过 databases 入口分派，页面和公共组件不承载引擎专属实现。
 
-进入后恢复本机工作区配置，没有记录时默认无查询标签；无查询标签时隐藏编辑器与执行工具栏，空白区展示操作提示，对象浏览结果独立展示；对象树双击数据库只展开/折叠，数据库右键可查看结构，双击表加载数据。连接表单的 label 与输入框左右排列。未选中树节点使用主题正文色，只有连接根节点按是否打开区分正常/灰色，折叠不置灰；库表图标始终正常。树高亮与查询下拉范围相互独立，连接根节点、选择器和弹窗统一使用带圆角底板的官方引擎图标。连接已打开时在主题白色底板上显示品牌原色，未打开时在灰色底板上显示同一图标的白色版本。选中行保留上下留白。
+进入后恢复本机工作区配置，没有记录时默认无查询标签；无查询标签时隐藏编辑器与执行工具栏，空白区展示操作提示，对象浏览结果独立展示；对象树双击数据库只展开/折叠，数据库右键可查看结构，双击表加载数据。连接表单的 label 与输入框左右排列。对象树使用主题正文色，正在打开或已打开的数据库图标用主题蓝，选中行使用淡灰底。树高亮与查询下拉范围相互独立，连接根节点、选择器和弹窗统一使用带圆角底板的官方引擎图标。连接已打开时在主题白色底板上显示品牌原色，未打开时在灰色底板上显示同一图标的白色版本。选中行保留上下留白。
 
 - [页面](pages/README.md)：工作区与页面私有组件/hooks。
 - [公共 hooks](hooks/README.md)：主题、语言、分页与共享状态。
@@ -17,13 +17,13 @@ App.tsx/main.tsx 为框架入口；App 组合全局 [DesktopTitleBar](components
 
 App 先读取界面偏好再挂载业务页面，确保业务请求携带已恢复的语言；偏好读取失败时使用当前默认值。JSON 与 SSE 请求统一发送 Accept-Language，后端按请求语言返回系统提示，响应 Content-Language 标明所选语言。SQL、数据库返回内容和用户命名不参与翻译。
 
-Modal（连接、AI 配置、优化建议、库表管理及 AntApp 确认弹窗）使用 Ant Design 容器外观，暗色下通过 app.scss 添加统一的 1px 主题细边框。常规确认按钮使用普通按钮配置。
+Modal（连接、AI 配置、优化建议、库表管理及 AntApp 确认弹窗）共用主题浮层底色、1px 外边框及亮暗主题各自的浮层投影。常规确认按钮使用普通按钮配置。
 
 删除数据行、Redis 键、AI 会话及清空执行历史使用 [DeleteDialog](components/deleteDialog/README.md) 确认目标与范围。库表对象使用业务弹框，模型和字段草稿使用 [DeleteConfirmation](components/deleteConfirmation/README.md) 气泡。
 
 全部原生组件覆盖集中在 app.scss；App 不覆盖 placeholder、文字和图标原色。运行工具栏右侧通过 useSQLImport 导入本地 SQL 文件，并可导出当前标签完整 SQL。查询页和对象页共用一层带图标的主页面页签。设置导航、会话列表项与用户消息使用 `borderRadiusLG`，聊天输入区复用二级卡片圆角。工作区编辑器与结果面板使用 Card + Dock 卡片。查询工作区、AI 助手、监控、同步和设置共用 Dock 控件样式。实体按钮、卡片页签、标签和带边框的表单控件使用统一的圆角、细边框和淡外阴影，语义颜色随主题配置。结果字段类型使用浅色文字，NULL 使用浅色斜体，除行号列外表格文字统一左对齐，数字使用等宽数字；这些文字与其他界面文本一样跟随全局字体和字号。结果栏显示毫秒耗时文本和成功或失败图标。等宽等高的结果集选择器和筛选框分别位于右侧状态和操作图标的左边。
 
-对象栏、会话栏、Redis 键浏览和活跃频道共用 [SidebarControls](components/sidebarControls/README.md) 的标题行、搜索行、分隔线和 16px 水平内边距。Redis 键和活跃频道随输入自动按名称模糊筛选。工作区页签栏、查询工具栏和编辑区共用 `paddingSM` 左右留白。消息、摘要统计及底部条数栏沿用 16px 左右留白。摘要表和结果表横向贴边。树使用 28px 内容行与 2px 行间距，结果表和执行历史使用 Ant Design 标准表格尺寸、吸顶表头和水平分隔线。
+对象栏、会话栏、Redis 键浏览和活跃频道共用 [SidebarControls](components/sidebarControls/README.md) 的标题行、搜索行和 16px 水平内边距，搜索行上下无分隔线。Redis 键和活跃频道随输入自动按名称模糊筛选。工作区页签栏、查询工具栏和编辑区共用 `paddingSM` 左右留白。消息、摘要统计及底部条数栏沿用 16px 左右留白。摘要表和结果表横向贴边。树使用 28px 内容行与 2px 行间距，结果表和执行历史使用 Ant Design 标准表格尺寸、吸顶表头和水平分隔线。
 
 工作台结果表用虚拟滚动连续显示全部返回行并在结果状态栏显示条数。AI 助手的数据结果也连续显示，超过 10 行启用虚拟滚动。执行历史、消息和摘要都使用连续虚拟滚动。左侧对象栏与Agent历史栏共用可拖动宽度（200–560px，默认272px），双击恢复默认，在任一页调整后切换页面保持一致，宽度随工作台轻量布局索引保存并恢复。
 
@@ -50,20 +50,20 @@ Electron 退出由工作区的 useDesktopExit 接入原生关闭事件，从任�
 
 页面导航由 useAppSection 通过 History API 管理，工作区使用 `/`，AI 助手使用 `/agent`，监控指标使用 `/monitor`，同步数据库使用 `/sync`。pushState 切换不刷新整页，popstate 同步前进、后退，工作区保持挂载。开发时由 Vite SPA 入口提供页面，发布时 Go 显式注册这些页面路径，资源缺失及未知 API 仍返回各自的 404。
 
-系统设置入口固定在全局 Rail 底部，弹框采用左侧图文导航（208px，AI/通用分组），包含「模型配置」「外观设置」「语言设置」「关于软件」，宽 920px，正文高度上限 504px，切换分类时保持高度，较矮视口下按布局规则收缩。右侧模型配置展示模型卡片和左对齐的虚线添加按钮。点击模型卡片的信息区可切换默认模型草稿，当前项使用主题蓝底。添加或编辑时选择供应商，输入 Key 后加载模型，未选择时默认选中列表第一项。编辑和刷新保留已有选择，同供应商可添加不同模型。外观页展示主题与字号卡片，语言页展示简体中文与 English 卡片。关于页显示当前版本，检查更新和查看控制台仅在 Electron 中提供。设置草稿由底部统一保存，取消或关闭放弃未提交修改。保存冲突时应用服务端最新外观，弹窗保留未提交草稿并显示失败提示。App 使用 LanguageContext 与 XProvider 同步业务文案、Ant Design 和 Ant Design X 控件语言，日期语言同步 dayjs。英文案集中在 constant/translations，组件与 hooks 经 useTranslation 订阅已应用语言。SQL、数据库内容、模型回答和未知错误原因保留原文。
+系统设置入口固定在全局 Rail 底部，弹框采用左侧图文导航（208px，AI/通用分组），包含「模型配置」「外观设置」「语言设置」「关于软件」，宽 920px，正文高度上限 504px，切换分类时保持高度，较矮视口下按布局规则收缩。右侧模型配置展示模型卡片和左对齐的中性填充添加按钮。点击模型卡片的信息区可切换默认模型草稿，当前项使用主题蓝底。添加或编辑时选择供应商，输入 Key 后加载模型，未选择时默认选中列表第一项。编辑和刷新保留已有选择，同供应商可添加不同模型。外观页展示主题与字号卡片，语言页展示简体中文与 English 卡片。关于页显示当前版本，检查更新和查看控制台仅在 Electron 中提供。设置草稿由底部统一保存，取消或关闭放弃未提交修改。保存冲突时应用服务端最新外观，弹窗保留未提交草稿并显示失败提示。App 使用 LanguageContext 与 XProvider 同步业务文案、Ant Design 和 Ant Design X 控件语言，日期语言同步 dayjs。英文案集中在 constant/translations，组件与 hooks 经 useTranslation 订阅已应用语言。SQL、数据库内容、模型回答和未知错误原因保留原文。
 
 系统设置在 Ant Design xs 断点使用带可访问名称的图标分类栏，新建和编辑连接则将数据库类型移入顶部下拉框。连接和系统设置共用模糊遮罩。业务 Modal 与确认框沿用 Ant Design 默认位置。
 
-[主题配置](constant/theme/README.md) 使用 Ant Design 的亮暗算法，主色种子取自 Logo 放大镜的蓝色 `#2569DF`。基础字号 small/standard/large 为 12/14/16px。全局控件使用 Ant Design `middle` 标准尺寸，标准按钮和输入框高 30px。[共享 Switch](components/switch/README.md) 默认使用 `small`。普通文本、表头、编辑器和设置卡片跟随全局字号，Tag 和 Badge 的小号文字沿用组件默认比例。Tag 全局使用 `solid` 实色变体。普通布局及重复卡片和图标分别归组件 style/styles 与公共组件，app.scss 保留基础、原生结构与交互覆盖。
+[主题配置](constant/theme/README.md) 使用 Ant Design 的亮暗算法，主色种子取自 Logo 放大镜的蓝色 `#2569DF`。基础字号 small/standard/large 为 11/13/15px，默认 13px。全局控件使用 Ant Design `middle` 标准尺寸，标准按钮和输入框高 30px。[共享 Switch](components/switch/README.md) 默认使用 `small`。普通文本、页签、按钮、输入控件、表格及编辑器跟随全局字号，Tag 和 Badge 的小号文字沿用组件默认比例。Tag 全局使用 `solid` 实色变体。普通布局及重复卡片和图标分别归组件 style/styles 与公共组件，app.scss 保留基础、原生结构与交互覆盖。
 
 Ant Design Alert 的亮暗色底色和描边共用 [主题配置](constant/theme/README.md)。转储和同步的说明使用无可见描边的信息提示。
 
 滚动条横纵统一 6px、圆角滑块、透明轨道；亮色灰色滑块、暗色半透明白色滑块，悬停加深。原生滚动条及虚拟表格、对象树的模拟滚动条在 app.scss 统一适配。
 
-Electron 标题栏、Dock 与主页面共用从窗口顶部铺开的渐变画布。外侧留白随窗口宽度缩放，基础值为 `clamp(8px, 1vw, 16px)`。桌面内容的上侧留白从标题栏中线起算，与窗口底部留白一致。查询页签、范围工具栏与编辑器位于同一面板，结果区和对象栏各自独立。Redis 工具、AI 会话、监控与同步按操作面使用卡片。Ant Design Card 通过 [ContentCard](components/contentCard/README.md) 复用外观。复杂面板用 `cardDockStyles(theme.useToken().token)` 将样式应用到原有滚动与交互容器。AI 正文与输入区使用同一左右内边距，过程、代码和确认使用二级卡片。
+Electron 标题栏、Dock 与主页面共用从窗口顶部铺开的渐变画布。外侧留白随窗口宽度缩放，基础值为 `clamp(8px, 1vw, 16px)`。桌面内容在标题栏底边与窗口底边之间使用相同的上下留白。查询页签、范围工具栏与编辑器位于同一面板，结果区和对象栏各自独立。Redis 工具、AI 会话、监控与同步按操作面使用卡片。Ant Design Card 通过 [ContentCard](components/contentCard/README.md) 复用外观。复杂面板用 `cardDockStyles(theme.useToken().token)` 将样式应用到原有滚动与交互容器。AI 正文与输入区使用同一左右内边距，过程、代码和确认使用二级卡片。
 
-对象树和 AI 会话使用中性选中底，与下拉选项及表格选中行共用[主题令牌](constant/theme/README.md)。Dock 当前项使用主题蓝底、白色线性图标和蓝色状态点。工作区和结果页签使用 30px 控件与同一蓝底白字选中态。结果导航与右侧状态在窄面板中自动换行。设置选项保留原生 Radio 的键盘语义，勾选图标显示当前选项。选中前后共用底色和边框。
+对象树和 AI 会话使用中性选中底，与下拉选项及表格选中行共用[主题令牌](constant/theme/README.md)。Dock 当前项使用主题蓝底、白色线性图标和蓝色状态点。工作区和结果页签使用 30px 控件。顶部工作区页签与结果导航的激活项均为蓝底白字。结果导航与右侧状态在窄面板中自动换行。设置选项保留原生 Radio 的键盘语义，勾选图标显示当前选项。选中前后共用底色和边框。
 
-Radio、Switch 等组件共用亮暗一致的 `colorPrimary`，交互色由 Ant Design 主题算法派生。侧栏标题、查询工具栏和表单弹窗复用 appearance 与组件令牌。每个操作面只使用一个 primary 主操作：工作台「运行」、AI「发送」、同步「同步检查/开始同步」、设置与连接「保存」；其余使用 default/text/icon。
+Radio、Checkbox 与 Switch 沿用 Ant Design 的主题主色。侧栏标题、查询工具栏和表单弹窗复用 appearance 与组件令牌。每个操作面只使用一个 primary 主操作：工作台「运行」、AI「发送」、同步「同步检查/开始同步」、设置与连接「保存」；其余使用 default/text/icon。
 
-根 Provider 使用 [appearance](constant/appearance/README.md) 统一浮层卡片与 Modal、Drawer 的模糊遮罩。原生 Modal 和 AntApp 确认按钮默认为 default。桌面退出时的查询保存使用 primary，写入确认可使用 warning 按钮。主按钮颜色由主题算法派生。按钮、页签和开关沿用 Ant Design 的交互反馈和键盘焦点样式。单选和复选使用 `:focus-visible` 细线标示键盘焦点。输入控件沿用 Ant Design 聚焦边框、阴影和校验色。工具栏保留 text/link 类型及危险和禁用语义。
+根 Provider 使用 [appearance](constant/appearance/README.md) 统一浮层卡片与 Modal、Drawer 的模糊遮罩。原生 Modal 和 AntApp 确认按钮默认为 default。桌面退出时的查询保存使用 primary，写入确认可使用 warning 按钮。主按钮颜色由主题算法派生。按钮沿用 Ant Design 的交互状态，并通过组件主题关闭焦点描边。输入控件聚焦时使用中性色细边框，错误和警告使用各自的校验色。工具栏保留 text/link 类型及危险和禁用语义。

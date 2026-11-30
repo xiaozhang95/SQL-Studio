@@ -70,6 +70,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
           <div style={{ flex: 'none', paddingBlock: token.paddingXS, paddingInline: token.paddingSM, borderBlockEnd: '1px solid var(--border)' }}>
             <Select
               aria-label={t('数据库类型')}
+              classNames={{ popup: { root: 'connection-engine-options' } }}
               value={engine.value}
               disabled={busy || Boolean(connection)}
               style={{ width: '100%' }}

@@ -39,9 +39,6 @@ function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMod
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const { canvas, gap } = cardDockStyles(token)
-  const halfTitleBarHeight = (window.sqlStudioDesktop?.titleBarHeight ?? 0) / 2
-  // 标题已占用一半上方留白，窄窗口仍保留完整的原生窗口按钮区域。
-  const shellBlockInset = `max(${shellInset}, ${halfTitleBarHeight}px)`
   const navigation = useAppSection()
   const { section, connectionId, database } = navigation
   const active = section === 'workspace'
@@ -80,9 +77,7 @@ function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMod
           flex: 1,
           minHeight: 0,
           display: 'flex',
-          paddingInline: shellInset,
-          paddingBlockStart: `calc(${shellBlockInset} - ${halfTitleBarHeight}px)`,
-          paddingBlockEnd: shellBlockInset,
+          padding: shellInset,
           gap
         }}
       >

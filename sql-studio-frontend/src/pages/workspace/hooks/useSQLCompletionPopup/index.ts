@@ -16,7 +16,7 @@ type Popup = {
   anchorHeight: number
   listHeight: number
   placement: 'topLeft' | 'bottomLeft'
-  typography: { fontFamily: string; fontSize: string; fontWeight: string; lineHeight: string }
+  typography: { fontFamily: string; fontWeight: string; lineHeight: string }
 }
 
 /** 补全来源、排序、快捷键和插入继续由 CodeMirror 管理，仅将候选项交给 Ant Design 展示。 */
@@ -54,7 +54,7 @@ export function useSQLCompletionPopup() {
           const listHeight = Math.min(sqlCompletionLayout.height, opensAbove ? above : below)
           if (width <= 0 || listHeight < rowHeight) return undefined
           const textStyle = getComputedStyle(view.contentDOM)
-          const typography = { fontFamily: textStyle.fontFamily, fontSize: textStyle.fontSize, fontWeight: textStyle.fontWeight, lineHeight: textStyle.lineHeight }
+          const typography = { fontFamily: textStyle.fontFamily, fontWeight: textStyle.fontWeight, lineHeight: textStyle.lineHeight }
           return {
             view,
             items,
@@ -81,7 +81,6 @@ export function useSQLCompletionPopup() {
               previous.listHeight === next.listHeight &&
               previous.placement === next.placement &&
               previous.typography.fontFamily === next.typography.fontFamily &&
-              previous.typography.fontSize === next.typography.fontSize &&
               previous.typography.fontWeight === next.typography.fontWeight &&
               previous.typography.lineHeight === next.typography.lineHeight &&
               previous.items.length === next.items.length &&

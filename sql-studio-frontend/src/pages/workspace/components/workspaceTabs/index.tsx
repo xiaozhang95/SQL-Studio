@@ -114,7 +114,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
           height: token.controlHeightSM,
           padding: 0,
           marginInlineStart: 'var(--ant-margin-xxs)',
-          fontSize: token.fontSizeSM
+          fontSize: 'var(--ant-font-size-sm)'
         }
       }}
       type="editable-card"

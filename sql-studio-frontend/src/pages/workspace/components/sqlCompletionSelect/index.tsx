@@ -57,6 +57,7 @@ export default function SQLCompletionSelect({ completion, objectKinds, label }: 
     if (popup?.selected != null) select.current?.scrollTo({ index: popup.selected })
   }, [popup?.selected])
   if (!popup) return null
+  const typography = { ...popup.typography, fontSize: 'var(--ant-font-size)' }
   return createPortal(
     <div style={{ position: 'fixed', left: popup.left, top: popup.top, width: popup.width, height: popup.anchorHeight, zIndex: token.zIndexPopupBase, pointerEvents: 'none' }}>
       <Select
@@ -77,7 +78,7 @@ export default function SQLCompletionSelect({ completion, objectKinds, label }: 
                 width: token.controlHeightSM - token.paddingXXS,
                 height: token.controlHeightSM - token.paddingXXS,
                 borderRadius: token.borderRadiusSM,
-                fontSize: token.fontSizeSM
+                fontSize: 'var(--ant-font-size-sm)'
               }}
             >
               {data.icon}
@@ -105,8 +106,8 @@ export default function SQLCompletionSelect({ completion, objectKinds, label }: 
         style={{ width: '100%', height: '100%', minHeight: 0, visibility: 'hidden' }}
         styles={{
           popup: {
-            root: { ...floatingPanelStyle(token), ...popup.typography, padding: token.paddingXXS, visibility: 'visible', pointerEvents: 'auto' },
-            listItem: { ...popup.typography, paddingInline: token.paddingXS, borderRadius: token.borderRadius }
+            root: { ...floatingPanelStyle(token), ...typography, padding: token.paddingXXS, visibility: 'visible', pointerEvents: 'auto' },
+            listItem: { ...typography, paddingInline: token.paddingXS, borderRadius: token.borderRadius }
           }
         }}
       />

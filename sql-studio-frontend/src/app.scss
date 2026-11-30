@@ -19,16 +19,17 @@ html[data-theme='dark'] {
   --text-secondary: var(--ant-color-text-secondary);
   --text-tertiary: var(--ant-color-text-tertiary);
   --surface: var(--ant-color-bg-container);
-  --surface-selected: var(--ant-color-primary);
-  --text-selected: var(--ant-color-text-light-solid);
+  --surface-selected: light-dark(#e5e5e5, #2a2a2a);
+  --text-on-primary: var(--ant-color-text-light-solid);
   --surface-pressed: var(--ant-color-bg-text-active);
   --surface-hover: var(--ant-control-item-bg-hover);
   --primary: var(--ant-color-primary);
   --selection: color-mix(in srgb, var(--primary) 14%, transparent);
   --border: var(--ant-color-border-secondary);
+  --focus-border: light-dark(#626262, #b3b3b3);
   --dock-control-fill: var(--ant-color-fill-quaternary);
   --dock-control-border: light-dark(color-mix(in srgb, var(--ant-color-text-light-solid) 72%, transparent), color-mix(in srgb, var(--ant-color-text-light-solid) 8%, transparent));
-  --dock-shadow-tint: color-mix(in srgb, var(--text-selected) 70%, var(--primary));
+  --dock-shadow-tint: color-mix(in srgb, var(--text-on-primary) 70%, var(--primary));
   --dock-control-shadow: 0 0 2px light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 18%)), 0 0 10px -3px light-dark(rgb(0 0 0 / 20%), color-mix(in srgb, var(--dock-shadow-tint) 11%, transparent));
   --dock-control-selected-shadow:
     0 0 4px -1px light-dark(color-mix(in srgb, var(--primary) 22%, transparent), color-mix(in srgb, var(--primary) 28%, transparent)),
@@ -45,6 +46,85 @@ html[data-theme='dark'] {
 
 html[data-theme='dark'] .sql-studio-theme {
   --selection: color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+// 保留 Ant Design 的字号比例和取整规则，让派生字号与组件专属变量跟随同一个基础变量。
+html .sql-studio-theme {
+  --ant-font-size-sm: round(down, round(up, calc(var(--ant-font-size) * 0.82), 1px), 2px);
+  --ant-font-size-lg: round(down, calc(var(--ant-font-size) * 1.22), 2px);
+  --ant-font-size-xl: round(down, calc(var(--ant-font-size) * 1.49), 2px);
+  --ant-font-size-heading-1: round(down, calc(var(--ant-font-size) * 2.72), 2px);
+  --ant-font-size-heading-2: round(down, calc(var(--ant-font-size) * 2.23), 2px);
+  --ant-font-size-heading-3: round(down, calc(var(--ant-font-size) * 1.82), 2px);
+  --ant-font-size-heading-4: var(--ant-font-size-xl);
+  --ant-font-size-heading-5: var(--ant-font-size-lg);
+
+  &.ant-tabs-css-var {
+    --ant-tabs-title-font-size: var(--ant-font-size);
+    --ant-tabs-title-font-size-sm: var(--ant-font-size);
+    --ant-tabs-title-font-size-lg: var(--ant-font-size-lg);
+  }
+
+  &.ant-btn {
+    --ant-button-content-font-size: var(--ant-font-size);
+    --ant-button-content-font-size-sm: var(--ant-font-size);
+    --ant-button-content-font-size-lg: var(--ant-font-size-lg);
+  }
+
+  &:is(.ant-input-css-var, .ant-input) {
+    --ant-input-input-font-size: var(--ant-font-size);
+    --ant-input-input-font-size-sm: var(--ant-font-size);
+    --ant-input-input-font-size-lg: var(--ant-font-size-lg);
+  }
+
+  &.ant-input-number-css-var {
+    --ant-input-number-input-font-size: var(--ant-font-size);
+    --ant-input-number-input-font-size-sm: var(--ant-font-size);
+    --ant-input-number-input-font-size-lg: var(--ant-font-size-lg);
+  }
+
+  &.ant-picker-css-var {
+    --ant-date-picker-input-font-size: var(--ant-font-size);
+    --ant-date-picker-input-font-size-sm: var(--ant-font-size);
+    --ant-date-picker-input-font-size-lg: var(--ant-font-size-lg);
+  }
+
+  &.ant-select-css-var {
+    --ant-select-option-font-size: var(--ant-font-size);
+  }
+
+  &.ant-table-css-var {
+    --ant-table-cell-font-size: var(--ant-font-size);
+    --ant-table-cell-font-size-md: var(--ant-font-size);
+    --ant-table-cell-font-size-sm: var(--ant-font-size);
+  }
+
+  &.ant-form-css-var {
+    --ant-form-label-font-size: var(--ant-font-size);
+  }
+
+  &.ant-modal-css-var {
+    --ant-modal-title-font-size: var(--ant-font-size-heading-5);
+  }
+
+  &.ant-card {
+    --ant-card-header-font-size: var(--ant-font-size-lg);
+    --ant-card-header-font-size-sm: var(--ant-font-size);
+  }
+
+  &.ant-statistic {
+    --ant-statistic-title-font-size: var(--ant-font-size);
+    --ant-statistic-content-font-size: var(--ant-font-size-heading-3);
+  }
+
+  &.ant-badge {
+    --ant-badge-text-font-size: var(--ant-font-size-sm);
+    --ant-badge-text-font-size-sm: var(--ant-font-size-sm);
+  }
+
+  &.ant-menu-css-var {
+    --ant-menu-group-title-font-size: var(--ant-font-size);
+  }
 }
 
 // 亮色模式下，已连接图标的白色底板使用向四周淡出的双层阴影。
@@ -69,14 +149,14 @@ body {
   overflow-x: auto;
 }
 
-// 重置浏览器的按钮描边，零特异性保留组件和项目定义的焦点样式。
+// 重置浏览器的按钮焦点描边，由 Ant Design 组件主题管理焦点外观。
 :where(button:focus, input:is([type='button'], [type='submit'], [type='reset']):focus, [role='button']:focus) {
   outline: none;
 }
 
-// 单选和复选的实际焦点位于透明 input，指示线画在可见的控件外壳上。
+// 单选和复选的焦点位于透明 input，指示线画在可见的控件外壳上。
 .sql-studio-theme :is(.ant-checkbox, .ant-radio):has(> input:focus-visible) {
-  outline: var(--ant-line-width) solid currentColor;
+  outline: var(--ant-line-width-focus) solid var(--focus-border);
   outline-offset: var(--ant-line-width);
 }
 
@@ -125,18 +205,9 @@ body {
 
   &.ant-conversations-item-active,
   &.ant-conversations-item-active:not(.ant-conversations-item-disabled):is(:hover, :active) {
-    --chat-history-foreground: var(--text-selected);
+    --chat-history-foreground: var(--text);
     --chat-history-item-border: var(--dock-control-border);
     background: var(--surface-selected);
-    box-shadow: var(--dock-control-selected-shadow);
-  }
-
-  &.ant-conversations-item-active .chat-history-actions .ant-btn:not(:disabled, [aria-disabled='true']) {
-    color: var(--text-selected);
-
-    &:is(:hover, :active) {
-      background: color-mix(in srgb, var(--text-selected) 18%, transparent);
-    }
   }
 }
 
@@ -325,20 +396,17 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
 .ant-table-wrapper .ant-table-row-expand-icon:focus:not(:hover, :active) {
   border-color: var(--ant-table-border-color, var(--border));
 }
+
+// 分页只调整当前页边框，输入与聚焦样式继续由组件主题控制。
+.sql-studio-theme .ant-pagination-item-active,
+.sql-studio-theme .ant-pagination-item-active:hover {
+  border-color: var(--border);
+}
 // 手动调整列宽后按实际宽度布局，允许最后一列收窄并保留横向滚动。
 .resizable-table.resizable-table-sized > .ant-table-wrapper table,
 .data-table.data-table-sized table {
   min-width: 0 !important;
 }
-// 表格选中底板由 Table 令牌绘制，单元格文字和勾选边线跟随选中前景。
-.sql-studio-theme .ant-table-tbody .ant-table-row-selected > .ant-table-cell {
-  color: var(--text-selected);
-
-  .ant-checkbox-checked:not(.ant-checkbox-disabled) {
-    border-color: var(--text-selected);
-  }
-}
-
 // 暂存单元格保留警示底色与可读前景。
 .data-table .ant-table-tbody .ant-table-row > .ant-table-cell.data-cell-dirty {
   background: var(--ant-color-warning-bg);
@@ -354,10 +422,7 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
 
 // 对象树选中项优先于 Ant Design 的通用悬停和键盘定位状态。
 .object-tree .ant-tree .ant-tree-treenode:not(.ant-tree-treenode-disabled) .ant-tree-node-content-wrapper.ant-tree-node-selected {
-  --object-tree-icon-color: var(--text-selected);
-  color: var(--text-selected);
   background: var(--surface-selected);
-  box-shadow: var(--dock-control-selected-shadow);
 }
 
 // 弹窗导航与 Redis 频道列表共用圆角和悬停反馈。
@@ -425,26 +490,28 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   background: var(--surface-hover);
 }
 
-// Dock、导航和填充式工具按钮共用主题主色的选中态。
-.sql-studio-theme
-  .ant-btn:is(
-    .redis-channel-choice[aria-pressed='true'],
-    :is(.app-rail-button[aria-current='page'], :is(.engine-choice, .settings-section-choice, .ant-btn-variant-filled.ant-btn-color-default)[aria-pressed='true']):not(
-      :disabled,
-      .ant-btn-disabled,
-      [aria-disabled='true']
-    )
-  ) {
+// Dock 当前页、新建和编辑连接、系统设置导航使用主题主色。
+.sql-studio-theme .ant-btn:is(.app-rail-button[aria-current='page'], :is(.engine-choice, .settings-section-choice)[aria-pressed='true']):not(:disabled, .ant-btn-disabled, [aria-disabled='true']) {
   &,
   &:is(:hover, :active) {
-    color: var(--text-selected);
-    background: var(--surface-selected);
+    color: var(--text-on-primary);
+    background: var(--primary);
     border-color: transparent;
   }
 
   box-shadow: var(--dock-control-selected-shadow);
 
   &:is(.engine-choice, .settings-section-choice) {
+    border-color: var(--dock-control-border);
+  }
+}
+
+// 工具和频道选中后沿用列表的淡灰底，悬停时保持选中色。
+.sql-studio-theme .ant-btn:is(.redis-channel-choice, .ant-btn-variant-filled.ant-btn-color-default:not(:disabled, .ant-btn-disabled, [aria-disabled='true']))[aria-pressed='true'] {
+  &,
+  &:is(:hover, :active) {
+    color: var(--text);
+    background: var(--surface-selected);
     border-color: var(--dock-control-border);
   }
 }
@@ -574,15 +641,23 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
   }
 
   .ant-tabs-tab.ant-tabs-tab-active:not(.ant-tabs-tab-disabled) {
-    background: var(--surface-selected);
-    border-color: transparent;
-    color: var(--text-selected);
-    box-shadow: var(--dock-control-selected-shadow);
+    background: var(--tab-selected-bg, var(--surface-selected));
+    border-color: var(--tab-selected-border, var(--dock-control-border));
+    color: var(--tab-selected-text, var(--text));
+    box-shadow: var(--tab-selected-shadow, none);
 
     :is(.ant-tabs-tab-btn, .ant-tabs-tab-remove) {
-      color: var(--text-selected);
+      color: inherit;
     }
   }
+}
+
+// 工作台顶部、结果导航和连接弹框共用蓝色激活页签。
+:is(.workspace-tabs, .statement-result-tabs, .connection-dialog-body .card-tabs) > .ant-tabs-nav {
+  --tab-selected-bg: var(--primary);
+  --tab-selected-border: transparent;
+  --tab-selected-text: var(--text-on-primary);
+  --tab-selected-shadow: var(--dock-control-selected-shadow);
 }
 
 // 卡片页签可完整排布时释放阴影空间，发生溢出时继续由 Ant Design 裁剪。
@@ -690,11 +765,6 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
 
   &:has(> .ant-btn[aria-current='page']) {
     background: var(--surface-selected);
-    box-shadow: var(--dock-control-selected-shadow);
-
-    :is(.ant-btn, .ant-typography):not(:disabled, [aria-disabled='true']) {
-      color: var(--text-selected);
-    }
   }
 }
 
@@ -709,12 +779,17 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
 }
 
 // 弹出式菜单挂载在门户，选中图标与辅助文字使用原生主题变量。
+.sql-studio-theme.connection-engine-options {
+  --surface-selected: var(--primary);
+  --option-selected-text: var(--text-on-primary);
+}
+
 .ant-select-dropdown .ant-select-item-option-selected:not(.ant-select-item-option-disabled) :is(.ant-select-item-option-state, .ant-typography) {
   color: inherit;
 }
 
 .ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-selected:not(.ant-dropdown-menu-item-disabled, .ant-dropdown-menu-item-danger) {
-  color: var(--ant-color-text-light-solid);
+  color: var(--text);
 }
 
 // 线性加载图标共享同一个旋转动画。
@@ -753,8 +828,8 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
 
 // 原生 Radio 仍可聚焦，隐藏的圆点将焦点提示转移到可见标签。
 .settings-option-card:has(input:focus-visible) {
-  outline: var(--ant-line-width) solid var(--primary);
-  outline-offset: var(--ant-line-width);
+  outline: var(--ant-line-width-focus) solid var(--focus-border);
+  outline-offset: calc(-1 * var(--ant-line-width));
 }
 
 // 设置卡片选中后，原生文字和内嵌操作跟随卡片前景色。
@@ -766,18 +841,18 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
   .ant-btn:not(:disabled, .ant-btn-disabled, [aria-disabled='true']) {
     &,
     &:is(:hover, :active) {
-      color: var(--text-selected);
+      color: var(--text-on-primary);
     }
 
     &:is(:hover, :active) {
-      background: color-mix(in srgb, var(--text-selected) 18%, transparent);
+      background: color-mix(in srgb, var(--text-on-primary) 18%, transparent);
     }
   }
 }
 
 // Sender 内层输入聚焦时把焦点色传给外层的语义样式。
 .agent-composer:has(.ant-sender-input:focus-within) {
-  --chat-composer-border: var(--primary);
+  --chat-composer-border: var(--focus-border);
 }
 
 // 独立复制按钮沿用工具栏前景色，复制成功保留原生成功反馈。

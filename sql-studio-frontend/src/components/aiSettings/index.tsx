@@ -117,11 +117,12 @@ export default function AISettings({ model, disabled }: Props) {
         </Flex>
       </Spin>
       <Button
-        type="dashed"
+        color="default"
+        variant="filled"
         icon={<PlusOutlined />}
         disabled={locked || model.entries.length >= maxAIConfigurations}
         onClick={() => editor.show()}
-        style={{ alignSelf: 'flex-start', marginTop: token.marginXS }}
+        style={{ alignSelf: 'flex-start', marginTop: token.marginSM }}
       >
         {t('添加模型')}
       </Button>

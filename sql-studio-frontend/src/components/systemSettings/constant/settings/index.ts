@@ -25,9 +25,9 @@ export const themeOptions = [
 ] as const satisfies readonly { value: ThemePreference; label: string }[]
 
 export const fontSizeOptions = [
-  { value: 'small', label: '较小（12px）', fontSize: uiFontSizes.small },
-  { value: 'standard', label: '标准（14px）', fontSize: uiFontSizes.standard },
-  { value: 'large', label: '稍大（16px）', fontSize: uiFontSizes.large }
+  { value: 'small', label: '较小（{value1}px）', fontSize: uiFontSizes.small },
+  { value: 'standard', label: '标准（{value1}px）', fontSize: uiFontSizes.standard },
+  { value: 'large', label: '稍大（{value1}px）', fontSize: uiFontSizes.large }
 ] as const satisfies readonly { value: FontSizePreference; label: string; fontSize: number }[]
 
 export const settingsLayout = {
