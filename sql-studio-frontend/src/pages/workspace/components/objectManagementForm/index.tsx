@@ -1,11 +1,12 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
-import { Alert, AutoComplete, Checkbox, Form, Input, Select } from 'antd'
+import { Alert, AutoComplete, Checkbox, Form, Input, Select, theme } from 'antd'
 import type { TableColumnsType } from 'antd'
 import type { ReactNode } from 'react'
 
 import DeleteConfirmation from '@/components/deleteConfirmation'
 import ErrorNotice from '@/components/errorNotice'
 import { ResizableTable } from '@/components/resizableTable'
+import { cardDockStyles } from '@/constant/theme'
 import { getDatabaseAdapter } from '@/databases'
 import { ObjectAction } from '@/databases/typings/objectManagement'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -24,6 +25,7 @@ type Props = { manager: FormManager; themeMode: ThemeMode; showErrors?: boolean 
 type FormField = { name: number; key: number }
 export default function ObjectManagementForm({ manager, themeMode, showErrors = true }: Props) {
   const { t } = useTranslation()
+  const { token } = theme.useToken()
 
   const { dialog, form, loading, saving, ready, error, collations, original, previewSQL } = manager
   const action = dialog?.action
@@ -252,7 +254,7 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
               ]
               return (
                 <>
-                  <ResizableTable rowKey="key" dataSource={fields} columns={columns} pagination={false} scroll={{ x: 1250 }} />
+                  <ResizableTable rowKey="key" dataSource={fields} columns={columns} pagination={false} scroll={{ x: 1250 }} styles={{ root: cardDockStyles(token).inset }} />
                   <ToolbarButton label={t('添加字段')} icon={<PlusOutlined />} style={{ marginTop: 12 }} onClick={() => add(manager.defaultField())} />
                 </>
               )

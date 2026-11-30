@@ -28,7 +28,7 @@ model 通过 Pick 消费 connections、objects、running，以及 connectionActi
 
 失败连接在 Tree 的 loadedKeys 中表示本次加载已结束，阻止受控展开状态自动重复调用 loadData；这不表示连接成功，图标及功能权限仍依据 error/connected 状态。
 
-搜索框位于对象栏标题下方，使用与 AI 助手共用的 [SidebarSearch](../../../../components/sidebarControls/README.md)。搜索行下方使用 `paddingXXS` 留出 4px 顶部间距，与 Redis 键浏览对齐。间距位于树体独立滚动区域之外。选中行使用 Tree 淡灰底与主题正文色，悬停或键盘聚焦时保持选中色。普通行悬停使用 `controlItemBgHover`。
+搜索框位于对象栏标题下方，使用与 AI 助手共用的 [SidebarSearch](../../../../components/sidebarControls/README.md)。搜索行下方使用 `paddingXXS` 留出 4px 顶部间距，与 Redis 键浏览对齐。间距位于树体独立滚动区域之外。选中行使用淡灰底与主题正文色，悬停或键盘聚焦时保持选中色。普通行悬停使用 `controlItemBgHover`。
 
 双击通过原生 Tree expandAction=doubleClick 与箭头共用展开、loadData 和加载状态；表可展开字段、索引及支持引擎的外键，视图保持叶节点。图标容器统一 flex 居中，连接图标外层也使用 flex，覆盖原生 inline-block 的基线偏移；图标和文字在最小 28px 的选中背景内垂直居中，上下各留 2px，节点不额外加 padding-block；覆盖原生 margin-bottom 为 2px，行距约 30px。
 
@@ -92,4 +92,4 @@ PostgreSQL 数据库及 schema 右键可新建 Schema；schema 右键可重命�
 
 空态图标复用公共 EmptyStateIcon。搜索框伸缩与 Tree 的 root/itemTitle 布局通过 style/styles 提供，节点交互覆盖保留在 app.scss。
 
-选中节点使用淡灰底。正在打开或已打开的数据库图标继续显示主题蓝，并保留对应的 aria-label。
+选中节点使用淡灰底。数据库图标始终根据打开状态着色，并保留对应的 aria-label。

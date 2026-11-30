@@ -6,8 +6,9 @@ import type { FontSizePreference, ThemeMode } from '@/typings/theme'
 const logoPrimary = '#2569df'
 const lightTextColor = '#000'
 const defaultTextColor = 'var(--ant-color-text)'
-const focusBorderColor = 'var(--focus-border)'
-const selectedBackground = 'var(--surface-selected)'
+const selectedBackground = 'var(--ant-color-primary)'
+const selectedText = 'var(--ant-color-text-light-solid)'
+const selectedRowBackground = 'var(--row-selected-bg)'
 const darkAlgorithm: typeof antdTheme.darkAlgorithm = (seed, map) => ({
   ...antdTheme.darkAlgorithm(seed, map),
   colorPrimary: seed.colorPrimary
@@ -100,8 +101,6 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
       fontSize: uiFontSizes[fontSizeMode],
       borderRadius: 5,
       lineWidthFocus: 1,
-      controlOutlineWidth: 0,
-      controlOutline: 'transparent',
       controlHeight: 30,
       colorBorder: borderColor,
       colorBorderSecondary: borderColor,
@@ -124,20 +123,11 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
     components: {
       Button: { lineWidthFocus: 0, defaultHoverBorderColor: 'var(--ant-color-border)', defaultActiveBorderColor: 'var(--ant-color-border)' },
       Card: { actionsBg: 'transparent' },
-      DatePicker: { activeBorderColor: focusBorderColor },
       Dropdown: { controlItemBgActive: selectedBackground, controlItemBgActiveHover: selectedBackground },
-      Input: { activeBorderColor: focusBorderColor },
-      InputNumber: { activeBorderColor: focusBorderColor },
-      Menu: { itemSelectedBg: selectedBackground, itemSelectedColor: defaultTextColor, subMenuItemSelectedColor: defaultTextColor },
-      Pagination: { itemActiveBg: selectedBackground, itemActiveColor: defaultTextColor, itemActiveColorHover: defaultTextColor },
-      Select: {
-        activeBorderColor: focusBorderColor,
-        optionSelectedBg: selectedBackground,
-        optionSelectedColor: 'var(--option-selected-text, var(--ant-color-text))',
-        controlItemBgActiveHover: selectedBackground
-      },
-      Table: { rowHoverBg: 'var(--ant-control-item-bg-hover)', rowSelectedBg: selectedBackground, rowSelectedHoverBg: selectedBackground },
-      Tree: { nodeSelectedBg: selectedBackground, nodeSelectedColor: defaultTextColor },
+      Menu: { itemSelectedBg: selectedBackground, itemSelectedColor: selectedText },
+      Select: { optionSelectedBg: selectedBackground, optionSelectedColor: selectedText, controlItemBgActiveHover: selectedBackground },
+      Table: { rowHoverBg: 'var(--ant-control-item-bg-hover)', rowSelectedBg: selectedRowBackground, rowSelectedHoverBg: selectedRowBackground },
+      Tree: { nodeSelectedBg: selectedRowBackground, nodeSelectedColor: defaultTextColor },
       Typography: { colorTextDescription: defaultTextColor },
       Statistic: { colorTextDescription: defaultTextColor },
       Tabs: { itemHoverColor: defaultTextColor, itemActiveColor: defaultTextColor, itemSelectedColor: defaultTextColor }

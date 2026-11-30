@@ -1,7 +1,7 @@
 import { EyeOutlined, ReloadOutlined, SaveOutlined } from '@ant-design/icons'
 import { Alert, Space, Spin, theme, Typography } from 'antd'
 
-import { panelHeaderRowStyle } from '@/constant/appearance'
+import { appearance } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -33,7 +33,7 @@ export default function TableDesigner({ themeMode, available, active, ...options
       <div
         className="editor-toolbar"
         style={{
-          ...panelHeaderRowStyle,
+          minHeight: appearance.panelHeaderHeight,
           flex: 'none',
           display: 'flex',
           alignItems: 'center',
