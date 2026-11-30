@@ -436,9 +436,18 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   margin-bottom: 0;
 }
 
-// 对象树选中项优先于 Ant Design 的通用悬停和键盘定位状态。
-.object-tree .ant-tree .ant-tree-treenode:not(.ant-tree-treenode-disabled) .ant-tree-node-content-wrapper.ant-tree-node-selected {
-  background: var(--row-selected-bg);
+// 对象树与 Redis 键树沿用同一套悬停阴影和灰色选中底板。
+.object-tree .ant-tree .ant-tree-treenode:not(.ant-tree-treenode-disabled) > .ant-tree-node-content-wrapper {
+  &.ant-tree-node-selected {
+    background: var(--row-selected-bg);
+    box-shadow: var(--dock-control-interaction-shadow);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: var(--dock-control-interaction-shadow);
+    }
+  }
 }
 
 // 弹窗导航与 Redis 频道列表共用圆角和悬停反馈。
@@ -500,10 +509,6 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
     color: var(--text);
     background: var(--surface-pressed);
   }
-}
-
-.sql-studio-theme .app-rail-button.ant-btn:not(:disabled, .ant-btn-disabled, [aria-disabled='true']):hover {
-  background: var(--surface-hover);
 }
 
 // Dock、导航和填充式工具按钮共用主题主色的选中态。
