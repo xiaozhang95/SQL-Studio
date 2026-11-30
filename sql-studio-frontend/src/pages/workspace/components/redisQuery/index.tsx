@@ -3,6 +3,7 @@ import { Button, Flex, Tag, theme, Upload } from 'antd'
 import { useRef, useState } from 'react'
 
 import ContentLoading from '@/components/contentLoading'
+import { toolbarTagStyle } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { redisModeLabel, selectedRedisDatabase } from '@/databases/redis'
@@ -71,34 +72,34 @@ export default function RedisQuery({ model, connection, active, themeMode }: Pro
                 </Button>
               )}
               {status === 'error' && <ToolbarButton label={t('重试连接')} hint={snapshot?.error} icon={<ReloadOutlined />} onClick={() => model.connectionAction('open', connection.id)} />}
-              <Tag variant="filled" title={t('连接模式')} style={{ marginInlineEnd: token.marginXXS }}>
-                {t(redisModeLabel(connection.redisMode))}
-              </Tag>
-              <Flex align="center" gap={token.marginXXS} wrap role="group" aria-label={t('Redis 查询工具')}>
-                {tools.map(({ id, label, icon }) => (
-                  <ToolbarButton
-                    key={id}
-                    label={label}
-                    showLabel={id !== 'console'}
-                    icon={icon}
-                    aria-pressed={tool === id}
-                    style={tool === id ? { background: token.colorPrimary, color: token.colorTextLightSolid } : undefined}
-                    onClick={() => {
-                      model.getCurrentSQL()
-                      model.setHistoryOpen(false)
-                      historyLoad.current = undefined
-                      const next = tool === id ? 'editor' : id
-                      setTool(next)
-                      saveRedisTool(tab.id, next)
-                      if (id === 'keys') setKeysOpened(true)
-                      if (id === 'pubsub') setPubSubOpened(true)
-                    }}
-                  />
-                ))}
-              </Flex>
             </>
           }
         >
+          <Flex align="center" gap={token.marginXXS} justify="flex-end" wrap style={{ minWidth: 0 }} role="group" aria-label={t('Redis 查询工具')}>
+            <Tag variant="filled" title={t('连接模式')} style={toolbarTagStyle(token)}>
+              {t(redisModeLabel(connection.redisMode))}
+            </Tag>
+            {tools.map(({ id, label, icon }) => (
+              <ToolbarButton
+                key={id}
+                label={label}
+                showLabel
+                icon={icon}
+                aria-pressed={tool === id}
+                style={tool === id ? { background: token.colorPrimary, color: token.colorTextLightSolid } : undefined}
+                onClick={() => {
+                  model.getCurrentSQL()
+                  model.setHistoryOpen(false)
+                  historyLoad.current = undefined
+                  const next = tool === id ? 'editor' : id
+                  setTool(next)
+                  saveRedisTool(tab.id, next)
+                  if (id === 'keys') setKeysOpened(true)
+                  if (id === 'pubsub') setPubSubOpened(true)
+                }}
+              />
+            ))}
+          </Flex>
           <Upload accept=".sql" showUploadList={false} beforeUpload={beforeImport} disabled={blocked || !editorMode || importing}>
             <ToolbarButton label={t('导入')} icon={<UploadOutlined />} loading={importing} disabled={blocked || !editorMode} />
           </Upload>

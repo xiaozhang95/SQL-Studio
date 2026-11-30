@@ -66,10 +66,10 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
         styles={formModalStyles(token)}
         footer={
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: token.marginXS, width: '100%', justifyContent: 'flex-end' }}>
-            <Button className="glass-control" style={glassControl} disabled={settings.busy} onClick={settings.close}>
+            <Button style={glassControl} disabled={settings.busy} onClick={settings.close}>
               {t('取消')}
             </Button>
-            <Button className="glass-control" style={glassControl} type="primary" loading={settings.busy} disabled={!settings.canSave} onClick={() => void settings.save()}>
+            <Button style={glassControl} type="primary" loading={settings.busy} disabled={!settings.canSave} onClick={() => void settings.save()}>
               {t('保存')}
             </Button>
           </div>

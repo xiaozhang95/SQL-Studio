@@ -47,7 +47,6 @@ export default function ResultTabs({ run, running, activeKey, status, onChange }
           ...visibleResults.map(({ item, index, key, resultIndex }) => ({
             key,
             disabled: running,
-            icon: key === activeKey ? <span aria-hidden style={{ display: 'inline-block', width: 5, height: 5, borderRadius: '50%', background: 'currentColor' }} /> : undefined,
             label: (
               <span title={t('语句 {value1}\n{value2}', { value1: index + 1, value2: item.sql || t(run.title ?? '') })}>
                 {t('结果 ')}
@@ -63,7 +62,7 @@ export default function ResultTabs({ run, running, activeKey, status, onChange }
             <Select
               {...resultControlProps}
               style={{ ...resultControlProps.style, ...glassControl }}
-              className="result-picker glass-control"
+              className="result-picker"
               aria-label={t('选择结果集')}
               disabled={running}
               placeholder={t('选择结果集（共 {value1} 个）', { value1: results.length })}

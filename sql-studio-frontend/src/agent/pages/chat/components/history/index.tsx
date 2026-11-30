@@ -80,12 +80,12 @@ export function History(props: Props) {
   const contentsProps = { ...props, items, search, startOfToday, onSearchChange: setSearch, onRenameOpen: rename.show, onDeleteOpen: requestDelete }
   const refreshAction = (
     <Tooltip title={t('刷新历史')}>
-      <Button type="text" aria-label={t('刷新历史')} icon={<ReloadOutlined />} onClick={() => void props.onRefresh()} disabled={props.loading} />
+      <Button variant="filled" aria-label={t('刷新历史')} icon={<ReloadOutlined />} onClick={() => void props.onRefresh()} disabled={props.loading} />
     </Tooltip>
   )
   const newAction = (
     <Tooltip title={t('新建会话')}>
-      <Button type="text" aria-label={t('新建会话')} icon={<PlusOutlined />} onClick={props.onNew} disabled={props.busy || props.selecting || props.loading} />
+      <Button variant="filled" aria-label={t('新建会话')} icon={<PlusOutlined />} onClick={props.onNew} disabled={props.busy || props.selecting || props.loading} />
     </Tooltip>
   )
   return (

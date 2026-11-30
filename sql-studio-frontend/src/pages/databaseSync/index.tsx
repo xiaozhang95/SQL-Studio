@@ -69,7 +69,6 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
             style={{ flex: '1 1 330px', minWidth: 0, maxWidth: 420 }}
           />
           <Select
-            className="glass-control"
             aria-label={t('数据库类型')}
             value={model.profile.value}
             style={{ ...glassControl, width: appearance.selectWidth, flex: `0 1 ${appearance.selectWidth}px`, minWidth: 0, marginInlineStart: 'auto' }}
@@ -283,7 +282,7 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
       <ContentCard level="panel" styles={compactCardStyles} style={{ marginBlockStart: 'auto' }}>
         <Flex justify="space-between" align="center" gap="small" wrap>
           {result ? (
-            <Button className="glass-control" style={glassControl} disabled={running} onClick={model.back}>
+            <Button style={glassControl} disabled={running} onClick={model.back}>
               {t('返回配置')}
             </Button>
           ) : (
@@ -291,18 +290,17 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
           )}
           <Flex gap="small" wrap>
             {running && (
-              <Button className="glass-control" style={glassControl} danger onClick={model.cancel}>
+              <Button style={glassControl} danger onClick={model.cancel}>
                 {t('取消同步')}
               </Button>
             )}
             {result && (
-              <Button className="glass-control" style={glassControl} disabled={running} onClick={pageProps.onBack}>
+              <Button style={glassControl} disabled={running} onClick={pageProps.onBack}>
                 {t('返回工作区')}
               </Button>
             )}
             {result ? (
               <Button
-                className="glass-control"
                 style={glassControl}
                 type="primary"
                 disabled={!done || externalTarget || !model.choices.target || !values.targetDatabase.trim()}
@@ -312,22 +310,15 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
               </Button>
             ) : (
               <>
-                <Button className="glass-control" style={glassControl} disabled={busy} onClick={pageProps.onBack}>
+                <Button style={glassControl} disabled={busy} onClick={pageProps.onBack}>
                   {t('取消')}
                 </Button>
                 {plan && (
-                  <Button className="glass-control" style={glassControl} disabled={busy} onClick={() => void model.check()}>
+                  <Button style={glassControl} disabled={busy} onClick={() => void model.check()}>
                     {t('同步检查')}
                   </Button>
                 )}
-                <Button
-                  className="glass-control"
-                  style={glassControl}
-                  type="primary"
-                  loading={!plan && checking}
-                  disabled={!model.valid || busy}
-                  onClick={() => void (plan ? model.run() : model.check())}
-                >
+                <Button style={glassControl} type="primary" loading={!plan && checking} disabled={!model.valid || busy} onClick={() => void (plan ? model.run() : model.check())}>
                   {plan ? t('开始同步') : t('同步检查')}
                 </Button>
               </>

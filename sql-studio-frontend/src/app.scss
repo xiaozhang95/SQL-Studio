@@ -356,8 +356,13 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   }
 }
 
-// Dock 按钮和普通工具按钮在悬停时保持相同的底板、细边框与前景色。
-.sql-studio-theme :is(.app-rail-button.ant-btn, .glass-control.ant-btn:where(.ant-btn-color-default:not(.ant-btn-variant-solid, [aria-pressed='true']))) {
+// 标准有底板的按钮使用共享圆角，保留圆形、胶囊形和小号按钮的原生尺寸。
+.sql-studio-theme .ant-btn:is(.ant-btn-variant-outlined, .ant-btn-variant-filled, .ant-btn-variant-solid):where(:not(.ant-btn-circle, .ant-btn-round, .ant-btn-sm, .ant-btn-compact-item)) {
+  border-radius: var(--ant-border-radius-lg);
+}
+
+// Dock 与全局中性按钮共用底板及白边，覆盖原生悬停时的变色。
+.sql-studio-theme :is(.app-rail-button.ant-btn, .ant-btn.ant-btn-color-default:where(:is(.ant-btn-variant-outlined, .ant-btn-variant-filled):not(.ant-btn-background-ghost, [aria-pressed='true']))) {
   &,
   &:not(:disabled, .ant-btn-disabled, [aria-disabled='true']):hover {
     background: var(--dock-control-fill);
@@ -377,18 +382,19 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   }
 }
 
-.sql-studio-theme :is(.app-rail-button.ant-btn, .glass-control.ant-btn):not(:disabled, .ant-btn-disabled, [aria-disabled='true']) {
-  &:is([aria-current='page'], .ant-btn-variant-solid.ant-btn-color-primary) {
+.sql-studio-theme .ant-btn:not(:disabled, .ant-btn-disabled, [aria-disabled='true'], :focus-visible) {
+  &:is(.app-rail-button[aria-current='page'], .ant-btn-variant-solid.ant-btn-color-primary:not(.ant-btn-background-ghost)) {
     box-shadow: var(--dock-control-selected-shadow);
   }
 }
 
-.sql-studio-theme .glass-control.ant-btn.ant-btn-color-default:not(:disabled, .ant-btn-disabled, [aria-disabled='true'], [aria-pressed='true'], .ant-btn-variant-solid, :focus-visible) {
+.sql-studio-theme
+  .ant-btn:is(.ant-btn-variant-outlined, .ant-btn-variant-filled):not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true'], [aria-pressed='true'], :focus-visible) {
   box-shadow: var(--dock-control-shadow);
 }
 
 // 带语义色的共享按钮悬停时沿用默认色，按下仍由原生按钮样式反馈。
-.sql-studio-theme .glass-control.ant-btn:not(:disabled, .ant-btn-disabled, [aria-disabled='true']):hover:not(:active) {
+.sql-studio-theme .ant-btn:not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true']):hover:not(:active) {
   &.ant-btn-variant-solid.ant-btn-color-primary {
     background-color: var(--primary);
   }
@@ -415,23 +421,24 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
 
 // 有边框的原生输入与下拉在默认状态下沿用 Dock 底板，聚焦和校验由组件绘制。
 .sql-studio-theme
-  :is(.ant-input, .ant-input-affix-wrapper, .ant-input-number, .ant-input-number-affix-wrapper, .ant-select):is(
+  :is(.ant-input, .ant-input-affix-wrapper, .ant-input-number, .ant-input-number-affix-wrapper, .ant-select, .ant-picker):is(
     .ant-input-outlined,
     .ant-input-filled,
     .ant-input-number-outlined,
     .ant-input-number-filled,
     .ant-select-outlined,
-    .ant-select-filled
+    .ant-select-filled,
+    .ant-picker-outlined,
+    .ant-picker-filled
   ):not(:disabled, [class*='-disabled']) {
-  border-radius: var(--ant-border-radius-lg);
+  &:not([class*='-compact-item']) {
+    border-radius: var(--ant-border-radius-lg);
+  }
 
-  &:not(:focus-within, .ant-select-focused, .ant-input-number-focused, [class*='-status-error'], [class*='-status-warning']) {
+  &:not(:focus-within, .ant-select-focused, .ant-input-number-focused, .ant-picker-focused, [class*='-status-error'], [class*='-status-warning']) {
     background: var(--dock-control-fill);
     border-color: var(--dock-control-border);
-
-    &.glass-control {
-      box-shadow: var(--dock-control-shadow);
-    }
+    box-shadow: var(--dock-control-shadow);
   }
 }
 

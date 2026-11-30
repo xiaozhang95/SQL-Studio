@@ -18,7 +18,7 @@ resultToolbarIconInset 由默认按钮尺寸与图标字号计算，提供结果
 
 workspaceTabLayout.width=200：顶部工作区主标签固定等宽，长标题省略并保留悬停完整说明，关闭按钮位置保持一致；不改变下方消息、摘要和结果导航的宽度。
 
-主页面签导航高 50px，`workspaceCardSections(token)` 让查询页签、工具栏和编辑区共享连续边缘，投影从编辑区侧边和底边扩散。`workspaceTabLayout` 约束页签最大宽度及更多面板尺寸。`workspaceInset` 供消息、摘要、结果状态和工具栏使用。结果表和编辑器使用主题内嵌边框。
+主页面签导航高 50px，`workspaceCardSections(token)` 让查询页签、工具栏和编辑区共享连续边缘，投影从编辑区侧边和底边扩散。`workspaceTabLayout` 统一设置页签宽度和更多面板尺寸。`workspaceInset` 供消息、摘要、结果状态和工具栏使用。结果表和编辑器使用主题内嵌边框。
 
 scopeCloseDialogLayout.width=560：关闭数据库或连接前的保存确认弹窗宽度。
 
@@ -28,6 +28,6 @@ objectTreeLayout.rowHeight=30 由连接对象树和 Redis 键树共用，与 28p
 
 Redis 键浏览和发布订阅共用 `redisPanelLayout`，左栏宽度取 280px 和面板宽度的 55% 中较小者。标题栏与搜索行沿用 `appearance.panelHeaderHeight`，与工作区其他工具栏对齐。
 
-`queryScopeLayout` 定义查询范围选择器的统一上限 152px 和换行前的最小宽度 112px。
+`queryScopeLayout` 定义查询范围选择器的统一上限 240px 和换行前的最小宽度 112px。
 
 sqlCompletionLayout.width=360、height=256：Ant Design 语法候选下拉的最大尺寸，实际宽度受窗口限制。

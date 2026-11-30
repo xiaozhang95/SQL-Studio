@@ -19,7 +19,7 @@ export default function RunButton({ themeMode, disabled, onClick }: Props) {
   const { token } = theme.useToken()
   return (
     <Button
-      className="query-run-button glass-control"
+      className="query-run-button"
       type="primary"
       color="default"
       variant="filled"

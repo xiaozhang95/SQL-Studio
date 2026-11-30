@@ -1,12 +1,9 @@
 import { autocompletion } from '@codemirror/autocomplete'
-import { StateField } from '@codemirror/state'
-import type { EditorState } from '@codemirror/state'
-import { Decoration, EditorView, WidgetType } from '@codemirror/view'
-import type { DecorationSet, ViewUpdate } from '@codemirror/view'
+import type { EditorView, ViewUpdate } from '@codemirror/view'
 import CodeMirror from '@uiw/react-codemirror'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
-import { redisCommandHints, redisCompletion } from '@/databases/redis/editor'
+import { redisCompletion } from '@/databases/redis/editor'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { ThemeMode } from '@/typings/theme'
 
@@ -31,60 +28,12 @@ const editorSetup = { foldGutter: false, autocompletion: false }
 const localCompletion = autocompletion({ override: [redisCompletion] })
 const objectKinds: ReadonlyMap<string, never> = new Map<string, never>()
 
-class CommandHint extends WidgetType {
-  readonly text: string
-  readonly label: string
-
-  constructor(text: string, label: string) {
-    super()
-    this.text = text
-    this.label = label
-  }
-
-  eq(other: CommandHint) {
-    return this.text === other.text && this.label === other.label
-  }
-
-  toDOM(view: EditorView) {
-    const hint = view.dom.ownerDocument.createElement('div')
-    hint.className = 'cm-redis-command-hint'
-    hint.setAttribute('aria-label', this.label)
-    hint.textContent = this.text
-    return hint
-  }
-}
-
-const hintAppearance = EditorView.theme({
-  '.cm-redis-command-hint': {
-    padding: '0 4px',
-    color: 'var(--ant-color-text-secondary)',
-    whiteSpace: 'pre-wrap',
-    overflowWrap: 'anywhere'
-  }
-})
-
-function commandHints(label: string) {
-  function render(state: EditorState) {
-    const line = state.doc.lineAt(state.selection.main.head)
-    const hint = redisCommandHints(line.text).join(' · ')
-    return hint ? Decoration.set([Decoration.widget({ widget: new CommandHint(hint, label), block: true, side: 1 }).range(line.to)]) : Decoration.none
-  }
-
-  return StateField.define<DecorationSet>({
-    create: render,
-    update: (previous, transaction) => (transaction.docChanged || transaction.selection ? render(transaction.state) : previous),
-    provide: (field) => EditorView.decorations.from(field)
-  })
-}
-
 export default function Editor({ model, themeMode, shortcutEnabled, onRun, onViewChange, onContentChange }: Props) {
   const { t } = useTranslation()
   const completion = useSQLCompletionPopup()
   const { update: updateCompletion } = completion
   const [initial] = useState(() => ({ value: model.tab.sql, extensions: [sqlEditorAppearance, editorTabKeymap, ...model.getEditorHistory(model.tab.id)] }))
-  const hintLabel = t('命令用法')
-  const hints = useMemo(() => commandHints(hintLabel), [hintLabel])
-  const extensions = useMemo(() => [...initial.extensions, hintAppearance, hints, localCompletion, ...completion.extensions], [hints, initial.extensions, completion.extensions])
+  const extensions = useMemo(() => [...initial.extensions, localCompletion, ...completion.extensions], [initial.extensions, completion.extensions])
   const editor = useRef<EditorView | null>(null)
   const callbacks = useRef({ model, onViewChange, onContentChange })
   useLayoutEffect(() => {

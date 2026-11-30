@@ -2,11 +2,11 @@
 
 [源码](index.ts)
 
-`appearance.controlSize` 由根 Provider 提供 `middle` 标准尺寸，按钮、输入框、下拉框、表格、分页、卡片和导航沿用对应组件的标准外观。标准按钮和输入框高 30px。[共享 Switch](../../components/switch/README.md) 使用 `appearance.switchSize`，是唯一默认采用 `small` 的控件。连接、数据库和 Schema 范围选择器的宽度上限为 152px，结果集选择器与筛选框宽度为 220px。工作区面板标题、搜索栏及工具栏共用 `panelHeaderRowStyle`，单行最小高度为 42px，计入底部分隔线。Dock 页面入口使用 22px 线性图标和 36–46px 底板，主题、设置与更新入口使用 18px 图标和 32–38px 底板。
+`appearance.controlSize` 由根 Provider 提供 `middle` 标准尺寸，按钮、输入框、下拉框、表格、分页、卡片和导航沿用对应组件的标准外观。标准按钮和输入框高 30px。[共享 Switch](../../components/switch/README.md) 使用 `appearance.switchSize`，是唯一默认采用 `small` 的控件。连接、数据库和 Schema 范围选择器的宽度上限为 240px，结果集选择器与筛选框宽度为 220px。工作区面板标题、搜索栏及工具栏共用 `panelHeaderRowStyle`，单行最小高度为 42px，计入底部分隔线。Dock 页面入口使用 22px 线性图标和 36–46px 底板，主题、设置与更新入口使用 18px 图标和 32–38px 底板。
 
 圆角沿用 Ant Design 默认 token，App 不设置全局 borderRadius 覆盖，appearance 不维护圆角数值。不得在业务组件中随意另设字号、边框、弧度或混用尺寸。局部布局使用 style/styles，确需覆盖原生选择器时只放 app.scss。
 
-`tagDefaults` 通过全局 Provider 为 Ant Design Tag 设置 `variant='solid'`。成功、失败等状态由各自的 `color` 语义决定，无状态标签使用 Ant Design 默认实色。
+`tagDefaults` 通过全局 Provider 为 Ant Design Tag 设置圆角和淡外阴影。中性标签使用 Dock 半透明底板与细白边，有色标签保留 `color` 和 `variant` 对应的颜色。状态标签在正文、表格和标题中保持紧凑，`toolbarTagStyle(token)` 让查询工具栏里的标签与操作按钮同高。
 
 `engineSelectStyles` 允许带引擎图标的选择器显示向四周扩散的底板阴影。长连接名在选项标签自己的文字层省略。
 

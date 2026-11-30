@@ -56,7 +56,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
 
   const { savedConnections: connections, designerDirty, tabs, activeTab, runs, tabBusy, runningTabId, selectTab, closeTab, closeTabs } = model
   const joinEditor = tabs.find(({ id }) => id === activeTab)?.kind === 'query'
-  const { header } = workspaceCardSections(token)
+  const { header, body } = workspaceCardSections(token)
   const canAdd = model.workspaceReady && !model.running
   const addLabel = t('新建查询')
   const pages = tabs.map((item) => {
@@ -95,7 +95,8 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
         content: { height: '100%' },
         item: {
           position: 'relative',
-          maxWidth: workspaceTabLayout.maxWidth,
+          boxSizing: 'border-box',
+          width: workspaceTabLayout.width,
           height: 'var(--ant-control-height)',
           flex: 'none',
           padding: '0 10px',
@@ -122,7 +123,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
       tabBarExtraContent={{
         left: <span aria-hidden="true" style={workspaceTabBarSpacer} />,
         right: (
-          <Flex align="center" gap="small" style={{ paddingInlineEnd: workspaceInset }}>
+          <Flex align="center" gap="small" style={{ paddingInlineEnd: joinEditor ? body.paddingInline : workspaceInset }}>
             {runningTabId && !model.activeRunning && (
               <Button type="text" danger icon={<StopOutlined />} onClick={model.cancelQuery}>
                 {t('取消执行')}
@@ -186,12 +187,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
         const redis = item.kind === 'query' && connection?.type === DatabaseEngine.Redis
         return {
           key: item.id,
-          icon:
-            item.id === activeTab && runningTabId !== item.id ? (
-              <span aria-hidden style={{ display: 'inline-block', width: token.lineWidth * 5, height: token.lineWidth * 5, borderRadius: '50%', background: 'currentColor' }} />
-            ) : (
-              icon
-            ),
+          icon,
           label: (
             <span
               style={{ display: 'flex', flex: 1, minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap' }}

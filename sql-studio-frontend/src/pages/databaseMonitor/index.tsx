@@ -52,7 +52,6 @@ export default function DatabaseMonitor({ connections, initialConnection, initia
             <Flex align="center" gap="small" wrap>
               <DatabasePageTitle title={t('监控指标')} icon={<StudioIcon name={databaseSectionIconNames.monitor} />} />
               <Select
-                className="glass-control"
                 aria-label={t('选择连接')}
                 style={{ ...glassControl, width: 180, flex: '0 1 180px', minWidth: 0 }}
                 styles={engineSelectStyles}
@@ -64,7 +63,6 @@ export default function DatabaseMonitor({ connections, initialConnection, initia
               />
               {connection && monitor.databaseScoped && (
                 <Select
-                  className="glass-control"
                   aria-label={t('数据库')}
                   style={{ ...glassControl, width: 176, flex: '0 1 176px', minWidth: 0 }}
                   value={monitor.database}
@@ -92,7 +90,6 @@ export default function DatabaseMonitor({ connections, initialConnection, initia
                     </Tooltip>
                   )}
                   <Select
-                    className="glass-control"
                     aria-label={t('自动刷新')}
                     value={monitor.refreshInterval}
                     options={intervalOptions}
@@ -100,7 +97,7 @@ export default function DatabaseMonitor({ connections, initialConnection, initia
                     style={{ ...glassControl, width: 132 }}
                     onChange={monitor.setRefreshInterval}
                   />
-                  <Button className="glass-control" style={glassControl} icon={<ReloadOutlined />} loading={monitor.loading} onClick={monitor.refresh}>
+                  <Button style={glassControl} icon={<ReloadOutlined />} loading={monitor.loading} onClick={monitor.refresh}>
                     {t('刷新')}
                   </Button>
                 </Flex>

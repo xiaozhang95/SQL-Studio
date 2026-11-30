@@ -34,7 +34,32 @@ export const compactCardStyles = {
 /** 原生 Modal 与 AntApp 确认弹窗的操作按钮统一使用 default。 */
 export const modalDefaults = { okButtonProps: { type: 'default' } } as const satisfies NonNullable<ConfigProviderProps['modal']>
 
-export const tagDefaults = { variant: 'solid' } as const satisfies NonNullable<ConfigProviderProps['tag']>
+export const tagDefaults = {
+  variant: 'solid',
+  styles: ({ props }) => {
+    const neutral = !props.color || props.color === 'default'
+    return {
+      root: {
+        borderRadius: 'var(--ant-border-radius-lg)',
+        ...(!props.disabled && {
+          boxShadow: 'var(--dock-control-shadow)',
+          ...((neutral || props.variant !== 'outlined') && { borderColor: 'var(--dock-control-border)' }),
+          ...(neutral && { background: 'var(--dock-control-fill)', color: 'var(--text-secondary)' })
+        })
+      }
+    }
+  }
+} as const satisfies NonNullable<ConfigProviderProps['tag']>
+
+/** 查询工具栏中的状态标签与图标按钮共用控件高度。 */
+export const toolbarTagStyle = (token: Parameters<typeof cardDockStyles>[0]) =>
+  ({
+    display: 'inline-flex',
+    alignItems: 'center',
+    height: token.controlHeight,
+    marginInlineEnd: 0,
+    paddingInline: token.paddingXS
+  }) satisfies CSSProperties
 
 /** 含独立滚动内容区的表单弹窗共用边界、行高与内边距。 */
 export const formModalStyles = (token: Parameters<typeof cardDockStyles>[0]) =>

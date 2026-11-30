@@ -13,7 +13,7 @@ import {
 import type { EditorView, ViewUpdate } from '@codemirror/view'
 import CodeMirror from '@uiw/react-codemirror'
 import type { ReactCodeMirrorProps } from '@uiw/react-codemirror'
-import { Button, Dropdown, theme, Tooltip, Upload } from 'antd'
+import { Button, Dropdown, Flex, theme, Tooltip, Upload } from 'antd'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import StudioIcon from '@/components/studioIcon'
@@ -136,44 +136,34 @@ export default function QueryEditor({ model, themeMode }: Props) {
             {objects.error && (
               <ToolbarButton label={t('重试连接')} hint={objects.error} icon={<ReloadOutlined />} disabled={running} onClick={() => model.connectionAction('open', tab.connectionId)} />
             )}
-            {ai.hasSavedModel && (
-              <div
-                role="group"
-                aria-label={t('SQL AI 工具')}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  height: token.controlHeight,
-                  marginInlineStart: token.marginXXS
-                }}
-              >
-                <Tooltip title={aiModelHint ?? t('AI 代码补全')}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <StudioIcon name="sparkle" size={14} />
-                    <span>{t('AI 补全')}</span>
-                    <Switch
-                      aria-label={t('AI 代码补全')}
-                      checked={ai.configured && ai.enabled}
-                      disabled={!ai.configured || running || ai.preferenceSaving}
-                      loading={ai.preferenceSaving}
-                      onChange={(value) => void ai.changeCompletion(value)}
-                    />
-                  </div>
-                </Tooltip>
-                <ToolbarButton
-                  label={t('优化')}
-                  hint={aiModelHint}
-                  icon={<StudioIcon name="zap" size={14} />}
-                  disabled={!ai.configured || !hasSQL || running}
-                  loading={ai.loading}
-                  onClick={() => void ai.optimize()}
-                />
-              </div>
-            )}
           </>
         }
       >
+        {ai.hasSavedModel && (
+          <Flex align="center" gap={token.marginXS} role="group" aria-label={t('SQL AI 工具')}>
+            <Tooltip title={aiModelHint ?? t('AI 代码补全')}>
+              <Flex align="center" gap={token.marginXS}>
+                <StudioIcon name="sparkle" size={14} />
+                <span>{t('AI 补全')}</span>
+                <Switch
+                  aria-label={t('AI 代码补全')}
+                  checked={ai.configured && ai.enabled}
+                  disabled={!ai.configured || running || ai.preferenceSaving}
+                  loading={ai.preferenceSaving}
+                  onChange={(value) => void ai.changeCompletion(value)}
+                />
+              </Flex>
+            </Tooltip>
+            <ToolbarButton
+              label={t('优化')}
+              hint={aiModelHint}
+              icon={<StudioIcon name="zap" size={14} />}
+              disabled={!ai.configured || !hasSQL || running}
+              loading={ai.loading}
+              onClick={() => void ai.optimize()}
+            />
+          </Flex>
+        )}
         <Upload accept=".sql" showUploadList={false} beforeUpload={beforeImport} disabled={running || importing}>
           <ToolbarButton label={t('导入')} icon={<UploadOutlined />} loading={importing} disabled={running} />
         </Upload>

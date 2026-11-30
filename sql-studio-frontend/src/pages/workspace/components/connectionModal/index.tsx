@@ -52,14 +52,14 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
       }}
       footer={
         <div className="modal-footer" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: token.marginXS, width: '100%', justifyContent: 'space-between' }}>
-          <Button className="glass-control" style={glassControl} icon={<LinkOutlined />} onClick={test} loading={testing} disabled={saving}>
+          <Button style={glassControl} icon={<LinkOutlined />} onClick={test} loading={testing} disabled={saving}>
             {t('测试连接')}
           </Button>
           <div className="modal-actions" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: token.marginXS, marginInlineStart: 'auto' }}>
-            <Button className="glass-control" style={glassControl} onClick={onClose} disabled={busy}>
+            <Button style={glassControl} onClick={onClose} disabled={busy}>
               {t('取消')}
             </Button>
-            <Button className="glass-control" style={glassControl} type="primary" onClick={save} loading={saving} disabled={testing}>
+            <Button style={glassControl} type="primary" onClick={save} loading={saving} disabled={testing}>
               {t('保存连接')}
             </Button>
           </div>

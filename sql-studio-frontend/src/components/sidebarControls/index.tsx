@@ -41,7 +41,6 @@ export function SidebarSearch({ value, onChange, placeholder, label = placeholde
       }}
     >
       <Input
-        className="glass-control"
         style={{ ...cardDockStyles(token).glassControl, width: '100%' }}
         prefix={<SearchOutlined />}
         value={value}

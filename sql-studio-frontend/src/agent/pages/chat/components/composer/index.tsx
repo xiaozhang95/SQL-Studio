@@ -102,16 +102,7 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
                 <Flex align="center" gap={token.marginXXS} wrap style={{ minWidth: 0 }}>
                   {onOpenHistory && (
                     <Tooltip title={t('历史会话')}>
-                      <Button
-                        className="glass-control"
-                        variant="filled"
-                        color="default"
-                        style={glassControl}
-                        aria-label={t('历史会话')}
-                        aria-haspopup="dialog"
-                        icon={<MenuOutlined />}
-                        onClick={onOpenHistory}
-                      />
+                      <Button variant="filled" color="default" style={glassControl} aria-label={t('历史会话')} aria-haspopup="dialog" icon={<MenuOutlined />} onClick={onOpenHistory} />
                     </Tooltip>
                   )}
                   <Dropdown
@@ -147,7 +138,6 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
                     }}
                   >
                     <Button
-                      className="glass-control"
                       variant="filled"
                       color="default"
                       aria-label={t('操作模式')}
@@ -164,14 +154,7 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
                       value1: usage ? t(' 1M上下文 · 输入 {tokens} token', { tokens: usage.promptTokens || '—' }) : ''
                     })}
                   >
-                    <Button
-                      className="glass-control"
-                      variant="filled"
-                      color="default"
-                      style={glassControl}
-                      aria-label={t('模式说明')}
-                      icon={<InfoCircleOutlined style={{ color: token.colorIcon }} />}
-                    />
+                    <Button variant="filled" color="default" style={glassControl} aria-label={t('模式说明')} icon={<InfoCircleOutlined style={{ color: token.colorIcon }} />} />
                   </Tooltip>
                 </Flex>
                 <Flex align="center" gap={token.marginXS} style={{ minWidth: 0, maxWidth: '100%', marginInlineStart: 'auto' }}>
@@ -187,7 +170,6 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
                     }}
                   >
                     <Button
-                      className="glass-control"
                       variant="filled"
                       color="default"
                       aria-label={t('当前模型')}
@@ -215,7 +197,6 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
                   ) : (
                     <Button
                       {...CHAT.iconButton}
-                      className="glass-control"
                       type="primary"
                       style={{ ...glassControl, borderRadius: '50%', flexShrink: 0 }}
                       onClick={() => submit(question)}

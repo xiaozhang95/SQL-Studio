@@ -164,7 +164,6 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
       >
         <Typography.Text type="secondary">{t('频道或模式')}</Typography.Text>
         <Input
-          className="glass-control"
           value={channel}
           disabled={status !== 'idle'}
           placeholder={t(pattern ? '输入频道模式，例如 news:*' : '输入频道名称，例如 news:updates')}
@@ -180,11 +179,11 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
           {t('按模式订阅')}
         </Checkbox>
         {status === 'idle' ? (
-          <Button className="glass-control" style={glassControl} disabled={!channel.trim()} onClick={() => void start()}>
+          <Button style={glassControl} disabled={!channel.trim()} onClick={() => void start()}>
             {t('开始订阅')}
           </Button>
         ) : (
-          <Button className="glass-control" style={glassControl} danger onClick={stop}>
+          <Button style={glassControl} danger onClick={stop}>
             {t('停止订阅')}
           </Button>
         )}
