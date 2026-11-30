@@ -50,7 +50,7 @@ export function overlayDefaults(token: Parameters<typeof cardDockStyles>[0]) {
     popover: bubble,
     popconfirm: bubble,
     tooltip: { ...bubble, styles: { container: { ...floating, color: token.colorText } } },
-    select: { styles: { popup: { root: { ...floating, padding: token.paddingXXS } } } },
+    select: { styles: { popup: { root: { ...floating, padding: token.paddingXXS }, listItem: { marginInline: token.marginXXS, marginBlock: token.marginXXS / 2 } } } },
     dropdown: {
       styles: ({ props }) => {
         if (!props.trigger?.includes('contextMenu')) return { root: floating }
@@ -72,8 +72,8 @@ export const choiceControlDefaults = {
     const checked = props.checked && !props.indeterminate
     return {
       icon: checked
-        ? { boxShadow: 'var(--dock-control-selected-shadow)' }
-        : { backgroundColor: 'var(--dock-control-fill)', borderColor: 'var(--dock-control-border)', boxShadow: 'var(--dock-control-shadow)' }
+        ? { boxShadow: 'var(--dock-control-interaction-shadow)' }
+        : { backgroundColor: 'var(--dock-control-fill)', borderColor: 'var(--dock-control-border)', boxShadow: 'var(--choice-control-hover-shadow, var(--dock-control-shadow))' }
     }
   }
 } satisfies NonNullable<ConfigProviderProps['checkbox']> & NonNullable<ConfigProviderProps['radio']>

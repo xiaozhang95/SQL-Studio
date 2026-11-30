@@ -238,7 +238,7 @@ function HistoryContents({
                     }}
                     styles={{
                       root: { display: 'flex', flexDirection: 'column', rowGap: token.marginXXS, padding: 0, overflow: 'visible' },
-                      item: { minHeight: 34, padding: '5px 8px', border: `${token.lineWidth}px solid var(--chat-history-item-border, transparent)`, borderRadius: token.borderRadiusLG }
+                      item: { minHeight: 34, padding: '5px 8px', border: `${token.lineWidth}px solid transparent`, borderRadius: token.borderRadiusLG }
                     }}
                     items={group.items.map((i) => ({
                       key: i.id,

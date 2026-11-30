@@ -30,9 +30,7 @@ html[data-theme='dark'] {
   --dock-control-border: light-dark(color-mix(in srgb, var(--ant-color-text-light-solid) 72%, transparent), color-mix(in srgb, var(--ant-color-text-light-solid) 8%, transparent));
   --dock-shadow-tint: color-mix(in srgb, var(--text-on-primary) 70%, var(--primary));
   --dock-control-shadow: 0 0 2px light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 18%)), 0 0 10px -3px light-dark(rgb(0 0 0 / 20%), color-mix(in srgb, var(--dock-shadow-tint) 11%, transparent));
-  --dock-control-selected-shadow:
-    0 0 4px -1px light-dark(color-mix(in srgb, var(--primary) 22%, transparent), color-mix(in srgb, var(--primary) 28%, transparent)),
-    0 0 10px -2px light-dark(color-mix(in srgb, var(--primary) 38%, transparent), color-mix(in srgb, var(--primary) 44%, transparent));
+  --dock-control-interaction-shadow: 0 0 10px color-mix(in srgb, var(--primary) 32%, transparent);
   --layout-divider: var(--border);
   --engine-icon-background: var(--ant-color-text-light-solid);
   --inactive-icon: var(--ant-color-text-tertiary);
@@ -159,6 +157,13 @@ body {
   outline-offset: var(--ant-line-width);
 }
 
+// 悬停标签时，阴影只绘制在可见的单选或复选控件上。
+@media (hover: hover) {
+  .sql-studio-theme :is(.ant-checkbox-wrapper:not(.ant-checkbox-wrapper-disabled), .ant-radio-wrapper:not(.ant-radio-wrapper-disabled)):hover > :is(.ant-checkbox, .ant-radio) {
+    --choice-control-hover-shadow: var(--dock-control-interaction-shadow);
+  }
+}
+
 // 仅 Electron 标题栏可拖动，业务 header 保持正常点击和文本交互。
 .desktop-titlebar {
   -webkit-app-region: drag;
@@ -170,6 +175,11 @@ body {
   background: transparent;
   border-radius: inherit;
   box-shadow: none;
+}
+
+// 溢出菜单本身负责滚动，行两侧留出选中阴影的空间。
+.ant-tabs-dropdown > .ant-tabs-dropdown-menu.ant-tabs-dropdown-menu {
+  padding-inline: var(--ant-padding-xxs);
 }
 
 // 会话分组与时间列，悬停时用操作按钮替换时间。
@@ -196,6 +206,10 @@ body {
 .chat-history-list .ant-conversations-item {
   &:not(.ant-conversations-item-disabled):hover {
     background: var(--surface-hover);
+
+    @media (hover: hover) {
+      box-shadow: var(--dock-control-interaction-shadow);
+    }
   }
 
   &:not(.ant-conversations-item-disabled):active {
@@ -205,9 +219,8 @@ body {
   &.ant-conversations-item-active,
   &.ant-conversations-item-active:not(.ant-conversations-item-disabled):is(:hover, :active) {
     --chat-history-foreground: var(--text-on-primary);
-    --chat-history-item-border: var(--dock-control-border);
     background: var(--primary);
-    box-shadow: var(--dock-control-selected-shadow);
+    box-shadow: var(--dock-control-interaction-shadow);
   }
 
   &.ant-conversations-item-active .chat-history-actions .ant-btn:not(:disabled, [aria-disabled='true']) {
@@ -510,24 +523,35 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
     border-color: transparent;
   }
 
-  box-shadow: var(--dock-control-selected-shadow);
-
-  &:is(.engine-choice, .settings-section-choice) {
-    border-color: var(--dock-control-border);
-  }
+  box-shadow: var(--dock-control-interaction-shadow);
 }
 
-.sql-studio-theme .ant-btn-variant-solid.ant-btn-color-primary:not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true']) {
-  box-shadow: var(--dock-control-selected-shadow);
+.sql-studio-theme :is(.ant-btn-variant-solid.ant-btn-color-primary, .ant-switch.ant-switch-checked):not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true']) {
+  box-shadow: var(--dock-control-interaction-shadow);
 }
 
 .sql-studio-theme .ant-btn:is(.ant-btn-variant-outlined, .ant-btn-variant-filled):not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true'], [aria-pressed='true']) {
-  box-shadow: var(--dock-control-shadow);
+  box-shadow: var(--button-hover-shadow, var(--dock-control-shadow));
 }
 
 // 暗色画布上的 Dock 辅助入口也需要可见的层次。
 html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rail-status):not(:disabled, .ant-btn-disabled, [aria-disabled='true'], [aria-current='page']) {
-  box-shadow: var(--dock-control-shadow);
+  box-shadow: var(--button-hover-shadow, var(--dock-control-shadow));
+}
+
+@media (hover: hover) {
+  .sql-studio-theme
+    :is(.ant-btn, .ant-switch, .ant-tabs-nav-add, .ant-tabs-nav-more, .ant-tabs-tab-remove, .ant-modal-close, .ant-drawer-close, .ant-typography-copy):not(
+      :disabled,
+      .ant-btn-disabled,
+      .ant-btn-loading,
+      [aria-disabled='true'],
+      [aria-busy='true'],
+      :where(.ant-btn-variant-solid.ant-btn-color-primary, .ant-switch-checked, [aria-current='page'], [aria-pressed='true'], .workspace-open-page > .ant-btn:first-child)
+    ):hover {
+    --button-hover-shadow: var(--dock-control-interaction-shadow);
+    box-shadow: var(--button-hover-shadow);
+  }
 }
 
 // 带语义色的共享按钮悬停时沿用默认色，按下仍由原生按钮样式反馈。
@@ -596,10 +620,24 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
     border-radius: var(--ant-border-radius-lg);
   }
 
-  &:not(:focus-within, .ant-select-focused, .ant-input-number-focused, .ant-picker-focused, [class*='-status-error'], [class*='-status-warning']) {
-    background: var(--dock-control-fill);
+  &:not([class*='-status-error'], [class*='-status-warning']) {
     border-color: var(--dock-control-border);
     box-shadow: var(--dock-control-shadow);
+
+    &:not(:focus-within, .ant-select-focused, .ant-input-number-focused, .ant-picker-focused) {
+      background: var(--dock-control-fill);
+
+      @media (hover: hover) {
+        &:hover {
+          box-shadow: var(--dock-control-interaction-shadow);
+        }
+      }
+    }
+
+    &:is(:focus-within, .ant-select-focused, .ant-input-number-focused, .ant-picker-focused) {
+      border-color: transparent;
+      box-shadow: var(--dock-control-interaction-shadow);
+    }
   }
 
   &:is(.ant-input-filled, .ant-input-number-filled, .ant-select-filled, .ant-picker-filled) {
@@ -626,6 +664,12 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
 
     &:not(.ant-tabs-tab-active, .ant-tabs-tab-disabled) {
       box-shadow: var(--dock-control-shadow);
+
+      @media (hover: hover) {
+        &:hover {
+          box-shadow: var(--dock-control-interaction-shadow);
+        }
+      }
     }
 
     &:not(.ant-tabs-tab-disabled) {
@@ -645,11 +689,38 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
     background: var(--primary);
     border-color: transparent;
     color: var(--text-on-primary);
-    box-shadow: var(--dock-control-selected-shadow);
+    box-shadow: var(--dock-control-interaction-shadow);
 
     :is(.ant-tabs-tab-btn, .ant-tabs-tab-remove) {
       color: inherit;
     }
+  }
+}
+
+.workspace-tabs.ant-tabs > .ant-tabs-nav .ant-tabs-tab {
+  // 渐变底色立即切换，前景色也要同步更新。
+  transition-property: background-color, box-shadow;
+
+  > .ant-tabs-tab-btn {
+    transition-property: none;
+  }
+
+  > .ant-tabs-tab-remove {
+    transition-property: opacity, --studio-button-hover-scale;
+  }
+}
+
+// 顶部激活页签以中心高光和半透明边缘呈现主题色。
+.workspace-tabs.ant-tabs > .ant-tabs-nav .ant-tabs-tab.ant-tabs-tab-active:not(.ant-tabs-tab-disabled) {
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--primary) 95%, var(--text-on-primary)) 0%,
+    var(--primary) 52%,
+    light-dark(color-mix(in srgb, var(--primary) 79%, rgb(0 0 0 / 52%)), color-mix(in srgb, var(--primary) 78%, transparent)) 100%
+  );
+
+  > :is(.ant-tabs-tab-btn, .ant-tabs-tab-remove) {
+    color: var(--text-on-primary);
   }
 }
 
@@ -733,7 +804,7 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
   line-height: 1;
 
   &:not(:disabled, [aria-disabled='true']) {
-    box-shadow: var(--dock-control-shadow);
+    box-shadow: var(--button-hover-shadow, var(--dock-control-shadow));
   }
 
   &:hover {
@@ -750,6 +821,10 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
 .workspace-open-page {
   &:hover {
     background: var(--surface-hover);
+
+    @media (hover: hover) {
+      box-shadow: var(--dock-control-interaction-shadow);
+    }
   }
 
   &:active {
@@ -758,7 +833,7 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
 
   &:has(> .ant-btn[aria-current='page']) {
     background: var(--primary);
-    box-shadow: var(--dock-control-selected-shadow);
+    box-shadow: var(--dock-control-interaction-shadow);
 
     :is(.ant-btn, .ant-typography):not(:disabled, [aria-disabled='true']) {
       color: var(--text-on-primary);
@@ -783,6 +858,43 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
 
 .ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-selected:not(.ant-dropdown-menu-item-disabled, .ant-dropdown-menu-item-danger) {
   color: var(--text-on-primary);
+}
+
+// 浮层条目共用悬停和选中阴影。
+:is(
+  .ant-select-dropdown .ant-select-item-option:not(.ant-select-item-option-disabled),
+  .ant-dropdown-menu .ant-dropdown-menu-item:not(.ant-dropdown-menu-item-disabled),
+  .ant-menu .ant-menu-item:not(.ant-menu-item-disabled),
+  .ant-tabs-dropdown-menu .ant-tabs-dropdown-menu-item:not(.ant-tabs-dropdown-menu-item-disabled)
+) {
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: var(--dock-control-interaction-shadow);
+    }
+  }
+
+  &:is(.ant-select-item-option-selected, .ant-dropdown-menu-item-selected, .ant-menu-item-selected, .ant-tabs-dropdown-menu-item-selected):not(.ant-dropdown-menu-item-danger, .ant-menu-item-danger) {
+    box-shadow: var(--dock-control-interaction-shadow);
+  }
+}
+
+// 日期单元格只在内层绘制阴影，保留范围底色和禁用态。
+.ant-picker-cell-in-view:not(.ant-picker-cell-disabled) {
+  &:is(.ant-picker-cell-selected, .ant-picker-cell-range-start, .ant-picker-cell-range-end) > .ant-picker-cell-inner {
+    box-shadow: var(--dock-control-interaction-shadow);
+  }
+
+  @media (hover: hover) {
+    &:hover > .ant-picker-cell-inner {
+      box-shadow: var(--dock-control-interaction-shadow);
+    }
+  }
+}
+
+@media (hover: hover) {
+  .ant-picker-time-panel-cell:not(.ant-picker-time-panel-cell-disabled) > .ant-picker-time-panel-cell-inner:hover {
+    box-shadow: var(--dock-control-interaction-shadow);
+  }
 }
 
 // 线性加载图标共享同一个旋转动画。
@@ -825,6 +937,16 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
   outline-offset: var(--ant-line-width);
 }
 
+@media (hover: hover) {
+  .settings-option-card:not(.settings-selected-card):has(input:not(:disabled)):hover {
+    --option-card-shadow: var(--dock-control-interaction-shadow);
+  }
+
+  .agent-composer:not(:focus-within):has(textarea:not(:disabled, [readonly])):hover {
+    --chat-composer-shadow: var(--dock-control-interaction-shadow);
+  }
+}
+
 // 设置卡片选中后，原生文字和内嵌操作跟随卡片前景色。
 .sql-studio-theme .settings-selected-card {
   .ant-typography {
@@ -843,9 +965,10 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
   }
 }
 
-// Sender 内层输入聚焦时把焦点色传给外层的语义样式。
+// Sender 内层输入聚焦时，外层使用与表单控件相同的投影。
 .agent-composer:has(.ant-sender-input:focus-within) {
-  --chat-composer-border: var(--primary);
+  --chat-composer-border: transparent;
+  --chat-composer-shadow: var(--dock-control-interaction-shadow);
 }
 
 // 独立复制按钮沿用工具栏前景色，复制成功保留原生成功反馈。

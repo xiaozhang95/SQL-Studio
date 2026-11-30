@@ -22,7 +22,7 @@ export default function AISettings({ model, disabled }: Props) {
   const { t } = useTranslation()
 
   const { token } = theme.useToken()
-  const { detail, selectedDetail } = cardDockStyles(token)
+  const { optionDetail, selectedDetail } = cardDockStyles(token)
   const editor = useModelEditor(model.entries, model.upsertEntry)
   const modelGroupName = useId()
   const locked = disabled || !model.ready || model.loading || model.busy
@@ -44,7 +44,7 @@ export default function AISettings({ model, disabled }: Props) {
                 role="listitem"
                 align="stretch"
                 className={isDefault ? 'settings-option-card settings-selected-card' : 'settings-option-card'}
-                style={isDefault ? selectedDetail : detail}
+                style={isDefault ? selectedDetail : optionDetail}
               >
                 <Radio
                   name={modelGroupName}
@@ -57,7 +57,7 @@ export default function AISettings({ model, disabled }: Props) {
                     minWidth: 0,
                     margin: 0,
                     padding: token.paddingSM,
-                    borderRadius: detail.borderRadius,
+                    borderRadius: optionDetail.borderRadius,
                     color: isDefault ? 'inherit' : undefined,
                     cursor: locked ? 'not-allowed' : 'pointer'
                   }}

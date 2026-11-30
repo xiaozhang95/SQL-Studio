@@ -24,7 +24,8 @@ export function useSQLCompletionPopup() {
   const { token } = theme.useToken()
   const edge = token.paddingXS
   const popupSpacing = 2 * (token.paddingXXS + token.lineWidth) + token.marginXXS
-  const rowHeight = token.controlHeight
+  // Select 的选项上下各预留半个 marginXXS，浮层定位要计入这段空间。
+  const rowHeight = token.controlHeight + token.marginXXS
   const [popup, setPopup] = useState<Popup>()
   const mounted = useRef(true)
   const measureKey = useRef({})

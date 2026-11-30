@@ -155,7 +155,7 @@ export function TurnContent({ entries, busy, waiting, locked, status, expanded, 
                       background: token.colorPrimary,
                       color: token.colorTextLightSolid,
                       border: `${token.lineWidth}px solid var(--dock-control-border)`,
-                      boxShadow: 'var(--dock-control-selected-shadow)'
+                      boxShadow: 'var(--dock-control-interaction-shadow)'
                     }
                   }}
                   content={

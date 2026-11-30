@@ -75,7 +75,14 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
           <Sender
             className="agent-composer"
             styles={{
-              root: { ...detail, height, display: 'flex', flexDirection: 'column', borderColor: 'var(--chat-composer-border, var(--dock-control-border))' },
+              root: {
+                ...detail,
+                height,
+                display: 'flex',
+                flexDirection: 'column',
+                borderColor: 'var(--chat-composer-border, var(--dock-control-border))',
+                boxShadow: `var(--chat-composer-shadow, ${detail.boxShadow})`
+              },
               content: { padding: token.paddingSM, ...(height === undefined ? {} : { flex: 1, minHeight: 0 }) },
               input: { border: 0, outline: 'none', boxShadow: 'none', ...(height === undefined ? {} : { height: '100%', overflowY: 'auto' }) },
               footer: { paddingInline: token.paddingSM, paddingBlockEnd: token.paddingSM }

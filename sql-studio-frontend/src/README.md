@@ -62,8 +62,8 @@ Ant Design Alert 的亮暗色底色和描边共用 [主题配置](constant/theme
 
 Electron 标题栏、Dock 与主页面共用从窗口顶部铺开的渐变画布。外侧留白随窗口宽度缩放，基础值为 `clamp(8px, 1vw, 16px)`。桌面内容在标题栏底边与窗口底边之间使用相同的上下留白。查询页签、范围工具栏与编辑器位于同一面板，结果区和对象栏各自独立。Redis 工具、AI 会话、监控与同步按操作面使用卡片。Ant Design Card 通过 [ContentCard](components/contentCard/README.md) 复用外观。复杂面板用 `cardDockStyles(theme.useToken().token)` 将样式应用到原有滚动与交互容器。AI 正文与输入区使用同一左右内边距，过程、代码和确认使用二级卡片。
 
-树节点与表格选中行使用[主题淡灰底](constant/theme/README.md)。当前 AI 会话、监控页签和普通下拉选项的激活项为蓝底白字。Dock 当前项使用主题蓝底、白色线性图标和蓝色状态点。工作区和结果页签使用 30px 控件。顶部工作区页签与结果导航的激活项均为蓝底白字。结果导航与右侧状态在窄面板中自动换行。设置选项保留原生 Radio 的键盘语义，勾选图标显示当前选项。选中前后共用底色和边框。
+树节点与表格选中行使用[主题淡灰底](constant/theme/README.md)。当前 AI 会话、监控页签和普通下拉选项的激活项为蓝底白字。Dock 当前项使用主题蓝底、白色线性图标和蓝色状态点。工作区和结果页签使用 30px 控件。顶部工作区的激活页签使用由中心向外渐暗的半透明主题蓝，结果导航的激活项使用实色主题蓝，两处均使用白字。结果导航与右侧状态在窄面板中自动换行。设置选项保留原生 Radio 的键盘语义，勾选图标显示当前选项。选中前后共用底色和边框。
 
 Radio、Checkbox 与 Switch 沿用 Ant Design 的主题主色。侧栏标题、查询工具栏和表单弹窗复用 appearance 与组件令牌。每个操作面只使用一个 primary 主操作：工作台「运行」、AI「发送」、同步「同步检查/开始同步」、设置与连接「保存」；其余使用 default/text/icon。
 
-根 Provider 使用 [appearance](constant/appearance/README.md) 统一浮层卡片与 Modal、Drawer 的模糊遮罩。原生 Modal 和 AntApp 确认按钮默认为 default。桌面退出时的查询保存使用 primary，写入确认可使用 warning 按钮。主按钮颜色由主题算法派生。按钮沿用 Ant Design 的交互状态，并通过组件主题关闭焦点描边。输入控件沿用 Ant Design 的主题聚焦边框、阴影和校验色。工具栏保留 text/link 类型及危险和禁用语义。
+根 Provider 使用 [appearance](constant/appearance/README.md) 统一浮层卡片与 Modal、Drawer 的模糊遮罩。原生 Modal 和 AntApp 确认按钮默认为 default。桌面退出时的查询保存使用 primary，写入确认可使用 warning 按钮。主按钮颜色由主题算法派生。按钮沿用 Ant Design 的交互状态，并通过组件主题关闭焦点描边。按钮、页签、菜单项、表单控件和可点击卡片的悬停态与蓝色激活项、表单聚焦态共用同一套主题色外阴影。校验沿用 Ant Design 语义色。工具栏保留 text/link 类型及危险和禁用语义。
