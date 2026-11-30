@@ -73,7 +73,12 @@ body {
 // Ant Design 的默认外描边已关闭，为键盘焦点保留一条贴边指示线。
 .sql-studio-theme :is(.ant-btn, .ant-switch, .ant-tabs-nav-add, .ant-tabs-tab-remove):focus-visible:not(:disabled, [aria-disabled='true']),
 .sql-studio-theme .ant-tabs .ant-tabs-tab:has(.ant-tabs-tab-btn:focus-visible) {
-  box-shadow: inset 0 0 0 var(--ant-line-width) currentColor;
+  box-shadow: inset 0 0 0 var(--ant-line-width) var(--focus-indicator-color, currentColor);
+}
+
+// 中性按钮的键盘焦点使用主题色，避免跟随亮色主题的纯黑正文。
+.sql-studio-theme .ant-btn.ant-btn-color-default:focus-visible:not([aria-pressed='true'], [aria-current='page']) {
+  --focus-indicator-color: var(--primary);
 }
 
 // 单选和复选的实际焦点位于透明 input，指示线画在可见的控件外壳上。

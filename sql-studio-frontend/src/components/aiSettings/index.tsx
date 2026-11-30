@@ -1,8 +1,10 @@
 import { CheckCircleOutlined, CloseCircleOutlined, DeleteOutlined, EditOutlined, LinkOutlined, PlusOutlined } from '@ant-design/icons'
-import { Button, Empty, Flex, Spin, theme, Tooltip, Typography } from 'antd'
+import { Button, Empty, Flex, Radio, Spin, theme, Tooltip, Typography } from 'antd'
+import { useId } from 'react'
 
 import { maxAIConfigurations } from '@/ai/typings'
 import DeleteConfirmation from '@/components/deleteConfirmation'
+import { cardRadioIconStyle } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 import type { useAISettings } from '@/hooks/useAISettings'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -22,6 +24,7 @@ export default function AISettings({ model, disabled }: Props) {
   const { token } = theme.useToken()
   const { detail, selectedDetail } = cardDockStyles(token)
   const editor = useModelEditor(model.entries, model.upsertEntry)
+  const modelGroupName = useId()
   const locked = disabled || !model.ready || model.loading || model.busy
   return (
     <Flex vertical>
@@ -39,40 +42,54 @@ export default function AISettings({ model, disabled }: Props) {
               <Flex
                 key={entry.id}
                 role="listitem"
-                aria-label={isDefault ? t('默认模型 {value1}', { value1: entry.modelName }) : undefined}
-                align="center"
-                className={isDefault ? 'settings-selected-card' : undefined}
-                style={{
-                  ...(isDefault ? selectedDetail : detail),
-                  gap: token.marginXS,
-                  padding: token.paddingSM
-                }}
+                align="stretch"
+                className={isDefault ? 'settings-option-card settings-selected-card' : 'settings-option-card'}
+                style={isDefault ? selectedDetail : detail}
               >
-                <span
+                <Radio
+                  name={modelGroupName}
+                  checked={isDefault}
+                  disabled={locked}
+                  aria-label={t('默认模型 {value1}', { value1: entry.modelName })}
+                  onChange={() => model.selectActive(entry.id)}
                   style={{
-                    display: 'grid',
-                    placeItems: 'center',
-                    width: 30,
-                    height: 30,
-                    flex: 'none',
-                    border: `${token.lineWidth}px solid ${token.colorBorderSecondary}`,
-                    borderRadius: token.borderRadiusLG,
-                    background: token.colorBgElevated
+                    flex: 1,
+                    minWidth: 0,
+                    margin: 0,
+                    padding: token.paddingSM,
+                    borderRadius: detail.borderRadius,
+                    color: isDefault ? 'inherit' : undefined,
+                    cursor: locked ? 'not-allowed' : 'pointer'
+                  }}
+                  styles={{
+                    icon: cardRadioIconStyle,
+                    label: { flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: token.marginXS, paddingInline: 0, cursor: 'inherit' }
                   }}
                 >
-                  <AIProviderIcon provider={entry.provider} size={18} />
-                </span>
-                <Flex vertical gap={1} style={{ flex: 1, minWidth: 0 }}>
-                  <Flex align="center" gap={6} style={{ minWidth: 0 }}>
+                  <span
+                    style={{
+                      display: 'grid',
+                      placeItems: 'center',
+                      width: 30,
+                      height: 30,
+                      flex: 'none',
+                      border: `${token.lineWidth}px solid ${token.colorBorderSecondary}`,
+                      borderRadius: token.borderRadiusLG,
+                      background: token.colorBgElevated
+                    }}
+                  >
+                    <AIProviderIcon provider={entry.provider} size={18} />
+                  </span>
+                  <Flex component="span" vertical gap={1} style={{ flex: 1, minWidth: 0 }}>
                     <Typography.Text strong ellipsis={{ tooltip: entry.modelName }}>
                       {entry.modelName}
                     </Typography.Text>
+                    <Typography.Text type="secondary" ellipsis={{ tooltip: entry.model }}>
+                      {entry.model}
+                    </Typography.Text>
                   </Flex>
-                  <Typography.Text type="secondary" ellipsis={{ tooltip: entry.model }}>
-                    {entry.model}
-                  </Typography.Text>
-                </Flex>
-                <Flex align="center" gap={4} style={{ flexShrink: 0 }}>
+                </Radio>
+                <Flex align="center" gap={4} style={{ flexShrink: 0, paddingInlineEnd: token.paddingSM }}>
                   <Tooltip title={testStatus || t('测试连接')} trigger={['hover', 'focus']}>
                     <Button
                       type="text"

@@ -1,6 +1,7 @@
 import { Radio, theme } from 'antd'
 import type { ReactNode } from 'react'
 
+import { cardRadioIconStyle } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 
 import { settingsLayout } from '../../constant/settings'
@@ -44,7 +45,7 @@ export default function AppearanceCards<T extends string>({ label, value, onChan
             }}
             styles={{
               root: { cursor: disabled ? 'not-allowed' : 'pointer' },
-              icon: { position: 'absolute', opacity: 0, pointerEvents: 'none' },
+              icon: cardRadioIconStyle,
               label: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: token.marginXXS, paddingInline: 0, textAlign: 'center', cursor: 'inherit' }
             }}
           >

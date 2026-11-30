@@ -33,7 +33,7 @@ import { translate } from '@/utils/translate'
 const AgentPage = lazy(() => import('@/pages/agent'))
 const MonitorPage = lazy(() => import('@/pages/databaseMonitor'))
 const SyncPage = lazy(() => import('@/pages/databaseSync'))
-const shellInset = 'clamp(8px, 1.125vw, 18px)'
+const shellInset = 'clamp(8px, 1vw, 16px)'
 
 function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMode: ThemeMode }) {
   const { t } = useTranslation()

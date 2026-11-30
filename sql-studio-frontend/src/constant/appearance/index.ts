@@ -71,6 +71,9 @@ export const choiceControlDefaults = {
   }
 } satisfies NonNullable<ConfigProviderProps['checkbox']> & NonNullable<ConfigProviderProps['radio']>
 
+/** 选项卡片以底色表达选中态，原生 Radio 保留键盘语义。 */
+export const cardRadioIconStyle = { position: 'absolute', opacity: 0, pointerEvents: 'none' } as const satisfies CSSProperties
+
 export const tagDefaults = {
   variant: 'solid',
   styles: ({ props }) => {

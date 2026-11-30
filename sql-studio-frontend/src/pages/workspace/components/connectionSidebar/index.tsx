@@ -58,7 +58,7 @@ export default function ConnectionSidebar({ model, layout, onNewConnection, onOp
         title={t('对象')}
         actions={
           <Tooltip title={t('新建连接')}>
-            <Button variant="filled" icon={<PlusOutlined />} aria-label={t('新建连接')} disabled={model.running} onClick={onNewConnection} />
+            <Button type="text" icon={<PlusOutlined />} aria-label={t('新建连接')} disabled={model.running} onClick={onNewConnection} />
           </Tooltip>
         }
       />

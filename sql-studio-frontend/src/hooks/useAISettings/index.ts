@@ -142,6 +142,10 @@ export function useAISettings() {
     setEntries(remaining)
     if (activeId === id) setActiveId(remaining[0]?.id ?? '')
   }
+  const selectActive = (id: string) => {
+    if (!ready || pending.current || !entries.some((entry) => entry.id === id)) return
+    setActiveId(id)
+  }
   const testConnection = async (id: string) => {
     const entry = entries.find((value) => value.id === id)
     if (!entry || pending.current || testRequests.current.has(id)) return
@@ -206,5 +210,5 @@ export function useAISettings() {
       setSaving(false)
     }
   }
-  return { ready, loading, saving, busy: saving, entries, activeId, connectionTests, testConnection, upsertEntry, removeEntry, changed, canSave, show, close, save }
+  return { ready, loading, saving, busy: saving, entries, activeId, selectActive, connectionTests, testConnection, upsertEntry, removeEntry, changed, canSave, show, close, save }
 }
