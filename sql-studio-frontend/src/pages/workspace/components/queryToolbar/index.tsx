@@ -21,8 +21,7 @@ export default function QueryToolbar({ model, disabled, runActions, children }: 
       wrap
       style={{
         flex: 'none',
-        paddingBlock: token.paddingXXS,
-        marginBlockEnd: token.marginXXS,
+        paddingBlockEnd: token.paddingXXS,
         columnGap: token.marginXS,
         rowGap: token.marginXXS,
         userSelect: 'none'

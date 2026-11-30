@@ -16,10 +16,9 @@ export const resultControlProps = {
 export const queryScopeLayout = { width: 240, minWidth: 112 } as const
 /** 默认图标按钮从点击边界到居中图标的水平留白。 */
 export const resultToolbarIconInset = 'calc((var(--ant-control-height) - var(--ant-font-size)) / 2)'
-export const workspaceTabLayout = { width: 200, headerHeight: 50, menuWidth: 336, menuListHeight: 320 } as const
+export const workspaceTabLayout = { width: 200, headerHeight: 46, menuWidth: 336, menuListHeight: 320 } as const
 
 export const workspaceInset = 'var(--workspace-inset)'
-export const workspaceTabBarSpacer = { display: 'block', width: 'var(--ant-padding-sm)' } as const satisfies CSSProperties
 export const resultToolbarSpacing = {
   paddingBlock: 'var(--ant-padding-xxs)',
   gap: 'var(--ant-margin-xs)'

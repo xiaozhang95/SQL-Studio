@@ -21,7 +21,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import type { Connection } from '@/typings/database'
 import type { WorkspaceTab } from '@/typings/workspace'
 
-import { workspaceCardSections, workspaceTabBarSpacer, workspaceTabBarStyle, workspaceTabLayout } from '../../constant/layout'
+import { workspaceCardSections, workspaceTabBarStyle, workspaceTabLayout } from '../../constant/layout'
 import type { WorkspaceModel } from '../../hooks/useWorkspace'
 import { queryPageContext, workspacePageTitle } from '../../utils/pageTitle'
 import OpenPagesMenu from './openPagesMenu'
@@ -124,7 +124,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
       }
       locale={{ addAriaLabel: addLabel, removeAriaLabel: t('关闭当前') }}
       tabBarExtraContent={{
-        left: <span aria-hidden="true" style={workspaceTabBarSpacer} />,
+        left: <span aria-hidden="true" style={{ display: 'block', width: body.paddingInline }} />,
         right: (
           <Flex align="center" gap="small" style={{ paddingInlineEnd: body.paddingInline }}>
             {runningTabId && !model.activeRunning && (

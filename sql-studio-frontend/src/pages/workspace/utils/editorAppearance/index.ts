@@ -13,7 +13,7 @@ export const sqlEditorAppearance = EditorView.theme({
   },
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': { fontFamily: 'inherit', lineHeight: '1.72' },
-  '.cm-content': { padding: '12px 0 28px' },
+  '.cm-content': { paddingBlock: 'var(--ant-padding-xxs) 28px', paddingInline: 0 },
   '.cm-line': { padding: '0 20px 0 8px' },
   '&.cm-editor .cm-gutters': {
     background: 'var(--ant-color-fill-quaternary)',

@@ -1,6 +1,6 @@
 # 查询工具栏
 
-`QueryToolbar` 接收当前查询页的范围、已保存的连接和对象元数据。SQL 与 Redis 共用左侧连接和库下拉，dropdown 高度沿用 Ant Design 默认控件尺寸。调用者通过 `runActions` 在选择器后放置运行、取消与重试按钮，通过 `children` 提供靠右对齐的工具及导入、导出、执行历史。工具栏单行最小高度 42px，计入底部分隔线，与对象栏搜索行和表数据结果页签栏对齐。布局由 Flex 管理。内边距、表面和底部分隔线取主题 token。
+`QueryToolbar` 接收当前查询页的范围、已保存的连接和对象元数据。SQL 与 Redis 共用左侧连接和库下拉，dropdown 高度沿用 Ant Design 默认控件尺寸。调用者通过 `runActions` 在选择器后放置运行、取消与重试按钮，通过 `children` 提供靠右对齐的工具及导入、导出、执行历史。工具栏由 Flex 管理，左右与页签栏、编辑区共用查询卡片的 `paddingSM`，工具栏与下方编辑区留一份 `paddingXXS`。
 
 工作台与 Redis 编辑器共用 [RunButton](../runButton/README.md) 的播放图标，执行快捷键见按钮提示。执行中显示 text danger「取消执行」。SQL 的 AI 工具和 Redis 工具位于导入、导出左侧。范围选择器共用 240px 的宽度上限。工具栏先将连接、库和 Schema 选择器等宽收缩至最小宽度，空间仍不足时换行，工具组沿右侧对齐。换行时继续使用统一的水平留白和紧凑行距。
 
