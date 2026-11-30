@@ -61,7 +61,7 @@ function ResultContent({ value, sql, title, tool, showHeader = true, showExport 
 
   const { t } = useTranslation()
   const { token } = theme.useToken()
-  const resultTableStyles = { section: cardDockStyles(token).control } satisfies TableProps['styles']
+  const resultTableStyles = { section: { ...cardDockStyles(token).control, boxShadow: 'var(--dock-control-shadow)' } } satisfies TableProps['styles']
   const emptyText = t('空字符串')
 
   const cardTitle = showHeader ? (

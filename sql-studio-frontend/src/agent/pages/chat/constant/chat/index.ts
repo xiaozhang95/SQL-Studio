@@ -6,6 +6,22 @@ export const CHAT = {
   composerResize: { minimumHeight: 108, compactMinimumHeight: 96, maximumHeight: 560, reservedHeight: 180, keyboardStep: 24, handleHeight: 8 },
   roundSwitch: { windowSize: 5, estimatedHeight: 520, loadingMinDuration, edgeTolerance: 2 },
   iconButton: { type: 'default', shape: 'circle' },
+  copyControl: {
+    classNames: { action: 'chat-copy-action' },
+    styles: {
+      action: {
+        display: 'inline-grid',
+        placeItems: 'center',
+        width: 'var(--ant-control-height)',
+        height: 'var(--ant-control-height)',
+        padding: 0,
+        border: 'var(--ant-line-width) solid var(--dock-control-border)',
+        borderRadius: 'var(--ant-border-radius-lg)',
+        background: 'var(--dock-control-fill)',
+        boxShadow: 'var(--dock-control-shadow)'
+      } satisfies CSSProperties
+    }
+  },
   resultIndexWidth: 56,
   maxQuestionBytes: 256 * 1024,
   maxTitleLength: 80,

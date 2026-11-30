@@ -14,6 +14,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { requestOpenQuery } from '@/services/openQuery'
 
 import { APPEARANCE } from '../../../../constant/appearance'
+import { CHAT } from '../../constant/chat'
 
 function formatJsonText(text: string) {
   try {
@@ -84,7 +85,7 @@ export function CodeBlock({ text, language, title, formatJson = false, allowOpen
       title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>{title ?? (sqlLanguage ? 'SQL' : language || t('代码'))}</span>}
       extra={
         <Space size={2}>
-          <Typography.Text copyable={{ text, tooltips: [t('复制代码'), t('已复制')] }} />
+          <Typography.Text {...CHAT.copyControl} copyable={{ text, tooltips: [t('复制代码'), t('已复制')] }} />
           {sqlLanguage && allowOpen && (
             <Tooltip title={t('在查询页打开')}>
               <Button variant="filled" aria-label={t('在查询页打开')} icon={<ExportOutlined />} disabled={locked} onClick={() => requestOpenQuery(text)} />

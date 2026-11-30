@@ -11,9 +11,12 @@ const initial: Layout = {
   draft: '',
   expanded: []
 }
+const layoutReadTimeout = 15_000
+
 export function useWorkspace() {
   const [state, setState] = useState<Layout>(initial)
   const [ready, setReady] = useState(false)
+  const [restoreError, setRestoreError] = useState('')
   const [saving, setSaving] = useState(false)
   const [latest, setLatest] = useState<Workspace>()
   const [epoch, setEpoch] = useState(0)
@@ -31,10 +34,14 @@ export function useWorkspace() {
   async function refresh() {
     if (reading.current) return
     const controller = new AbortController()
+    const timeout = AbortSignal.timeout(layoutReadTimeout)
+    const signal = AbortSignal.any([controller.signal, timeout])
     reading.current = controller
     try {
-      const value = await workspace('GET', undefined, controller.signal)
+      const value = await workspace('GET', undefined, signal)
+      signal.throwIfAborted()
       if (!mounted.current || controller.signal.aborted) return
+      setRestoreError('')
       if (initialized.current) {
         blocked.current = true
         setLatest(value)
@@ -44,8 +51,10 @@ export function useWorkspace() {
         loaded.current = true
         setState(value.state)
       }
-    } catch {
-      // The default layout stays usable in memory until a current configuration can be read.
+    } catch (error) {
+      if (!loaded.current && mounted.current && !controller.signal.aborted) {
+        setRestoreError(timeout.aborted ? '恢复会话布局超时。' : error instanceof Error ? error.message : '无法恢复会话布局。')
+      }
     } finally {
       if (reading.current === controller) reading.current = null
       if (mounted.current && !controller.signal.aborted) {
@@ -125,6 +134,6 @@ export function useWorkspace() {
     setLatest(undefined)
     setEpoch((value) => value + 1)
   }
-  return { state, ready, saving, update, applyLatest, epoch }
+  return { state, ready, restoreError, retryRestore: refresh, saving, update, applyLatest, epoch }
 }
 export type WorkspaceController = ReturnType<typeof useWorkspace>

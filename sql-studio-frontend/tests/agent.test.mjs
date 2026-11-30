@@ -60,8 +60,8 @@ test('Enter发送，Shift+Enter换行，IME确认候选不提交', async () => {
   assert.equal(shouldSendOnEnter({ ...enter, key: 'a' }), false)
 })
 
-test('对话按提问划分，保留错误归属；导航摘要排除思考且刻度有界', async () => {
-  const { conversationRounds, roundMarkers } = await moduleAt('utils/conversationRounds/index.ts')
+test('对话按提问划分，保留错误归属，问题列表摘要仅使用回答', async () => {
+  const { conversationRounds } = await moduleAt('utils/conversationRounds/index.ts')
   const entries = [
     { id: 1, role: 'user', text: '第一个问题' },
     { id: 2, role: 'thinking', text: '不能作为摘要的思考' },
@@ -78,10 +78,6 @@ test('对话按提问划分，保留错误归属；导航摘要排除思考且�
       [5, '第二轮回答', [5, 6]]
     ]
   )
-  const markers = roundMarkers(10000, 5234)
-  assert.ok(markers.length <= 24)
-  assert.ok(markers.includes(5234) && markers.includes(0) && markers.includes(9999))
-  assert.deepEqual(roundMarkers(0, 0), [])
   assert.deepEqual(conversationRounds([]), [])
 })
 

@@ -23,7 +23,7 @@ export function ProcessCard({ title, expanded, onExpand, children, icon }: Props
       onExpand={onExpand}
       styles={{
         root: { ...cardDockStyles(token).detail, padding: token.paddingXS },
-        status: { maxWidth: '100%', minHeight: token.controlHeight },
+        status: { width: '100%', minHeight: token.controlHeight },
         content: { marginBlockStart: token.marginXS, minWidth: 0 }
       }}
     >

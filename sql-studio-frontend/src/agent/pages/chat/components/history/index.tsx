@@ -6,13 +6,13 @@ import { useEffect, useRef, useState } from 'react'
 import DeleteDialog from '@/components/deleteDialog'
 import ErrorNotice from '@/components/errorNotice'
 import { SidebarHeader, SidebarSearch } from '@/components/sidebarControls'
-import { cardDockStyles } from '@/constant/theme'
 import type { useSidebarResize } from '@/hooks/useSidebarResize'
 import { useTranslation } from '@/hooks/useTranslation'
 
 import type { ConversationInfo } from '../../../../typings/workspace'
 import { CHAT } from '../../constant/chat'
 import { useSessionRename } from '../../hooks/sessionRename'
+import { ChatSidebar } from '../layout'
 
 interface Props {
   mobile: boolean
@@ -90,20 +90,7 @@ export function History(props: Props) {
   )
   return (
     <>
-      <aside
-        ref={panelRef}
-        style={{
-          ...cardDockStyles(token).surface,
-          position: 'relative',
-          display: mobile ? 'none' : 'flex',
-          flexDirection: 'column',
-          flexShrink: 0,
-          height: '100%',
-          width: visibleWidth,
-          maxWidth: '45%',
-          overflow: 'hidden'
-        }}
-      >
+      <ChatSidebar mobile={mobile} width={visibleWidth} panelRef={panelRef}>
         <SidebarHeader
           title={t('AI 助手')}
           actions={
@@ -126,7 +113,7 @@ export function History(props: Props) {
           {...resizer}
           style={{ position: 'absolute', insetBlock: 0, insetInlineEnd: 0, width: 5, zIndex: 3, cursor: 'col-resize', touchAction: 'none' }}
         />
-      </aside>
+      </ChatSidebar>
       <Drawer
         title={t('历史会话')}
         extra={
@@ -259,7 +246,7 @@ function HistoryContents({
                     }}
                     styles={{
                       root: { display: 'flex', flexDirection: 'column', rowGap: token.marginXXS, padding: 0 },
-                      item: { minHeight: 34, padding: '5px 8px', borderRadius: token.borderRadius }
+                      item: { minHeight: 34, padding: '5px 8px', border: `${token.lineWidth}px solid var(--chat-history-item-border, transparent)`, borderRadius: token.borderRadiusLG }
                     }}
                     items={group.items.map((i) => ({
                       key: i.id,

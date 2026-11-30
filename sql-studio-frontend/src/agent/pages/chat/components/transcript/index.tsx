@@ -44,11 +44,16 @@ export function Transcript({ title, entries, busy, status, expanded, onExpanded,
   usePageError(roundErrors, activeRound?.id)
   return (
     <Flex vertical style={transcriptLayout}>
-      <Flex align="center" justify="space-between" gap={token.marginSM} style={{ minHeight: token.controlHeightLG, flex: 'none', paddingInline: token.padding, paddingBlockStart: token.paddingXXS }}>
+      <Flex
+        align="center"
+        justify="space-between"
+        gap={token.marginSM}
+        style={{ ...CHAT.content, minHeight: token.controlHeightLG, flex: 'none', paddingBlockStart: token.paddingXXS, overflow: 'hidden', scrollbarGutter: 'stable' }}
+      >
         <Typography.Text strong ellipsis={{ tooltip: title }} style={{ minWidth: 0 }}>
           {title}
         </Typography.Text>
-        <RoundNavigation rounds={rounds} activeIndex={activeIndex} onJump={jump} />
+        <RoundNavigation rounds={rounds} onJump={jump} />
       </Flex>
       <div
         ref={viewportRef}

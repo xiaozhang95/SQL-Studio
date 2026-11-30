@@ -6,6 +6,7 @@ import enUS from 'antd/locale/en_US'
 import zhCN from 'antd/locale/zh_CN'
 import { lazy, Suspense, useEffect, useMemo, useRef } from 'react'
 
+import { ChatLoading } from '@/agent/pages/chat/components/layout'
 import AppRail from '@/components/appRail'
 import ContentLoading from '@/components/contentLoading'
 import DatabasePage from '@/components/databasePage'
@@ -86,7 +87,7 @@ function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMod
             </PageErrorsProvider>
           </div>
           {section === 'agent' && (
-            <Suspense fallback={null}>
+            <Suspense fallback={<ChatLoading dark={themeMode === 'dark'} label="正在加载 AI 助手…" />}>
               <AgentPage themeMode={themeMode} />
             </Suspense>
           )}

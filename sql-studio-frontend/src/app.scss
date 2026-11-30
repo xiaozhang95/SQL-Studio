@@ -106,11 +106,13 @@ html[data-theme='dark'] .ant-modal-container {
 .chat-history-row:is(:hover, :focus-within) .chat-history-time {
   visibility: hidden;
 }
-// 当前会话使用统一选中背景，避免与普通 hover 混淆。
+// 当前会话沿用消息气泡的选中底色、白边和阴影。
 .chat-history-list .ant-conversations-item-active,
 .chat-history-list .ant-conversations-item-active:not(.ant-conversations-item-disabled):hover,
 .chat-history-list .ant-conversations-item-active:focus-within {
+  --chat-history-item-border: var(--dock-control-border);
   background: var(--surface-selected);
+  box-shadow: var(--dock-control-shadow);
 }
 
 // 滚动条统一为 6px 圆角滑块；表格重置标准配色后沿用 WebKit 样式。
@@ -327,25 +329,6 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   flex-basis: 8px;
 }
 
-// 刻度宽度和底色随当前项与悬停联动；保留 CSS 减弱动画支持。
-.chat-round-marker span {
-  width: 10px;
-  height: 2px;
-  background: var(--ant-color-text-tertiary);
-  transition:
-    width var(--ant-motion-duration-mid, 0.2s) var(--ant-motion-ease-in-out, ease-in-out),
-    background-color var(--ant-motion-duration-mid, 0.2s) var(--ant-motion-ease-in-out, ease-in-out);
-}
-@media (prefers-reduced-motion: reduce) {
-  .chat-round-marker span {
-    transition: none;
-  }
-}
-.chat-round-marker[aria-current='step'] span,
-.chat-round-marker:is(:hover, :focus-visible) span {
-  width: 18px;
-  background: var(--ant-color-primary);
-}
 :is(.workspace-tabs, .statement-result-tabs, .card-tabs) > .ant-tabs-nav {
   .ant-tabs-nav-list {
     align-items: center;
@@ -636,13 +619,19 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   outline-offset: var(--ant-line-width);
 }
 
-// Sender 文本区聚焦时直接改变外层边框色，保留原有阴影。
-.agent-composer.ant-sender.ant-sender-main {
-  border-color: var(--ant-color-border);
+// Sender 内层输入聚焦时把焦点色传给外层的语义样式。
+.agent-composer:has(.ant-sender-input:focus-within) {
+  --chat-composer-border: var(--primary);
+}
 
-  &:has(.ant-sender-input:focus-within) {
-    border-color: var(--primary);
-  }
+// 独立复制按钮沿用工具栏前景色，复制成功保留原生成功反馈。
+.sql-studio-theme .chat-copy-action.ant-typography-copy:not(.ant-typography-copy-success) {
+  color: var(--text-secondary);
+}
+
+.sql-studio-theme .chat-copy-action.ant-typography-copy:focus-visible {
+  outline: var(--ant-line-width) solid currentColor;
+  outline-offset: calc(-2 * var(--ant-line-width));
 }
 
 // 用户消息的编辑/复制操作只在悬停或键盘聚焦时出现，保持气泡本身简洁。
