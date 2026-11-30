@@ -34,20 +34,22 @@ export default function DatabasePage({ title, connectionError, retryConnections,
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const { gap } = cardDockStyles(token)
-  const shadowGutter = token.paddingXS
+  const pageErrors = [connectionError, ...errors]
+  const hasErrors = pageErrors.some((error) => Boolean(error?.trim()))
+  const shadowGutter = token.paddingSM
   return (
     <Flex vertical style={{ height: '100%', minWidth: 0, color: token.colorText }}>
-      <PageErrorBanner errors={[connectionError, ...errors]} errorAction={connectionError ? <Button onClick={retryConnections}>{t('重试')}</Button> : undefined} />
+      <PageErrorBanner errors={pageErrors} errorAction={connectionError ? <Button onClick={retryConnections}>{t('重试')}</Button> : undefined} />
       <main
         aria-label={title}
         style={{
           flex: 1,
           minHeight: 0,
           overflow: 'auto',
-          // 扩展滚动区两侧来容纳卡片阴影，卡片仍对齐共享画布。
-          marginInline: token.lineWidth - shadowGutter,
-          paddingInline: shadowGutter,
-          paddingBlock: `${token.lineWidth}px ${token.paddingXS}px`
+          // 扩展滚动区来容纳卡片阴影，顶部有错误提示时为它保留独立空间。
+          marginInline: -shadowGutter,
+          marginBlockStart: hasErrors ? 0 : -shadowGutter,
+          padding: shadowGutter
         }}
       >
         <Flex vertical gap={gap} style={{ width: '100%', minWidth: 0, minHeight: '100%' }}>

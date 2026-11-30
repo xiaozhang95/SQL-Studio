@@ -379,24 +379,24 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   border-radius: var(--ant-border-radius-lg);
 }
 
-// Dock 与全局中性按钮共用底板及白边，覆盖原生悬停时的变色。
-.sql-studio-theme :is(.app-rail-button.ant-btn, .ant-btn.ant-btn-color-default:where(:is(.ant-btn-variant-outlined, .ant-btn-variant-filled):not(.ant-btn-background-ghost, [aria-pressed='true']))) {
+// 普通按钮的悬停和按下沿用同一条 Dock 边框，按下仅调整底色和文字。
+.sql-studio-theme
+  :is(.app-rail-button.ant-btn, .ant-btn.ant-btn-color-default:where(:is(.ant-btn-variant-outlined, .ant-btn-variant-filled):not(.ant-btn-background-ghost, [aria-pressed='true']))):not(
+    :disabled,
+    .ant-btn-disabled,
+    [aria-disabled='true']
+  ) {
   &,
-  &:not(:disabled, .ant-btn-disabled, [aria-disabled='true']):hover {
+  &:hover {
     background: var(--dock-control-fill);
     border-color: var(--dock-control-border);
+    color: var(--text-secondary);
   }
 
-  &:not(:disabled, .ant-btn-disabled, [aria-disabled='true']) {
-    &,
-    &:hover {
-      color: var(--text-secondary);
-    }
-
-    &:active {
-      color: var(--text);
-      background: var(--surface-pressed);
-    }
+  &:active {
+    border-color: var(--dock-control-border);
+    color: var(--text);
+    background: var(--surface-pressed);
   }
 }
 
@@ -535,8 +535,8 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   }
 }
 
-// 分栏内的普通卡片页签完整显示阴影，溢出时由原生页签栏裁剪。
-.card-tabs > .ant-tabs-nav .ant-tabs-nav-wrap:not(.ant-tabs-nav-wrap-ping-left, .ant-tabs-nav-wrap-ping-right) {
+// 卡片页签可完整排布时释放阴影空间，发生溢出时继续由 Ant Design 裁剪。
+:is(.workspace-tabs, .statement-result-tabs, .card-tabs).ant-tabs > .ant-tabs-nav .ant-tabs-nav-wrap:not(.ant-tabs-nav-wrap-ping-left, .ant-tabs-nav-wrap-ping-right) {
   overflow: visible;
 }
 

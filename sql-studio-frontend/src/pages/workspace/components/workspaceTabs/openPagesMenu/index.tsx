@@ -92,7 +92,17 @@ export default function OpenPagesMenu({ pages, activeTab, tabBusy, selectTab, cl
               if (!event.nativeEvent.isComposing && filtered[0]) selectPage(filtered[0])
             }}
           />
-          <Flex vertical gap={token.marginXXS} style={{ maxHeight: `min(${workspaceTabLayout.menuListHeight}px, 48dvh)`, overflowY: 'auto', overflowX: 'hidden' }}>
+          <Flex
+            vertical
+            gap={token.marginXXS}
+            style={{
+              maxHeight: `min(${workspaceTabLayout.menuListHeight}px, 48dvh)`,
+              overflowY: 'auto',
+              overflowX: 'hidden',
+              padding: token.paddingXS,
+              margin: -token.paddingXS
+            }}
+          >
             {filtered.map((page) => {
               const selected = page.id === activeTab
               return (

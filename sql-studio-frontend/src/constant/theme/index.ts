@@ -114,6 +114,7 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
           })
     },
     components: {
+      Button: { defaultHoverBorderColor: 'var(--ant-color-border)', defaultActiveBorderColor: 'var(--ant-color-border)' },
       Card: { actionsBg: 'transparent' },
       Dropdown: { controlItemBgActive: selectedBackground, controlItemBgActiveHover: selectedBackground },
       Menu: { itemSelectedBg: selectedBackground, itemSelectedColor: selectedText },

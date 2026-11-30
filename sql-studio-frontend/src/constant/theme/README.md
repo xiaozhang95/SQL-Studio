@@ -2,7 +2,7 @@
 
 `createThemeConfig(themeMode, fontSizeMode = 'standard')` 返回 App 使用的 Ant Design `ThemeConfig`。`themeMode` 选择亮色或暗色算法，`fontSizeMode` 通过主题和设置预览共用的 `uiFontSizes` 选择 12、14 或 16px。控件高度为 30px。函数无状态、请求和持久化。
 
-亮暗主题的 `colorPrimary` 都使用 [Logo 放大镜描边](../../../public/studio.svg) 的蓝色 `#2569DF`。Ant Design 按当前算法派生悬浮色、按下色、信息色和其他语义色。亮色布局底为 `#eeeeee`，工作台、编辑器、Redis 终端和应用加载界面共用容器底 `#f2f2f2`。暗色布局底和容器底沿用 Ant Design 默认令牌。亮色浮层底为 `#f5f5f5`，暗色浮层底为接近主内容背景的 `#181818`。字体族和圆角沿用组件默认值。Typography 的正文、标题和次级说明、Statistic 的指标标签以及 Tabs 页签的正常交互状态共用全局正文色 `colorText`。亮色主题将 `colorText` 和 `colorTextSecondary` 设为纯黑 `#000`。链接和状态文字使用各自的语义色。普通浮层复用主题二级卡片。Modal 与 Drawer 遮罩使用 Ant Design 的 `colorBgMask` 派生色和 8px 背景模糊。
+亮暗主题的 `colorPrimary` 都使用 [Logo 放大镜描边](../../../public/studio.svg) 的蓝色 `#2569DF`。Ant Design 按当前算法派生悬浮色、按下色、信息色和其他语义色。亮色布局底为 `#eeeeee`，工作台、编辑器、Redis 终端和应用加载界面共用容器底 `#f2f2f2`。暗色布局底为 `#000000`，容器底为 `#141414`。亮色浮层底为 `#f5f5f5`，暗色浮层底为接近主内容背景的 `#181818`。字体族和圆角沿用组件默认值。Typography 的正文、标题和次级说明、Statistic 的指标标签以及 Tabs 页签的正常交互状态共用全局正文色 `colorText`。亮色主题将 `colorText` 和 `colorTextSecondary` 设为纯黑 `#000`。链接和状态文字使用各自的语义色。普通浮层复用主题二级卡片。Modal 与 Drawer 遮罩使用 Ant Design 的 `colorBgMask` 派生色和 8px 背景模糊。
 
 CSS 变量键为 `sql-studio-theme`。工作区、Agent 与弹窗通过这个作用域读取 Ant Design CSS 变量。字号和主题由 `useThemePreference` 保存后应用。`--selection` 从当前主色派生，供页面文本和 SQL 编辑器选区共用。
 
@@ -16,4 +16,4 @@ Ant Design Form 沿用默认字段间距，单行校验提示复用输入下方�
 
 `cardDockStyles(token)` 从 `theme.useToken().token` 派生画布、Dock、卡片、编辑区和结果区的样式及面板间距。Dock 与外层面板共用半透明底色、背板模糊和内侧高光。面板与详情卡片的外阴影采用零水平和垂直偏移，从四周均匀扩散。各层保留用途对应的圆角。`selectedDetail` 为设置中的选中卡片提供主题主色、白色前景与共用选中阴影。外观预览在自己的 color-scheme 下复用这套配置。
 
-`glassControl` 提供标准控件的主题圆角。app.scss 中的 Dock 控件变量供普通实体按钮、卡片页签和带边框的表单控件全局复用，也由 appearance 的 Tag 默认样式读取。中性控件使用半透明底板和细白边，带语义色的控件保留状态颜色。普通实体按钮和输入控件悬停时维持尺寸、底色和前景色。左侧 Dock 入口保留轻微放大，遵循系统的减少动态效果偏好。`--dock-control-border` 取主题白色，不透明度在亮色下为 72%，在暗色下为 8%，与设计稿一致。普通按钮、标签、表单控件和未选中的卡片页签共用 `--dock-control-shadow`。Dock 当前项、当前页签和选中的填充式工具按钮使用同一主题蓝底、白色前景和 `--dock-control-selected-shadow`。两种外阴影均从控件四周扩散。输入框和下拉框保留原生聚焦、校验与禁用反馈。设置分类和引擎选择复用同一实色主题选中态，并保留细白边。
+`glassControl` 提供标准控件的主题圆角。app.scss 中的 Dock 控件变量供普通实体按钮、卡片页签和带边框的表单控件全局复用，也由 appearance 的 Tag 默认样式读取。中性控件使用半透明底板和细白边，带语义色的控件保留状态颜色。普通实体按钮和输入控件悬停时维持尺寸、底色和前景色。普通按钮按下仍保留共享细边框，其余默认色按钮的悬停与按下边框取 `colorBorder`。左侧 Dock 入口保留轻微放大，遵循系统的减少动态效果偏好。`--dock-control-border` 取主题白色，不透明度在亮色下为 72%，在暗色下为 8%，与设计稿一致。普通按钮、标签、表单控件和未选中的卡片页签共用 `--dock-control-shadow`。Dock 当前项、当前页签和选中的填充式工具按钮使用同一主题蓝底、白色前景和 `--dock-control-selected-shadow`。两种外阴影均从控件四周扩散。输入框和下拉框保留原生聚焦、校验与禁用反馈。设置分类和引擎选择复用同一实色主题选中态，并保留细白边。

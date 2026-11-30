@@ -2,7 +2,7 @@
 
 [源码](index.ts)
 
-`appearance.controlSize` 由根 Provider 提供 `middle` 标准尺寸，按钮、输入框、下拉框、表格、分页、卡片和导航沿用对应组件的标准外观。标准按钮和输入框高 30px。[共享 Switch](../../components/switch/README.md) 使用 `appearance.switchSize`，是唯一默认采用 `small` 的控件。连接、数据库和 Schema 范围选择器的宽度上限为 240px，结果集选择器与筛选框宽度为 220px。工作区面板标题、搜索栏及工具栏共用 `panelHeaderRowStyle`，单行最小高度为 42px，计入底部分隔线。Dock 页面入口使用 22px 线性图标和 36–46px 底板，主题、设置与更新入口使用 18px 图标和 32–38px 底板。
+`appearance.controlSize` 由根 Provider 提供 `middle` 标准尺寸，按钮、输入框、下拉框、表格、分页、卡片和导航沿用对应组件的标准外观。标准按钮和输入框高 30px。[共享 Switch](../../components/switch/README.md) 使用 `appearance.switchSize`，是唯一默认采用 `small` 的控件。连接、数据库和 Schema 范围选择器的宽度上限为 240px，结果集选择器与筛选框宽度为 220px。侧栏标题、搜索栏与结果导航共用 `panelHeaderRowStyle`，单行最小高度为 42px，计入底部分隔线。查询工具栏的间距由所在卡片和控件高度决定。Dock 页面入口使用 22px 线性图标和 36–46px 底板，主题、设置与更新入口使用 18px 图标和 32–38px 底板。
 
 圆角沿用 Ant Design 默认 token，App 不设置全局 borderRadius 覆盖，appearance 不维护圆角数值。不得在业务组件中随意另设字号、边框、弧度或混用尺寸。局部布局使用 style/styles，确需覆盖原生选择器时只放 app.scss。
 
@@ -18,7 +18,7 @@
 - 常规次级操作使用 default；工具栏和低频操作使用 text/icon，并提供 Tooltip 与可访问名称。
 - Modal 与 AntApp 确认弹窗通过 `overlayDefaults(token)` 将确认按钮默认为 default；桌面退出时的查询保存确认使用 primary，写入确认可使用 warning 按钮，危险与禁用语义保留。
 - 主按钮的悬停、按下颜色和阴影沿用 [Ant Design 主题算法](../theme/README.md)。
-- 按钮沿用组件自身的前景、底色、边框和按下样式。全局样式重置浏览器默认的按钮焦点外框。
+- 按钮保留 Ant Design 的状态语义。可用的标准中性按钮使用共享 Dock 底板，悬停和按下均保留细边框。禁用按钮沿用原生禁用外观。全局样式重置浏览器默认的按钮焦点外框。
 
 ## 面板与弹窗
 
