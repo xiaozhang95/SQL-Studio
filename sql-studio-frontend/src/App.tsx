@@ -14,7 +14,7 @@ import DesktopTitleBar from '@/components/desktopTitleBar'
 import NavigationLockProvider from '@/components/navigationLockProvider'
 import { PageErrorsProvider } from '@/components/pageErrors'
 import SidebarWidthProvider from '@/components/sidebarWidthProvider'
-import { appearance, overlayDefaults, tagDefaults } from '@/constant/appearance'
+import { appearance, choiceControlDefaults, overlayDefaults, tagDefaults } from '@/constant/appearance'
 import { cardDockStyles, createThemeConfig } from '@/constant/theme'
 import { LanguageContext } from '@/contexts/language'
 import { useNavigationLock } from '@/contexts/navigationLock'
@@ -141,7 +141,7 @@ export default function App() {
   }
   return (
     <LanguageContext.Provider value={language}>
-      <XProvider locale={locale} componentSize={appearance.controlSize} {...overlays} tag={tagDefaults} theme={themeConfig}>
+      <XProvider locale={locale} componentSize={appearance.controlSize} {...overlays} checkbox={choiceControlDefaults} radio={choiceControlDefaults} tag={tagDefaults} theme={themeConfig}>
         <AntApp style={{ background: 'var(--surface)' }} message={{ styles: { root: { display: 'none' } } }}>
           {ready ? (
             <NavigationLockProvider>

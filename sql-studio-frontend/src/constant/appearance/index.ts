@@ -58,6 +58,19 @@ export function overlayDefaults(token: Parameters<typeof cardDockStyles>[0]) {
   } as const satisfies Pick<ConfigProviderProps, 'modal' | 'drawer' | 'popover' | 'popconfirm' | 'tooltip' | 'select' | 'dropdown' | 'menu' | 'tabs' | 'datePicker' | 'timePicker'>
 }
 
+/** 在可见的单选与复选图标上绘制共享底板和投影，保持标签与控件尺寸。 */
+export const choiceControlDefaults = {
+  styles: ({ props }: { props: { disabled?: boolean; checked?: boolean; indeterminate?: boolean } }) => {
+    if (props.disabled) return {}
+    const checked = props.checked && !props.indeterminate
+    return {
+      icon: checked
+        ? { boxShadow: 'var(--dock-control-selected-shadow)' }
+        : { backgroundColor: 'var(--dock-control-fill)', borderColor: 'var(--dock-control-border)', boxShadow: 'var(--dock-control-shadow)' }
+    }
+  }
+} satisfies NonNullable<ConfigProviderProps['checkbox']> & NonNullable<ConfigProviderProps['radio']>
+
 export const tagDefaults = {
   variant: 'solid',
   styles: ({ props }) => {

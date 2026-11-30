@@ -314,7 +314,7 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
 .sql-studio-theme .ant-table-tbody .ant-table-row-selected > .ant-table-cell {
   color: var(--text-selected);
 
-  .ant-checkbox-checked:not(.ant-checkbox-disabled) .ant-checkbox-inner {
+  .ant-checkbox-checked:not(.ant-checkbox-disabled) {
     border-color: var(--text-selected);
   }
 }
@@ -332,9 +332,11 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   margin-bottom: 0;
 }
 
-// Tree 令牌绘制选中底色，连接状态图标在实色底上跟随前景。
-.object-tree .ant-tree .ant-tree-treenode:not(.ant-tree-treenode-disabled) .ant-tree-node-selected {
+// 对象树选中项优先于 Ant Design 的通用悬停和键盘定位状态。
+.object-tree .ant-tree .ant-tree-treenode:not(.ant-tree-treenode-disabled) .ant-tree-node-content-wrapper.ant-tree-node-selected {
   --object-tree-icon-color: var(--text-selected);
+  color: var(--text-selected);
+  background: var(--surface-selected);
   box-shadow: var(--dock-control-selected-shadow);
 }
 

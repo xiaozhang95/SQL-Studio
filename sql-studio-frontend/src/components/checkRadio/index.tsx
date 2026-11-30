@@ -35,6 +35,7 @@ export default function CheckRadio({ selected, children, className, indicatorSty
             borderRadius: '50%',
             background: props.disabled ? token.colorTextDisabled : token.colorPrimary,
             color: token.colorTextLightSolid,
+            boxShadow: props.disabled ? undefined : 'var(--dock-control-selected-shadow)',
             fontSize: token.fontSizeSM - token.lineWidthBold,
             ...indicatorStyle
           }}

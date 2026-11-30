@@ -8,6 +8,8 @@
 
 `tagDefaults` 通过全局 Provider 为 Ant Design Tag 设置圆角和淡外阴影。中性标签使用 Dock 半透明底板与细白边，有色标签保留 `color` 和 `variant` 对应的颜色。状态标签在正文、表格和标题中保持紧凑，`toolbarTagStyle(token)` 让查询工具栏里的标签与操作按钮同高。
 
+`choiceControlDefaults` 为 Radio 和 Checkbox 的可见图标提供共享外观。可用的未选中或半选控件使用半透明底板、细白边和四周淡阴影，选中控件使用主题主色投影。控件保留原生尺寸、勾选标记、键盘焦点和禁用反馈。
+
 `engineSelectStyles` 允许带引擎图标的选择器显示向四周扩散的底板阴影。长连接名在选项标签自己的文字层省略。
 
 ## 按钮层级
