@@ -86,7 +86,6 @@ export default function RedisQuery({ model, connection, active, themeMode }: Pro
                 showLabel
                 icon={icon}
                 aria-pressed={tool === id}
-                style={tool === id ? { background: token.colorPrimary, color: token.colorTextLightSolid } : undefined}
                 onClick={() => {
                   model.getCurrentSQL()
                   model.setHistoryOpen(false)

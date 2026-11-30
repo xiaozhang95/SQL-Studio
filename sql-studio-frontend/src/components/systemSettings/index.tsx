@@ -117,7 +117,6 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
                           flexShrink: 0,
                           gap: 10,
                           paddingInline: compact ? 0 : 10,
-                          borderRadius: token.borderRadius,
                           justifyContent: compact ? 'center' : 'flex-start',
                           textAlign: 'start',
                           whiteSpace: 'normal',

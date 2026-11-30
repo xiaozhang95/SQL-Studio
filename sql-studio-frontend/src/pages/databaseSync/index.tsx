@@ -209,7 +209,7 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
                   </Form.Item>
                 </ContentCard>
               </div>
-              <div style={{ display: 'grid', gap, gridTemplateColumns: screens.lg ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)' }}>
+              <Flex vertical gap={gap}>
                 <ContentCard
                   level="panel"
                   title={
@@ -263,7 +263,7 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
                     />
                   )}
                 </ContentCard>
-              </div>
+              </Flex>
             </Flex>
           </Form>
         </>

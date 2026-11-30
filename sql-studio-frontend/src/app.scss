@@ -106,13 +106,22 @@ html[data-theme='dark'] .ant-modal-container {
 .chat-history-row:is(:hover, :focus-within) .chat-history-time {
   visibility: hidden;
 }
-// 当前会话沿用消息气泡的选中底色、白边和阴影。
-.chat-history-list .ant-conversations-item-active,
-.chat-history-list .ant-conversations-item-active:not(.ant-conversations-item-disabled):hover,
-.chat-history-list .ant-conversations-item-active:focus-within {
-  --chat-history-item-border: var(--dock-control-border);
-  background: var(--surface-selected);
-  box-shadow: var(--dock-control-shadow);
+// 会话列表共用全局交互底色，当前会话保留白边和淡阴影。
+.chat-history-list .ant-conversations-item {
+  &:not(.ant-conversations-item-disabled):hover {
+    background: var(--surface-hover);
+  }
+
+  &:not(.ant-conversations-item-disabled):active,
+  &.ant-conversations-item-active,
+  &.ant-conversations-item-active:not(.ant-conversations-item-disabled):hover {
+    background: var(--surface-selected);
+  }
+
+  &.ant-conversations-item-active {
+    --chat-history-item-border: var(--dock-control-border);
+    box-shadow: var(--dock-control-shadow);
+  }
 }
 
 // 滚动条统一为 6px 圆角滑块；表格重置标准配色后沿用 WebKit 样式。
@@ -291,7 +300,7 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
 .cm-tooltip.sql-native-completion {
   display: none;
 }
-.connection-fields .ant-form-item:last-child {
+.connection-fields > .ant-form-item:last-child {
   margin-bottom: 0;
 }
 
@@ -301,24 +310,37 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   background: var(--surface-selected);
 }
 
-// 借助 aria-pressed 为连接与设置导航绘制选中边线。
-.sql-studio-theme .ant-btn:is(.engine-choice, .settings-section-choice)[aria-pressed='true'] {
-  &:not(:disabled) {
-    position: relative;
-    background-color: var(--ant-color-primary-bg);
+// 引擎和设置分类共用轻量导航样式，通过 aria-pressed 绘制当前项。
+.sql-studio-theme .ant-btn:is(.engine-choice, .settings-section-choice) {
+  border-radius: var(--ant-border-radius-lg);
 
-    &::before {
-      content: '';
-      position: absolute;
-      inset-inline-start: 0;
-      inset-block: 25%;
-      width: var(--ant-line-width-bold);
-      border-radius: var(--ant-border-radius-xs);
-      background: var(--primary);
+  &:not(:disabled, .ant-btn-disabled, [aria-disabled='true']) {
+    &:hover {
+      background: var(--surface-hover);
+    }
+
+    &:active {
+      background: var(--surface-selected);
+    }
+
+    &[aria-pressed='true'] {
+      position: relative;
+      background: var(--ant-color-primary-bg);
+      border-color: var(--dock-control-border);
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset-inline-start: 0;
+        inset-block: 25%;
+        width: var(--ant-line-width-bold);
+        border-radius: var(--ant-border-radius-xs);
+        background: var(--primary);
+      }
     }
   }
 
-  &:disabled {
+  &[aria-pressed='true']:is(:disabled, .ant-btn-disabled, [aria-disabled='true']) {
     background-color: var(--ant-color-bg-container-disabled);
   }
 }
@@ -365,10 +387,22 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   }
 }
 
-.sql-studio-theme .ant-btn:not(:disabled, .ant-btn-disabled, [aria-disabled='true'], :focus-visible) {
-  &:is(.app-rail-button[aria-current='page'], .ant-btn-variant-solid.ant-btn-color-primary:not(.ant-btn-background-ghost)) {
+// Dock 当前入口与按下的填充式工具按钮共用蓝色选中态。
+.sql-studio-theme .ant-btn:is(.app-rail-button[aria-current='page'], .ant-btn-variant-filled.ant-btn-color-default[aria-pressed='true']):not(:disabled, .ant-btn-disabled, [aria-disabled='true']) {
+  &,
+  &:is(:hover, :active) {
+    color: var(--ant-color-text-light-solid);
+    background: var(--primary);
+    border-color: transparent;
+  }
+
+  &:not(:focus-visible) {
     box-shadow: var(--dock-control-selected-shadow);
   }
+}
+
+.sql-studio-theme .ant-btn-variant-solid.ant-btn-color-primary:not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true'], :focus-visible) {
+  box-shadow: var(--dock-control-selected-shadow);
 }
 
 .sql-studio-theme
@@ -554,9 +588,16 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   }
 }
 
-// 「更多」面板的页签行统一绘制悬停底色，覆盖标题和关闭按钮所在区域。
-.workspace-open-page:hover {
-  background: var(--ant-control-item-bg-hover);
+// 「更多」面板的页签行由整行绘制交互底色，覆盖标题和关闭按钮所在区域。
+.workspace-open-page {
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:active,
+  &:has(> .ant-btn[aria-current='page']) {
+    background: var(--surface-selected);
+  }
 }
 
 // 「更多」的关闭图标沿用原生页签关闭按钮的前景色。
@@ -595,12 +636,6 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
     border-radius: 50%;
     background: var(--primary);
     pointer-events: none;
-  }
-
-  &:not(:disabled, .ant-btn-disabled) {
-    color: var(--ant-color-text-light-solid);
-    background: var(--primary);
-    border-color: transparent;
   }
 }
 

@@ -85,7 +85,7 @@ export default function KeyEditor({ selected, detail, saving, themeMode, onSave,
 
       <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: token.padding }}>
         <Form layout="horizontal" variant="filled" colon={false} labelCol={{ flex: '48px' }} labelAlign="right" wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }} disabled={saving}>
-          <Form.Item label={t('键名')} htmlFor="redis-detail-name" style={{ marginBlockEnd: token.margin }}>
+          <Form.Item label={t('键名')} htmlFor="redis-detail-name">
             <Input
               id="redis-detail-name"
               aria-label={t('键名')}
@@ -97,13 +97,7 @@ export default function KeyEditor({ selected, detail, saving, themeMode, onSave,
             />
           </Form.Item>
 
-          <Form.Item
-            label="TTL"
-            htmlFor="redis-detail-ttl"
-            validateStatus={editor.ttlInvalid ? 'error' : undefined}
-            help={editor.ttlInvalid ? t('Redis TTL 秒数无效') : undefined}
-            style={{ marginBlockEnd: token.margin }}
-          >
+          <Form.Item label="TTL" htmlFor="redis-detail-ttl" validateStatus={editor.ttlInvalid ? 'error' : undefined} help={editor.ttlInvalid ? t('Redis TTL 秒数无效') : undefined}>
             <InputNumber
               id="redis-detail-ttl"
               aria-label={t('编辑 TTL')}
@@ -119,7 +113,7 @@ export default function KeyEditor({ selected, detail, saving, themeMode, onSave,
             />
           </Form.Item>
 
-          <Form.Item label={t('键值')} style={{ marginBlockEnd: token.margin }}>
+          <Form.Item label={t('键值')}>
             <div style={inset}>
               <div style={{ height: redisPanelLayout.valueHeight }}>
                 <CodeMirror

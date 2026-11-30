@@ -12,6 +12,7 @@ const darkAlgorithm: typeof antdTheme.darkAlgorithm = (seed, map) => ({
 })
 
 const defaultFontSize = antdTheme.defaultSeed.fontSize
+const formItemSpacing = antdTheme.getDesignToken().marginMD
 export const uiFontSizes = { small: defaultFontSize - 2, standard: defaultFontSize, large: defaultFontSize + 2 } as const satisfies Record<FontSizePreference, number>
 
 /** Dock、内容面板和控件的层次共用 Ant Design 主题色与中性色。 */
@@ -79,6 +80,8 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
   const dark = themeMode === 'dark'
   const borderColor = dark ? '#242424' : '#e2e2e2'
   const selectedBackground = dark ? '#303030' : '#e6e6e6'
+  const hoverForeground = dark ? 'var(--ant-color-text-light-solid)' : defaultTextColor
+  const hoverBackground = `color-mix(in srgb, var(--ant-color-bg-container) ${dark ? 95 : 97}%, ${hoverForeground})`
   return {
     algorithm: dark ? darkAlgorithm : antdTheme.defaultAlgorithm,
     token: {
@@ -92,6 +95,9 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
       colorBgElevated: dark ? '#181818' : '#f5f5f5',
       colorBgLayout: dark ? '#000000' : '#eeeeee',
       colorBgContainer: dark ? '#141414' : '#f2f2f2',
+      colorBgTextHover: hoverBackground,
+      colorBgTextActive: selectedBackground,
+      controlItemBgHover: hoverBackground,
       controlItemBgActive: selectedBackground,
       controlItemBgActiveHover: selectedBackground,
       ...(dark
@@ -103,6 +109,8 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
     },
     components: {
       Card: { actionsBg: 'transparent' },
+      Form: { itemMarginBottom: formItemSpacing },
+      Table: { rowHoverBg: 'var(--ant-control-item-bg-hover)' },
       Typography: { colorTextDescription: defaultTextColor },
       Statistic: { colorTextDescription: defaultTextColor },
       Tabs: { itemHoverColor: defaultTextColor, itemActiveColor: defaultTextColor, itemSelectedColor: defaultTextColor }
