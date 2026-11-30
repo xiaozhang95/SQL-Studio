@@ -32,11 +32,11 @@ export const workspaceTabBarStyle = {
   margin: 0
 } as const satisfies CSSProperties
 
-/** 查询页签与编辑区域只在接缝处裁掉投影，外边缘共用一圈阴影。 */
+/** 查询页在接缝处隐藏边框和投影，页签栏保留边框占位。 */
 export function workspaceCardSections(token: Parameters<typeof cardDockStyles>[0]) {
   const { surface, panelShadow } = cardDockStyles(token)
   return {
-    header: { ...surface, borderEndStartRadius: 0, borderEndEndRadius: 0, borderBlockEnd: 0, clipPath: 'inset(-100% -100% 0)' },
+    header: { ...surface, borderEndStartRadius: 0, borderEndEndRadius: 0, borderBlockEndColor: 'transparent', clipPath: 'inset(-100% -100% 0)' },
     body: {
       ...surface,
       borderStartStartRadius: 0,

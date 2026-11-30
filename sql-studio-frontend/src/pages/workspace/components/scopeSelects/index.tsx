@@ -33,13 +33,15 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
   const redis = current?.type === DatabaseEngine.Redis
   const service = current?.type === DatabaseEngine.Oracle
   const hasSchema = !redis && Boolean(getDatabaseAdapter(current?.type).explorer)
-  const selectWidth = queryScopeLayout.width
+  const { width: selectWidth, minWidth: minimumSelectWidth } = queryScopeLayout
   const selectCount = hasSchema ? 3 : 2
-  const scopeWidth = selectCount * selectWidth + (selectCount - 1) * token.marginXS
+  const scopeGaps = (selectCount - 1) * token.marginXS
+  const scopeWidth = selectCount * selectWidth + scopeGaps
+  const minimumScopeWidth = selectCount * minimumSelectWidth + scopeGaps
   const scopeSelectStyle = {
     ...cardDockStyles(token).glassControl,
     flex: '1 1 0px',
-    minWidth: `min(${queryScopeLayout.minWidth}px, 100%)`,
+    minWidth: `min(${minimumSelectWidth}px, 100%)`,
     maxWidth: selectWidth
   } satisfies CSSProperties
   const databaseLabel = service ? '选择服务' : '选择数据库'
@@ -48,7 +50,8 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
   const databases = snapshot?.databases ?? []
   const database = redis ? selectedRedisDatabase(databases, scope.database, current.database) : connected ? scope.database || undefined : undefined
   return (
-    <Flex align="center" gap={token.marginXS} wrap style={{ flex: `0 1 ${scopeWidth}px`, minWidth: 0 }}>
+    // 以最小宽度参与换行判定，再用可用空间等宽展开选择器。
+    <Flex align="center" gap={token.marginXS} wrap style={{ flex: `1 1 ${minimumScopeWidth}px`, minWidth: 0, maxWidth: scopeWidth }}>
       <Select
         className="connection-select"
         style={scopeSelectStyle}

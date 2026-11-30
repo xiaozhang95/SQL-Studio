@@ -33,11 +33,15 @@ import { translate } from '@/utils/translate'
 const AgentPage = lazy(() => import('@/pages/agent'))
 const MonitorPage = lazy(() => import('@/pages/databaseMonitor'))
 const SyncPage = lazy(() => import('@/pages/databaseSync'))
+const shellInset = 'clamp(8px, 1.125vw, 18px)'
 
 function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMode: ThemeMode }) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const { canvas, gap } = cardDockStyles(token)
+  const halfTitleBarHeight = (window.sqlStudioDesktop?.titleBarHeight ?? 0) / 2
+  // 标题已占用一半上方留白，窄窗口仍保留完整的原生窗口按钮区域。
+  const shellBlockInset = `max(${shellInset}, ${halfTitleBarHeight}px)`
   const navigation = useAppSection()
   const { section, connectionId, database } = navigation
   const active = section === 'workspace'
@@ -70,7 +74,18 @@ function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMod
   return (
     <div className="studio-shell" style={{ height: '100dvh', display: 'flex', flexDirection: 'column', overflow: 'hidden', ...canvas, color: token.colorText }}>
       <DesktopTitleBar showTitle title={desktopTitle} />
-      <div className="studio-body" style={{ flex: 1, minHeight: 0, display: 'flex', padding: 'clamp(8px, 1.125vw, 18px)', gap }}>
+      <div
+        className="studio-body"
+        style={{
+          flex: 1,
+          minHeight: 0,
+          display: 'flex',
+          paddingInline: shellInset,
+          paddingBlockStart: `calc(${shellBlockInset} - ${halfTitleBarHeight}px)`,
+          paddingBlockEnd: shellBlockInset,
+          gap
+        }}
+      >
         <AppRail
           section={section}
           themeMode={themeMode}

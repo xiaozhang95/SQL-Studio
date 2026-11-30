@@ -21,7 +21,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import type { Connection } from '@/typings/database'
 import type { WorkspaceTab } from '@/typings/workspace'
 
-import { workspaceCardSections, workspaceInset, workspaceTabBarSpacer, workspaceTabBarStyle, workspaceTabLayout } from '../../constant/layout'
+import { workspaceCardSections, workspaceTabBarSpacer, workspaceTabBarStyle, workspaceTabLayout } from '../../constant/layout'
 import type { WorkspaceModel } from '../../hooks/useWorkspace'
 import { queryPageContext, workspacePageTitle } from '../../utils/pageTitle'
 import OpenPagesMenu from './openPagesMenu'
@@ -91,7 +91,6 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
           ...(joinEditor ? header : surface),
           ...workspaceTabBarStyle,
           height: workspaceTabLayout.headerHeight,
-          paddingBlockStart: token.paddingXS,
           marginBlockEnd: joinEditor ? 0 : gap,
           userSelect: 'none'
         },
@@ -127,7 +126,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
       tabBarExtraContent={{
         left: <span aria-hidden="true" style={workspaceTabBarSpacer} />,
         right: (
-          <Flex align="center" gap="small" style={{ paddingInlineEnd: joinEditor ? body.paddingInline : workspaceInset }}>
+          <Flex align="center" gap="small" style={{ paddingInlineEnd: body.paddingInline }}>
             {runningTabId && !model.activeRunning && (
               <Button type="text" danger icon={<StopOutlined />} onClick={model.cancelQuery}>
                 {t('取消执行')}
