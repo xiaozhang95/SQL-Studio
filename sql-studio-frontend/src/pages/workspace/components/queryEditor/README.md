@@ -22,7 +22,7 @@
 
 编辑区右键菜单操作仅针对打开菜单时捕获的选区，空选区、未连接或执行中时禁用运行。MySQL 和 MariaDB 提供带代码图标的「作为单条 SQL 运行」，供选中完整存储程序时使用。带有序列表图标的「在事务中运行 INSERT」用于选中两条以上以 INSERT 开头的语句。普通运行按引擎切分，三种操作共用当前页面范围和工作区执行接口。
 
-SQL 补全浮层使用原生 Ant Design Select 的主题、弧度及状态背景；字体、字号、字重和行高与当前编辑区一致，选中不单独加粗。关键字与数据库对象等类型使用 Ant Design SVG 图标，不使用 emoji 或斜体详情。
+SQL 补全浮层跟随光标，并在底部空间不足时向上展开。候选列表复用工作台的半透明卡片与主题蓝选中态，字体、字号、字重和行高与当前编辑区一致。关键字与数据库对象等类型使用 Ant Design SVG 图标，不使用 emoji 或斜体详情。
 
 外层容器与工具栏布局使用组件 style；编辑器、行号和 AI 建议外观由 [editorAppearance](../../utils/editorAppearance/README.md) 的 EditorView.theme 扩展提供。补全展示由 sqlCompletionSelect 提供，app.scss 仅隐藏被替代的原生候选列表。
 

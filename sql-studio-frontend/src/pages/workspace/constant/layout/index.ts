@@ -32,18 +32,17 @@ export const workspaceTabBarStyle = {
   margin: 0
 } as const satisfies CSSProperties
 
-/** 查询页签和其下方的编辑区域共用连续的卡片边缘。 */
+/** 查询页签与编辑区域只在接缝处裁掉投影，外边缘共用一圈阴影。 */
 export function workspaceCardSections(token: Parameters<typeof cardDockStyles>[0]) {
   const { surface, panelShadow } = cardDockStyles(token)
   return {
-    header: { ...surface, borderEndStartRadius: 0, borderEndEndRadius: 0, borderBlockEnd: 0, boxShadow: 'none' },
+    header: { ...surface, borderEndStartRadius: 0, borderEndEndRadius: 0, borderBlockEnd: 0, clipPath: 'inset(-100% -100% 0)' },
     body: {
       ...surface,
       borderStartStartRadius: 0,
       borderStartEndRadius: 0,
       borderBlockStart: 0,
       boxShadow: panelShadow,
-      // 上方为同一张卡片的页签栏，只让投影从侧边和底边散开。
       clipPath: 'inset(0 -100% -100%)',
       paddingInline: token.paddingSM,
       paddingBlockEnd: token.paddingSM

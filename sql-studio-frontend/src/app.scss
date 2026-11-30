@@ -28,8 +28,8 @@ html[data-theme='dark'] {
   --border: var(--ant-color-border-secondary);
   --dock-control-fill: var(--ant-color-fill-quaternary);
   --dock-control-border: light-dark(color-mix(in srgb, var(--ant-color-text-light-solid) 72%, transparent), color-mix(in srgb, var(--ant-color-text-light-solid) 8%, transparent));
-  --dock-control-shadow: 0 1px 2px light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 18%)), 0 6px 16px -10px light-dark(rgb(0 0 0 / 28%), rgb(0 0 0 / 55%));
-  --dock-control-selected-shadow: 0 6px 14px -8px var(--primary);
+  --dock-control-shadow: 0 0 2px light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 18%)), 0 0 10px -3px light-dark(rgb(0 0 0 / 20%), rgb(0 0 0 / 47%));
+  --dock-control-selected-shadow: 0 0 4px -1px color-mix(in srgb, var(--primary) 22%, transparent), 0 0 10px -2px color-mix(in srgb, var(--primary) 38%, transparent);
   --layout-divider: var(--border);
   --engine-icon-background: var(--ant-color-text-light-solid);
   --inactive-icon: var(--ant-color-text-tertiary);
@@ -164,8 +164,8 @@ html[data-theme='dark'] .ant-modal-container {
 ::-webkit-scrollbar-corner {
   background: transparent;
 }
-// SQL Studio 的虚拟表格与对象树也使用模拟滚动条，覆盖其内联固定尺寸。
-.sql-studio-theme :is(.ant-table-tbody-virtual-scrollbar, .ant-tree-list-scrollbar) {
+// 虚拟表格、对象树和门户内的下拉列表共用滚动条尺寸与配色。
+:is(.sql-studio-theme, .ant-select-dropdown) :is(.ant-table-tbody-virtual-scrollbar, .ant-tree-list-scrollbar, .ant-select-dropdown-list-scrollbar) {
   background: transparent;
   &[class$='-horizontal'],
   &[class*='-horizontal '] {
@@ -176,7 +176,7 @@ html[data-theme='dark'] .ant-modal-container {
     width: var(--scrollbar-size) !important;
   }
 }
-.sql-studio-theme :is(.ant-table-tbody-virtual-scrollbar-thumb, .ant-tree-list-scrollbar-thumb) {
+:is(.sql-studio-theme, .ant-select-dropdown) :is(.ant-table-tbody-virtual-scrollbar-thumb, .ant-tree-list-scrollbar-thumb, .ant-select-dropdown-list-scrollbar-thumb) {
   border-radius: var(--scrollbar-size) !important;
   background: var(--thumb) !important;
   &:hover,
@@ -691,13 +691,9 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   }
 }
 
-.agent-icon-badge {
+.studio-icon-badge {
   background: var(--ant-color-primary-bg);
-  color: var(--primary);
-
-  html[data-theme='dark'] & {
-    color: var(--text);
-  }
+  color: light-dark(var(--ant-color-primary), var(--ant-color-text));
 }
 
 // 原生 Radio 仍可聚焦，隐藏的圆点将焦点提示转移到可见标签。

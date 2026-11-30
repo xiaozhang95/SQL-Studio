@@ -26,7 +26,7 @@ export function Welcome() {
         {examples.map((example) => (
           <ContentCard key={example.title}>
             <span
-              className="agent-icon-badge"
+              className="studio-icon-badge"
               style={{
                 display: 'grid',
                 placeItems: 'center',

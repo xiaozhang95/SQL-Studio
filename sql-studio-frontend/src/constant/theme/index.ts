@@ -23,7 +23,7 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
   const highlight = mix(token.colorWhite, 65)
   const edge = byScheme(highlight, mix(token.colorWhite, 10))
   const shadow = byScheme('rgb(17 24 39 / 14%)', 'rgb(0 0 0 / 50%)')
-  const panelShadow = `0 18px 34px -22px ${shadow}, 0 3px 10px -6px ${shadow}`
+  const panelShadow = `0 0 24px -7px ${shadow}, 0 0 8px -2px ${shadow}`
   const rim = `inset 0 1px 0 ${edge}`
   const surface = {
     border: `${token.lineWidth}px solid ${edge}`,
@@ -35,7 +35,7 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
     backdropFilter: 'blur(24px) saturate(1.35)'
   } satisfies CSSProperties
   const control = {
-    boxShadow: `0 2px 6px -2px ${shadow}, ${rim}`,
+    boxShadow: `0 0 6px -2px ${shadow}, ${rim}`,
     borderRadius: token.borderRadiusLG
   } satisfies CSSProperties
   const glassControl = {
@@ -45,7 +45,7 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
     ...surface,
     background: mix(token.colorBgElevated, 92),
     borderRadius: token.borderRadiusLG * 2,
-    boxShadow: `0 6px 16px -8px ${shadow}, ${control.boxShadow}`
+    boxShadow: `0 0 14px -4px ${shadow}, ${control.boxShadow}`
   } satisfies CSSProperties
   return {
     gap: token.marginSM,
