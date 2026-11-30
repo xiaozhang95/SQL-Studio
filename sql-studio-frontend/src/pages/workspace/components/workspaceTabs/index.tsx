@@ -11,7 +11,7 @@ import {
   StopOutlined,
   TableOutlined
 } from '@ant-design/icons'
-import { Button, Dropdown, Flex, Tabs, theme, Tooltip } from 'antd'
+import { Button, Dropdown, Flex, Tabs, theme } from 'antd'
 import type { ReactNode } from 'react'
 
 import ContentLoading from '@/components/contentLoading'
@@ -24,6 +24,7 @@ import type { WorkspaceTab } from '@/typings/workspace'
 import { workspaceCardSections, workspaceTabBarStyle, workspaceTabLayout } from '../../constant/layout'
 import type { WorkspaceModel } from '../../hooks/useWorkspace'
 import { queryPageContext, workspacePageTitle } from '../../utils/pageTitle'
+import ToolbarButton from '../toolbarButton'
 import OpenPagesMenu from './openPagesMenu'
 
 type Props = {
@@ -86,6 +87,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
   return (
     <Tabs
       className="workspace-tabs"
+      classNames={{ header: joinEditor ? 'workspace-query-card-header' : undefined }}
       styles={{
         header: {
           ...(joinEditor ? header : surface),
@@ -117,21 +119,13 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
       }}
       type="editable-card"
       hideAdd={!canAdd}
-      addIcon={
-        <Tooltip title={addLabel}>
-          <PlusOutlined />
-        </Tooltip>
-      }
+      addIcon={<PlusOutlined />}
       locale={{ addAriaLabel: addLabel, removeAriaLabel: t('关闭当前') }}
       tabBarExtraContent={{
         left: <span aria-hidden="true" style={{ display: 'block', width: body.paddingInline }} />,
         right: (
           <Flex align="center" gap="small" style={{ paddingInlineEnd: body.paddingInline }}>
-            {runningTabId && !model.activeRunning && (
-              <Button type="text" danger icon={<StopOutlined />} onClick={model.cancelQuery}>
-                {t('取消执行')}
-              </Button>
-            )}
+            {runningTabId && !model.activeRunning && <ToolbarButton label="取消执行" danger icon={<StopOutlined />} onClick={model.cancelQuery} />}
             {pages.length > 0 && (
               <OpenPagesMenu
                 pages={pages.map(({ item, connection, icon }) => ({
@@ -226,7 +220,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
                 {designer ? renderDesigner(item) : redis ? renderRedis(item, connection) : isCurrent ? children : undefined}
               </div>
               {contentPending && (
-                <Flex align="center" justify="center" style={{ ...(joinEditor ? body : surface), height: '100%', minHeight: 0 }}>
+                <Flex className={joinEditor ? 'workspace-query-card-body' : undefined} align="center" justify="center" style={{ ...(joinEditor ? body : surface), height: '100%', minHeight: 0 }}>
                   {model.pageLoadFailed ? <Button onClick={model.retryPage}>{t('重试')}</Button> : <ContentLoading label={t('正在加载当前标签…')} />}
                 </Flex>
               )}

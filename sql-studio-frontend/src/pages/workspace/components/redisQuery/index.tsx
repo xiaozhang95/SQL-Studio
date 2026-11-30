@@ -1,5 +1,5 @@
 import { CodeOutlined, DownloadOutlined, HistoryOutlined, IdcardOutlined, ReloadOutlined, StopOutlined, UploadOutlined } from '@ant-design/icons'
-import { Button, Flex, Tag, theme, Upload } from 'antd'
+import { Flex, Tag, theme, Upload } from 'antd'
 import { useRef, useState } from 'react'
 
 import ContentLoading from '@/components/contentLoading'
@@ -59,24 +59,27 @@ export default function RedisQuery({ model, connection, active, themeMode }: Pro
 
   return (
     <section className="editor-panel" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap }}>
-      <div style={{ ...body, display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
+      <div className="workspace-query-card-body" style={{ ...body, display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
         <QueryToolbar
           model={model}
           disabled={blocked}
           runActions={
             <>
               {editorMode && <RunButton onClick={model.runSQL} disabled={blocked || database === undefined} />}
-              {model.activeRunning && (
-                <Button type="text" danger icon={<StopOutlined />} onClick={model.cancelQuery}>
-                  {t('取消执行')}
-                </Button>
+              {model.activeRunning && <ToolbarButton label="取消执行" danger icon={<StopOutlined />} onClick={model.cancelQuery} />}
+              {status === 'error' && (
+                <ToolbarButton
+                  label={t('重试连接')}
+                  aria-description={snapshot?.error ? t(snapshot.error) : undefined}
+                  icon={<ReloadOutlined />}
+                  onClick={() => model.connectionAction('open', connection.id)}
+                />
               )}
-              {status === 'error' && <ToolbarButton label={t('重试连接')} hint={snapshot?.error} icon={<ReloadOutlined />} onClick={() => model.connectionAction('open', connection.id)} />}
             </>
           }
         >
           <Flex align="center" gap={token.marginXXS} justify="flex-end" wrap style={{ minWidth: 0 }} role="group" aria-label={t('Redis 查询工具')}>
-            <Tag variant="filled" title={t('连接模式')} style={toolbarTagStyle(token)}>
+            <Tag variant="filled" aria-label={t('连接模式')} style={toolbarTagStyle(token)}>
               {t(redisModeLabel(connection.redisMode))}
             </Tag>
             {tools.map(({ id, label, icon }) => (

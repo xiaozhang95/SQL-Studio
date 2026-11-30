@@ -163,7 +163,6 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
                   style={{ alignSelf: 'center', justifySelf: 'center', transform: screens.lg ? undefined : 'rotate(90deg)' }}
                   shape="circle"
                   aria-label={t('交换源端与目标端')}
-                  title={t('交换源端与目标端')}
                   icon={<StudioIcon name="swap" size={14} />}
                   disabled={busy}
                   onClick={model.swap}

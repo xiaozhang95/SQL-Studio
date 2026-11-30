@@ -28,8 +28,11 @@ html[data-theme='dark'] {
   --border: var(--ant-color-border-secondary);
   --dock-control-fill: var(--ant-color-fill-quaternary);
   --dock-control-border: light-dark(color-mix(in srgb, var(--ant-color-text-light-solid) 72%, transparent), color-mix(in srgb, var(--ant-color-text-light-solid) 8%, transparent));
-  --dock-control-shadow: 0 0 2px light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 18%)), 0 0 10px -3px light-dark(rgb(0 0 0 / 20%), rgb(0 0 0 / 47%));
-  --dock-control-selected-shadow: 0 0 4px -1px color-mix(in srgb, var(--primary) 22%, transparent), 0 0 10px -2px color-mix(in srgb, var(--primary) 38%, transparent);
+  --dock-shadow-tint: color-mix(in srgb, var(--text-selected) 70%, var(--primary));
+  --dock-control-shadow: 0 0 2px light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 18%)), 0 0 10px -3px light-dark(rgb(0 0 0 / 20%), color-mix(in srgb, var(--dock-shadow-tint) 11%, transparent));
+  --dock-control-selected-shadow:
+    0 0 4px -1px light-dark(color-mix(in srgb, var(--primary) 22%, transparent), color-mix(in srgb, var(--primary) 28%, transparent)),
+    0 0 10px -2px light-dark(color-mix(in srgb, var(--primary) 38%, transparent), color-mix(in srgb, var(--primary) 44%, transparent));
   --layout-divider: var(--border);
   --engine-icon-background: var(--ant-color-text-light-solid);
   --inactive-icon: var(--ant-color-text-tertiary);
@@ -66,12 +69,8 @@ body {
   overflow-x: auto;
 }
 
-:focus:not(:focus-visible) {
-  outline: none;
-}
-
-// 仅重置浏览器按钮描边，低优先级让 Ant Design 的组件样式接管。
-:where(button, input[type='button'], input[type='submit'], input[type='reset'], [role='button']):focus {
+// 重置浏览器的按钮描边，零特异性保留组件和项目定义的焦点样式。
+:where(button:focus, input:is([type='button'], [type='submit'], [type='reset']):focus, [role='button']:focus) {
   outline: none;
 }
 
@@ -265,6 +264,28 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   min-height: 0;
   overflow: visible;
 }
+
+// 接缝只裁剪卡片的投影层，查询页签和选择器保留完整阴影。
+.workspace-query-card-header::after,
+.workspace-query-card-body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: var(--workspace-query-shadow);
+}
+
+.workspace-query-card-header::after {
+  inset: calc(-1 * var(--ant-line-width));
+  clip-path: inset(-100% -100% 0);
+}
+
+.workspace-query-card-body::before {
+  inset: 0 calc(-1 * var(--ant-line-width)) calc(-1 * var(--ant-line-width));
+  clip-path: inset(0 -100% -100%);
+}
 .results-resizer:hover > span,
 .results-panel.is-resizing .results-resizer > span {
   --resize-grip-color: var(--text-tertiary);
@@ -436,6 +457,11 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   box-shadow: var(--dock-control-shadow);
 }
 
+// 暗色画布上的 Dock 辅助入口也需要可见的层次。
+html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rail-status):not(:disabled, .ant-btn-disabled, [aria-disabled='true'], [aria-current='page']) {
+  box-shadow: var(--dock-control-shadow);
+}
+
 // 带语义色的共享按钮悬停时沿用默认色，按下仍由原生按钮样式反馈。
 .sql-studio-theme .ant-btn:not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true']):hover:not(:active) {
   &.ant-btn-variant-solid.ant-btn-color-primary {
@@ -452,12 +478,36 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   }
 }
 
+@property --studio-button-hover-scale {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+// 内外层共用同一个过渡值，文字和图标在动画每一帧保持原尺寸。
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .sql-studio-theme .app-rail-button.ant-btn:not(:disabled, .ant-btn-disabled, [aria-disabled='true']) {
-    transition: scale 160ms ease;
+  .sql-studio-theme :is(button, .ant-btn):not(:disabled, .ant-btn-disabled, .ant-btn-loading, [aria-disabled='true'], [aria-busy='true']) {
+    --studio-button-hover-scale: 1;
+    scale: var(--studio-button-hover-scale);
+    transition:
+      all var(--ant-motion-duration-mid) var(--ant-motion-ease-in-out),
+      --studio-button-hover-scale 160ms ease,
+      outline 0s,
+      outline-offset 0s,
+      scale 0s;
 
     &:hover {
-      scale: 1.03;
+      --studio-button-hover-scale: 1.03;
+    }
+
+    > :not(.ant-wave),
+    &.ant-table-row-expand-icon::before,
+    &.ant-table-row-expand-icon::after {
+      scale: calc(1 / var(--studio-button-hover-scale));
+    }
+
+    &.ant-switch > .ant-switch-handle {
+      transition-property: inset-inline-start;
     }
   }
 }
@@ -595,7 +645,7 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   }
 }
 
-// Tabs 的新增按钮与对象栏的标准图标按钮共用控件尺寸。
+// Tabs 的新增按钮与对象栏的标准图标按钮共用尺寸、底板和阴影。
 .workspace-tabs.ant-tabs.ant-tabs-editable-card > .ant-tabs-nav .ant-tabs-nav-add {
   display: inline-flex;
   box-sizing: border-box;
@@ -613,6 +663,10 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   color: var(--text-secondary);
   font-size: var(--ant-font-size);
   line-height: 1;
+
+  &:not(:disabled, [aria-disabled='true']) {
+    box-shadow: var(--dock-control-shadow);
+  }
 
   &:hover {
     color: var(--text-secondary);

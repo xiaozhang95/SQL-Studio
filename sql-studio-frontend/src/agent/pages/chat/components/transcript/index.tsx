@@ -1,5 +1,5 @@
 import { CaretDownFilled } from '@ant-design/icons'
-import { Button, Flex, theme, Tooltip, Typography } from 'antd'
+import { Button, Flex, theme, Typography } from 'antd'
 import { memo, useMemo } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 
@@ -111,15 +111,13 @@ export function Transcript({ title, entries, busy, status, expanded, onExpanded,
         </div>
       )}
       {!atBottom && (
-        <Tooltip title={t('回到底部')} trigger={['hover', 'focus']}>
-          <Button
-            {...CHAT.iconButton}
-            aria-label={t('回到底部')}
-            icon={<CaretDownFilled />}
-            onClick={toLatest}
-            style={{ position: 'absolute', insetInlineEnd: token.marginLG, insetBlockEnd: token.marginSM, zIndex: 1 }}
-          />
-        </Tooltip>
+        <Button
+          {...CHAT.iconButton}
+          aria-label={t('回到底部')}
+          icon={<CaretDownFilled />}
+          onClick={toLatest}
+          style={{ position: 'absolute', insetInlineEnd: token.marginLG, insetBlockEnd: token.marginSM, zIndex: 1 }}
+        />
       )}
     </Flex>
   )

@@ -22,6 +22,7 @@ export default function UpdateIndicator({ updates, disabled }: Props) {
     const percent = Math.floor(progress?.percent ?? 0)
     return (
       <Flex
+        className="app-rail-status"
         align="center"
         justify="center"
         style={{

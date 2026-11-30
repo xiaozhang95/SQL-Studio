@@ -5,7 +5,7 @@ import { python } from '@codemirror/lang-python'
 import { sql } from '@codemirror/lang-sql'
 import { EditorView } from '@codemirror/view'
 import CodeMirror from '@uiw/react-codemirror'
-import { Button, Space, theme, Tooltip, Typography } from 'antd'
+import { Button, Space, theme, Typography } from 'antd'
 import { useMemo } from 'react'
 
 import ContentCard from '@/components/contentCard'
@@ -85,12 +85,8 @@ export function CodeBlock({ text, language, title, formatJson = false, allowOpen
       title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>{title ?? (sqlLanguage ? 'SQL' : language || t('代码'))}</span>}
       extra={
         <Space size={2}>
-          <Typography.Text {...CHAT.copyControl} copyable={{ text, tooltips: [t('复制代码'), t('已复制')] }} />
-          {sqlLanguage && allowOpen && (
-            <Tooltip title={t('在查询页打开')}>
-              <Button variant="filled" aria-label={t('在查询页打开')} icon={<ExportOutlined />} disabled={locked} onClick={() => requestOpenQuery(text)} />
-            </Tooltip>
-          )}
+          <Typography.Text {...CHAT.copyControl} copyable={{ text, tooltips: false }} />
+          {sqlLanguage && allowOpen && <Button variant="filled" aria-label={t('在查询页打开')} icon={<ExportOutlined />} disabled={locked} onClick={() => requestOpenQuery(text)} />}
         </Space>
       }
     >

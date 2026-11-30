@@ -1,5 +1,5 @@
 import { UnorderedListOutlined } from '@ant-design/icons'
-import { Button, Popover, Select, Tooltip, Typography } from 'antd'
+import { Button, Popover, Select, Typography } from 'antd'
 import { useId, useState } from 'react'
 
 import { useTranslation } from '@/hooks/useTranslation'
@@ -51,9 +51,7 @@ export function RoundNavigation({ rounds, onJump }: Props) {
         }
       >
         <span style={{ display: 'inline-flex' }}>
-          <Tooltip title={open ? undefined : label} trigger={['hover', 'focus']}>
-            <Button variant="filled" aria-label={label} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? panelId : undefined} icon={<UnorderedListOutlined />} />
-          </Tooltip>
+          <Button variant="filled" aria-label={label} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? panelId : undefined} icon={<UnorderedListOutlined />} />
         </span>
       </Popover>
     </div>

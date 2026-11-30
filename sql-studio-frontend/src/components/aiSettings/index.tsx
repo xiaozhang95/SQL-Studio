@@ -1,5 +1,5 @@
 import { CheckCircleOutlined, CloseCircleOutlined, DeleteOutlined, EditOutlined, LinkOutlined, PlusOutlined } from '@ant-design/icons'
-import { Button, Empty, Flex, Radio, Spin, theme, Tooltip, Typography } from 'antd'
+import { Button, Empty, Flex, Radio, Spin, theme, Typography } from 'antd'
 import { useId } from 'react'
 
 import { maxAIConfigurations } from '@/ai/typings'
@@ -90,28 +90,24 @@ export default function AISettings({ model, disabled }: Props) {
                   </Flex>
                 </Radio>
                 <Flex align="center" gap={4} style={{ flexShrink: 0, paddingInlineEnd: token.paddingSM }}>
-                  <Tooltip title={testStatus || t('测试连接')} trigger={['hover', 'focus']}>
-                    <Button
-                      type="text"
-                      icon={test?.success === true ? <CheckCircleOutlined /> : test?.success === false ? <CloseCircleOutlined /> : <LinkOutlined />}
-                      aria-label={testStatus ? `${testLabel} · ${testStatus}` : testLabel}
-                      loading={test?.loading}
-                      disabled={locked}
-                      danger={test?.success === false}
-                      style={!isDefault && test?.success === true ? { color: token.colorSuccessText } : undefined}
-                      onClick={() => void model.testConnection(entry.id)}
-                    />
-                  </Tooltip>
-                  <Tooltip title={t('编辑模型')}>
-                    <Button type="text" icon={<EditOutlined />} aria-label={t('编辑模型 {value1}', { value1: entry.model })} disabled={locked} onClick={() => editor.show(entry)} />
-                  </Tooltip>
+                  <Button
+                    type="text"
+                    icon={test?.success === true ? <CheckCircleOutlined /> : test?.success === false ? <CloseCircleOutlined /> : <LinkOutlined />}
+                    aria-label={testStatus ? `${testLabel} · ${testStatus}` : testLabel}
+                    loading={test?.loading}
+                    disabled={locked}
+                    danger={test?.success === false}
+                    style={!isDefault && test?.success === true ? { color: token.colorSuccessText } : undefined}
+                    onClick={() => void model.testConnection(entry.id)}
+                  />
+                  <Button type="text" icon={<EditOutlined />} aria-label={t('编辑模型 {value1}', { value1: entry.model })} disabled={locked} onClick={() => editor.show(entry)} />
                   <DeleteConfirmation
                     title={t('删除这个模型？')}
                     description={<span style={{ overflowWrap: 'anywhere' }}>{t('「{name}」将在保存设置后删除。', { name: entry.modelName })}</span>}
                     disabled={locked}
                     onConfirm={() => model.removeEntry(entry.id)}
                   >
-                    <Button type="text" danger icon={<DeleteOutlined />} aria-label={t('删除模型 {value1}', { value1: entry.modelName })} title={t('删除模型')} disabled={locked} />
+                    <Button type="text" danger icon={<DeleteOutlined />} aria-label={t('删除模型 {value1}', { value1: entry.modelName })} disabled={locked} />
                   </DeleteConfirmation>
                 </Flex>
               </Flex>

@@ -22,8 +22,11 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
   const byScheme = (light: string, dark: string) => `light-dark(${light}, ${dark})`
   const highlight = mix(token.colorWhite, 65)
   const edge = byScheme(highlight, mix(token.colorWhite, 10))
-  const shadow = byScheme('rgb(17 24 39 / 14%)', 'rgb(0 0 0 / 50%)')
-  const panelShadow = `0 0 24px -7px ${shadow}, 0 0 8px -2px ${shadow}`
+  const lightShadow = 'rgb(17 24 39 / 14%)'
+  const darkShadowTint = `var(--dock-shadow-tint, ${token.colorWhite})`
+  const shadow = byScheme(lightShadow, mix(darkShadowTint, 13))
+  const contactShadow = byScheme(lightShadow, 'rgb(0 0 0 / 50%)')
+  const panelShadow = `0 0 24px -7px ${shadow}, 0 0 8px -2px ${contactShadow}`
   const rim = `inset 0 1px 0 ${edge}`
   const surface = {
     border: `${token.lineWidth}px solid ${edge}`,
@@ -74,7 +77,7 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
       border: `${token.lineWidth}px solid ${edge}`,
       borderRadius: token.borderRadiusLG * 2,
       background: `light-dark(${token.colorBgElevated}, color-mix(in srgb, ${token.colorBgContainer} 75%, ${token.colorBgLayout}))`,
-      boxShadow: `inset 0 1px 0 ${byScheme(mix(token.colorWhite, 86), mix(token.colorWhite, 4))}`,
+      boxShadow: `inset 0 1px 0 ${byScheme(mix(token.colorWhite, 86), mix(token.colorWhite, 8))}`,
       overflow: 'hidden'
     } satisfies CSSProperties,
     control,
@@ -94,7 +97,6 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
       colorPrimary: logoPrimary,
       fontSize: uiFontSizes[fontSizeMode],
       controlHeight: 30,
-      focusOutline: false,
       colorBorder: borderColor,
       colorBorderSecondary: borderColor,
       colorSplit: borderColor,

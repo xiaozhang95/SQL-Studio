@@ -43,6 +43,7 @@ export function overlayDefaults(token: Parameters<typeof cardDockStyles>[0]) {
   const bubble = { arrow: false, styles: { container: floating } }
   const picker = { styles: { popup: { container: floating } } }
   const mask = { background: `color-mix(in srgb, ${token.colorBgMask} 75%, transparent)`, backdropFilter: 'blur(8px)' }
+  const nonSelectable = { userSelect: 'none' } satisfies CSSProperties
   return {
     modal: { okButtonProps: { type: 'default' }, styles: { container: { ...cardDockStyles(token).surface, background: token.colorBgElevated }, mask } },
     drawer: { styles: { mask } },
@@ -50,7 +51,13 @@ export function overlayDefaults(token: Parameters<typeof cardDockStyles>[0]) {
     popconfirm: bubble,
     tooltip: { ...bubble, styles: { container: { ...floating, color: token.colorText } } },
     select: { styles: { popup: { root: { ...floating, padding: token.paddingXXS } } } },
-    dropdown: { styles: { root: floating } },
+    dropdown: {
+      styles: ({ props }) => {
+        if (!props.trigger?.includes('contextMenu')) return { root: floating }
+        // 子菜单通过独立浮层渲染，菜单项与子菜单标题都需要显式禁用文字选取。
+        return { root: { ...floating, ...nonSelectable }, item: nonSelectable, itemTitle: nonSelectable }
+      }
+    },
     menu: { styles: { popup: { root: floating } } },
     tabs: { styles: { popup: { root: floating } } },
     datePicker: picker,

@@ -1,6 +1,6 @@
 import { DeleteOutlined, EditOutlined, MessageOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import { Conversations } from '@ant-design/x'
-import { Button, Drawer, Empty, Flex, Form, Input, Modal, Spin, theme, Tooltip, Typography } from 'antd'
+import { Button, Drawer, Empty, Flex, Form, Input, Modal, Spin, theme, Typography } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 
 import DeleteDialog from '@/components/deleteDialog'
@@ -78,16 +78,8 @@ export function History(props: Props) {
   const keyword = search.trim().toLowerCase()
   const items = keyword ? props.items.filter(({ title }) => title.toLowerCase().includes(keyword)) : props.items
   const contentsProps = { ...props, items, search, startOfToday, onSearchChange: setSearch, onRenameOpen: rename.show, onDeleteOpen: requestDelete }
-  const refreshAction = (
-    <Tooltip title={t('刷新历史')}>
-      <Button variant="filled" aria-label={t('刷新历史')} icon={<ReloadOutlined />} onClick={() => void props.onRefresh()} disabled={props.loading} />
-    </Tooltip>
-  )
-  const newAction = (
-    <Tooltip title={t('新建会话')}>
-      <Button variant="filled" aria-label={t('新建会话')} icon={<PlusOutlined />} onClick={props.onNew} disabled={props.busy || props.selecting || props.loading} />
-    </Tooltip>
-  )
+  const refreshAction = <Button variant="filled" aria-label={t('刷新历史')} icon={<ReloadOutlined />} onClick={() => void props.onRefresh()} disabled={props.loading} />
+  const newAction = <Button variant="filled" aria-label={t('新建会话')} icon={<PlusOutlined />} onClick={props.onNew} disabled={props.busy || props.selecting || props.loading} />
   return (
     <>
       <ChatSidebar mobile={mobile} width={visibleWidth} panelRef={panelRef}>

@@ -245,7 +245,7 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
                         if (!locked(row)) remove(row.name)
                       }}
                     >
-                      <ToolbarButton label={t('删除字段')} danger icon={<DeleteOutlined />} disabled={locked(row)} hint={locked(row) ? t('特殊字段暂不支持修改或删除') : t('删除字段')} />
+                      <ToolbarButton label={t('删除字段')} danger icon={<DeleteOutlined />} disabled={locked(row)} aria-description={locked(row) ? t('特殊字段暂不支持修改或删除') : undefined} />
                     </DeleteConfirmation>
                   )
                 }

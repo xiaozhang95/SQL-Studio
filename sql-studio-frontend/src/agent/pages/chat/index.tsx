@@ -138,7 +138,7 @@ export function ChatPage({ dark, workspace }: { dark: boolean; workspace: Worksp
               onOpenHistory={mobile ? chat.showHistory : undefined}
               usage={chat.usage}
             />
-            <div style={{ marginTop: token.marginXXS, color: token.colorTextSecondary, fontSize: token.fontSizeSM, textAlign: 'center' }}>{t('AI 可能出错，请核对生成的 SQL 与执行结果。')}</div>
+            <div style={{ marginTop: token.marginXXS, color: token.colorTextSecondary, textAlign: 'center' }}>{t('AI 可能出错，请核对生成的 SQL 与执行结果。')}</div>
           </div>
         </div>
       </Flex>

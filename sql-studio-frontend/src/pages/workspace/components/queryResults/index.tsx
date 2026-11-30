@@ -352,7 +352,7 @@ export default function QueryResults({ model, themeMode }: Props) {
           ? { icon: <CheckCircleOutlined />, label: t('成功'), color: token.colorSuccess }
           : undefined
   const resultStatus = status && (
-    <Flex align="center" gap={token.marginXS} wrap justify="end" style={{ fontSize: token.fontSizeSM, fontVariantNumeric: 'tabular-nums' }}>
+    <Flex align="center" gap={token.marginXS} wrap justify="end" style={{ fontVariantNumeric: 'tabular-nums' }}>
       <Flex align="center" gap={token.marginXXS} style={{ color: status.color }}>
         {status.icon}
         <span>{status.label}</span>
@@ -411,7 +411,7 @@ export default function QueryResults({ model, themeMode }: Props) {
                   icon={<DeleteOutlined />}
                   danger
                   disabled={rowDeletionDisabled || !selectedRows.length}
-                  hint={editing.dirty ? t('请先保存或放弃修改') : t('删除选中的数据行')}
+                  aria-description={editing.dirty ? t('请先保存或放弃修改') : t('删除选中的数据行')}
                   aria-haspopup="dialog"
                   onClick={() => setDeleteOpen(true)}
                 />
@@ -464,7 +464,7 @@ export default function QueryResults({ model, themeMode }: Props) {
                     icon={<ReloadOutlined />}
                     loading={activeRunning}
                     disabled={model.running || !model.canRefreshResult || Boolean(editing.dirty)}
-                    hint={
+                    aria-description={
                       model.replayRequiresSession
                         ? t('单条重跑无法还原批次会话，请在编辑器中核对原脚本')
                         : editing.dirty
@@ -547,7 +547,7 @@ export default function QueryResults({ model, themeMode }: Props) {
             virtual
             className={`data-table${columnsSized ? ' data-table-sized' : ''}`}
             components={{ header: { cell: ColumnResizeHeaderCell } }}
-            showSorterTooltip={{ title: t('对当前已加载的结果排序'), target: 'sorter-icon' }}
+            showSorterTooltip={false}
             styles={{ header: { cell: { paddingBlock: token.paddingXXS } }, body: { cell: { paddingBlock: token.paddingXXS } } }}
             tableLayout={run.kind === 'ddl' || columnsSized ? 'fixed' : undefined}
             rowSelection={{

@@ -1,5 +1,5 @@
 import { LinkOutlined, LoadingOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
-import { Alert, AutoComplete, Button, Form, Grid, Input, InputNumber, Modal, Select, Tabs, Tag, theme, Tooltip, Typography } from 'antd'
+import { Alert, AutoComplete, Button, Form, Grid, Input, InputNumber, Modal, Select, Tabs, Tag, theme, Typography } from 'antd'
 
 import EngineIcon from '@/components/engineIcon'
 import ErrorNotice from '@/components/errorNotice'
@@ -92,7 +92,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
               gap: token.marginXXS
             }}
           >
-            <Typography.Text type="secondary" strong className="engine-picker-heading" style={{ display: 'block', padding: '0 8px 8px', fontSize: token.fontSizeSM }}>
+            <Typography.Text type="secondary" strong className="engine-picker-heading" style={{ display: 'block', padding: '0 8px 8px' }}>
               {t('数据库类型')}
             </Typography.Text>
             {databaseProfiles.map((profile) => (
@@ -139,11 +139,9 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                 {t('默认端口 ')}
                 {sentinel ? 26379 : engine.port}
               </Tag>
-              <Tooltip title={t('连接凭据仅加密保存在当前电脑')}>
-                <Tag variant="outlined" color="success" icon={<SafetyCertificateOutlined />} style={{ marginInlineEnd: 0 }}>
-                  {t('本地加密')}
-                </Tag>
-              </Tooltip>
+              <Tag variant="outlined" color="success" icon={<SafetyCertificateOutlined />} aria-description={t('连接凭据仅加密保存在当前电脑')} style={{ marginInlineEnd: 0 }}>
+                {t('本地加密')}
+              </Tag>
             </div>
           </div>
           <div style={{ flex: 1, padding: compact ? token.paddingSM : token.paddingLG, paddingBlockStart: token.paddingXS }}>

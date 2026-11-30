@@ -18,7 +18,7 @@ resultToolbarIconInset 由默认按钮尺寸与图标字号计算，提供结果
 
 workspaceTabLayout.width=200：顶部工作区主标签固定等宽，长标题省略并保留悬停完整说明，关闭按钮位置保持一致；不改变下方消息、摘要和结果导航的宽度。
 
-主页面签导航高 46px，`workspaceCardSections(token)` 让查询页签、工具栏和编辑区共享连续边缘，接缝处隐藏边框颜色和投影，页签栏保留底边占位，整张卡片的外边缘均可显示阴影。`workspaceTabLayout` 统一设置页签宽度和更多面板尺寸。`workspaceInset` 供消息、摘要、结果状态和工具栏使用。结果表和编辑器使用主题内嵌边框。
+主页面签导航高 46px，`workspaceCardSections(token)` 让查询页签、工具栏和编辑区共享连续边缘，接缝隐藏边框颜色，页签栏保留底边占位。边缘投影由独立伪元素在接缝处裁剪，选择器和工具按钮的阴影可越过接缝。`workspaceTabLayout` 统一设置页签宽度和更多面板尺寸。`workspaceInset` 供消息、摘要、结果状态和工具栏使用。结果表和编辑器使用主题内嵌边框。
 
 scopeCloseDialogLayout.width=560：关闭数据库或连接前的保存确认弹窗宽度。
 

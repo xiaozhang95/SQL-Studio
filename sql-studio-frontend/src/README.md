@@ -52,7 +52,7 @@ Electron 退出由工作区的 useDesktopExit 接入原生关闭事件，从任�
 
 系统设置入口固定在全局 Rail 底部，弹框采用左侧图文导航（208px，AI/通用分组），包含「模型配置」「外观设置」「语言设置」「关于软件」，宽 920px，正文高度上限 504px，切换分类时保持高度，较矮视口下按布局规则收缩。右侧模型配置展示模型卡片和左对齐的虚线添加按钮。点击模型卡片的信息区可切换默认模型草稿，当前项使用主题蓝底。添加或编辑时选择供应商，输入 Key 后加载模型，未选择时默认选中列表第一项。编辑和刷新保留已有选择，同供应商可添加不同模型。外观页展示主题与字号卡片，语言页展示简体中文与 English 卡片。关于页显示当前版本，检查更新和查看控制台仅在 Electron 中提供。设置草稿由底部统一保存，取消或关闭放弃未提交修改。保存冲突时应用服务端最新外观，弹窗保留未提交草稿并显示失败提示。App 使用 LanguageContext 与 XProvider 同步业务文案、Ant Design 和 Ant Design X 控件语言，日期语言同步 dayjs。英文案集中在 constant/translations，组件与 hooks 经 useTranslation 订阅已应用语言。SQL、数据库内容、模型回答和未知错误原因保留原文。
 
-系统设置在 Ant Design xs 断点使用带提示的图标分类栏，新建和编辑连接则将数据库类型移入顶部下拉框。连接和系统设置共用模糊遮罩。业务 Modal 与确认框沿用 Ant Design 默认位置。
+系统设置在 Ant Design xs 断点使用带可访问名称的图标分类栏，新建和编辑连接则将数据库类型移入顶部下拉框。连接和系统设置共用模糊遮罩。业务 Modal 与确认框沿用 Ant Design 默认位置。
 
 [主题配置](constant/theme/README.md) 使用 Ant Design 的亮暗算法，主色种子取自 Logo 放大镜的蓝色 `#2569DF`。基础字号 small/standard/large 为 12/14/16px。全局控件使用 Ant Design `middle` 标准尺寸，标准按钮和输入框高 30px。[共享 Switch](components/switch/README.md) 默认使用 `small`。普通文本、表头、编辑器和设置卡片跟随全局字号，Tag 和 Badge 的小号文字沿用组件默认比例。Tag 全局使用 `solid` 实色变体。普通布局及重复卡片和图标分别归组件 style/styles 与公共组件，app.scss 保留基础、原生结构与交互覆盖。
 
@@ -66,4 +66,4 @@ Electron 标题栏、Dock 与主页面共用从窗口顶部铺开的渐变画布
 
 Radio、Switch 等组件共用亮暗一致的 `colorPrimary`，交互色由 Ant Design 主题算法派生。侧栏标题、查询工具栏和表单弹窗复用 appearance 与组件令牌。每个操作面只使用一个 primary 主操作：工作台「运行」、AI「发送」、同步「同步检查/开始同步」、设置与连接「保存」；其余使用 default/text/icon。
 
-根 Provider 使用 [appearance](constant/appearance/README.md) 统一浮层卡片与 Modal、Drawer 的模糊遮罩。原生 Modal 和 AntApp 确认按钮默认为 default。桌面退出时的查询保存使用 primary，写入确认可使用 warning 按钮。主按钮颜色由主题算法派生。按钮、页签和开关沿用 Ant Design 的交互反馈。单选和复选使用 `:focus-visible` 细线标示键盘焦点。输入控件沿用 Ant Design 聚焦边框、阴影和校验色。工具栏保留 text/link 类型及危险和禁用语义。
+根 Provider 使用 [appearance](constant/appearance/README.md) 统一浮层卡片与 Modal、Drawer 的模糊遮罩。原生 Modal 和 AntApp 确认按钮默认为 default。桌面退出时的查询保存使用 primary，写入确认可使用 warning 按钮。主按钮颜色由主题算法派生。按钮、页签和开关沿用 Ant Design 的交互反馈和键盘焦点样式。单选和复选使用 `:focus-visible` 细线标示键盘焦点。输入控件沿用 Ant Design 聚焦边框、阴影和校验色。工具栏保留 text/link 类型及危险和禁用语义。

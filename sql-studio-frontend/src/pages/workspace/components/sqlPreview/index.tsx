@@ -61,7 +61,7 @@ function SQLPreview({ sql, themeMode, databaseType, compact = false, title = 'SQ
       icon={copied ? <CheckOutlined style={{ color: token.colorSuccessText }} /> : <CopyOutlined />}
       onClick={copySQL}
       label={t(redis ? '复制命令' : '复制 SQL')}
-      hint={copied ? t('已复制') : undefined}
+      aria-description={copied ? t('已复制') : undefined}
       style={{ flex: 'none' }}
     />
   )

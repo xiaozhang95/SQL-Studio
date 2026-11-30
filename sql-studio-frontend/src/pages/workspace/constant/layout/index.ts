@@ -31,22 +31,28 @@ export const workspaceTabBarStyle = {
   margin: 0
 } as const satisfies CSSProperties
 
-/** 查询页在接缝处隐藏边框和投影，页签栏保留边框占位。 */
+/** 查询页在接缝处裁剪独立的投影层，控件阴影可越过接缝。 */
 export function workspaceCardSections(token: Parameters<typeof cardDockStyles>[0]) {
   const { surface, panelShadow } = cardDockStyles(token)
+  const section = { ...surface, position: 'relative', boxShadow: 'none' } satisfies CSSProperties
   return {
-    header: { ...surface, borderEndStartRadius: 0, borderEndEndRadius: 0, borderBlockEndColor: 'transparent', clipPath: 'inset(-100% -100% 0)' },
+    header: {
+      ...section,
+      borderEndStartRadius: 0,
+      borderEndEndRadius: 0,
+      borderBlockEndColor: 'transparent',
+      '--workspace-query-shadow': surface.boxShadow
+    },
     body: {
-      ...surface,
+      ...section,
       borderStartStartRadius: 0,
       borderStartEndRadius: 0,
       borderBlockStart: 0,
-      boxShadow: panelShadow,
-      clipPath: 'inset(0 -100% -100%)',
+      '--workspace-query-shadow': panelShadow,
       paddingInline: token.paddingSM,
       paddingBlockEnd: token.paddingSM
     }
-  } satisfies Record<string, CSSProperties>
+  } satisfies Record<string, CSSProperties & { '--workspace-query-shadow': string }>
 }
 export const sqlCompletionLayout = { width: 360, height: 256 } as const
 export const connectionFormLabelWidth = { 'zh-CN': '7.5em', 'en-US': 'clamp(7.5em, 36%, 10.5em)' } as const

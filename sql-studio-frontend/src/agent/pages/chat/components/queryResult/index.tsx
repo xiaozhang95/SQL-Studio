@@ -160,7 +160,7 @@ function ResultContent({ value, sql, title, tool, showHeader = true, showExport 
                 label: t('查看 SQL'),
                 children: (
                   <Typography.Paragraph
-                    copyable={{ text: sql }}
+                    copyable={{ text: sql, tooltips: false }}
                     style={{
                       whiteSpace: 'pre-wrap',
                       overflowWrap: 'anywhere',

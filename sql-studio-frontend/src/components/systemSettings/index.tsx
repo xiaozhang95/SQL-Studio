@@ -1,4 +1,4 @@
-import { Button, Grid, Modal, theme, Tooltip, Typography } from 'antd'
+import { Button, Grid, Modal, theme, Typography } from 'antd'
 
 import { appearance, formModalStyles, railUtilityButtonStyle } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
@@ -90,7 +90,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
             {settingsGroups.map((group) => (
               <div key={group.label} role="group" aria-label={t(group.label)} style={{ display: 'flex', flexDirection: 'column', gap: token.marginXXS, flexShrink: 0 }}>
                 {!compact && (
-                  <Typography.Text type="secondary" style={{ padding: '4px 10px 6px', fontSize: token.fontSizeSM }}>
+                  <Typography.Text type="secondary" style={{ padding: '4px 10px 6px' }}>
                     {t(group.label)}
                   </Typography.Text>
                 )}
@@ -98,30 +98,29 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
                   const active = settings.section === section.value
                   const label = t(section.label)
                   return (
-                    <Tooltip key={section.value} title={compact ? label : undefined} placement="right" trigger={['hover', 'focus']}>
-                      <Button
-                        type="text"
-                        className="settings-section-choice"
-                        icon={<section.icon style={{ fontSize: token.fontSize }} aria-hidden="true" />}
-                        aria-label={label}
-                        aria-pressed={active}
-                        disabled={settings.busy}
-                        onClick={() => settings.setSection(section.value)}
-                        style={{
-                          width: '100%',
-                          height: token.controlHeightLG,
-                          minHeight: token.controlHeightLG,
-                          flexShrink: 0,
-                          gap: 10,
-                          paddingInline: compact ? 0 : 10,
-                          justifyContent: compact ? 'center' : 'flex-start',
-                          textAlign: 'start',
-                          whiteSpace: 'normal'
-                        }}
-                      >
-                        {!compact && label}
-                      </Button>
-                    </Tooltip>
+                    <Button
+                      key={section.value}
+                      type="text"
+                      className="settings-section-choice"
+                      icon={<section.icon style={{ fontSize: token.fontSize }} aria-hidden="true" />}
+                      aria-label={label}
+                      aria-pressed={active}
+                      disabled={settings.busy}
+                      onClick={() => settings.setSection(section.value)}
+                      style={{
+                        width: '100%',
+                        height: token.controlHeightLG,
+                        minHeight: token.controlHeightLG,
+                        flexShrink: 0,
+                        gap: 10,
+                        paddingInline: compact ? 0 : 10,
+                        justifyContent: compact ? 'center' : 'flex-start',
+                        textAlign: 'start',
+                        whiteSpace: 'normal'
+                      }}
+                    >
+                      {!compact && label}
+                    </Button>
                   )
                 })}
               </div>

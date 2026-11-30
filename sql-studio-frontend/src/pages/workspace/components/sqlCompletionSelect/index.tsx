@@ -16,23 +16,23 @@ type Props = { completion: ReturnType<typeof useSQLCompletionPopup>; objectKinds
 function CompletionIcon({ item, objectKinds }: { item: Completion; objectKinds: Props['objectKinds'] }) {
   const { t } = useTranslation()
   const types = item.type?.split(/\s+/) ?? []
-  if (types.includes('keyword')) return <CodeOutlined aria-label={t('关键字')} title={t('关键字')} />
-  if (types.includes('function')) return <FunctionOutlined aria-label={t('函数')} title={t('函数')} />
-  if (types.includes('property')) return <ProfileOutlined aria-label={t('字段')} title={t('字段')} />
-  if (types.includes('type') && item.boost === -1) return <FieldStringOutlined aria-label={t('数据类型')} title={t('数据类型')} />
+  if (types.includes('keyword')) return <CodeOutlined aria-label={t('关键字')} />
+  if (types.includes('function')) return <FunctionOutlined aria-label={t('函数')} />
+  if (types.includes('property')) return <ProfileOutlined aria-label={t('字段')} />
+  if (types.includes('type') && item.boost === -1) return <FieldStringOutlined aria-label={t('数据类型')} />
   switch (objectKinds.get(item.label)) {
     case 'database':
-      return <DatabaseOutlined aria-label={t('数据库')} title={t('数据库')} />
+      return <DatabaseOutlined aria-label={t('数据库')} />
     case 'schema':
-      return <FolderOutlined aria-label="Schema" title="Schema" />
+      return <FolderOutlined aria-label="Schema" />
     case 'table':
-      return <TableOutlined aria-label={t('表')} title={t('表')} />
+      return <TableOutlined aria-label={t('表')} />
     case 'view':
-      return <EyeOutlined aria-label={t('视图')} title={t('视图')} />
+      return <EyeOutlined aria-label={t('视图')} />
     case 'object':
-      return <DatabaseOutlined aria-label={t('数据库对象')} title={t('数据库对象')} />
+      return <DatabaseOutlined aria-label={t('数据库对象')} />
     default:
-      return <CodeOutlined aria-label={t('其他候选')} title={t('其他候选')} />
+      return <CodeOutlined aria-label={t('其他候选')} />
   }
 }
 

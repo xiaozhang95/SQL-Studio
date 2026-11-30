@@ -1,6 +1,6 @@
-import { ArrowUpOutlined, CheckOutlined, EditOutlined, InfoCircleOutlined, LockOutlined, MenuOutlined } from '@ant-design/icons'
+import { ArrowUpOutlined, CheckOutlined, EditOutlined, LockOutlined, MenuOutlined } from '@ant-design/icons'
 import { Sender } from '@ant-design/x'
-import { Alert, Button, Dropdown, Flex, Form, theme, Tooltip } from 'antd'
+import { Alert, Button, Dropdown, Flex, Form, theme, Typography } from 'antd'
 import type { FormInstance } from 'antd'
 
 import DropdownChevron from '@/components/dropdownChevron'
@@ -100,14 +100,20 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
             footer={
               <Flex align="center" justify="space-between" gap="small" wrap>
                 <Flex align="center" gap={token.marginXXS} wrap style={{ minWidth: 0 }}>
-                  {onOpenHistory && (
-                    <Tooltip title={t('历史会话')}>
-                      <Button variant="filled" color="default" style={glassControl} aria-label={t('历史会话')} aria-haspopup="dialog" icon={<MenuOutlined />} onClick={onOpenHistory} />
-                    </Tooltip>
-                  )}
+                  {onOpenHistory && <Button variant="filled" color="default" style={glassControl} aria-label={t('历史会话')} aria-haspopup="dialog" icon={<MenuOutlined />} onClick={onOpenHistory} />}
                   <Dropdown
                     trigger={['click']}
                     placement="topLeft"
+                    popupRender={(menu) => (
+                      <>
+                        {menu}
+                        <Typography.Paragraph type="secondary" style={{ maxWidth: token.controlHeight * 10, margin: 0, padding: token.paddingXS }}>
+                          {t('只读模式仅查询；完全访问模式可修改数据及结构，执行前逐次确认，操作可能不可撤销。删除和清空始终禁止执行。{value1}', {
+                            value1: usage ? t(' 1M上下文 · 输入 {tokens} token', { tokens: usage.promptTokens || '—' }) : ''
+                          })}
+                        </Typography.Paragraph>
+                      </>
+                    )}
                     menu={{
                       selectable: false,
                       items: [
@@ -149,13 +155,6 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
                       <DropdownChevron disabled={controlsDisabled} />
                     </Button>
                   </Dropdown>
-                  <Tooltip
-                    title={t('只读模式仅查询；完全访问模式可修改数据及结构，执行前逐次确认，操作可能不可撤销。删除和清空始终禁止执行。{value1}', {
-                      value1: usage ? t(' 1M上下文 · 输入 {tokens} token', { tokens: usage.promptTokens || '—' }) : ''
-                    })}
-                  >
-                    <Button variant="filled" color="default" style={glassControl} aria-label={t('模式说明')} icon={<InfoCircleOutlined style={{ color: token.colorIcon }} />} />
-                  </Tooltip>
                 </Flex>
                 <Flex align="center" gap={token.marginXS} style={{ minWidth: 0, maxWidth: '100%', marginInlineStart: 'auto' }}>
                   <Dropdown
@@ -184,16 +183,14 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
                     </Button>
                   </Dropdown>
                   {busy ? (
-                    <Tooltip title={t('终止生成')}>
-                      <Button
-                        {...CHAT.iconButton}
-                        danger
-                        style={{ flexShrink: 0 }}
-                        aria-label={t('停止生成')}
-                        icon={<span aria-hidden="true" style={{ display: 'block', width: token.sizeXS, height: token.sizeXS, background: 'currentColor', borderRadius: token.borderRadiusXS }} />}
-                        onClick={onStop}
-                      />
-                    </Tooltip>
+                    <Button
+                      {...CHAT.iconButton}
+                      danger
+                      style={{ flexShrink: 0 }}
+                      aria-label={t('停止生成')}
+                      icon={<span aria-hidden="true" style={{ display: 'block', width: token.sizeXS, height: token.sizeXS, background: 'currentColor', borderRadius: token.borderRadiusXS }} />}
+                      onClick={onStop}
+                    />
                   ) : (
                     <Button
                       {...CHAT.iconButton}

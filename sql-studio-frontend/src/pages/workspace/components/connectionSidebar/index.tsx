@@ -1,5 +1,5 @@
 import { PlusOutlined } from '@ant-design/icons'
-import { Button, theme, Tooltip } from 'antd'
+import { Button, theme } from 'antd'
 
 import ContentLoading from '@/components/contentLoading'
 import { SidebarHeader } from '@/components/sidebarControls'
@@ -56,11 +56,7 @@ export default function ConnectionSidebar({ model, layout, onNewConnection, onOp
     >
       <SidebarHeader
         title={t('对象')}
-        actions={
-          <Tooltip title={t('新建连接')}>
-            <Button type="text" icon={<PlusOutlined />} aria-label={t('新建连接')} disabled={model.running} onClick={onNewConnection} />
-          </Tooltip>
-        }
+        actions={<Button color="default" variant="filled" icon={<PlusOutlined />} aria-label={t('新建连接')} disabled={model.running} onClick={onNewConnection} />}
       />
       {model.connectionLoading && !model.savedConnections.length ? <ContentLoading label={t('正在加载连接…')} /> : <DatabaseExplorer model={model} onOpenDatabaseSection={onOpenDatabaseSection} />}
       <div

@@ -176,15 +176,7 @@ export default function OpenPagesMenu({ pages, activeTab, tabBusy, selectTab, cl
       }
     >
       <span style={{ display: 'inline-flex' }}>
-        <ToolbarButton
-          ref={trigger}
-          label="更多"
-          icon={<AppstoreOutlined />}
-          tooltipProps={{ open: open ? false : undefined, trigger: ['hover', 'focus'] }}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-controls={open ? id : undefined}
-        />
+        <ToolbarButton ref={trigger} label="更多" icon={<AppstoreOutlined />} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined} />
       </span>
     </Popover>
   )
