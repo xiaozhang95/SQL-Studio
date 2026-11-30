@@ -1,6 +1,7 @@
-import { Card, Descriptions, Empty, Flex, Typography } from 'antd'
+import { Descriptions, Empty, Flex, Typography } from 'antd'
 import type { TableColumnsType } from 'antd'
 
+import ContentCard from '@/components/contentCard'
 import { ResizableTable } from '@/components/resizableTable'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { MonitorSnapshot } from '@/typings/database'
@@ -22,7 +23,7 @@ export default function StatusInfo({ detail }: { detail: RedisDetails | undefine
   ]
   return (
     <Flex vertical gap="middle">
-      <Card title={t('键空间统计')}>
+      <ContentCard level="panel" title={t('键空间统计')}>
         <ResizableTable<Keyspace>
           rowKey="database"
           dataSource={detail?.keyspaces ?? []}
@@ -31,14 +32,10 @@ export default function StatusInfo({ detail }: { detail: RedisDetails | undefine
           scroll={{ x: 520 }}
           locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t(detail?.keyspaces ? '当前没有非空逻辑库' : '服务端未返回此项统计')} /> }}
         />
-      </Card>
+      </ContentCard>
       <div style={{ columnWidth: 440, columnGap: 'var(--ant-margin-md)' }}>
         {detail?.sections.map((section) => (
-          <Card
-            key={section.key}
-            title={t(sectionLabels[section.key] ?? section.key)}
-            style={{ minWidth: 0, breakInside: 'avoid', marginBottom: 'var(--ant-margin-md)' }}
-          >
+          <ContentCard level="panel" key={section.key} title={t(sectionLabels[section.key] ?? section.key)} style={{ minWidth: 0, breakInside: 'avoid', marginBottom: 'var(--ant-margin-md)' }}>
             <Descriptions
               column={1}
               items={section.fields.map(({ key, value }) => ({
@@ -47,7 +44,7 @@ export default function StatusInfo({ detail }: { detail: RedisDetails | undefine
                 children: <Typography.Text style={{ overflowWrap: 'anywhere' }}>{formatInfoField(key, value, language, t)}</Typography.Text>
               }))}
             />
-          </Card>
+          </ContentCard>
         ))}
       </div>
       {!detail?.sections.length && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('服务端未返回此项统计')} />}

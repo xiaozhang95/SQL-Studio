@@ -3,6 +3,7 @@ import { Button, theme, Tooltip } from 'antd'
 
 import ContentLoading from '@/components/contentLoading'
 import { SidebarHeader } from '@/components/sidebarControls'
+import { cardDockStyles } from '@/constant/theme'
 import type { DatabaseSection, DatabaseSectionScope } from '@/hooks/useAppSection'
 import type { useSidebarResize } from '@/hooks/useSidebarResize'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -42,14 +43,13 @@ export default function ConnectionSidebar({ model, layout, onNewConnection, onOp
       ref={panel}
       className={`sidebar${resizing ? ' is-resizing' : ''}`}
       style={{
+        ...cardDockStyles(token).surface,
         position: 'relative',
         flex: 'none',
         display: 'flex',
         flexDirection: 'column',
         minHeight: 0,
         overflow: 'hidden',
-        background: token.colorBgContainer,
-        borderInlineEnd: `${token.lineWidth}px solid var(--layout-divider)`,
         width: visibleWidth,
         maxWidth: '45%'
       }}

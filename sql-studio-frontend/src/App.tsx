@@ -1,7 +1,7 @@
 import { XProvider } from '@ant-design/x'
 import xEnUS from '@ant-design/x/locale/en_US'
 import xZhCN from '@ant-design/x/locale/zh_CN'
-import { App as AntApp } from 'antd'
+import { App as AntApp, theme } from 'antd'
 import enUS from 'antd/locale/en_US'
 import zhCN from 'antd/locale/zh_CN'
 import { lazy, Suspense, useEffect, useMemo, useRef } from 'react'
@@ -14,7 +14,7 @@ import NavigationLockProvider from '@/components/navigationLockProvider'
 import { PageErrorsProvider } from '@/components/pageErrors'
 import SidebarWidthProvider from '@/components/sidebarWidthProvider'
 import { appearance, modalDefaults, tagDefaults } from '@/constant/appearance'
-import { createThemeConfig } from '@/constant/theme'
+import { cardDockStyles, createThemeConfig } from '@/constant/theme'
 import { LanguageContext } from '@/contexts/language'
 import { useNavigationLock } from '@/contexts/navigationLock'
 import { DatabaseEngine } from '@/databases/typings'
@@ -35,6 +35,8 @@ const SyncPage = lazy(() => import('@/pages/databaseSync'))
 
 function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMode: ThemeMode }) {
   const { t } = useTranslation()
+  const { token } = theme.useToken()
+  const { canvas, gap } = cardDockStyles(token)
   const navigation = useAppSection()
   const { section, connectionId, database } = navigation
   const active = section === 'workspace'
@@ -65,9 +67,9 @@ function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMod
   )
   if (model.desktopClosing) return <ContentLoading label={t('正在保存工作区并关闭全部连接…')} style={{ height: '100dvh' }} />
   return (
-    <div className="studio-shell" style={{ height: '100dvh', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--surface)', color: 'var(--text)' }}>
+    <div className="studio-shell" style={{ height: '100dvh', display: 'flex', flexDirection: 'column', overflow: 'hidden', ...canvas, color: token.colorText }}>
       <DesktopTitleBar showTitle title={desktopTitle} />
-      <div className="studio-body" style={{ flex: 1, minHeight: 0, display: 'flex' }}>
+      <div className="studio-body" style={{ flex: 1, minHeight: 0, display: 'flex', padding: 'clamp(8px, 1.125vw, 18px)', gap }}>
         <AppRail
           section={section}
           themeMode={themeMode}

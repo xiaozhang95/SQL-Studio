@@ -1,6 +1,8 @@
 import { Radio, theme } from 'antd'
-import type { RadioProps } from 'antd'
 import type { ReactNode } from 'react'
+
+import CheckRadio from '@/components/checkRadio'
+import { cardDockStyles } from '@/constant/theme'
 
 import { settingsLayout } from '../../constant/settings'
 
@@ -26,32 +28,29 @@ export default function AppearanceCards<T extends string>({ label, value, onChan
       }}
       style={{ width: '100%', display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${settingsLayout.cardMinWidth}px), 1fr))`, gap: token.marginSM }}
     >
-      {options.map((option) => {
-        const styles = {
-          root: {
-            display: 'grid',
-            gridTemplateColumns: 'auto 1fr',
-            alignItems: 'center',
-            gap: token.marginXS,
+      {options.map((option) => (
+        <CheckRadio
+          key={option.value}
+          value={option.value}
+          selected={value === option.value}
+          disabled={disabled}
+          style={{
+            ...cardDockStyles(token).option,
+            display: 'flex',
+            alignItems: 'stretch',
             margin: 0,
-            padding: token.paddingSM,
-            minWidth: 0,
-            borderRadius: token.borderRadiusLG,
-            border: `${token.lineWidth}px solid ${token.colorBorderSecondary}`,
+            padding: token.paddingXS,
             cursor: disabled ? 'not-allowed' : 'pointer'
-          },
-          icon: { gridColumn: 1, gridRow: 2 },
-          label: { display: 'contents' }
-        } satisfies RadioProps['styles']
-        return (
-          <Radio key={option.value} value={option.value} styles={styles}>
-            <div aria-hidden="true" style={{ gridColumn: '1 / -1', gridRow: 1, minWidth: 0, marginBottom: token.marginXS }}>
-              {option.preview}
-            </div>
-            <span style={{ gridColumn: 2, gridRow: 2, minWidth: 0 }}>{option.label}</span>
-          </Radio>
-        )
-      })}
+          }}
+          indicatorStyle={{ position: 'absolute', insetBlockStart: token.marginXS, insetInlineEnd: token.marginXS }}
+          labelStyle={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: token.marginXXS, paddingInline: 0, textAlign: 'center' }}
+        >
+          <div aria-hidden="true" style={{ minWidth: 0 }}>
+            {option.preview}
+          </div>
+          <span>{option.label}</span>
+        </CheckRadio>
+      ))}
     </Radio.Group>
   )
 }

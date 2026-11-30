@@ -12,4 +12,4 @@ CSS 变量键为 `sql-studio-theme`。工作区、Agent 与弹窗通过这个作
 
 `controlItemBgActive` 和 `controlItemBgActiveHover` 使用同一个不透明的中性选中底，亮色为 `#e6e6e6`，暗色为 `#303030`。Ant Design 下拉选项、树节点和表格选中行沿用这组令牌。自定义的连接类型、设置分类、对象树、会话列表、Redis 工具和频道列表通过 `--surface-selected` 引用同一颜色。主题、字号和语言卡片沿用弹窗底色，通过 Radio 圆点标记当前选项。
 
-左侧主导航的当前页图标和左侧竖线在亮暗模式下均使用 `colorPrimary`。设置分类使用 `--navigation-icon-selected`，亮色模式为主题正文色，暗色模式为白色。主导航普通入口的图标使用次级文字色，悬停或按下时使用正文色。工作区卡片页签采用透明底和中性边框，标签和图标沿用默认文字色，当前页通过主题色活动线标记。线形页签由原生活动线标记当前项。普通导航项使用 `controlItemBgHover` 悬浮底，结果表表头使用 `colorFillAlter`。AI 欢迎卡片图标的底板使用 `colorPrimaryBg`，图标在亮色下使用主色、暗色下使用正文色。助手正文与行内过程入口沿用会话容器底色。
+`cardDockStyles(token)` 返回画布、Dock、面板、备选项、内嵌编辑和结果区域、二级卡片及控件阴影的样式，以及面板间距。传入 `theme.useToken().token` 可随亮暗主题变化。画布使用主色和容器色派生的渐变，半透明面板从容器色派生，Dock 额外使用背板模糊。外观预览在自己的 color-scheme 下复用同一配置。Dock 与工作区和结果页签的当前项使用主题蓝底和白色图标或文字。设置分类和引擎选择使用浅主色底和主色边线。

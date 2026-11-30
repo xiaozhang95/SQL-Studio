@@ -5,11 +5,14 @@ import CodeMirror from '@uiw/react-codemirror'
 import { Button, Flex, Form, Input, InputNumber, Tag, theme, Typography } from 'antd'
 import { useMemo } from 'react'
 
+import StudioIcon from '@/components/studioIcon'
 import { appearance } from '@/constant/appearance'
+import { cardDockStyles } from '@/constant/theme'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { RedisKey, RedisKeyChange, RedisKeyDetail } from '@/services/redis'
 import type { ThemeMode } from '@/typings/theme'
 
+import { redisPanelLayout } from '../../../../constant/layout'
 import { sqlEditorAppearance } from '../../../../utils/editorAppearance'
 import ToolbarButton from '../../../toolbarButton'
 import { useKeyEditor } from '../../hooks/useKeyEditor'
@@ -37,6 +40,7 @@ function formatRemainingTime(seconds: number) {
 export default function KeyEditor({ selected, detail, saving, themeMode, onSave, clearError, ttlMillis, onDelete, onRefresh }: Props) {
   const { t, language } = useTranslation()
   const { token } = theme.useToken()
+  const { inset } = cardDockStyles(token)
   const editor = useKeyEditor(selected, detail, ttlMillis, onSave, clearError)
   const remaining = editor.remainingSeconds === undefined ? undefined : formatRemainingTime(editor.remainingSeconds)
   const countdown = !remaining ? t('永久有效') : remaining.days > 0 ? t('剩余 {days} 天 {time}', remaining) : t('剩余 {time}', remaining)
@@ -50,19 +54,26 @@ export default function KeyEditor({ selected, detail, saving, themeMode, onSave,
           display: 'flex',
           flex: 'none',
           alignItems: 'center',
+          flexWrap: 'wrap',
           gap: token.marginSM,
           minHeight: appearance.panelHeaderHeight,
           paddingInline: token.padding,
-          borderBlockEnd: `${token.lineWidth}px solid var(--layout-divider)`,
-          background: token.colorBgContainer
+          paddingBlock: token.paddingXS,
+          borderBlockEnd: `${token.lineWidth}px solid var(--layout-divider)`
         }}
       >
         <Flex align="center" gap={token.marginXXS} wrap style={{ minWidth: 0 }}>
-          <Tag style={{ marginInlineEnd: 0 }}>{detail.type}</Tag>
-          <Tag style={{ marginInlineEnd: 0 }}>
+          <Typography.Text strong ellipsis={{ tooltip: selected.name }} style={{ maxWidth: '100%', marginInlineEnd: token.marginXS }}>
+            <StudioIcon name="key" size={token.fontSize} style={{ verticalAlign: 'middle', marginInlineEnd: token.marginXXS, color: token.colorPrimary }} />
+            {selected.name}
+          </Typography.Text>
+          <Tag variant="filled" style={{ marginInlineEnd: 0 }}>
+            {detail.type}
+          </Tag>
+          <Tag variant="filled" style={{ marginInlineEnd: 0 }}>
             {detail.type === 'string' ? t('字节数') : t('元素数量')} {detail.size.toLocaleString(language)}
           </Tag>
-          <Tag icon={<ClockCircleOutlined />} style={{ marginInlineEnd: 0 }}>
+          <Tag variant="filled" icon={<ClockCircleOutlined />} style={{ marginInlineEnd: 0 }}>
             {countdown}
           </Tag>
         </Flex>
@@ -73,7 +84,7 @@ export default function KeyEditor({ selected, detail, saving, themeMode, onSave,
       </div>
 
       <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: token.padding }}>
-        <Form layout="horizontal" colon={false} labelCol={{ flex: '48px' }} labelAlign="right" wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }} disabled={saving}>
+        <Form layout="horizontal" variant="filled" colon={false} labelCol={{ flex: '48px' }} labelAlign="right" wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }} disabled={saving}>
           <Form.Item label={t('键名')} htmlFor="redis-detail-name" style={{ marginBlockEnd: token.margin }}>
             <Input
               id="redis-detail-name"
@@ -109,8 +120,8 @@ export default function KeyEditor({ selected, detail, saving, themeMode, onSave,
           </Form.Item>
 
           <Form.Item label={t('键值')} style={{ marginBlockEnd: token.margin }}>
-            <div style={{ overflow: 'hidden', border: `${token.lineWidth}px solid ${token.colorBorder}`, borderRadius: token.borderRadius }}>
-              <div style={{ height: 286 }}>
+            <div style={inset}>
+              <div style={{ height: redisPanelLayout.valueHeight }}>
                 <CodeMirror
                   key={selected.ref}
                   value={editor.value}
@@ -143,8 +154,7 @@ export default function KeyEditor({ selected, detail, saving, themeMode, onSave,
           gap: token.marginXS,
           minHeight: appearance.panelHeaderHeight,
           paddingInline: token.padding,
-          borderBlockStart: `${token.lineWidth}px solid var(--layout-divider)`,
-          background: token.colorBgContainer
+          borderBlockStart: `${token.lineWidth}px solid var(--layout-divider)`
         }}
       >
         {editor.dirty && (

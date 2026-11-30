@@ -13,16 +13,18 @@ import {
 import type { EditorView, ViewUpdate } from '@codemirror/view'
 import CodeMirror from '@uiw/react-codemirror'
 import type { ReactCodeMirrorProps } from '@uiw/react-codemirror'
-import { Button, Dropdown, Tooltip, Upload } from 'antd'
+import { Button, Dropdown, theme, Tooltip, Upload } from 'antd'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import StudioIcon from '@/components/studioIcon'
 import Switch from '@/components/switch'
+import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { DatabaseEngine } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { ThemeMode } from '@/typings/theme'
 
+import { workspaceCardSections } from '../../constant/layout'
 import { useAISQL } from '../../hooks/useAISQL'
 import { useSQLCompletion } from '../../hooks/useSQLCompletion'
 import { useSQLCompletionPopup } from '../../hooks/useSQLCompletionPopup'
@@ -70,6 +72,9 @@ const editorSetup = { foldGutter: false, autocompletion: true } satisfies ReactC
 /** QueryEditor 只负责对应区域展示，状态和业务操作由工作区 hook 提供。 */
 export default function QueryEditor({ model, themeMode }: Props) {
   const { t } = useTranslation()
+  const { token } = theme.useToken()
+  const { inset } = cardDockStyles(token)
+  const { body } = workspaceCardSections(token)
 
   const { activeTab, running, activeRunning, cancelQuery, tab, runSQL, objects, connections, onEditorReady, columns } = model
   const {
@@ -116,7 +121,7 @@ export default function QueryEditor({ model, themeMode }: Props) {
     [updateCompletion]
   )
   return (
-    <section className="editor-panel" style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, background: 'var(--surface)', overflow: 'hidden' }}>
+    <section className="editor-panel" style={{ ...body, flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
       <QueryToolbar
         model={model}
         disabled={running}
@@ -131,46 +136,44 @@ export default function QueryEditor({ model, themeMode }: Props) {
             {objects.error && (
               <ToolbarButton label={t('重试连接')} hint={objects.error} icon={<ReloadOutlined />} disabled={running} onClick={() => model.connectionAction('open', tab.connectionId)} />
             )}
+            {ai.hasSavedModel && (
+              <div
+                role="group"
+                aria-label={t('SQL AI 工具')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  height: token.controlHeight,
+                  marginInlineStart: token.marginXXS
+                }}
+              >
+                <Tooltip title={aiModelHint ?? t('AI 代码补全')}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <StudioIcon name="sparkle" size={14} />
+                    <span>{t('AI 补全')}</span>
+                    <Switch
+                      aria-label={t('AI 代码补全')}
+                      checked={ai.configured && ai.enabled}
+                      disabled={!ai.configured || running || ai.preferenceSaving}
+                      loading={ai.preferenceSaving}
+                      onChange={(value) => void ai.changeCompletion(value)}
+                    />
+                  </div>
+                </Tooltip>
+                <ToolbarButton
+                  label={t('优化')}
+                  hint={aiModelHint}
+                  icon={<StudioIcon name="zap" size={14} />}
+                  disabled={!ai.configured || !hasSQL || running}
+                  loading={ai.loading}
+                  onClick={() => void ai.optimize()}
+                />
+              </div>
+            )}
           </>
         }
       >
-        {ai.hasSavedModel && (
-          <div
-            role="group"
-            aria-label={t('SQL AI 工具')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              height: 26,
-              marginInlineEnd: 4,
-              paddingInlineEnd: 8,
-              borderInlineEnd: '1px solid var(--border)'
-            }}
-          >
-            <Tooltip title={aiModelHint ?? t('AI 代码补全')}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <StudioIcon name="sparkle" size={14} />
-                <span>{t('AI 补全')}</span>
-                <Switch
-                  aria-label={t('AI 代码补全')}
-                  checked={ai.configured && ai.enabled}
-                  disabled={!ai.configured || running || ai.preferenceSaving}
-                  loading={ai.preferenceSaving}
-                  onChange={(value) => void ai.changeCompletion(value)}
-                />
-              </div>
-            </Tooltip>
-            <ToolbarButton
-              label={t('优化')}
-              hint={aiModelHint}
-              icon={<StudioIcon name="zap" size={14} />}
-              disabled={!ai.configured || !hasSQL || running}
-              loading={ai.loading}
-              onClick={() => void ai.optimize()}
-            />
-          </div>
-        )}
         <Upload accept=".sql" showUploadList={false} beforeUpload={beforeImport} disabled={running || importing}>
           <ToolbarButton label={t('导入')} icon={<UploadOutlined />} loading={importing} disabled={running} />
         </Upload>
@@ -204,7 +207,7 @@ export default function QueryEditor({ model, themeMode }: Props) {
           onContextMenuCapture={() => setContextSQL(model.getSelectedSQL() ?? '')}
           onScrollCapture={model.rememberEditor}
           onBlurCapture={() => model.getCurrentSQL()}
-          style={{ flex: 1, minHeight: 0, overflow: 'hidden', position: 'relative' }}
+          style={{ ...inset, flex: 1, minHeight: 0, position: 'relative' }}
         >
           <CodeMirror
             key={activeTab}

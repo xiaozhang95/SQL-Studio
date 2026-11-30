@@ -1,7 +1,8 @@
 import { CheckCircleOutlined, CloseCircleOutlined, FileTextOutlined, HistoryOutlined, LoadingOutlined, StopOutlined } from '@ant-design/icons'
-import { Alert, Card, Collapse, Flex, Grid, Progress, Tag, theme, Timeline, Typography } from 'antd'
+import { Alert, Collapse, Flex, Grid, Progress, Tag, theme, Timeline, Typography } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 
+import ContentCard from '@/components/contentCard'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { SyncPlan } from '@/services/databaseSync'
 
@@ -115,7 +116,7 @@ export default function SyncResult({ status, result, plan, engineLabel, sourceDa
   ]
   return (
     <>
-      <Card>
+      <ContentCard level="panel">
         <Flex align="flex-start" gap={12}>
           <span style={{ display: 'inline-flex', flex: 'none', color: statusColor, fontSize: 34 }}>
             {running ? <LoadingOutlined spin /> : done ? <CheckCircleOutlined /> : status === 'cancelled' ? <StopOutlined /> : <CloseCircleOutlined />}
@@ -160,9 +161,10 @@ export default function SyncResult({ status, result, plan, engineLabel, sourceDa
             )
           })}
         </div>
-      </Card>
+      </ContentCard>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))', gap: token.marginMD, alignItems: 'start' }}>
-        <Card
+        <ContentCard
+          level="panel"
           styles={{ body: { paddingInlineEnd: 0 } }}
           title={
             <Flex gap="small" align="center">
@@ -171,16 +173,12 @@ export default function SyncResult({ status, result, plan, engineLabel, sourceDa
             </Flex>
           }
         >
-          <div
-            ref={log}
-            role="log"
-            aria-label={t('同步日志')}
-            style={{ maxHeight: 340, overflowY: 'auto', overflowWrap: 'anywhere', scrollbarGutter: 'stable', paddingInlineEnd: token.paddingSM }}
-          >
+          <div ref={log} role="log" aria-label={t('同步日志')} style={{ maxHeight: 340, overflowY: 'auto', overflowWrap: 'anywhere', scrollbarGutter: 'stable', paddingInlineEnd: token.paddingSM }}>
             <Timeline items={running ? events : [...events, finalEntry]} />
           </div>
-        </Card>
-        <Card
+        </ContentCard>
+        <ContentCard
+          level="panel"
           title={
             <Flex gap="small" align="center">
               <FileTextOutlined />
@@ -218,9 +216,15 @@ export default function SyncResult({ status, result, plan, engineLabel, sourceDa
               {tables > tableNames.slice(0, 8).length && <Tag>{`+ ${tables - tableNames.slice(0, 8).length}`}</Tag>}
             </Flex>
           )}
-        </Card>
+        </ContentCard>
       </div>
-      {(status === 'cancelled' || error) && <Alert type="warning" showIcon title={t(schemaSync ? '已创建的表及已提交的数据会保留，请先检查目标 Schema。' : progress.created ? '已创建的库、表及已写入记录会保留。' : '如操作在建库时中断，请先检查目标库状态。')} />}
+      {(status === 'cancelled' || error) && (
+        <Alert
+          type="warning"
+          showIcon
+          title={t(schemaSync ? '已创建的表及已提交的数据会保留，请先检查目标 Schema。' : progress.created ? '已创建的库、表及已写入记录会保留。' : '如操作在建库时中断，请先检查目标库状态。')}
+        />
+      )}
     </>
   )
 }

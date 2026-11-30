@@ -5,6 +5,7 @@ import { useState } from 'react'
 import ContentLoading from '@/components/contentLoading'
 import ErrorNotice from '@/components/errorNotice'
 import { SidebarHeader, SidebarSearch } from '@/components/sidebarControls'
+import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { RedisKey } from '@/services/redis'
@@ -20,6 +21,7 @@ import KeyTree from '../keyTree'
 export default function KeyBrowser({ id, database, themeMode, active }: { id: string; database: number; themeMode: ThemeMode; active: boolean }) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
+  const { gap, surface } = cardDockStyles(token)
   const [deleteTarget, setDeleteTarget] = useState<RedisKey>()
   const {
     filter,
@@ -76,18 +78,18 @@ export default function KeyBrowser({ id, database, themeMode, active }: { id: st
   }
 
   return (
-    <div style={{ display: 'flex', flex: 1, minWidth: 0, minHeight: 0 }}>
+    <div style={{ display: 'flex', flex: 1, minWidth: 0, minHeight: 0, gap }}>
       <aside
         aria-label={t('键浏览')}
         style={{
+          ...surface,
+          overflow: 'hidden',
           display: 'flex',
           flex: 'none',
           flexDirection: 'column',
           width: redisPanelLayout.sidebarWidth,
           maxWidth: redisPanelLayout.sidebarMaxWidth,
-          minHeight: 0,
-          borderInlineEnd: `${token.lineWidth}px solid var(--layout-divider)`,
-          background: token.colorBgContainer
+          minHeight: 0
         }}
       >
         <SidebarHeader
@@ -157,7 +159,7 @@ export default function KeyBrowser({ id, database, themeMode, active }: { id: st
         </div>
       </aside>
 
-      <section style={{ display: 'flex', flex: 1, minWidth: 0, minHeight: 0 }}>
+      <section style={{ ...surface, display: 'flex', flex: 1, minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
         {!selected ? (
           <div style={{ display: 'grid', flex: 1, placeItems: 'center', padding: 24 }}>
             <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('选择一个键查看详情')} />

@@ -1,6 +1,7 @@
-import { Card, Empty, Flex, theme, Typography } from 'antd'
+import { Empty, Flex, theme, Typography } from 'antd'
 import { useMemo, useState } from 'react'
 
+import ContentCard from '@/components/contentCard'
 import { chartLayout } from '@/constant/monitor'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { MonitorSnapshot } from '@/typings/database'
@@ -43,7 +44,11 @@ export default function TrendChart({ title, series, history }: Props) {
   const time = (sample: MonitorSnapshot) => new Date(sample.sampledAt).toLocaleTimeString(language, { hour12: false })
   const available = tracks.some((track) => track.points.length > 0)
   return (
-    <Card title={t(title)} style={{ minWidth: 0 }}>
+    <ContentCard
+      level="panel"
+      title={t(title)}
+      styles={{ header: { minHeight: token.controlHeightLG, paddingInline: token.padding, borderBlockEnd: 0 }, body: { padding: token.padding, paddingBlockStart: 0 } }}
+    >
       <Flex vertical gap="small">
         <Flex justify="space-between" align="center" wrap gap="small" style={{ minHeight: token.controlHeight }}>
           <Flex wrap gap="middle">
@@ -141,6 +146,6 @@ export default function TrendChart({ title, series, history }: Props) {
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t(series.some((item) => item.source === 'counter') && samples.length < 2 ? '速率至少需要两次有效采样' : '服务端未返回此项统计')} />
         )}
       </Flex>
-    </Card>
+    </ContentCard>
   )
 }

@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 
 export type StudioIconName =
-  'database' | 'bot' | 'activity' | 'swap' | 'play' | 'folder' | 'table' | 'eye' | 'key' | 'sun' | 'moon' | 'settings' | 'download' | 'restart' | 'spinner' | 'progress' | 'sparkle' | 'zap'
+  'database' | 'bot' | 'activity' | 'swap' | 'play' | 'folder' | 'table' | 'eye' | 'key' | 'sun' | 'moon' | 'settings' | 'sliders' | 'download' | 'restart' | 'spinner' | 'progress' | 'sparkle' | 'zap'
 
 interface Props {
   name: StudioIconName
@@ -69,6 +69,7 @@ export default function StudioIcon({ name, size = 16, progress = 0, className, s
         <circle cx="12" cy="12" r="2.8" />
       </>
     ),
+    sliders: <path d="M4 6h16M4 12h16M4 18h16M9 4v4m6 2v4m-5 2v4" />,
     download: <path d="M12 3v12m-4-4 4 4 4-4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" />,
     restart: <path d="M20 4v5h-5m5 0a8.5 8.5 0 1 0 .2 5" />,
     spinner: <path d="M12 3a9 9 0 1 1-9 9" />,

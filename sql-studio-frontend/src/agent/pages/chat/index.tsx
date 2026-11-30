@@ -3,6 +3,7 @@ import { useEffect, useMemo } from 'react'
 
 import ContentLoading from '@/components/contentLoading'
 import PageErrorBanner from '@/components/pageErrorBanner'
+import { cardDockStyles } from '@/constant/theme'
 import { useNavigationLockEffect } from '@/contexts/navigationLock'
 import { useTranslation } from '@/hooks/useTranslation'
 
@@ -33,6 +34,7 @@ export function ChatPage({ dark, workspace }: { dark: boolean; workspace: Worksp
   const ai = useAISettings()
   const sidebar = useAgentSidebar()
   const { token } = theme.useToken()
+  const { gap, surface } = cardDockStyles(token)
   const screens = Grid.useBreakpoint()
   const mobile = screens.md === false
   const localizedDefaultTitle = t(defaultConversationTitle)
@@ -47,7 +49,6 @@ export function ChatPage({ dark, workspace }: { dark: boolean; workspace: Worksp
       style={{
         height: '100%',
         flexDirection: 'column',
-        background: token.colorBgContainer,
         color: token.colorText,
         colorScheme: dark ? 'dark' : 'light'
       }}
@@ -57,7 +58,7 @@ export function ChatPage({ dark, workspace }: { dark: boolean; workspace: Worksp
         errorScope={workspace.state.activeId}
         errorAction={chat.loadError ? <Button onClick={() => void chat.retryHistory()}>{t('重试')}</Button> : ai.readError ? <Button onClick={ai.retry}>{t('重试')}</Button> : undefined}
       />
-      <Flex style={{ position: 'relative', flex: 1, minHeight: 0 }}>
+      <Flex style={{ position: 'relative', flex: 1, minHeight: 0, gap }}>
         <History
           mobile={mobile}
           layout={sidebar}
@@ -74,7 +75,7 @@ export function ChatPage({ dark, workspace }: { dark: boolean; workspace: Worksp
           onDelete={chat.deleteHistory}
           onRename={chat.renameHistory}
         />
-        <Flex vertical style={{ flex: 1, minWidth: 0, position: 'relative' }}>
+        <Flex vertical style={{ ...surface, flex: 1, minWidth: 0, position: 'relative', overflow: 'hidden' }}>
           <Flex vertical className="agent-conversation-column" style={{ width: '100%', flex: 1, minHeight: 0 }}>
             <div
               className="chat-transcript-region"
@@ -96,6 +97,7 @@ export function ChatPage({ dark, workspace }: { dark: boolean; workspace: Worksp
                 ) : (
                   <Transcript
                     key={workspace.state.activeId}
+                    title={history.find((item) => item.id === workspace.state.activeId)?.title || localizedDefaultTitle}
                     entries={chat.entries}
                     busy={chat.busy}
                     status={chat.status}
@@ -113,8 +115,8 @@ export function ChatPage({ dark, workspace }: { dark: boolean; workspace: Worksp
                 flexShrink: 0,
                 overflowY: 'auto',
                 scrollbarGutter: 'stable',
-                paddingTop: token.paddingSM,
-                paddingBottom: token.padding
+                paddingTop: token.paddingXS,
+                paddingBottom: token.paddingSM
               }}
             >
               <div style={CHAT.content}>
@@ -134,7 +136,7 @@ export function ChatPage({ dark, workspace }: { dark: boolean; workspace: Worksp
                   onOpenHistory={mobile ? chat.showHistory : undefined}
                   usage={chat.usage}
                 />
-                <div style={{ marginTop: 6, color: 'var(--text-secondary)', textAlign: 'center' }}>{t('AI 可能出错，请核对生成的 SQL 与执行结果。')}</div>
+                <div style={{ marginTop: token.marginXXS, color: token.colorTextSecondary, fontSize: token.fontSizeSM, textAlign: 'center' }}>{t('AI 可能出错，请核对生成的 SQL 与执行结果。')}</div>
               </div>
             </div>
           </Flex>

@@ -1,13 +1,26 @@
-import { CloseCircleOutlined, CloseOutlined, CodeOutlined, EditOutlined, FileTextOutlined, LoadingOutlined, PlusOutlined, ProfileOutlined, RightOutlined, StopOutlined, TableOutlined } from '@ant-design/icons'
-import { Button, Dropdown, Flex, Tabs, Tooltip } from 'antd'
+import {
+  CloseCircleOutlined,
+  CloseOutlined,
+  CodeOutlined,
+  EditOutlined,
+  FileTextOutlined,
+  LoadingOutlined,
+  PlusOutlined,
+  ProfileOutlined,
+  RightOutlined,
+  StopOutlined,
+  TableOutlined
+} from '@ant-design/icons'
+import { Button, Dropdown, Flex, Tabs, theme, Tooltip } from 'antd'
 import type { ReactNode } from 'react'
 
+import { cardDockStyles } from '@/constant/theme'
 import { DatabaseEngine } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { Connection } from '@/typings/database'
 import type { WorkspaceTab } from '@/typings/workspace'
 
-import { workspaceInset, workspaceTabBarSpacer, workspaceTabBarStyle, workspaceTabLayout } from '../../constant/layout'
+import { workspaceCardSections, workspaceInset, workspaceTabBarSpacer, workspaceTabBarStyle, workspaceTabLayout } from '../../constant/layout'
 import type { WorkspaceModel } from '../../hooks/useWorkspace'
 import { queryPageContext, workspacePageTitle } from '../../utils/pageTitle'
 import OpenPagesMenu from './openPagesMenu'
@@ -38,26 +51,31 @@ type Props = {
 /** 主区域只保留这一层页面标签；各页内容、执行状态和关闭目标独立。 */
 export default function WorkspaceTabs({ model, children, renderDesigner, renderRedis }: Props) {
   const { t } = useTranslation()
+  const { token } = theme.useToken()
+  const { surface, control, gap } = cardDockStyles(token)
 
   const { savedConnections: connections, designerDirty, tabs, activeTab, runs, tabBusy, runningTabId, selectTab, closeTab, closeTabs } = model
+  const joinEditor = tabs.find(({ id }) => id === activeTab)?.kind === 'query'
+  const { header } = workspaceCardSections(token)
   const canAdd = model.workspaceReady && !model.running
   const addLabel = t('新建查询')
   const pages = tabs.map((item) => {
     const connection = connections.find((value) => value.id === item.connectionId)
     const designer = item.kind === 'table-create' || item.kind === 'table-design'
-    const icon = runningTabId === item.id ? (
-      <LoadingOutlined spin />
-    ) : designer ? (
-      <EditOutlined />
-    ) : item.kind === 'query' ? (
-      <CodeOutlined />
-    ) : item.kind === 'data' ? (
-      <TableOutlined />
-    ) : item.kind === 'ddl' ? (
-      <FileTextOutlined />
-    ) : (
-      <ProfileOutlined />
-    )
+    const icon =
+      runningTabId === item.id ? (
+        <LoadingOutlined spin />
+      ) : designer ? (
+        <EditOutlined />
+      ) : item.kind === 'query' ? (
+        <CodeOutlined />
+      ) : item.kind === 'data' ? (
+        <TableOutlined />
+      ) : item.kind === 'ddl' ? (
+        <FileTextOutlined />
+      ) : (
+        <ProfileOutlined />
+      )
     return { item, connection, designer, icon }
   })
 
@@ -65,26 +83,33 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
     <Tabs
       className="workspace-tabs"
       styles={{
-        header: { ...workspaceTabBarStyle, userSelect: 'none' },
+        header: {
+          ...(joinEditor ? header : surface),
+          ...workspaceTabBarStyle,
+          height: workspaceTabLayout.headerHeight,
+          paddingBlockStart: token.paddingXS,
+          marginBlockEnd: joinEditor ? 0 : gap,
+          userSelect: 'none'
+        },
         body: { height: '100%' },
         content: { height: '100%' },
         item: {
           position: 'relative',
-          width: workspaceTabLayout.width,
+          maxWidth: workspaceTabLayout.maxWidth,
           height: 'var(--ant-control-height)',
           flex: 'none',
           padding: '0 10px',
-          background: 'transparent',
-          borderRadius: 'var(--ant-border-radius)'
+          ...control,
+          borderRadius: control.borderRadius
         },
         remove: {
           display: 'inline-grid',
           placeItems: 'center',
-          width: 'var(--ant-control-height)',
-          height: 'var(--ant-control-height)',
+          width: token.controlHeightSM,
+          height: token.controlHeightSM,
           padding: 0,
           marginInlineStart: 'var(--ant-margin-xxs)',
-          fontSize: 'var(--ant-font-size)'
+          fontSize: token.fontSizeSM
         }
       }}
       type="editable-card"
@@ -162,7 +187,12 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
         const redis = item.kind === 'query' && connection?.type === DatabaseEngine.Redis
         return {
           key: item.id,
-          icon,
+          icon:
+            item.id === activeTab && runningTabId !== item.id ? (
+              <span aria-hidden style={{ display: 'inline-block', width: token.lineWidth * 5, height: token.lineWidth * 5, borderRadius: '50%', background: 'currentColor' }} />
+            ) : (
+              icon
+            ),
           label: (
             <span
               style={{ display: 'flex', flex: 1, minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap' }}
@@ -177,7 +207,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
               {queryPageContext(item) ? (
                 <>
                   <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flexShrink: 1 }}>{queryPageContext(item)}</span>
-                  <span style={{ flexShrink: 0, maxWidth: '60%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}> · {item.title}</span>
+                  <span style={{ flexShrink: 0, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}> · {item.title}</span>
                 </>
               ) : (
                 <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</span>
@@ -193,7 +223,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
           children: designer ? (
             renderDesigner(item)
           ) : (
-            <div className="workspace-page" style={{ height: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
+            <div className="workspace-page" style={{ height: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0, gap }}>
               {redis ? renderRedis(item, connection) : item.id === activeTab ? children : undefined}
             </div>
           )

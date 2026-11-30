@@ -33,7 +33,7 @@ export function ExportExcel({ value, title }: { value: unknown; title: string })
   const truncatedLabel = data.truncated ? `${label}${t('（当前截断结果）')}` : undefined
   return (
     <Tooltip title={truncatedLabel} trigger={['hover', 'focus']}>
-      <Button type="primary" size={appearance.controlSize} aria-label={truncatedLabel} icon={<DownloadOutlined />} loading={busy} onClick={() => void download()}>
+      <Button size={appearance.controlSize} aria-label={truncatedLabel} icon={<DownloadOutlined />} loading={busy} onClick={() => void download()}>
         {label}
       </Button>
     </Tooltip>

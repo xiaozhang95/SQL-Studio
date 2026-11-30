@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react'
 
 import EngineIcon from '@/components/engineIcon'
 import { engineSelectStyles } from '@/constant/appearance'
+import { cardDockStyles } from '@/constant/theme'
 import { getDatabaseAdapter } from '@/databases'
 import { selectedRedisDatabase } from '@/databases/redis'
 import { DatabaseEngine } from '@/databases/typings'
@@ -35,7 +36,12 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
   const selectWidth = queryScopeLayout.width
   const selectCount = hasSchema ? 3 : 2
   const scopeWidth = selectCount * selectWidth + (selectCount - 1) * token.marginXS
-  const scopeSelectStyle = { flex: '1 1 0px', minWidth: `min(${queryScopeLayout.minWidth}px, 100%)`, maxWidth: selectWidth } satisfies CSSProperties
+  const scopeSelectStyle = {
+    ...cardDockStyles(token).control,
+    flex: '1 1 0px',
+    minWidth: `min(${queryScopeLayout.minWidth}px, 100%)`,
+    maxWidth: selectWidth
+  } satisfies CSSProperties
   const databaseLabel = service ? '选择服务' : '选择数据库'
   const snapshot = objects.snapshots[scope.connectionId]
   const connected = snapshot?.status === 'connected'

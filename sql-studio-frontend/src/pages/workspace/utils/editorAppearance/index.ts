@@ -6,24 +6,25 @@ export const sqlPreviewLayout = { lineHeight: 1.4, paddingBlock: 4 } as const
 export const sqlEditorAppearance = EditorView.theme({
   '&.cm-editor': {
     height: '100%',
-    background: 'var(--surface)',
+    background: 'transparent',
     color: 'var(--text)',
     fontFamily: 'inherit',
     fontSize: 'var(--ant-font-size)'
   },
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': { fontFamily: 'inherit', lineHeight: '1.72' },
-  '.cm-content': { padding: '6px 0 28px' },
+  '.cm-content': { padding: '12px 0 28px' },
   '.cm-line': { padding: '0 20px 0 8px' },
   '&.cm-editor .cm-gutters': {
-    background: 'var(--surface)',
+    background: 'var(--ant-color-fill-quaternary)',
     color: 'var(--text)',
     borderRight: '1px solid var(--border)'
   },
-  '.cm-lineNumbers .cm-gutterElement': { padding: '0 8px 0 20px' },
-  '.cm-activeLine': { background: 'transparent' },
+  '.cm-lineNumbers .cm-gutterElement': { padding: '0 10px 0 27px' },
+  '&.cm-editor .cm-activeLine': { background: 'var(--selection)', boxShadow: 'inset 2px 0 var(--primary)' },
   '&.cm-editor .cm-activeLineGutter': {
-    backgroundColor: 'var(--surface-selected)',
+    backgroundColor: 'var(--selection)',
+    color: 'var(--primary)',
     fontWeight: '500'
   },
   '.cm-selectionBackground': { background: 'var(--selection)' },

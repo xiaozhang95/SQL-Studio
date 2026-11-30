@@ -559,7 +559,7 @@ export const englishMessages: Readonly<Record<string, string>> = {
   读取模型配置失败: 'Could not load model settings',
   切换模型失败: 'Could not switch models',
   当前模型: 'Current model',
-  请在右上角系统设置中添加模型: 'Add a model in Settings at the top right',
+  '请在左侧 Dock 的系统设置中添加模型': 'Add a model in System Settings in the Dock',
   请先在系统设置中保存默认模型: 'Save a default model in Settings first',
   'AI 设置保存失败': 'Failed to save AI settings',
   设置保存失败: 'Failed to save settings',
@@ -1291,7 +1291,8 @@ export const englishMessages: Readonly<Record<string, string>> = {
   正在处理: 'Working',
   空字符串: 'Empty string',
   'AI 可能出错，请核对生成的 SQL 与执行结果。': 'AI can make mistakes. Review the generated SQL and execution results.',
-  '当前运行的 Go 后端尚未更新，请停止旧进程，在 sql-studio-backend 目录重新运行 go run main.go，然后刷新页面。': 'The Go backend is out of date. Stop the old process, run go run main.go in sql-studio-backend, then reload the page.',
+  '当前运行的 Go 后端尚未更新，请停止旧进程，在 sql-studio-backend 目录重新运行 go run main.go，然后刷新页面。':
+    'The Go backend is out of date. Stop the old process, run go run main.go in sql-studio-backend, then reload the page.',
   会话响应无效: 'Invalid conversation response',
   会话索引无效: 'Invalid conversation index',
   会话记录无效: 'Invalid conversation history',

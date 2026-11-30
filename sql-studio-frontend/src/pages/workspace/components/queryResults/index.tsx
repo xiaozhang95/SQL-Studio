@@ -22,6 +22,7 @@ import DeleteDialog from '@/components/deleteDialog'
 import EmptyStateIcon from '@/components/emptyStateIcon'
 import ErrorNotice from '@/components/errorNotice'
 import { panelHeaderRowStyle } from '@/constant/appearance'
+import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { getDatabaseAdapter } from '@/databases'
 import { DatabaseEngine } from '@/databases/typings'
@@ -341,8 +342,8 @@ export default function QueryResults({ model, themeMode }: Props) {
   const failed = !stopped && Boolean(shownOutput?.error)
   const statement = batch?.statements?.[resultIndex]
   const durationMs = failed
-    ? (statement?.error === shownOutput?.error ? statement?.durationMs : undefined) ?? shownOutput?.durationMs
-    : result?.durationMs ?? statement?.durationMs ?? shownOutput?.durationMs
+    ? ((statement?.error === shownOutput?.error ? statement?.durationMs : undefined) ?? shownOutput?.durationMs)
+    : (result?.durationMs ?? statement?.durationMs ?? shownOutput?.durationMs)
   const status = activeRunning
     ? { icon: <LoadingOutlined spin />, label: t('执行中'), color: token.colorTextSecondary }
     : stopped
@@ -353,25 +354,13 @@ export default function QueryResults({ model, themeMode }: Props) {
           ? { icon: <CheckCircleOutlined />, label: t('成功'), color: token.colorSuccess }
           : undefined
   const resultStatus = status && (
-    <Flex align="center" style={{ whiteSpace: 'nowrap' }}>
-      {!activeRunning && !stopped && durationMs !== undefined && (
-        <Typography.Text type="secondary" style={{ fontVariantNumeric: 'tabular-nums' }}>
-          {durationMs} ms
-        </Typography.Text>
-      )}
-      <span
-        role="img"
-        aria-label={status.label}
-        title={status.label}
-        style={{ display: 'inline-grid', placeItems: 'center', flex: 'none', inlineSize: token.controlHeight, blockSize: token.controlHeight, color: status.color }}
-      >
+    <Flex align="center" gap={token.marginXS} wrap justify="end" style={{ fontSize: token.fontSizeSM, fontVariantNumeric: 'tabular-nums' }}>
+      <Flex align="center" gap={token.marginXXS} style={{ color: status.color }}>
         {status.icon}
-      </span>
-      {(activeRunning || stopped) && (
-        <Typography.Text type="secondary" aria-hidden="true">
-          {status.label}
-        </Typography.Text>
-      )}
+        <span>{status.label}</span>
+      </Flex>
+      {!activeRunning && !stopped && durationMs !== undefined && <span>{durationMs} ms</span>}
+      {showingResult && !activeRunning && result && hasTable && result.truncatedBy !== 'oversized-row' && <span>{t('共 {count} 条', { count: rowCount })}</span>}
     </Flex>
   )
   if (!run) return null
@@ -403,6 +392,7 @@ export default function QueryResults({ model, themeMode }: Props) {
             wrap
             style={{
               ...panelHeaderRowStyle,
+              borderBlockEnd: 0,
               ...resultToolbarSpacing,
               paddingInline: workspaceInset
             }}
@@ -454,6 +444,7 @@ export default function QueryResults({ model, themeMode }: Props) {
               {showingResult && (
                 <Input
                   {...resultControlProps}
+                  style={{ ...resultControlProps.style, ...cardDockStyles(token).control }}
                   className="result-filter"
                   prefix={<SearchOutlined />}
                   placeholder={t('筛选当前结果')}
@@ -502,9 +493,7 @@ export default function QueryResults({ model, themeMode }: Props) {
           </Flex>
         )}
       </div>
-      {showingResult && !activeRunning && (statement?.result ?? batch?.result)?.resultSetsTruncated && (
-        <Alert type="warning" banner title={t('语句返回的结果超过 8 MiB，部分结果集未加载。')} />
-      )}
+      {showingResult && !activeRunning && (statement?.result ?? batch?.result)?.resultSetsTruncated && <Alert type="warning" banner title={t('语句返回的结果超过 8 MiB，部分结果集未加载。')} />}
       {showingResult && !activeRunning && result?.truncated && (
         <Alert
           type="warning"
@@ -526,7 +515,14 @@ export default function QueryResults({ model, themeMode }: Props) {
         tabIndex={0}
         aria-label={t('结果数据滚动区域')}
         aria-busy={editing.saving}
-        style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden', minWidth: 0 }}
+        style={{
+          ...(showingResult && hasTable ? { ...cardDockStyles(token).inset, marginInline: token.paddingSM } : {}),
+          position: 'relative',
+          flex: 1,
+          minHeight: 0,
+          overflow: 'hidden',
+          minWidth: 0
+        }}
       >
         {editing.saving && <ContentLoading label={t('正在保存并刷新数据…')} style={{ position: 'absolute', inset: 0, zIndex: 10, background: 'var(--surface)' }} />}
         {activeKey === 'messages' ? (
@@ -587,14 +583,6 @@ export default function QueryResults({ model, themeMode }: Props) {
           </div>
         )}
       </div>
-      {showingResult && !activeRunning && result && hasTable && result.truncatedBy !== 'oversized-row' && (
-        <Typography.Text
-          type="secondary"
-          style={{ flex: 'none', textAlign: 'end', paddingBlock: token.paddingXS, paddingInline: workspaceInset, borderBlockStart: `${token.lineWidth}px solid var(--layout-divider)` }}
-        >
-          {t('共 {count} 条', { count: rowCount })}
-        </Typography.Text>
-      )}
       <DeleteDialog
         title={deleteError ? t('删除结果') : t('删除选中的 {value1} 行数据？', { value1: currentDelete?.rows.length ?? 0 })}
         open={Boolean(deletingRows?.length || deleteError)}

@@ -1,7 +1,5 @@
 import type { CSSProperties } from 'react'
 
-const conversationMaxWidth = 840
-const transcriptInset = 32
 const loadingMinDuration = 1000
 
 export const CHAT = {
@@ -30,8 +28,6 @@ export const CHAT = {
     query_readonly: '查询结果'
   } as Readonly<Record<string, string>>,
   headerHeight: 56,
-  transcriptInset,
-  conversationMaxWidth,
   modelSelectorWidth: 192,
   modelMenuIconSize: 18,
   modelTriggerIconSize: 20,
@@ -39,9 +35,9 @@ export const CHAT = {
   spacing: { block: 'middle', detail: 'small' },
   composerRows: { minRows: 2, maxRows: 8 },
   content: {
-    width: `calc(100% - ${transcriptInset * 2}px)`,
-    maxWidth: conversationMaxWidth,
-    marginInline: 'auto',
+    width: '100%',
+    boxSizing: 'border-box',
+    paddingInline: 'var(--ant-padding)',
     minWidth: 0
   } satisfies CSSProperties
 } as const

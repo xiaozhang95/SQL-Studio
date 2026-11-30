@@ -3,15 +3,12 @@ import { Flex, Input, theme, Typography } from 'antd'
 import type { ReactNode } from 'react'
 
 import { appearance, panelHeaderRowStyle } from '@/constant/appearance'
+import { cardDockStyles } from '@/constant/theme'
 
 export function SidebarHeader({ title, actions, detail }: { title: string; actions: ReactNode; detail?: ReactNode }) {
   const { token } = theme.useToken()
   return (
-    <Flex
-      align="center"
-      gap={token.marginXS}
-      style={{ ...panelHeaderRowStyle, flex: 'none', paddingInline: token.padding }}
-    >
+    <Flex align="center" gap={token.marginXS} style={{ ...panelHeaderRowStyle, flex: 'none', paddingInline: token.padding }}>
       <Typography.Text strong>{title}</Typography.Text>
       {detail}
       <Flex align="center" gap={token.marginXXS} style={{ marginInlineStart: 'auto' }}>
@@ -44,7 +41,7 @@ export function SidebarSearch({ value, onChange, placeholder, label = placeholde
       }}
     >
       <Input
-        style={{ width: '100%' }}
+        style={{ ...cardDockStyles(token).control, width: '100%' }}
         prefix={<SearchOutlined />}
         value={value}
         onChange={(event) => onChange(event.target.value)}

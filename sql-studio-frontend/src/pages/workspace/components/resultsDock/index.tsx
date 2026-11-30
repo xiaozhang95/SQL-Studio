@@ -2,6 +2,7 @@ import { theme } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
+import { cardDockStyles } from '@/constant/theme'
 import { useTranslation } from '@/hooks/useTranslation'
 
 import { resultPanelLayout } from '../../constant/layout'
@@ -17,6 +18,7 @@ const { minimumHeight, defaultHeight, editorReservedHeight, keyboardStep } = res
 export default function ResultsDock({ children, resizable, height, onHeightChange }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
+  const { gap, surface } = cardDockStyles(token)
 
   const panel = useRef<HTMLElement | null>(null)
   const drag = useRef<{
@@ -32,11 +34,11 @@ export default function ResultsDock({ children, resizable, height, onHeightChang
     if (!parent) return
     const observer = new ResizeObserver(() => {
       // 给编辑器及其工具栏保留空间，窗口缩小时同步收紧拖动边界。
-      setMaximumHeight(Math.max(minimumHeight, parent.clientHeight - editorReservedHeight))
+      setMaximumHeight(Math.max(minimumHeight, parent.clientHeight - editorReservedHeight - gap))
     })
     observer.observe(parent)
     return () => observer.disconnect()
-  }, [resizable])
+  }, [gap, resizable])
   const resize = (value: number) => onHeightChange(Math.max(minimumHeight, Math.min(value, maximumHeight)))
   const endDrag = () => {
     drag.current = null
@@ -48,16 +50,16 @@ export default function ResultsDock({ children, resizable, height, onHeightChang
       className={`results-panel${resizing ? ' is-resizing' : ''}${resizable ? '' : ' is-standalone'}`}
       aria-label={t('查询结果面板')}
       style={{
+        ...surface,
         position: 'relative',
         height: resizable ? visibleHeight : 'auto',
         flex: resizable ? 'none' : 1,
         minHeight: 0,
         display: 'flex',
         flexDirection: 'column',
-        background: token.colorBgContainer,
         overflow: 'hidden',
-        borderBlockStart: resizable ? `${token.lineWidth}px solid var(--layout-divider)` : undefined,
-        paddingTop: resizable ? 5 : 0,
+        paddingTop: resizable ? token.paddingXXS : 0,
+        paddingBlockEnd: token.paddingSM,
         userSelect: resizing ? 'none' : 'text'
       }}
     >
@@ -99,10 +101,7 @@ export default function ResultsDock({ children, resizable, height, onHeightChang
           <span style={{ width: 40, height: 2, borderRadius: token.borderRadiusSM, background: resizing ? token.colorTextTertiary : 'var(--resize-grip-color, var(--layout-divider))' }} />
         </div>
       )}
-      <div
-        className="result-panel-content"
-        style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', container: 'result-panel / inline-size' }}
-      >
+      <div className="result-panel-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', container: 'result-panel / inline-size' }}>
         {children}
       </div>
     </section>

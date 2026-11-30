@@ -5,17 +5,11 @@
 html[data-theme='light'] {
   --thumb: rgba(144, 147, 153, 0.5);
   --thumb-hover: rgba(144, 147, 153, 0.8);
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --composer-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
-  --card-shadow: var(--shadow-xs);
   color-scheme: light;
 }
 html[data-theme='dark'] {
   --thumb: rgba(255, 255, 255, 0.2);
   --thumb-hover: rgba(255, 255, 255, 0.35);
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --composer-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-  --card-shadow: var(--shadow-xs);
   color-scheme: dark;
 }
 // App 与弹窗/抽屉门户共享 Ant Design 变量作用域。
@@ -26,7 +20,6 @@ html[data-theme='dark'] {
   --text-tertiary: var(--ant-color-text-tertiary);
   --surface: var(--ant-color-bg-container);
   --surface-selected: var(--ant-control-item-bg-active);
-  --navigation-icon-selected: var(--text);
   --surface-hover: var(--ant-control-item-bg-hover);
   --primary: var(--ant-color-primary);
   --selection: color-mix(in srgb, var(--primary) 14%, transparent);
@@ -42,7 +35,6 @@ html[data-theme='dark'] {
 }
 
 html[data-theme='dark'] .sql-studio-theme {
-  --navigation-icon-selected: var(--ant-color-text-light-solid);
   --selection: color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
@@ -303,10 +295,21 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   background: var(--surface-selected);
 }
 
-// 连接类型与设置分类共用文本按钮选中填充。
+// 借助 aria-pressed 为连接与设置导航绘制选中边线。
 .sql-studio-theme .ant-btn:is(.engine-choice, .settings-section-choice)[aria-pressed='true'] {
   &:not(:disabled) {
-    background-color: var(--surface-selected);
+    position: relative;
+    background-color: var(--ant-color-primary-bg);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block: 25%;
+      width: var(--ant-line-width-bold);
+      border-radius: var(--ant-border-radius-xs);
+      background: var(--primary);
+    }
   }
 
   &:disabled {
@@ -339,7 +342,7 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   width: 18px;
   background: var(--ant-color-primary);
 }
-:is(.workspace-tabs, .statement-result-tabs) > .ant-tabs-nav {
+:is(.workspace-tabs, .statement-result-tabs, .card-tabs) > .ant-tabs-nav {
   .ant-tabs-nav-list {
     align-items: center;
   }
@@ -349,9 +352,34 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   }
 }
 
-// 结果页签和执行状态位于可换行的同一栏，分隔线由外层统一绘制。
-.statement-result-tabs.ant-tabs > .ant-tabs-nav::before {
-  border: 0;
+// 两层页签使用同一选中底板。原生 ink bar 和导航分隔线由卡片边界替代。
+:is(.workspace-tabs, .statement-result-tabs, .card-tabs).ant-tabs > .ant-tabs-nav {
+  &::before,
+  .ant-tabs-ink-bar {
+    display: none;
+  }
+
+  .ant-tabs-tab {
+    background: var(--ant-color-fill-quaternary);
+  }
+
+  .ant-tabs-tab:not(.ant-tabs-tab-active, .ant-tabs-tab-disabled):hover {
+    background: var(--surface-selected);
+  }
+
+  .ant-tabs-tab.ant-tabs-tab-active:not(.ant-tabs-tab-disabled) {
+    background: var(--primary);
+    border-color: transparent;
+    box-shadow: 0 6px 14px -8px var(--primary);
+
+    :is(.ant-tabs-tab-btn, .ant-tabs-tab-remove) {
+      color: var(--ant-color-text-light-solid);
+    }
+
+    &:has(:focus-visible) {
+      outline-color: var(--ant-color-text-light-solid);
+    }
+  }
 }
 
 .result-bars :is(.result-navigation-actions, .result-actions) {
@@ -404,19 +432,6 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
     align-items: center;
   }
 
-  .ant-tabs-tab.ant-tabs-tab-active:not(.ant-tabs-tab-disabled) {
-    border-color: var(--border);
-
-    &::after {
-      content: '';
-      position: absolute;
-      inset-inline: 8px;
-      bottom: -5px;
-      height: 2px;
-      background: var(--primary);
-    }
-  }
-
   .ant-tabs-tab:not(:hover, :focus-within, .ant-tabs-tab-active) .ant-tabs-tab-remove {
     opacity: 0;
   }
@@ -459,17 +474,6 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   }
 }
 
-// 导航按视口收缩，激活态由 aria-current 驱动。
-.app-rail {
-  width: 56px;
-}
-
-@media (max-width: 900px) {
-  .app-rail {
-    width: 48px;
-  }
-}
-
 // 线性加载图标共享同一个旋转动画。
 .studio-icon-spinning {
   @media (prefers-reduced-motion: no-preference) {
@@ -483,30 +487,49 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   }
 }
 
-// 当前页用左侧主题线标记，图标保持居中。
-.app-rail .app-rail-button.ant-btn[aria-current='page'] {
-  background: transparent;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset-inline-start: 0;
-    inset-block-start: 50%;
-    width: calc(2 * var(--ant-line-width));
-    height: var(--ant-control-height-sm);
-    border-radius: var(--ant-border-radius-sm);
-    background: var(--primary);
-    transform: translateY(-50%);
-    pointer-events: none;
+// Dock 使用原生按钮交互；状态点与悬停缩放依赖伪元素和媒体查询。
+.app-rail .app-rail-button.ant-btn {
+  border-color: var(--border);
+  background: var(--ant-color-fill-quaternary);
+  &:not(:disabled, .ant-btn-disabled) {
+    color: var(--text-secondary);
   }
-}
 
-// 普通侧栏入口共用次级图标色，悬停和按下时提升对比度。
-.app-rail .app-rail-button.ant-btn:not([aria-current='page'], :disabled, .ant-btn-disabled) {
-  color: var(--text-secondary);
-
-  &:is(:hover, :active) {
+  &:not(:disabled, .ant-btn-disabled):is(:hover, :active) {
     color: var(--text);
+    background: var(--surface-selected);
+  }
+
+  &[aria-current='page'] {
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: 50%;
+      inset-block-end: -8px;
+      translate: -50% 0;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--primary);
+      pointer-events: none;
+    }
+
+    &:not(:disabled, .ant-btn-disabled) {
+      color: var(--ant-color-text-light-solid);
+      background: var(--primary);
+      border-color: transparent;
+      box-shadow: 0 6px 14px -8px var(--primary);
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 160ms ease,
+      background-color 160ms ease;
+
+    &:not(:disabled, .ant-btn-disabled):hover {
+      transform: translateY(-1px) scale(1.06);
+    }
   }
 }
 
@@ -517,6 +540,12 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   html[data-theme='dark'] & {
     color: var(--text);
   }
+}
+
+// 原生 Radio 仍可聚焦，隐藏的圆点将焦点提示转移到可见标签。
+.check-radio:has(input:focus-visible) {
+  outline: var(--ant-line-width) solid var(--primary);
+  outline-offset: var(--ant-line-width);
 }
 
 // Sender 文本区聚焦时直接改变外层边框色，保留原有阴影。
@@ -538,4 +567,17 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
 .user-message:focus-within .user-message-actions {
   opacity: 1;
   pointer-events: auto;
+}
+
+// Monitor 概览随窗口宽度切换列数，卡片间距由主题提供。
+@media (max-width: 1380px) {
+  .monitor-overview {
+    --monitor-overview-columns: 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .monitor-overview {
+    --monitor-overview-columns: 1;
+  }
 }

@@ -2,6 +2,7 @@ import { EyeOutlined, ReloadOutlined, SaveOutlined } from '@ant-design/icons'
 import { Alert, Space, Spin, theme, Typography } from 'antd'
 
 import { panelHeaderRowStyle } from '@/constant/appearance'
+import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { ThemeMode } from '@/typings/theme'
@@ -24,7 +25,11 @@ export default function TableDesigner({ themeMode, available, active, ...options
   usePageError(active ? manager.error : undefined)
   usePageError(active ? manager.refreshError : undefined)
   return (
-    <section className="workspace-page" aria-label={t('表设计工作区')} style={{ height: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
+    <section
+      className="workspace-page"
+      aria-label={t('表设计工作区')}
+      style={{ ...cardDockStyles(token).surface, height: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}
+    >
       <div
         className="editor-toolbar"
         style={{

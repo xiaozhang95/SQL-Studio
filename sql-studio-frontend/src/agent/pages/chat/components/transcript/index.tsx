@@ -1,5 +1,5 @@
 import { CaretDownFilled } from '@ant-design/icons'
-import { Button, Flex, theme, Tooltip } from 'antd'
+import { Button, Flex, theme, Tooltip, Typography } from 'antd'
 import { memo, useMemo } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 
@@ -24,6 +24,7 @@ const transcriptLayout = {
 } satisfies CSSProperties
 
 interface Props {
+  title: string
   entries: Entry[]
   busy: boolean
   status: string
@@ -32,7 +33,7 @@ interface Props {
   onEdit: (text: string) => void
   confirmation?: ReactNode
 }
-export function Transcript({ entries, busy, status, expanded, onExpanded, onEdit, confirmation }: Props) {
+export function Transcript({ title, entries, busy, status, expanded, onExpanded, onEdit, confirmation }: Props) {
   const { t } = useTranslation()
 
   const { token } = theme.useToken()
@@ -43,7 +44,12 @@ export function Transcript({ entries, busy, status, expanded, onExpanded, onEdit
   usePageError(roundErrors, activeRound?.id)
   return (
     <Flex vertical style={transcriptLayout}>
-      <RoundNavigation rounds={rounds} activeIndex={activeIndex} onJump={jump} />
+      <Flex align="center" justify="space-between" gap={token.marginSM} style={{ minHeight: token.controlHeightLG, flex: 'none', paddingInline: token.padding, paddingBlockStart: token.paddingXXS }}>
+        <Typography.Text strong ellipsis={{ tooltip: title }} style={{ minWidth: 0 }}>
+          {title}
+        </Typography.Text>
+        <RoundNavigation rounds={rounds} activeIndex={activeIndex} onJump={jump} />
+      </Flex>
       <div
         ref={viewportRef}
         role="region"
@@ -74,7 +80,7 @@ export function Transcript({ entries, busy, status, expanded, onExpanded, onEdit
               data-round-index={index}
               style={{
                 ...CHAT.content,
-                paddingBlock: index ? '26px 8px' : token.paddingXS,
+                paddingBlock: index ? `${token.paddingLG}px ${token.paddingXS}px` : token.paddingXS,
                 borderTop: index ? '1px solid var(--border)' : undefined
               }}
             >
@@ -106,7 +112,7 @@ export function Transcript({ entries, busy, status, expanded, onExpanded, onEdit
             aria-label={t('回到底部')}
             icon={<CaretDownFilled />}
             onClick={toLatest}
-            style={{ position: 'absolute', insetInlineEnd: `max(${token.marginLG}px, calc((100% - ${CHAT.conversationMaxWidth}px) * 0.35))`, insetBlockEnd: token.marginSM, zIndex: 1 }}
+            style={{ position: 'absolute', insetInlineEnd: token.marginLG, insetBlockEnd: token.marginSM, zIndex: 1 }}
           />
         </Tooltip>
       )}

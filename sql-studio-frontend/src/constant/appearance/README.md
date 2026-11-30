@@ -2,7 +2,7 @@
 
 [源码](index.ts)
 
-`appearance.controlSize` 由根 Provider 提供 `middle` 标准尺寸，按钮、输入框、下拉框、表格、分页、卡片和导航沿用对应组件的标准外观。标准按钮和输入框高 30px。[共享 Switch](../../components/switch/README.md) 使用 `appearance.switchSize`，是唯一默认采用 `small` 的控件。连接、数据库和 Schema 范围选择器的宽度上限为 240px，结果集选择器与筛选框宽度为 220px。工作区面板标题、搜索栏及工具栏共用 `panelHeaderRowStyle`，单行最小高度为 42px，计入底部分隔线。全局 Rail 的导航、主题、设置及更新状态图标统一使用 20px StudioIcon。
+`appearance.controlSize` 由根 Provider 提供 `middle` 标准尺寸，按钮、输入框、下拉框、表格、分页、卡片和导航沿用对应组件的标准外观。标准按钮和输入框高 30px。[共享 Switch](../../components/switch/README.md) 使用 `appearance.switchSize`，是唯一默认采用 `small` 的控件。连接、数据库和 Schema 范围选择器的宽度上限为 152px，结果集选择器与筛选框宽度为 220px。工作区面板标题、搜索栏及工具栏共用 `panelHeaderRowStyle`，单行最小高度为 42px，计入底部分隔线。Dock 页面入口使用 22px 线性图标和 36–46px 底板，主题、设置与更新入口使用 18px 图标和 32–38px 底板。
 
 圆角沿用 Ant Design 默认 token，App 不设置全局 borderRadius 覆盖，appearance 不维护圆角数值。不得在业务组件中随意另设字号、边框、弧度或混用尺寸。局部布局使用 style/styles，确需覆盖原生选择器时只放 app.scss。
 
@@ -22,7 +22,7 @@
 
 Modal 与 AntApp 确认弹窗使用 Ant Design 容器外观，沿用默认位置。暗色模式通过 app.scss 为面板统一添加 1px colorBorder 描边。系统设置弹窗宽 920px，左右内容独立滚动。
 
-`formModalStyles` 是连接与系统设置弹窗共用的语义样式。标题行最小 52px、底栏最小 58px，正文高度为 `clamp(280px, calc(100dvh - 240px), 532px)`，水平内边距为 Ant Design `padding`，分隔线随主题切换。标题、正文、分栏和底栏共用 Modal 的 `colorBgElevated` 底色。业务表单使用左侧标签与右侧控件。
+`formModalStyles(token)` 是连接与系统设置弹窗共用的语义样式，使用共享卡片外框和模糊遮罩。标题行最小 56px、底栏最小 58px，正文高度为 `clamp(180px, calc(100dvh - 216px), 504px)`，水平内边距为 Ant Design `padding`，分隔线随主题切换。标题、正文、分栏和底栏共用 Modal 的 `colorBgElevated` 底色。业务表单使用左侧标签与右侧控件。
 
 `scrollingModalBodyStyle` 供转储与 SQL 优化预览共用。正文仅纵向滚动，正文高度上限为视口减 240px，最少留出 160px。
 

@@ -1,7 +1,7 @@
 import { Button, Flex, Tooltip } from 'antd'
 
 import StudioIcon from '@/components/studioIcon'
-import { appearance, railButtonStyle } from '@/constant/appearance'
+import { appearance, railUtilityButtonStyle } from '@/constant/appearance'
 import type { DesktopUpdatesModel } from '@/hooks/useDesktopUpdates'
 import { useTranslation } from '@/hooks/useTranslation'
 
@@ -14,7 +14,7 @@ export default function UpdateIndicator({ updates, disabled }: Props) {
   const { t } = useTranslation()
   const { desktop, downloadStatus, error, pending, progress, result, run } = updates
   if (!desktop) return null
-  const size = appearance.railIconSize
+  const size = appearance.railUtilityIconSize
   const spinner = <StudioIcon name="spinner" size={size} />
 
   if (pending === 'check' || pending === 'download') {
@@ -22,7 +22,7 @@ export default function UpdateIndicator({ updates, disabled }: Props) {
     const percent = Math.floor(progress?.percent ?? 0)
     return (
       <Tooltip title={label} placement="right">
-        <Flex align="center" justify="center" style={{ width: railButtonStyle.width, height: railButtonStyle.height, flex: 'none' }}>
+        <Flex align="center" justify="center" style={{ width: railUtilityButtonStyle.width, height: railUtilityButtonStyle.height, flex: 'none' }}>
           {pending === 'download' && progress?.total ? (
             <span role="progressbar" aria-label={t('更新下载进度')} aria-valuenow={percent} aria-valuetext={`${label} ${percent}%`} style={{ display: 'flex' }}>
               <StudioIcon name="progress" size={size} progress={percent} />
@@ -47,7 +47,7 @@ export default function UpdateIndicator({ updates, disabled }: Props) {
       <Button
         type="text"
         className="app-rail-button"
-        style={railButtonStyle}
+        style={railUtilityButtonStyle}
         icon={<StudioIcon name={installReady ? 'restart' : 'download'} size={size} />}
         aria-label={label}
         loading={pending === action && { icon: spinner }}

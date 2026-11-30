@@ -1,10 +1,11 @@
 import { DatabaseOutlined } from '@ant-design/icons'
-import { Alert, Collapse, Descriptions, Flex, Space, Tooltip, Typography } from 'antd'
+import { Alert, Collapse, Descriptions, Flex, Space, theme, Tooltip, Typography } from 'antd'
 import type { TableColumnsType, TableProps } from 'antd'
 import type { ReactNode } from 'react'
 
 import ContentCard from '@/components/contentCard'
 import { ResizableTable } from '@/components/resizableTable'
+import { cardDockStyles } from '@/constant/theme'
 import { useTablePagination } from '@/hooks/useTablePagination'
 import { useTranslation } from '@/hooks/useTranslation'
 
@@ -55,12 +56,12 @@ function ResultTable({ title, extra, children }: { title?: ReactNode; extra?: Re
   )
 }
 
-const resultTableStyles = { section: { boxShadow: 'var(--card-shadow)' } } satisfies TableProps['styles']
-
 function ResultContent({ value, sql, title, tool, showHeader = true, showExport = true }: Props) {
   const tablePagination = useTablePagination({ divided: false })
 
   const { t } = useTranslation()
+  const { token } = theme.useToken()
+  const resultTableStyles = { section: cardDockStyles(token).control } satisfies TableProps['styles']
   const emptyText = t('空字符串')
 
   const cardTitle = showHeader ? (

@@ -14,4 +14,4 @@ Excel 导出与回答底部共用带下载图标和文字的蓝色主按钮。�
 
 目录表格复用 `useTablePagination`。二维结果可滚动访问所有返回行，查询请求及截断提示保持原有行为。
 
-三个结果表格分支通过共享 resultTableStyles 的 section 语义样式应用 --card-shadow，与 ContentCard 的轻微阴影一致；颜色随亮暗主题切换，不对工作区主结果表格添加阴影。
+三个结果表格分支通过共享 resultTableStyles 的 section 语义样式应用共享主题控件阴影，与 ContentCard 的二级卡片阴影一致；颜色随亮暗主题切换，不对工作区主结果表格添加阴影。

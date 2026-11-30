@@ -1,13 +1,16 @@
 import { LinkOutlined, SettingOutlined } from '@ant-design/icons'
-import { Alert, Button, Card, Checkbox, Flex, Form, Grid, Input, Select, Steps, theme, Typography } from 'antd'
+import { Alert, Button, Checkbox, Flex, Form, Grid, Input, Select, Steps, theme, Typography } from 'antd'
 import type { CardProps } from 'antd'
 import { useId } from 'react'
 
-import DatabasePage from '@/components/databasePage'
+import ContentCard from '@/components/contentCard'
+import DatabasePage, { DatabasePageTitle } from '@/components/databasePage'
 import type { DatabasePageProps } from '@/components/databasePage'
 import EngineIcon from '@/components/engineIcon'
 import StudioIcon from '@/components/studioIcon'
-import { appearance, engineSelectStyles } from '@/constant/appearance'
+import { appearance, compactCardStyles, engineSelectStyles } from '@/constant/appearance'
+import { databaseSectionIconNames } from '@/constant/databaseSectionIcons'
+import { cardDockStyles } from '@/constant/theme'
 import { useNavigationLockEffect } from '@/contexts/navigationLock'
 import { sqlDatabaseProfiles } from '@/databases'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -24,11 +27,12 @@ type Props = DatabasePageProps & {
   onOpenTarget?: (connectionId: string, database: string) => void
 }
 
-const connectionCardStyles = { title: { overflow: 'visible' } } as const satisfies NonNullable<CardProps['styles']>
+const connectionCardStyles = { ...compactCardStyles, title: { overflow: 'visible' } } as const satisfies NonNullable<CardProps['styles']>
 
 export default function DatabaseSync({ connections, initialConnection, onCreated, onOpenTarget, ...pageProps }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
+  const { control, gap } = cardDockStyles(token)
   const screens = Grid.useBreakpoint()
   const copyDataId = useId()
   const model = useDatabaseSync(connections, initialConnection, onCreated)
@@ -54,18 +58,20 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
 
   return (
     <DatabasePage title={t('同步数据库')} errors={[model.databaseError, model.error, result?.error]} {...pageProps}>
-      <Card>
+      <ContentCard level="panel" styles={compactCardStyles}>
         <Flex align="center" gap="middle" wrap>
+          <DatabasePageTitle title={t('同步数据库')} icon={<StudioIcon name={databaseSectionIconNames.sync} />} />
           <Steps
             current={done ? steps.length : result ? 2 : plan || checking ? 1 : 0}
             status={status === 'error' ? 'error' : 'process'}
             items={steps}
-            style={{ flex: '1 1 480px', minWidth: 0, maxWidth: 470 }}
+            size="small"
+            style={{ flex: '1 1 330px', minWidth: 0, maxWidth: 420 }}
           />
           <Select
             aria-label={t('数据库类型')}
             value={model.profile.value}
-            style={{ width: appearance.selectWidth, flex: `0 1 ${appearance.selectWidth}px`, minWidth: 0, marginInlineStart: 'auto' }}
+            style={{ ...control, width: appearance.selectWidth, flex: `0 1 ${appearance.selectWidth}px`, minWidth: 0, marginInlineStart: 'auto' }}
             styles={engineSelectStyles}
             disabled={busy}
             options={sqlDatabaseProfiles.map(({ value, label }) => ({
@@ -82,13 +88,14 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
             onChange={model.changeEngine}
           />
         </Flex>
-      </Card>
+      </ContentCard>
       {!result ? (
         <>
           <Form layout="horizontal" labelWrap labelCol={{ flex: '0 0 clamp(88px, 30%, 132px)' }} wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }} disabled={busy}>
             <Flex vertical gap="middle">
               <div style={{ display: 'grid', gridTemplateColumns: screens.lg ? 'minmax(0, 1fr) auto minmax(0, 1fr)' : 'minmax(0, 1fr)', gap: token.marginSM }}>
-                <Card
+                <ContentCard
+                  level="panel"
                   styles={connectionCardStyles}
                   title={
                     <Flex gap="small" align="center">
@@ -151,7 +158,7 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
                       />
                     )}
                   </Form.Item>
-                </Card>
+                </ContentCard>
                 <Button
                   style={{ alignSelf: 'center', justifySelf: 'center', transform: screens.lg ? undefined : 'rotate(90deg)' }}
                   shape="circle"
@@ -161,7 +168,8 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
                   disabled={busy}
                   onClick={model.swap}
                 />
-                <Card
+                <ContentCard
+                  level="panel"
                   styles={connectionCardStyles}
                   title={
                     <Flex gap="small" align="center">
@@ -199,54 +207,65 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
                       onChange={(event) => update({ targetDatabase: event.target.value })}
                     />
                   </Form.Item>
-                </Card>
+                </ContentCard>
               </div>
-              <Card
-                title={
-                  <Flex gap="small" align="center">
-                    <SettingOutlined />
-                    {t('同步选项')}
-                  </Flex>
-                }
-                styles={{ header: { minHeight: 42, paddingInline: 14 }, body: { padding: 14 } }}
-              >
-                <Flex align="flex-start" gap={10}>
-                  <Checkbox id={copyDataId} checked={values.data} disabled={busy || !values.structure} onChange={(event) => update({ data: event.target.checked })} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div>
-                      <label htmlFor={copyDataId}>{t('同时复制表数据')}</label>
+              <div style={{ display: 'grid', gap, gridTemplateColumns: screens.lg ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)' }}>
+                <ContentCard
+                  level="panel"
+                  title={
+                    <Flex gap="small" align="center">
+                      <SettingOutlined />
+                      {t('同步选项')}
+                    </Flex>
+                  }
+                  styles={compactCardStyles}
+                >
+                  <Flex align="flex-start" gap={10}>
+                    <Checkbox id={copyDataId} checked={values.data} disabled={busy || !values.structure} onChange={(event) => update({ data: event.target.checked })} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div>
+                        <label htmlFor={copyDataId}>{t('同时复制表数据')}</label>
+                      </div>
+                      <Typography.Text type="secondary">
+                        {t(schemaSync ? '开启后逐表提交数据。已创建的表和已提交的记录会保留。' : '关闭时只同步表结构；开启后将逐表复制数据，已创建的库和已写入记录不会回滚。')}
+                      </Typography.Text>
                     </div>
-                    <Typography.Text type="secondary">
-                      {t(schemaSync ? '开启后逐表提交数据。已创建的表和已提交的记录会保留。' : '关闭时只同步表结构；开启后将逐表复制数据，已创建的库和已写入记录不会回滚。')}
-                    </Typography.Text>
-                  </div>
-                  {plan && (
-                    <Typography.Text type="secondary" style={{ whiteSpace: 'nowrap' }}>
-                      {t('跳过 {value1} 个视图', { value1: plan.skippedViews })}
-                    </Typography.Text>
+                    {plan && (
+                      <Typography.Text type="secondary" style={{ whiteSpace: 'nowrap' }}>
+                        {t('跳过 {value1} 个视图', { value1: plan.skippedViews })}
+                      </Typography.Text>
+                    )}
+                  </Flex>
+                  {!schemaSync && (
+                    <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--border)' }}>
+                      <Checkbox checked={values.createDatabase} disabled={busy} onChange={(event) => update({ createDatabase: event.target.checked })}>
+                        {t('目标库不存在时新建')}
+                      </Checkbox>
+                    </div>
                   )}
-                </Flex>
-                {!schemaSync && (
-                  <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--border)' }}>
-                    <Checkbox checked={values.createDatabase} disabled={busy} onChange={(event) => update({ createDatabase: event.target.checked })}>
-                      {t('目标库不存在时新建')}
-                    </Checkbox>
-                  </div>
-                )}
-              </Card>
+                </ContentCard>
+                <ContentCard level="panel" styles={compactCardStyles} style={{ background: plan ? token.colorSuccessBg : token.colorInfoBg }}>
+                  {plan ? (
+                    <Alert
+                      type="success"
+                      showIcon
+                      title={t('检查通过')}
+                      description={checkText}
+                      styles={{ root: { background: 'transparent', border: 0, padding: 0 }, title: { color: checkTextColor }, description: { color: checkTextColor, overflowWrap: 'anywhere' } }}
+                    />
+                  ) : (
+                    <Alert
+                      type="info"
+                      variant="filled"
+                      styles={{ root: { background: 'transparent', padding: 0 } }}
+                      showIcon
+                      title={t(schemaSync ? 'Oracle 同步使用已有空 Schema。目标 Schema 含有对象时停止。' : '目标库已存在时立即停止。同步新库需要勾选目标选项。')}
+                    />
+                  )}
+                </ContentCard>
+              </div>
             </Flex>
           </Form>
-          {plan ? (
-            <Alert
-              type="success"
-              showIcon
-              title={t('检查通过')}
-              description={checkText}
-              styles={{ title: { color: checkTextColor }, description: { color: checkTextColor, overflowWrap: 'anywhere' } }}
-            />
-          ) : (
-            <Alert type="info" variant="filled" showIcon title={t(schemaSync ? 'Oracle 同步使用已有空 Schema。目标 Schema 含有对象时停止。' : '目标库已存在时立即停止。同步新库需要勾选目标选项。')} />
-          )}
         </>
       ) : (
         <SyncResult
@@ -260,50 +279,52 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
           schemaSync={schemaSync}
         />
       )}
-      <Flex justify="space-between" align="center" gap="small" wrap>
-        {result ? (
-          <Button disabled={running} onClick={model.back}>
-            {t('返回配置')}
-          </Button>
-        ) : (
-          <Typography.Text type="secondary">{t('同步内容：{value1}', { value1: values.data ? t('结构 + 数据') : t('仅结构') })}</Typography.Text>
-        )}
-        <Flex gap="small" wrap>
-          {running && (
-            <Button danger onClick={model.cancel}>
-              {t('取消同步')}
-            </Button>
-          )}
-          {result && (
-            <Button disabled={running} onClick={pageProps.onBack}>
-              {t('返回工作区')}
-            </Button>
-          )}
+      <ContentCard level="panel" styles={compactCardStyles} style={{ marginBlockStart: 'auto' }}>
+        <Flex justify="space-between" align="center" gap="small" wrap>
           {result ? (
-            <Button
-              type="primary"
-              disabled={!done || externalTarget || !model.choices.target || !values.targetDatabase.trim()}
-              onClick={() => onOpenTarget?.(model.choices.target, schemaSync ? model.targetService : values.targetDatabase.trim())}
-            >
-              {t('打开目标连接')}
+            <Button disabled={running} onClick={model.back}>
+              {t('返回配置')}
             </Button>
           ) : (
-            <>
-              <Button disabled={busy} onClick={pageProps.onBack}>
-                {t('取消')}
-              </Button>
-              {plan && (
-                <Button disabled={busy} onClick={() => void model.check()}>
-                  {t('同步检查')}
-                </Button>
-              )}
-              <Button type="primary" loading={!plan && checking} disabled={!model.valid || busy} onClick={() => void (plan ? model.run() : model.check())}>
-                {plan ? t('开始同步') : t('同步检查')}
-              </Button>
-            </>
+            <Typography.Text type="secondary">{t('同步内容：{value1}', { value1: values.data ? t('结构 + 数据') : t('仅结构') })}</Typography.Text>
           )}
+          <Flex gap="small" wrap>
+            {running && (
+              <Button danger onClick={model.cancel}>
+                {t('取消同步')}
+              </Button>
+            )}
+            {result && (
+              <Button disabled={running} onClick={pageProps.onBack}>
+                {t('返回工作区')}
+              </Button>
+            )}
+            {result ? (
+              <Button
+                type="primary"
+                disabled={!done || externalTarget || !model.choices.target || !values.targetDatabase.trim()}
+                onClick={() => onOpenTarget?.(model.choices.target, schemaSync ? model.targetService : values.targetDatabase.trim())}
+              >
+                {t('打开目标连接')}
+              </Button>
+            ) : (
+              <>
+                <Button disabled={busy} onClick={pageProps.onBack}>
+                  {t('取消')}
+                </Button>
+                {plan && (
+                  <Button disabled={busy} onClick={() => void model.check()}>
+                    {t('同步检查')}
+                  </Button>
+                )}
+                <Button type="primary" loading={!plan && checking} disabled={!model.valid || busy} onClick={() => void (plan ? model.run() : model.check())}>
+                  {plan ? t('开始同步') : t('同步检查')}
+                </Button>
+              </>
+            )}
+          </Flex>
         </Flex>
-      </Flex>
+      </ContentCard>
     </DatabasePage>
   )
 }

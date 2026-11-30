@@ -1,5 +1,7 @@
-import type { ButtonProps, ConfigProviderProps, ModalProps, SelectProps, SwitchProps } from 'antd'
+import type { ButtonProps, CardProps, ConfigProviderProps, ModalProps, SelectProps, SwitchProps } from 'antd'
 import type { CSSProperties } from 'react'
+
+import { cardDockStyles } from '@/constant/theme'
 
 /** 仅集中已确认的界面约定，其余视觉属性沿用 Ant Design 默认值。 */
 export const appearance = {
@@ -7,13 +9,15 @@ export const appearance = {
   switchSize: 'small',
   selectWidth: 220,
   panelHeaderHeight: 42,
-  railIconSize: 20
+  railIconSize: 22,
+  railUtilityIconSize: 18
 } as const satisfies {
   controlSize: NonNullable<ButtonProps['size']>
   switchSize: NonNullable<SwitchProps['size']>
   selectWidth: number
   panelHeaderHeight: number
   railIconSize: number
+  railUtilityIconSize: number
 }
 
 export const panelHeaderRowStyle = {
@@ -22,33 +26,40 @@ export const panelHeaderRowStyle = {
   borderBlockEnd: 'var(--ant-line-width) solid var(--layout-divider)'
 } as const satisfies CSSProperties
 
+export const compactCardStyles = {
+  header: { minHeight: appearance.panelHeaderHeight, paddingInline: 'var(--ant-padding)' },
+  body: { padding: 'var(--ant-padding-sm)' }
+} as const satisfies CardProps['styles']
+
 /** 原生 Modal 与 AntApp 确认弹窗的操作按钮统一使用 default。 */
 export const modalDefaults = { okButtonProps: { type: 'default' } } as const satisfies NonNullable<ConfigProviderProps['modal']>
 
 export const tagDefaults = { variant: 'solid' } as const satisfies NonNullable<ConfigProviderProps['tag']>
 
 /** 含独立滚动内容区的表单弹窗共用边界、行高与内边距。 */
-export const formModalStyles = {
-  container: { padding: 0, overflow: 'hidden' },
-  header: {
-    margin: 0,
-    minHeight: 52,
-    paddingInline: 'var(--ant-padding)',
-    display: 'flex',
-    alignItems: 'center',
-    borderBlockEnd: 'var(--ant-line-width) solid var(--ant-color-border-secondary)'
-  },
-  body: { padding: 0, height: 'clamp(280px, calc(100dvh - 240px), 532px)' },
-  footer: {
-    margin: 0,
-    minHeight: 58,
-    paddingBlock: 'var(--ant-padding-xs)',
-    paddingInline: 'var(--ant-padding)',
-    display: 'flex',
-    alignItems: 'center',
-    borderBlockStart: 'var(--ant-line-width) solid var(--ant-color-border-secondary)'
-  }
-} as const satisfies NonNullable<ModalProps['styles']>
+export const formModalStyles = (token: Parameters<typeof cardDockStyles>[0]) =>
+  ({
+    container: { ...cardDockStyles(token).surface, background: token.colorBgElevated, padding: 0, overflow: 'hidden' },
+    mask: { background: `color-mix(in srgb, ${token.colorBgMask} 75%, transparent)`, backdropFilter: 'blur(8px)' },
+    header: {
+      margin: 0,
+      minHeight: 56,
+      paddingInline: 'var(--ant-padding)',
+      display: 'flex',
+      alignItems: 'center',
+      borderBlockEnd: 'var(--ant-line-width) solid var(--ant-color-border-secondary)'
+    },
+    body: { padding: 0, height: 'clamp(180px, calc(100dvh - 216px), 504px)' },
+    footer: {
+      margin: 0,
+      minHeight: 58,
+      paddingBlock: 'var(--ant-padding-xs)',
+      paddingInline: 'var(--ant-padding)',
+      display: 'flex',
+      alignItems: 'center',
+      borderBlockStart: 'var(--ant-line-width) solid var(--ant-color-border-secondary)'
+    }
+  }) satisfies NonNullable<ModalProps['styles']>
 
 export const scrollingModalBodyStyle = { maxHeight: 'max(160px, calc(100dvh - 240px))', overflowY: 'auto', overflowX: 'hidden' } as const satisfies CSSProperties
 
@@ -57,8 +68,16 @@ export const engineSelectStyles = { content: { overflow: 'visible' } } as const 
 
 export const railButtonStyle = {
   position: 'relative',
-  width: 40,
-  height: 40,
+  width: 'clamp(36px, 4vw, 46px)',
+  height: 'clamp(36px, 4vw, 46px)',
   padding: 0,
-  borderRadius: 'var(--ant-border-radius)'
+  flexShrink: 0,
+  borderRadius: 'calc(1.75 * var(--ant-border-radius-lg))'
+} as const satisfies NonNullable<ButtonProps['style']>
+
+export const railUtilityButtonStyle = {
+  ...railButtonStyle,
+  width: 'clamp(32px, 3.1vw, 38px)',
+  height: 'clamp(32px, 3.1vw, 38px)',
+  borderRadius: 'calc(1.5 * var(--ant-border-radius-lg))'
 } as const satisfies NonNullable<ButtonProps['style']>

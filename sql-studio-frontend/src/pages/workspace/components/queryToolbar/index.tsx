@@ -1,9 +1,6 @@
 import { Flex, theme } from 'antd'
 import type { ReactNode } from 'react'
 
-import { panelHeaderRowStyle } from '@/constant/appearance'
-
-import { workspaceInset } from '../../constant/layout'
 import type { WorkspaceModel } from '../../hooks/useWorkspace'
 import ScopeSelects from '../scopeSelects'
 
@@ -23,13 +20,11 @@ export default function QueryToolbar({ model, disabled, runActions, children }: 
       align="center"
       wrap
       style={{
-        ...panelHeaderRowStyle,
         flex: 'none',
-        paddingInline: workspaceInset,
         paddingBlock: token.paddingXXS,
+        marginBlockEnd: token.marginXXS,
         columnGap: token.marginXS,
         rowGap: token.marginXXS,
-        background: token.colorBgContainer,
         userSelect: 'none'
       }}
     >

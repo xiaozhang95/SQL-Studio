@@ -18,18 +18,10 @@ export function RoundNavigation({ rounds, activeIndex, onJump }: Props) {
   const { token } = theme.useToken()
   const [open, setOpen] = useState(false)
   return (
-    <Flex
-      vertical
-      align="center"
-      gap={token.marginXXS}
-      role="navigation"
-      aria-label={t('提问导航')}
-      className="chat-round-navigation"
-      style={{ position: 'absolute', insetInlineStart: 0, top: '50%', transform: 'translateY(-50%)', zIndex: 2, maxHeight: '80%', width: 32 }}
-    >
+    <Flex align="center" gap={0} role="navigation" aria-label={t('提问导航')} className="chat-round-navigation" style={{ flex: 'none' }}>
       <Popover
         trigger="click"
-        placement="rightTop"
+        placement="bottomRight"
         open={open}
         onOpenChange={setOpen}
         content={
@@ -62,10 +54,10 @@ export function RoundNavigation({ rounds, activeIndex, onJump }: Props) {
       >
         <Button type="text" aria-label={t('问题列表')} icon={<UnorderedListOutlined />} />
       </Popover>
-      {roundMarkers(rounds.length, activeIndex).map((index) => (
+      {roundMarkers(rounds.length, activeIndex, 6).map((index) => (
         <Popover
           key={rounds[index].id}
-          placement="right"
+          placement="bottom"
           mouseEnterDelay={0.15}
           content={
             <div
@@ -93,7 +85,7 @@ export function RoundNavigation({ rounds, activeIndex, onJump }: Props) {
         >
           <button
             className="chat-round-marker"
-            style={{ border: 0, background: 'transparent', cursor: 'pointer', width: 28, height: 10, padding: 0, display: 'grid', placeItems: 'center' }}
+            style={{ border: 0, background: 'transparent', cursor: 'pointer', width: token.controlHeightSM, height: token.controlHeight, padding: 0, display: 'grid', placeItems: 'center' }}
             aria-label={t('跳转问题 {value1}', { value1: index + 1 })}
             aria-current={activeIndex === index ? 'step' : undefined}
             onClick={() => {

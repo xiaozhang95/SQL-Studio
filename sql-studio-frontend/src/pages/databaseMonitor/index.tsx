@@ -1,12 +1,16 @@
 import { ClockCircleOutlined, ReloadOutlined } from '@ant-design/icons'
-import { Button, Card, Empty, Flex, Select, Tag, Tooltip, Typography } from 'antd'
+import { Button, Empty, Flex, Select, Tag, theme, Tooltip, Typography } from 'antd'
 import { createElement } from 'react'
 
+import ContentCard from '@/components/contentCard'
 import ContentLoading from '@/components/contentLoading'
-import DatabasePage from '@/components/databasePage'
+import DatabasePage, { DatabasePageTitle } from '@/components/databasePage'
 import type { DatabasePageProps } from '@/components/databasePage'
 import EngineIcon from '@/components/engineIcon'
-import { engineSelectStyles } from '@/constant/appearance'
+import StudioIcon from '@/components/studioIcon'
+import { compactCardStyles, engineSelectStyles } from '@/constant/appearance'
+import { databaseSectionIconNames } from '@/constant/databaseSectionIcons'
+import { cardDockStyles } from '@/constant/theme'
 import { getDatabaseMonitorPanel, getDatabaseProfile } from '@/databases'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { Connection } from '@/typings/database'
@@ -17,6 +21,8 @@ type Props = DatabasePageProps & { connections: readonly Connection[]; initialCo
 
 export default function DatabaseMonitor({ connections, initialConnection, initialDatabase, ...pageProps }: Props) {
   const { t, language } = useTranslation()
+  const { token } = theme.useToken()
+  const { control } = cardDockStyles(token)
   const monitor = useDatabaseMonitor(connections, initialConnection, initialDatabase)
   const { connection, result } = monitor
   const snapshot = result?.snapshot
@@ -42,11 +48,12 @@ export default function DatabaseMonitor({ connections, initialConnection, initia
     <DatabasePage title={t('监控指标')} errors={[sampleError]} {...pageProps}>
       {connections.length ? (
         <>
-          <Card>
+          <ContentCard level="panel" styles={compactCardStyles}>
             <Flex align="center" gap="small" wrap>
+              <DatabasePageTitle title={t('监控指标')} icon={<StudioIcon name={databaseSectionIconNames.monitor} />} />
               <Select
                 aria-label={t('选择连接')}
-                style={{ width: 236, flex: '0 1 236px', minWidth: 0 }}
+                style={{ ...control, width: 180, flex: '0 1 180px', minWidth: 0 }}
                 styles={engineSelectStyles}
                 value={connection?.id}
                 options={options}
@@ -57,7 +64,7 @@ export default function DatabaseMonitor({ connections, initialConnection, initia
               {connection && monitor.databaseScoped && (
                 <Select
                   aria-label={t('数据库')}
-                  style={{ width: 190, flex: '0 1 190px', minWidth: 0 }}
+                  style={{ ...control, width: 176, flex: '0 1 176px', minWidth: 0 }}
                   value={monitor.database}
                   showSearch={{ optionFilterProp: 'label' }}
                   options={[
@@ -68,7 +75,7 @@ export default function DatabaseMonitor({ connections, initialConnection, initia
                 />
               )}
               {connection && (
-                <Typography.Text type="secondary" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                <Typography.Text type="secondary" style={{ minWidth: 0, overflowWrap: 'anywhere', fontSize: token.fontSizeSM }}>
                   {snapshot?.database || (monitor.databaseScoped ? '' : t('实例统计'))}
                   {snapshot && ` · ${t('采样于 {time}', { time: new Date(snapshot.sampledAt).toLocaleTimeString(language) })}`}
                 </Typography.Text>
@@ -87,16 +94,16 @@ export default function DatabaseMonitor({ connections, initialConnection, initia
                     value={monitor.refreshInterval}
                     options={intervalOptions}
                     prefix={<ClockCircleOutlined />}
-                    style={{ width: 132 }}
+                    style={{ ...control, width: 132 }}
                     onChange={monitor.setRefreshInterval}
                   />
-                  <Button icon={<ReloadOutlined />} loading={monitor.loading} onClick={monitor.refresh}>
+                  <Button style={control} icon={<ReloadOutlined />} loading={monitor.loading} onClick={monitor.refresh}>
                     {t('刷新')}
                   </Button>
                 </Flex>
               )}
             </Flex>
-          </Card>
+          </ContentCard>
           {snapshot ? (
             createElement(getDatabaseMonitorPanel(connection?.type), { key: connection?.id, snapshot, history: result?.history ?? [] })
           ) : connection && !sampleError ? (
@@ -104,9 +111,9 @@ export default function DatabaseMonitor({ connections, initialConnection, initia
           ) : null}
         </>
       ) : (
-        <Card>
+        <ContentCard level="panel">
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('保存数据库连接后即可查看监控指标。')} />
-        </Card>
+        </ContentCard>
       )}
     </DatabasePage>
   )

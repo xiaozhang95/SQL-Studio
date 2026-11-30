@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import DeleteDialog from '@/components/deleteDialog'
 import ErrorNotice from '@/components/errorNotice'
 import { SidebarHeader, SidebarSearch } from '@/components/sidebarControls'
+import { cardDockStyles } from '@/constant/theme'
 import type { useSidebarResize } from '@/hooks/useSidebarResize'
 import { useTranslation } from '@/hooks/useTranslation'
 
@@ -92,22 +93,23 @@ export function History(props: Props) {
       <aside
         ref={panelRef}
         style={{
+          ...cardDockStyles(token).surface,
           position: 'relative',
           display: mobile ? 'none' : 'flex',
           flexDirection: 'column',
           flexShrink: 0,
           height: '100%',
           width: visibleWidth,
-          background: token.colorBgContainer,
-          borderRight: '1px solid var(--layout-divider)'
+          maxWidth: '45%',
+          overflow: 'hidden'
         }}
       >
         <SidebarHeader
-          title={t('会话')}
+          title={t('AI 助手')}
           actions={
             <>
-              {refreshAction}
               {newAction}
+              {refreshAction}
             </>
           }
         />

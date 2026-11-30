@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { SidebarHeader, SidebarSearch } from '@/components/sidebarControls'
 import Switch from '@/components/switch'
 import { appearance } from '@/constant/appearance'
+import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { redisSearchPattern } from '@/databases/redis/searchPattern'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -23,6 +24,7 @@ const messageLimit = 100
 export default function PubSub({ id, active }: { id: string; active: boolean }) {
   const { t, language } = useTranslation()
   const { token } = theme.useToken()
+  const { gap, surface, control } = cardDockStyles(token)
   const [filter, setFilter] = useState('')
   const [request, setRequest] = useState<ChannelRequest>({ pattern: '' })
   const [response, setResponse] = useState<ChannelResponse>()
@@ -147,18 +149,17 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
   const statusText = status === 'ready' ? t('正在接收消息') : status === 'connecting' ? t('正在订阅…') : t('尚未订阅')
 
   return (
-    <Flex vertical style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
+    <Flex vertical gap={gap} style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
       <div
         style={{
+          ...surface,
           display: 'flex',
           flex: 'none',
           flexWrap: 'wrap',
           alignItems: 'center',
           gap: token.marginXS,
           paddingBlock: token.paddingXS,
-          paddingInline: token.padding,
-          borderBlockEnd: `${token.lineWidth}px solid var(--layout-divider)`,
-          background: token.colorBgContainer
+          paddingInline: token.padding
         }}
       >
         <Typography.Text type="secondary">{t('频道或模式')}</Typography.Text>
@@ -172,37 +173,37 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
             setChannel(event.target.value)
             setSelectedChannel('')
           }}
-          style={{ flex: '1 1 220px', maxWidth: 420, minWidth: 180 }}
+          style={{ ...control, flex: '1 1 220px', maxWidth: 420, minWidth: 180 }}
         />
         <Checkbox checked={pattern} disabled={status !== 'idle'} onChange={(event) => setPattern(event.target.checked)}>
           {t('按模式订阅')}
         </Checkbox>
         {status === 'idle' ? (
-          <Button disabled={!channel.trim()} onClick={() => void start()}>
+          <Button style={control} disabled={!channel.trim()} onClick={() => void start()}>
             {t('开始订阅')}
           </Button>
         ) : (
-          <Button danger onClick={stop}>
+          <Button style={control} danger onClick={stop}>
             {t('停止订阅')}
           </Button>
         )}
-        <Typography.Text type={status === 'ready' ? 'success' : 'secondary'} aria-live="polite">
+        <Typography.Text type={status === 'ready' ? 'success' : 'secondary'} aria-live="polite" style={{ marginInlineStart: 'auto' }}>
           {statusText}
         </Typography.Text>
       </div>
 
-      <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
+      <div style={{ display: 'flex', flex: 1, minHeight: 0, gap }}>
         <aside
           aria-label={t('活跃频道')}
           style={{
+            ...surface,
+            overflow: 'hidden',
             display: 'flex',
             flex: 'none',
             flexDirection: 'column',
             width: redisPanelLayout.sidebarWidth,
             maxWidth: redisPanelLayout.sidebarMaxWidth,
-            minHeight: 0,
-            borderInlineEnd: `${token.lineWidth}px solid var(--layout-divider)`,
-            background: token.colorBgContainer
+            minHeight: 0
           }}
         >
           <SidebarHeader
@@ -255,7 +256,7 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
           </div>
         </aside>
 
-        <section style={{ display: 'flex', flex: 1, flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
+        <section style={{ ...surface, overflow: 'hidden', display: 'flex', flex: 1, flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
           <div
             style={{
               display: 'flex',
@@ -266,8 +267,7 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
               minHeight: appearance.panelHeaderHeight,
               paddingInline: token.padding,
               paddingBlock: token.paddingXXS,
-              borderBlockEnd: `${token.lineWidth}px solid var(--layout-divider)`,
-              background: token.colorBgContainer
+              borderBlockEnd: `${token.lineWidth}px solid var(--layout-divider)`
             }}
           >
             <Typography.Text strong>{t('消息流')}</Typography.Text>

@@ -1,6 +1,6 @@
 import { Button, Grid, Modal, theme, Tooltip, Typography } from 'antd'
 
-import { appearance, formModalStyles, railButtonStyle } from '@/constant/appearance'
+import { appearance, formModalStyles, railUtilityButtonStyle } from '@/constant/appearance'
 import type { DesktopUpdatesModel } from '@/hooks/useDesktopUpdates'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { AppearancePreferences } from '@/typings/theme'
@@ -24,15 +24,15 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
   return (
     <>
       {variant === 'rail' ? (
-        <Tooltip title={t('系统设置')} placement="right">
+        <Tooltip title={t('系统设置')} placement="right" trigger={['hover', 'focus']}>
           <Button
             type="text"
             className="app-rail-button"
-            style={railButtonStyle}
+            style={railUtilityButtonStyle}
             aria-label={t('系统设置')}
             aria-haspopup="dialog"
             aria-expanded={settings.open}
-            icon={<StudioIcon name="settings" size={appearance.railIconSize} />}
+            icon={<StudioIcon name="sliders" size={appearance.railUtilityIconSize} />}
             disabled={preferences.themeReady === false}
             onClick={settings.show}
           />
@@ -51,6 +51,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
         </Button>
       )}
       <Modal
+        centered
         rootClassName="sql-studio-theme"
         title={t('系统设置')}
         width={settingsLayout.width}
@@ -60,7 +61,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
         mask={{ closable: !settings.busy }}
         keyboard={!settings.busy}
         destroyOnHidden
-        styles={formModalStyles}
+        styles={formModalStyles(token)}
         footer={
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: token.marginXS, width: '100%', justifyContent: 'flex-end' }}>
             <Button disabled={settings.busy} onClick={settings.close}>
@@ -90,7 +91,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
             {settingsGroups.map((group) => (
               <div key={group.label} role="group" aria-label={t(group.label)} style={{ display: 'flex', flexDirection: 'column', gap: token.marginXXS, flexShrink: 0 }}>
                 {!compact && (
-                  <Typography.Text strong style={{ padding: '4px 10px 6px' }}>
+                  <Typography.Text type="secondary" style={{ padding: '4px 10px 6px', fontSize: token.fontSizeSM }}>
                     {t(group.label)}
                   </Typography.Text>
                 )}
@@ -102,15 +103,15 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
                       <Button
                         type="text"
                         className="settings-section-choice"
-                        icon={<section.icon style={{ fontSize: token.fontSizeLG, color: active && !settings.busy ? 'var(--navigation-icon-selected)' : undefined }} aria-hidden="true" />}
+                        icon={<section.icon style={{ fontSize: token.fontSize }} aria-hidden="true" />}
                         aria-label={label}
                         aria-pressed={active}
                         disabled={settings.busy}
                         onClick={() => settings.setSection(section.value)}
                         style={{
                           width: '100%',
-                          height: 40,
-                          minHeight: 40,
+                          height: token.controlHeightLG,
+                          minHeight: token.controlHeightLG,
                           flexShrink: 0,
                           gap: 10,
                           paddingInline: compact ? 0 : 10,
@@ -130,7 +131,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
             ))}
           </nav>
           <section aria-label={sectionTitle} style={{ flex: 1, minWidth: 0, minHeight: 0, overflowY: 'auto', padding: compact ? token.padding : '20px 24px' }}>
-            <Typography.Title level={5} style={{ marginTop: 0, marginBottom: 20 }}>
+            <Typography.Title level={5} style={{ marginTop: 0, marginBottom: token.margin }}>
               {sectionTitle}
             </Typography.Title>
             <ErrorNotice error={settings.appearanceSaveFailed ? '外观配置保存失败' : undefined} style={{ marginBottom: token.marginSM }} />
@@ -138,7 +139,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
             {settings.section === SettingsSection.About && <About updates={updates} disabled={settings.busy} />}
             {settings.section === SettingsSection.Appearance && (
               <>
-                <Typography.Text strong style={{ display: 'block', marginBottom: 9 }}>
+                <Typography.Text strong style={{ display: 'block', marginBottom: token.marginXS }}>
                   {t('主题模式')}
                 </Typography.Text>
                 <AppearanceCards
@@ -148,7 +149,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
                   disabled={settings.busy}
                   options={themeOptions.map((option) => ({ ...option, label: t(option.label), preview: <ThemePreview preference={option.value} /> }))}
                 />
-                <div style={{ marginTop: 22 }}>
+                <div style={{ marginTop: token.marginLG }}>
                   <Typography.Text strong style={{ display: 'block', marginBottom: 9 }}>
                     {t('界面字号')}
                   </Typography.Text>
@@ -163,19 +164,14 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
                       preview: (
                         <div
                           style={{
-                            height: settingsLayout.previewHeight,
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: token.marginXS,
-                            borderRadius: token.borderRadiusSM,
-                            background: token.colorFillAlter,
-                            fontSize: option.fontSize
+                            display: 'grid',
+                            placeItems: 'center',
+                            minHeight: token.controlHeightLG,
+                            fontSize: option.fontSize,
+                            fontWeight: token.fontWeightStrong
                           }}
                         >
-                          <span>SQL Studio</span>
-                          <span>{t('数据查询')}</span>
+                          Aa
                         </div>
                       )
                     }))}
@@ -194,7 +190,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
                   preview: (
                     <div
                       style={{
-                        height: settingsLayout.previewHeight,
+                        height: settingsLayout.languagePreviewHeight,
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',

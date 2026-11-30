@@ -1,6 +1,6 @@
 # CHAT
 
-只读页面配置：消息长度、工具显示名称、840px 正文宽度上限。CHAT.content以CSSProperties约束正文和输入区共用的居中布局，两侧各留32px；滚动视口本身不限制宽度。模型菜单与入口图标尺寸分别为modelMenuIconSize（18px）和modelTriggerIconSize（20px）。modelSelectorWidth（192px）为底部模型按钮的宽度上限。
+只读页面配置：消息长度、工具显示名称。`CHAT.content` 使用 CSSProperties 约束正文和输入区的满宽布局与主题内边距。模型菜单与入口图标尺寸分别为modelMenuIconSize（18px）和modelTriggerIconSize（20px）。modelSelectorWidth（192px）为底部模型按钮的宽度上限。
 
 modeConfirmationWidth（720px）为模式切换确认弹窗的桌面宽度，窄屏由Ant Design原生Modal适配。
 
@@ -14,6 +14,6 @@ iconButton 统一发送、终止生成和回到底部使用的 Ant Design 标准
 
 resultIndexWidth 统一二维结果表格的序号列宽度（56px）。
 侧栏尺寸与工作台共用[sidebarLayout](../../../../../constant/sidebarLayout/README.md)，不再维护独立默认值。
-composerResize 集中输入区拖拽高度边界（最小 108px、紧凑 96px、最大 560px）、聊天预留高度 180px、键盘步长 24px 与顶部手柄高度 8px。composerRows 默认 2–8 行。conversationMaxWidth 保持 840px，transcriptInset 32px。
+composerResize 集中输入区拖拽高度边界（最小 108px、紧凑 96px、最大 560px）、聊天预留高度 180px、键盘步长 24px 与顶部手柄高度 8px。composerRows 默认 2–8 行。
 
 工具展示仅提供业务名称及结果标题，不再维护对应 HTTP 端点映射；实际由 Go 业务模块进程内执行。

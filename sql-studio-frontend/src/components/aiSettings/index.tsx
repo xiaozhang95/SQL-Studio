@@ -1,9 +1,11 @@
 import { CheckCircleOutlined, CloseCircleOutlined, DeleteOutlined, EditOutlined, LinkOutlined, PlusOutlined } from '@ant-design/icons'
-import { Button, Empty, Flex, Radio, Spin, theme, Tooltip, Typography } from 'antd'
+import { Button, Empty, Flex, Spin, theme, Tooltip, Typography } from 'antd'
 import { useId } from 'react'
 
 import { maxAIConfigurations } from '@/ai/typings'
+import CheckRadio from '@/components/checkRadio'
 import DeleteConfirmation from '@/components/deleteConfirmation'
+import { cardDockStyles } from '@/constant/theme'
 import type { useAISettings } from '@/hooks/useAISettings'
 import { useTranslation } from '@/hooks/useTranslation'
 
@@ -41,11 +43,9 @@ export default function AISettings({ model, disabled }: Props) {
                 role="listitem"
                 align="center"
                 style={{
-                  minWidth: 0,
-                  gap: 10,
-                  padding: '11px 12px',
-                  borderRadius: token.borderRadiusLG,
-                  border: `${token.lineWidth}px solid ${token.colorBorderSecondary}`
+                  ...cardDockStyles(token).option,
+                  gap: token.marginXS,
+                  padding: token.paddingSM
                 }}
               >
                 <span
@@ -73,15 +73,17 @@ export default function AISettings({ model, disabled }: Props) {
                   </Typography.Text>
                 </Flex>
                 <Flex align="center" gap={4} style={{ flexShrink: 0 }}>
-                  <Radio
+                  <CheckRadio
                     name={defaultModelGroup}
+                    selected={isDefault}
                     checked={isDefault}
                     disabled={locked}
+                    labelStyle={{ display: 'inline-flex', alignItems: 'center', gap: token.marginXXS, paddingInline: token.paddingXXS }}
                     aria-label={t('默认模型 {value1}', { value1: entry.modelName })}
                     onChange={() => model.selectActive(entry.id)}
                   >
                     {isDefault ? t('默认') : t('设为默认')}
-                  </Radio>
+                  </CheckRadio>
                   <Tooltip title={testStatus || t('测试连接')} trigger={['hover', 'focus']}>
                     <Button
                       type="text"

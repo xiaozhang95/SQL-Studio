@@ -1,4 +1,5 @@
 import { theme as antdTheme, type ThemeConfig } from 'antd'
+import type { CSSProperties } from 'react'
 
 import type { FontSizePreference, ThemeMode } from '@/typings/theme'
 
@@ -12,6 +13,56 @@ const darkAlgorithm: typeof antdTheme.darkAlgorithm = (seed, map) => ({
 
 const defaultFontSize = antdTheme.defaultSeed.fontSize
 export const uiFontSizes = { small: defaultFontSize - 2, standard: defaultFontSize, large: defaultFontSize + 2 } as const satisfies Record<FontSizePreference, number>
+
+/** Dock、内容面板和控件的层次共用 Ant Design 主题色与中性色。 */
+export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['token']) {
+  const mix = (color: string, opacity: number) => `color-mix(in srgb, ${color} ${opacity}%, transparent)`
+  const highlight = mix(token.colorWhite, 65)
+  const edge = `light-dark(${highlight}, ${mix(token.colorWhite, 10)})`
+  const shadow = 'light-dark(rgb(17 24 39 / 14%), rgb(0 0 0 / 50%))'
+  const rim = `inset 0 1px 0 ${edge}`
+  const surface = {
+    border: `${token.lineWidth}px solid ${edge}`,
+    boxSizing: 'border-box',
+    minWidth: 0,
+    background: mix(token.colorBgContainer, 86),
+    borderRadius: token.borderRadiusLG * 3,
+    boxShadow: `0 18px 34px -22px ${shadow}, 0 3px 10px -6px ${shadow}, ${rim}`
+  } satisfies CSSProperties
+  const control = { boxShadow: `0 2px 6px -2px ${shadow}`, borderRadius: token.borderRadiusLG } satisfies CSSProperties
+  const detail = {
+    ...surface,
+    background: mix(token.colorBgElevated, 92),
+    borderRadius: token.borderRadiusLG * 2,
+    boxShadow: `0 6px 16px -8px ${shadow}, ${control.boxShadow}`
+  } satisfies CSSProperties
+  return {
+    gap: token.marginSM,
+    canvas: {
+      background: [
+        `radial-gradient(1150px 720px at 8% 0%, ${mix(token.colorPrimary, 17)}, transparent 64%)`,
+        `radial-gradient(900px 680px at 98% 12%, light-dark(${highlight}, ${mix(token.colorPrimary, 9)}), transparent 65%)`,
+        `linear-gradient(132deg, ${token.colorBgLayout}, ${token.colorBgContainer})`
+      ].join(', ')
+    } satisfies CSSProperties,
+    surface,
+    dock: {
+      ...surface,
+      background: mix(token.colorBgElevated, 58),
+      borderRadius: token.borderRadiusLG * 4,
+      backdropFilter: 'blur(24px) saturate(1.35)'
+    } satisfies CSSProperties,
+    detail,
+    option: { ...detail, background: `color-mix(in srgb, ${token.colorText} 5%, ${token.colorBgElevated})` } satisfies CSSProperties,
+    inset: {
+      border: `${token.lineWidth}px solid ${edge}`,
+      borderRadius: token.borderRadiusLG * 2,
+      background: `light-dark(${token.colorBgElevated}, color-mix(in srgb, ${token.colorBgContainer} 75%, ${token.colorBgLayout}))`,
+      overflow: 'hidden'
+    } satisfies CSSProperties,
+    control
+  }
+}
 
 export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePreference = 'standard'): ThemeConfig => {
   const dark = themeMode === 'dark'
@@ -28,18 +79,19 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
       colorBorderSecondary: borderColor,
       colorSplit: borderColor,
       colorBgElevated: dark ? '#181818' : '#f5f5f5',
+      colorBgLayout: dark ? '#000000' : '#eeeeee',
+      colorBgContainer: dark ? '#141414' : '#f2f2f2',
       controlItemBgActive: selectedBackground,
       controlItemBgActiveHover: selectedBackground,
       ...(dark
         ? {}
         : {
             colorText: lightTextColor,
-            colorTextSecondary: lightTextColor,
-            colorBgLayout: '#eeeeee',
-            colorBgContainer: '#f2f2f2'
+            colorTextSecondary: lightTextColor
           })
     },
     components: {
+      Card: { actionsBg: 'transparent' },
       Typography: { colorTextDescription: defaultTextColor },
       Statistic: { colorTextDescription: defaultTextColor },
       Tabs: { itemHoverColor: defaultTextColor, itemActiveColor: defaultTextColor, itemSelectedColor: defaultTextColor }

@@ -1,7 +1,8 @@
-import { Button, Flex, theme } from 'antd'
+import { Button, Flex, theme, Typography } from 'antd'
 import type { ReactNode } from 'react'
 
 import PageErrorBanner from '@/components/pageErrorBanner'
+import { cardDockStyles } from '@/constant/theme'
 import { useTranslation } from '@/hooks/useTranslation'
 
 export type DatabasePageProps = {
@@ -16,15 +17,28 @@ interface Props extends DatabasePageProps {
   errors?: readonly (string | undefined)[]
 }
 
+export function DatabasePageTitle({ title, icon }: { title: string; icon: ReactNode }) {
+  const { token } = theme.useToken()
+  return (
+    <Flex align="center" gap={token.marginXS} style={{ flex: 'none', minHeight: token.controlHeight }}>
+      <span aria-hidden="true" style={{ display: 'flex', color: token.colorPrimary }}>
+        {icon}
+      </span>
+      <Typography.Text strong>{title}</Typography.Text>
+    </Flex>
+  )
+}
+
 /** 监控与同步共用的页面布局，底色与工作台及 AI 助手一致。 */
 export default function DatabasePage({ title, connectionError, retryConnections, children, errors = [] }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
+  const { gap } = cardDockStyles(token)
   return (
-    <Flex vertical style={{ height: '100%', minWidth: 0, color: token.colorText, background: token.colorBgContainer }}>
+    <Flex vertical style={{ height: '100%', minWidth: 0, color: token.colorText }}>
       <PageErrorBanner errors={[connectionError, ...errors]} errorAction={connectionError ? <Button onClick={retryConnections}>{t('重试')}</Button> : undefined} />
-      <main aria-label={title} style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: token.padding, paddingBlockEnd: token.paddingXL }}>
-        <Flex vertical gap={token.margin} style={{ width: '100%', minWidth: 0, minHeight: '100%' }}>
+      <main aria-label={title} style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: token.lineWidth, paddingBlockEnd: token.paddingXS }}>
+        <Flex vertical gap={gap} style={{ width: '100%', minWidth: 0, minHeight: '100%' }}>
           {children}
         </Flex>
       </main>
