@@ -24,7 +24,7 @@ const messageLimit = 100
 export default function PubSub({ id, active }: { id: string; active: boolean }) {
   const { t, language } = useTranslation()
   const { token } = theme.useToken()
-  const { gap, surface, control } = cardDockStyles(token)
+  const { gap, surface, glassControl } = cardDockStyles(token)
   const [filter, setFilter] = useState('')
   const [request, setRequest] = useState<ChannelRequest>({ pattern: '' })
   const [response, setResponse] = useState<ChannelResponse>()
@@ -164,6 +164,7 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
       >
         <Typography.Text type="secondary">{t('频道或模式')}</Typography.Text>
         <Input
+          className="glass-control"
           value={channel}
           disabled={status !== 'idle'}
           placeholder={t(pattern ? '输入频道模式，例如 news:*' : '输入频道名称，例如 news:updates')}
@@ -173,17 +174,17 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
             setChannel(event.target.value)
             setSelectedChannel('')
           }}
-          style={{ ...control, flex: '1 1 220px', maxWidth: 420, minWidth: 180 }}
+          style={{ ...glassControl, flex: '1 1 220px', maxWidth: 420, minWidth: 180 }}
         />
         <Checkbox checked={pattern} disabled={status !== 'idle'} onChange={(event) => setPattern(event.target.checked)}>
           {t('按模式订阅')}
         </Checkbox>
         {status === 'idle' ? (
-          <Button style={control} disabled={!channel.trim()} onClick={() => void start()}>
+          <Button className="glass-control" style={glassControl} disabled={!channel.trim()} onClick={() => void start()}>
             {t('开始订阅')}
           </Button>
         ) : (
-          <Button style={control} danger onClick={stop}>
+          <Button className="glass-control" style={glassControl} danger onClick={stop}>
             {t('停止订阅')}
           </Button>
         )}

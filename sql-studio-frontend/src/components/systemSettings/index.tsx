@@ -1,6 +1,7 @@
 import { Button, Grid, Modal, theme, Tooltip, Typography } from 'antd'
 
 import { appearance, formModalStyles, railUtilityButtonStyle } from '@/constant/appearance'
+import { cardDockStyles } from '@/constant/theme'
 import type { DesktopUpdatesModel } from '@/hooks/useDesktopUpdates'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { AppearancePreferences } from '@/typings/theme'
@@ -19,6 +20,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
 
   const settings = useSystemSettings(preferences)
   const { token } = theme.useToken()
+  const { glassControl } = cardDockStyles(token)
   const compact = Grid.useBreakpoint().xs
   const sectionTitle = t(settingsSections.find((section) => section.value === settings.section)?.label ?? '')
   return (
@@ -64,10 +66,10 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
         styles={formModalStyles(token)}
         footer={
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: token.marginXS, width: '100%', justifyContent: 'flex-end' }}>
-            <Button disabled={settings.busy} onClick={settings.close}>
+            <Button className="glass-control" style={glassControl} disabled={settings.busy} onClick={settings.close}>
               {t('取消')}
             </Button>
-            <Button type="primary" loading={settings.busy} disabled={!settings.canSave} onClick={() => void settings.save()}>
+            <Button className="glass-control" style={glassControl} type="primary" loading={settings.busy} disabled={!settings.canSave} onClick={() => void settings.save()}>
               {t('保存')}
             </Button>
           </div>

@@ -444,8 +444,8 @@ export default function QueryResults({ model, themeMode }: Props) {
               {showingResult && (
                 <Input
                   {...resultControlProps}
-                  style={{ ...resultControlProps.style, ...cardDockStyles(token).control }}
-                  className="result-filter"
+                  style={{ ...resultControlProps.style, ...cardDockStyles(token).glassControl }}
+                  className="result-filter glass-control"
                   prefix={<SearchOutlined />}
                   placeholder={t('筛选当前结果')}
                   aria-label={t('筛选查询结果')}

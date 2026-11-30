@@ -3,6 +3,7 @@ import { Flex, Grid, Progress, Statistic, Tabs, Tag, theme, Typography } from 'a
 import ContentCard from '@/components/contentCard'
 import TrendChart from '@/components/monitorTrendChart'
 import { overviewGrid } from '@/constant/monitor'
+import { cardDockStyles } from '@/constant/theme'
 import { redisModeLabel } from '@/databases/redis'
 import type { DatabaseMonitorPanelProps } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -84,6 +85,7 @@ export default function RedisMonitor({ snapshot, history }: DatabaseMonitorPanel
       <Tabs
         className="card-tabs"
         tabBarGutter={token.marginXS}
+        styles={{ header: { margin: 0, marginBlockEnd: token.marginSM }, item: { ...cardDockStyles(token).glassControl, height: token.controlHeight, padding: `0 ${token.paddingSM}px` } }}
         defaultActiveKey="activity"
         items={[
           { key: 'activity', label: t('活动状态'), children: activity },

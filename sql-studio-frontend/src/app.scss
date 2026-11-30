@@ -24,6 +24,10 @@ html[data-theme='dark'] {
   --primary: var(--ant-color-primary);
   --selection: color-mix(in srgb, var(--primary) 14%, transparent);
   --border: var(--ant-color-border-secondary);
+  --dock-control-fill: var(--ant-color-fill-quaternary);
+  --dock-control-border: light-dark(color-mix(in srgb, var(--ant-color-text-light-solid) 72%, transparent), color-mix(in srgb, var(--ant-color-text-light-solid) 8%, transparent));
+  --dock-control-shadow: 0 1px 2px light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 18%)), 0 6px 16px -10px light-dark(rgb(0 0 0 / 28%), rgb(0 0 0 / 55%));
+  --dock-control-selected-shadow: 0 6px 14px -8px var(--primary);
   --layout-divider: var(--border);
   --engine-icon-background: var(--ant-color-text-light-solid);
   --inactive-icon: var(--ant-color-text-tertiary);
@@ -228,10 +232,10 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-// 语义 styles 覆盖内层 body 和内容，外层 holder 负责限制溢出。
+// 内容由面板内层负责裁切，结果和编辑卡片的投影可延伸到父层间隙。
 .workspace-tabs > .ant-tabs-body-holder {
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 .results-resizer:hover > span,
 .results-panel.is-resizing .results-resizer > span {
@@ -352,7 +356,86 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   }
 }
 
-// 两层页签使用同一选中底板。原生 ink bar 和导航分隔线由卡片边界替代。
+// Dock 按钮和普通工具按钮在悬停时保持相同的底板、细边框与前景色。
+.sql-studio-theme :is(.app-rail-button.ant-btn, .glass-control.ant-btn:where(.ant-btn-color-default:not(.ant-btn-variant-solid, [aria-pressed='true']))) {
+  &,
+  &:not(:disabled, .ant-btn-disabled, [aria-disabled='true']):hover {
+    background: var(--dock-control-fill);
+    border-color: var(--dock-control-border);
+  }
+
+  &:not(:disabled, .ant-btn-disabled, [aria-disabled='true']) {
+    &,
+    &:hover {
+      color: var(--text-secondary);
+    }
+
+    &:active {
+      color: var(--text);
+      background: var(--surface-selected);
+    }
+  }
+}
+
+.sql-studio-theme :is(.app-rail-button.ant-btn, .glass-control.ant-btn):not(:disabled, .ant-btn-disabled, [aria-disabled='true']) {
+  &:is([aria-current='page'], .ant-btn-variant-solid.ant-btn-color-primary) {
+    box-shadow: var(--dock-control-selected-shadow);
+  }
+}
+
+.sql-studio-theme .glass-control.ant-btn.ant-btn-color-default:not(:disabled, .ant-btn-disabled, [aria-disabled='true'], [aria-pressed='true'], .ant-btn-variant-solid, :focus-visible) {
+  box-shadow: var(--dock-control-shadow);
+}
+
+// 带语义色的共享按钮悬停时沿用默认色，按下仍由原生按钮样式反馈。
+.sql-studio-theme .glass-control.ant-btn:not(:disabled, .ant-btn-disabled, [aria-disabled='true']):hover:not(:active) {
+  &.ant-btn-variant-solid.ant-btn-color-primary {
+    background-color: var(--primary);
+  }
+
+  &.ant-btn-color-dangerous.ant-btn-variant-filled {
+    background-color: var(--ant-color-error-bg);
+  }
+
+  &.ant-btn-color-dangerous.ant-btn-variant-outlined {
+    border-color: var(--ant-color-error);
+    color: var(--ant-color-error);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sql-studio-theme .app-rail-button.ant-btn:not(:disabled, .ant-btn-disabled, [aria-disabled='true']) {
+    transition: scale 160ms ease;
+
+    &:hover {
+      scale: 1.03;
+    }
+  }
+}
+
+// 有边框的原生输入与下拉在默认状态下沿用 Dock 底板，聚焦和校验由组件绘制。
+.sql-studio-theme
+  :is(.ant-input, .ant-input-affix-wrapper, .ant-input-number, .ant-input-number-affix-wrapper, .ant-select):is(
+    .ant-input-outlined,
+    .ant-input-filled,
+    .ant-input-number-outlined,
+    .ant-input-number-filled,
+    .ant-select-outlined,
+    .ant-select-filled
+  ):not(:disabled, [class*='-disabled']) {
+  border-radius: var(--ant-border-radius-lg);
+
+  &:not(:focus-within, .ant-select-focused, .ant-input-number-focused, [class*='-status-error'], [class*='-status-warning']) {
+    background: var(--dock-control-fill);
+    border-color: var(--dock-control-border);
+
+    &.glass-control {
+      box-shadow: var(--dock-control-shadow);
+    }
+  }
+}
+
+// 卡片上的页签共用 Dock 的默认与选中状态。
 :is(.workspace-tabs, .statement-result-tabs, .card-tabs).ant-tabs > .ant-tabs-nav {
   &::before,
   .ant-tabs-ink-bar {
@@ -360,25 +443,40 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   }
 
   .ant-tabs-tab {
-    background: var(--ant-color-fill-quaternary);
-  }
+    border: var(--ant-line-width) solid var(--dock-control-border);
+    background: var(--dock-control-fill);
 
-  .ant-tabs-tab:not(.ant-tabs-tab-active, .ant-tabs-tab-disabled):hover {
-    background: var(--surface-selected);
+    &:not(.ant-tabs-tab-active, .ant-tabs-tab-disabled, :has(.ant-tabs-tab-btn:focus-visible)) {
+      box-shadow: var(--dock-control-shadow);
+    }
+
+    &:not(.ant-tabs-tab-disabled) {
+      &,
+      &:hover {
+        color: var(--text-secondary);
+      }
+
+      &:active {
+        color: var(--text);
+        background: var(--surface-selected);
+      }
+    }
   }
 
   .ant-tabs-tab.ant-tabs-tab-active:not(.ant-tabs-tab-disabled) {
     background: var(--primary);
     border-color: transparent;
-    box-shadow: 0 6px 14px -8px var(--primary);
+    color: var(--ant-color-text-light-solid);
+    box-shadow: var(--dock-control-selected-shadow);
 
     :is(.ant-tabs-tab-btn, .ant-tabs-tab-remove) {
       color: var(--ant-color-text-light-solid);
     }
+  }
 
-    &:has(:focus-visible) {
-      outline-color: var(--ant-color-text-light-solid);
-    }
+  .ant-tabs-tab:has(.ant-tabs-tab-btn:focus-visible) {
+    outline: var(--ant-line-width) solid currentColor;
+    outline-offset: calc(-2 * var(--ant-line-width));
   }
 }
 
@@ -449,13 +547,20 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   block-size: var(--ant-control-height);
   min-block-size: var(--ant-control-height);
   padding: 0;
-  border: 0;
-  border-radius: var(--ant-border-radius);
+  border: var(--ant-line-width) solid var(--dock-control-border);
+  border-radius: var(--ant-border-radius-lg);
+  background: var(--dock-control-fill);
+  color: var(--text-secondary);
   font-size: var(--ant-font-size);
   line-height: 1;
 
-  &:is(:hover, :active) {
-    background: var(--surface-hover);
+  &:hover {
+    color: var(--text-secondary);
+  }
+
+  &:active {
+    background: var(--surface-selected);
+    color: var(--text);
   }
 }
 
@@ -487,49 +592,25 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   }
 }
 
-// Dock 使用原生按钮交互；状态点与悬停缩放依赖伪元素和媒体查询。
-.app-rail .app-rail-button.ant-btn {
-  border-color: var(--border);
-  background: var(--ant-color-fill-quaternary);
+// Dock 当前项的状态点位于按钮外侧。
+.sql-studio-theme .app-rail-button.ant-btn[aria-current='page'] {
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: -8px;
+    translate: -50% 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--primary);
+    pointer-events: none;
+  }
+
   &:not(:disabled, .ant-btn-disabled) {
-    color: var(--text-secondary);
-  }
-
-  &:not(:disabled, .ant-btn-disabled):is(:hover, :active) {
-    color: var(--text);
-    background: var(--surface-selected);
-  }
-
-  &[aria-current='page'] {
-    &::after {
-      content: '';
-      position: absolute;
-      inset-inline-start: 50%;
-      inset-block-end: -8px;
-      translate: -50% 0;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--primary);
-      pointer-events: none;
-    }
-
-    &:not(:disabled, .ant-btn-disabled) {
-      color: var(--ant-color-text-light-solid);
-      background: var(--primary);
-      border-color: transparent;
-      box-shadow: 0 6px 14px -8px var(--primary);
-    }
-  }
-
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    transition:
-      transform 160ms ease,
-      background-color 160ms ease;
-
-    &:not(:disabled, .ant-btn-disabled):hover {
-      transform: translateY(-1px) scale(1.06);
-    }
+    color: var(--ant-color-text-light-solid);
+    background: var(--primary);
+    border-color: transparent;
   }
 }
 

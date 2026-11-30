@@ -21,6 +21,7 @@ type Props = {
 export default function ResultTabs({ run, running, activeKey, status, onChange }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
+  const { glassControl } = cardDockStyles(token)
 
   const results = resultOutputs(run)
   const compact = results.length > resultTabLayout.maximumVisibleTabs
@@ -35,7 +36,7 @@ export default function ResultTabs({ run, running, activeKey, status, onChange }
         style={{ flex: `1 1 ${resultTabLayout.wrapBasis}px`, minWidth: 0, maxWidth: '100%' }}
         styles={{
           header: { ...workspaceTabBarStyle, height: resultNavigationContentHeight },
-          item: { ...cardDockStyles(token).control, height: 'var(--ant-control-height)', paddingBlock: 0, paddingInline: resultToolbarIconInset, borderRadius: token.borderRadiusLG }
+          item: { ...glassControl, height: 'var(--ant-control-height)', paddingBlock: 0, paddingInline: resultToolbarIconInset }
         }}
         tabBarGutter={4}
         activeKey={activeKey}
@@ -61,8 +62,8 @@ export default function ResultTabs({ run, running, activeKey, status, onChange }
           {compact && (
             <Select
               {...resultControlProps}
-              style={{ ...resultControlProps.style, ...cardDockStyles(token).control }}
-              className="result-picker"
+              style={{ ...resultControlProps.style, ...glassControl }}
+              className="result-picker glass-control"
               aria-label={t('选择结果集')}
               disabled={running}
               placeholder={t('选择结果集（共 {value1} 个）', { value1: results.length })}

@@ -37,7 +37,7 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
   const selectCount = hasSchema ? 3 : 2
   const scopeWidth = selectCount * selectWidth + (selectCount - 1) * token.marginXS
   const scopeSelectStyle = {
-    ...cardDockStyles(token).control,
+    ...cardDockStyles(token).glassControl,
     flex: '1 1 0px',
     minWidth: `min(${queryScopeLayout.minWidth}px, 100%)`,
     maxWidth: selectWidth
@@ -50,7 +50,7 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
   return (
     <Flex align="center" gap={token.marginXS} wrap style={{ flex: `0 1 ${scopeWidth}px`, minWidth: 0 }}>
       <Select
-        className="connection-select"
+        className="connection-select glass-control"
         style={scopeSelectStyle}
         styles={engineSelectStyles}
         aria-label={t('选择连接')}
@@ -74,7 +74,7 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
         }))}
       />
       <Select
-        className="database-select"
+        className="database-select glass-control"
         style={scopeSelectStyle}
         aria-label={t(databaseLabel)}
         prefix={database ? undefined : <DatabaseOutlined />}
@@ -100,6 +100,7 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
       />
       {hasSchema && (
         <Select
+          className="glass-control"
           style={scopeSelectStyle}
           aria-label={t('选择 Schema')}
           placeholder={t(service ? 'Schema（默认登录用户）' : 'Schema（默认搜索路径）')}

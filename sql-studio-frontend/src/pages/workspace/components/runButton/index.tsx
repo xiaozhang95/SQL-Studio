@@ -19,11 +19,11 @@ export default function RunButton({ themeMode, disabled, onClick }: Props) {
   const { token } = theme.useToken()
   return (
     <Button
-      className="query-run-button"
+      className="query-run-button glass-control"
       type="primary"
       color="default"
       variant="filled"
-      style={cardDockStyles(token).control}
+      style={cardDockStyles(token).glassControl}
       icon={<StudioIcon name="play" size={14} />}
       onClick={onClick}
       disabled={disabled}

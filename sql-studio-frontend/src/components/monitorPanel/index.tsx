@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import ContentCard from '@/components/contentCard'
 import { overviewGrid } from '@/constant/monitor'
+import { cardDockStyles } from '@/constant/theme'
 import type { DatabaseMonitorPanelProps } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { MetricDefinition, MonitorPanelConfig } from '@/typings/databaseMonitor'
@@ -126,7 +127,7 @@ export default function MonitorPanel({ snapshot, history, config }: Props) {
       <Tabs
         className="card-tabs"
         tabBarGutter={token.marginXS}
-        styles={{ header: { margin: 0, marginBlockEnd: token.marginSM }, item: { height: token.controlHeight, padding: `0 ${token.paddingSM}px`, borderRadius: token.borderRadiusLG } }}
+        styles={{ header: { margin: 0, marginBlockEnd: token.marginSM }, item: { ...cardDockStyles(token).glassControl, height: token.controlHeight, padding: `0 ${token.paddingSM}px` } }}
         defaultActiveKey="activity"
         items={[
           {

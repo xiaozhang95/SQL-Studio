@@ -12,4 +12,6 @@ CSS 变量键为 `sql-studio-theme`。工作区、Agent 与弹窗通过这个作
 
 `controlItemBgActive` 和 `controlItemBgActiveHover` 使用同一个不透明的中性选中底，亮色为 `#e6e6e6`，暗色为 `#303030`。Ant Design 下拉选项、树节点和表格选中行沿用这组令牌。自定义的连接类型、设置分类、对象树、会话列表、Redis 工具和频道列表通过 `--surface-selected` 引用同一颜色。主题、字号和语言卡片沿用弹窗底色，通过 Radio 圆点标记当前选项。
 
-`cardDockStyles(token)` 返回画布、Dock、面板、备选项、内嵌编辑和结果区域、二级卡片及控件阴影的样式，以及面板间距。传入 `theme.useToken().token` 可随亮暗主题变化。画布使用主色和容器色派生的渐变，半透明面板从容器色派生，Dock 额外使用背板模糊。外观预览在自己的 color-scheme 下复用同一配置。Dock 与工作区和结果页签的当前项使用主题蓝底和白色图标或文字。设置分类和引擎选择使用浅主色底和主色边线。
+`cardDockStyles(token)` 从 `theme.useToken().token` 派生画布、Dock、卡片、编辑区和结果区的样式及面板间距。Dock 与外层面板共用半透明底色、背板模糊、内侧高光和投影，各自保留用途对应的圆角。外观预览在自己的 color-scheme 下复用这套配置。
+
+`glassControl` 提供标准控件的主题圆角。app.scss 中的 Dock 控件变量让页签、工具按钮及带边框的输入框和下拉框共用 Dock 的半透明底板和细边框。悬停时维持尺寸、底色和前景色。左侧 Dock 入口保留轻微放大，遵循系统的减少动态效果偏好。`--dock-control-border` 取主题白色，不透明度在亮色下为 72%，在暗色下为 8%，与设计稿一致。普通工具按钮、标记为 `glass-control` 的输入控件和未选中的卡片页签共用 `--dock-control-shadow` 的淡外阴影。Dock 当前项与当前页签使用同一主题蓝底、白色前景和主色投影。输入框和下拉框保留原生聚焦、校验与禁用反馈。设置分类和引擎选择使用浅主色底和主色边线。

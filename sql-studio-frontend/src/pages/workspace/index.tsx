@@ -79,7 +79,7 @@ export default function Workspace({ model, active, onOpenDatabaseSection, themeM
             }}
           />
           <main className="main-area" aria-label={t('工作台')} style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex' }}>
-            <div className="query-workspace" style={{ position: 'relative', flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
+            <div className="query-workspace" style={{ position: 'relative', flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
               {model.tabs.length > 0 ? (
                 <WorkspaceTabs
                   model={model}

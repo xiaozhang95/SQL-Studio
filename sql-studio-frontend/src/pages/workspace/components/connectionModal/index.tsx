@@ -27,7 +27,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
   const { language, t } = useTranslation()
   const compact = Grid.useBreakpoint().xs
   const { token } = theme.useToken()
-  const { control } = cardDockStyles(token)
+  const { glassControl } = cardDockStyles(token)
 
   const { form, selectEngine, selectRedisMode, redisMode, saving, testing, status, section, engine, busy, setStatus, setSection, test, save } = useConnectionForm({ open, connection, groups, onSaved })
   const redis = engine.value === DatabaseEngine.Redis
@@ -52,14 +52,14 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
       }}
       footer={
         <div className="modal-footer" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: token.marginXS, width: '100%', justifyContent: 'space-between' }}>
-          <Button icon={<LinkOutlined />} onClick={test} loading={testing} disabled={saving}>
+          <Button className="glass-control" style={glassControl} icon={<LinkOutlined />} onClick={test} loading={testing} disabled={saving}>
             {t('测试连接')}
           </Button>
           <div className="modal-actions" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: token.marginXS, marginInlineStart: 'auto' }}>
-            <Button onClick={onClose} disabled={busy}>
+            <Button className="glass-control" style={glassControl} onClick={onClose} disabled={busy}>
               {t('取消')}
             </Button>
-            <Button type="primary" onClick={save} loading={saving} disabled={testing}>
+            <Button className="glass-control" style={glassControl} type="primary" onClick={save} loading={saving} disabled={testing}>
               {t('保存连接')}
             </Button>
           </div>
@@ -168,7 +168,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                 <Tabs
                   className="card-tabs"
                   tabBarGutter={token.marginXS}
-                  styles={{ header: { margin: 0, marginBlockEnd: token.marginSM }, item: { ...control, height: token.controlHeight, padding: `0 ${token.paddingSM}px` } }}
+                  styles={{ header: { margin: 0, marginBlockEnd: token.marginSM }, item: { ...glassControl, height: token.controlHeight, padding: `0 ${token.paddingSM}px` } }}
                   activeKey={section}
                   onChange={setSection}
                   items={[

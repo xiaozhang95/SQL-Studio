@@ -41,7 +41,8 @@ export function SidebarSearch({ value, onChange, placeholder, label = placeholde
       }}
     >
       <Input
-        style={{ ...cardDockStyles(token).control, width: '100%' }}
+        className="glass-control"
+        style={{ ...cardDockStyles(token).glassControl, width: '100%' }}
         prefix={<SearchOutlined />}
         value={value}
         onChange={(event) => onChange(event.target.value)}

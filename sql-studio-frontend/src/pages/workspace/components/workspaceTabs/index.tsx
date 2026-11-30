@@ -52,7 +52,7 @@ type Props = {
 export default function WorkspaceTabs({ model, children, renderDesigner, renderRedis }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
-  const { surface, control, gap } = cardDockStyles(token)
+  const { surface, glassControl, gap } = cardDockStyles(token)
 
   const { savedConnections: connections, designerDirty, tabs, activeTab, runs, tabBusy, runningTabId, selectTab, closeTab, closeTabs } = model
   const joinEditor = tabs.find(({ id }) => id === activeTab)?.kind === 'query'
@@ -99,8 +99,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
           height: 'var(--ant-control-height)',
           flex: 'none',
           padding: '0 10px',
-          ...control,
-          borderRadius: control.borderRadius
+          ...glassControl
         },
         remove: {
           display: 'inline-grid',

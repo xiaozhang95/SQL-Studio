@@ -32,7 +32,7 @@ const connectionCardStyles = { ...compactCardStyles, title: { overflow: 'visible
 export default function DatabaseSync({ connections, initialConnection, onCreated, onOpenTarget, ...pageProps }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
-  const { control, gap } = cardDockStyles(token)
+  const { glassControl, gap } = cardDockStyles(token)
   const screens = Grid.useBreakpoint()
   const copyDataId = useId()
   const model = useDatabaseSync(connections, initialConnection, onCreated)
@@ -69,9 +69,10 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
             style={{ flex: '1 1 330px', minWidth: 0, maxWidth: 420 }}
           />
           <Select
+            className="glass-control"
             aria-label={t('数据库类型')}
             value={model.profile.value}
-            style={{ ...control, width: appearance.selectWidth, flex: `0 1 ${appearance.selectWidth}px`, minWidth: 0, marginInlineStart: 'auto' }}
+            style={{ ...glassControl, width: appearance.selectWidth, flex: `0 1 ${appearance.selectWidth}px`, minWidth: 0, marginInlineStart: 'auto' }}
             styles={engineSelectStyles}
             disabled={busy}
             options={sqlDatabaseProfiles.map(({ value, label }) => ({
@@ -282,7 +283,7 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
       <ContentCard level="panel" styles={compactCardStyles} style={{ marginBlockStart: 'auto' }}>
         <Flex justify="space-between" align="center" gap="small" wrap>
           {result ? (
-            <Button disabled={running} onClick={model.back}>
+            <Button className="glass-control" style={glassControl} disabled={running} onClick={model.back}>
               {t('返回配置')}
             </Button>
           ) : (
@@ -290,17 +291,19 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
           )}
           <Flex gap="small" wrap>
             {running && (
-              <Button danger onClick={model.cancel}>
+              <Button className="glass-control" style={glassControl} danger onClick={model.cancel}>
                 {t('取消同步')}
               </Button>
             )}
             {result && (
-              <Button disabled={running} onClick={pageProps.onBack}>
+              <Button className="glass-control" style={glassControl} disabled={running} onClick={pageProps.onBack}>
                 {t('返回工作区')}
               </Button>
             )}
             {result ? (
               <Button
+                className="glass-control"
+                style={glassControl}
                 type="primary"
                 disabled={!done || externalTarget || !model.choices.target || !values.targetDatabase.trim()}
                 onClick={() => onOpenTarget?.(model.choices.target, schemaSync ? model.targetService : values.targetDatabase.trim())}
@@ -309,15 +312,22 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
               </Button>
             ) : (
               <>
-                <Button disabled={busy} onClick={pageProps.onBack}>
+                <Button className="glass-control" style={glassControl} disabled={busy} onClick={pageProps.onBack}>
                   {t('取消')}
                 </Button>
                 {plan && (
-                  <Button disabled={busy} onClick={() => void model.check()}>
+                  <Button className="glass-control" style={glassControl} disabled={busy} onClick={() => void model.check()}>
                     {t('同步检查')}
                   </Button>
                 )}
-                <Button type="primary" loading={!plan && checking} disabled={!model.valid || busy} onClick={() => void (plan ? model.run() : model.check())}>
+                <Button
+                  className="glass-control"
+                  style={glassControl}
+                  type="primary"
+                  loading={!plan && checking}
+                  disabled={!model.valid || busy}
+                  onClick={() => void (plan ? model.run() : model.check())}
+                >
                   {plan ? t('开始同步') : t('同步检查')}
                 </Button>
               </>
