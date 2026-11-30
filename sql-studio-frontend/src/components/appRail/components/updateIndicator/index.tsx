@@ -21,7 +21,15 @@ export default function UpdateIndicator({ updates, disabled }: Props) {
     const label = t(pending === 'check' ? '正在检查更新' : downloadStatus)
     const percent = Math.floor(progress?.percent ?? 0)
     return (
-      <Flex align="center" justify="center" style={{ width: railUtilityButtonStyle.width, height: railUtilityButtonStyle.height, flex: 'none' }}>
+      <Flex
+        align="center"
+        justify="center"
+        style={{
+          ...railUtilityButtonStyle,
+          background: 'var(--dock-control-fill)',
+          border: 'var(--ant-line-width) solid var(--dock-control-border)'
+        }}
+      >
         {pending === 'download' && progress?.total ? (
           <span role="progressbar" aria-label={t('更新下载进度')} aria-valuenow={percent} aria-valuetext={`${label} ${percent}%`} style={{ display: 'flex' }}>
             <StudioIcon name="progress" size={size} progress={percent} />
