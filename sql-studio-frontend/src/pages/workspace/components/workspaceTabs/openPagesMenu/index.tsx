@@ -1,4 +1,4 @@
-import { AppstoreOutlined, CheckOutlined, CloseOutlined, SearchOutlined } from '@ant-design/icons'
+import { AppstoreOutlined, CloseOutlined, SearchOutlined } from '@ant-design/icons'
 import { Button, Flex, Input, Popover, theme, Typography } from 'antd'
 import type { GetRef } from 'antd'
 import { useId, useRef, useState } from 'react'
@@ -133,7 +133,6 @@ export default function OpenPagesMenu({ pages, activeTab, tabBusy, selectTab, cl
                           </Typography.Text>
                         )}
                       </Flex>
-                      {selected && <CheckOutlined aria-hidden="true" style={{ flex: 'none' }} />}
                     </Flex>
                   </Button>
                   <ToolbarButton

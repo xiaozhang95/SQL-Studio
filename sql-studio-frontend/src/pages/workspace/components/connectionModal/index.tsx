@@ -36,7 +36,6 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
     <Modal
       forceRender
       rootClassName="sql-studio-theme"
-      centered
       width={940}
       styles={formModalStyles}
       title={connection ? t('编辑连接') : t('新建连接')}
@@ -66,7 +65,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
         </div>
       }
     >
-      <div className="connection-dialog-body" style={{ display: 'flex', flexDirection: compact ? 'column' : 'row', height: '100%', minHeight: 0, overflow: 'hidden' }}>
+      <div className="connection-dialog-body" style={{ display: 'flex', flexDirection: compact ? 'column' : 'row' }}>
         {compact ? (
           <div style={{ flex: 'none', paddingBlock: token.paddingXS, paddingInline: token.paddingSM, borderBlockEnd: '1px solid var(--border)' }}>
             <Select
@@ -90,9 +89,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
               borderInlineEnd: '1px solid var(--border)',
               display: 'flex',
               flexDirection: 'column',
-              minHeight: 0,
-              gap: token.marginXXS,
-              overflowY: 'auto'
+              gap: token.marginXXS
             }}
           >
             <Typography.Text type="secondary" strong className="engine-picker-heading" style={{ display: 'block', padding: '0 8px 8px', fontSize: token.fontSizeSM }}>
@@ -121,7 +118,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
             ))}
           </aside>
         )}
-        <div className="connection-settings" style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <div className="connection-settings" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
           <div
             className={`connection-engine-header ${engine.className}`}
             style={{
@@ -149,7 +146,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
               </Tooltip>
             </div>
           </div>
-          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: compact ? token.paddingSM : token.paddingLG, paddingBlockStart: token.paddingXS }}>
+          <div style={{ flex: 1, padding: compact ? token.paddingSM : token.paddingLG, paddingBlockStart: token.paddingXS }}>
             <Form
               form={form}
               layout="horizontal"
@@ -266,7 +263,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
             </Form>
           </div>
           {(testing || status) && (
-            <div className="connection-test-result" style={{ flex: 'none', minWidth: 0, maxHeight: '35%', overflowY: 'auto' }}>
+            <div className="connection-test-result" style={{ flex: 'none', minWidth: 0 }}>
               {!testing && status?.type === 'error' ? (
                 <ErrorNotice title={t('连接失败')} error={status.message} onClose={() => setStatus(undefined)} />
               ) : (

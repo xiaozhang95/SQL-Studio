@@ -64,6 +64,12 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
       borderRadius: token.borderRadiusLG * 4
     } satisfies CSSProperties,
     detail,
+    selectedDetail: {
+      ...detail,
+      background: token.colorPrimary,
+      color: token.colorTextLightSolid,
+      boxShadow: 'var(--dock-control-selected-shadow)'
+    } satisfies CSSProperties,
     inset: {
       border: `${token.lineWidth}px solid ${edge}`,
       borderRadius: token.borderRadiusLG * 2,

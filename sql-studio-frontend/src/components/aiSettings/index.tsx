@@ -1,9 +1,7 @@
 import { CheckCircleOutlined, CloseCircleOutlined, DeleteOutlined, EditOutlined, LinkOutlined, PlusOutlined } from '@ant-design/icons'
 import { Button, Empty, Flex, Spin, theme, Tooltip, Typography } from 'antd'
-import { useId } from 'react'
 
 import { maxAIConfigurations } from '@/ai/typings'
-import CheckRadio from '@/components/checkRadio'
 import DeleteConfirmation from '@/components/deleteConfirmation'
 import { cardDockStyles } from '@/constant/theme'
 import type { useAISettings } from '@/hooks/useAISettings'
@@ -22,9 +20,8 @@ export default function AISettings({ model, disabled }: Props) {
   const { t } = useTranslation()
 
   const { token } = theme.useToken()
-  const { detail } = cardDockStyles(token)
+  const { detail, selectedDetail } = cardDockStyles(token)
   const editor = useModelEditor(model.entries, model.upsertEntry)
-  const defaultModelGroup = useId()
   const locked = disabled || !model.ready || model.loading || model.busy
   return (
     <Flex vertical>
@@ -42,9 +39,11 @@ export default function AISettings({ model, disabled }: Props) {
               <Flex
                 key={entry.id}
                 role="listitem"
+                aria-label={isDefault ? t('默认模型 {value1}', { value1: entry.modelName }) : undefined}
                 align="center"
+                className={isDefault ? 'settings-selected-card' : undefined}
                 style={{
-                  ...detail,
+                  ...(isDefault ? selectedDetail : detail),
                   gap: token.marginXS,
                   padding: token.paddingSM
                 }}
@@ -74,17 +73,6 @@ export default function AISettings({ model, disabled }: Props) {
                   </Typography.Text>
                 </Flex>
                 <Flex align="center" gap={4} style={{ flexShrink: 0 }}>
-                  <CheckRadio
-                    name={defaultModelGroup}
-                    selected={isDefault}
-                    checked={isDefault}
-                    disabled={locked}
-                    labelStyle={{ display: 'inline-flex', alignItems: 'center', gap: token.marginXXS, paddingInline: token.paddingXXS }}
-                    aria-label={t('默认模型 {value1}', { value1: entry.modelName })}
-                    onChange={() => model.selectActive(entry.id)}
-                  >
-                    {isDefault ? t('默认') : t('设为默认')}
-                  </CheckRadio>
                   <Tooltip title={testStatus || t('测试连接')} trigger={['hover', 'focus']}>
                     <Button
                       type="text"
@@ -93,7 +81,7 @@ export default function AISettings({ model, disabled }: Props) {
                       loading={test?.loading}
                       disabled={locked}
                       danger={test?.success === false}
-                      style={test?.success === true ? { color: token.colorSuccessText } : undefined}
+                      style={!isDefault && test?.success === true ? { color: token.colorSuccessText } : undefined}
                       onClick={() => void model.testConnection(entry.id)}
                     />
                   </Tooltip>

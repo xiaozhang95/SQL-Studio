@@ -1259,7 +1259,6 @@ export const englishMessages: Readonly<Record<string, string>> = {
   '源库 {value1} → 目标库 {value2}': 'Source {value1} → target {value2}',
   '用时 {value1}s': 'Elapsed {value1}s',
   同步摘要: 'Sync summary',
-  设为默认: 'Set as default',
   通用: 'General',
   '将复制全部表，自动跳过视图': 'Copies all tables and skips views automatically',
   '检查通过后新建；目标库已存在时立即停止': 'Created after the check passes; stops if the target database already exists',

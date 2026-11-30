@@ -51,7 +51,6 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
         </Button>
       )}
       <Modal
-        centered
         rootClassName="sql-studio-theme"
         title={t('系统设置')}
         width={settingsLayout.width}
@@ -61,7 +60,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
         mask={{ closable: !settings.busy }}
         keyboard={!settings.busy}
         destroyOnHidden
-        styles={formModalStyles}
+        styles={{ ...formModalStyles, body: { ...formModalStyles.body, height: settingsLayout.bodyHeight } }}
         footer={
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: token.marginXS, width: '100%', justifyContent: 'flex-end' }}>
             <Button style={glassControl} disabled={settings.busy} onClick={settings.close}>

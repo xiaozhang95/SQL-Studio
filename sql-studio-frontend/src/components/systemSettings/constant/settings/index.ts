@@ -30,7 +30,15 @@ export const fontSizeOptions = [
   { value: 'large', label: '稍大（16px）', fontSize: uiFontSizes.large }
 ] as const satisfies readonly { value: FontSizePreference; label: string; fontSize: number }[]
 
-export const settingsLayout = { width: 920, sidebarWidth: 208, compactSidebarWidth: 48, previewHeight: 88, languagePreviewHeight: 68, cardMinWidth: 132 } as const
+export const settingsLayout = {
+  width: 920,
+  bodyHeight: 'clamp(180px, calc(100dvh - 216px), 504px)',
+  sidebarWidth: 208,
+  compactSidebarWidth: 48,
+  previewHeight: 88,
+  languagePreviewHeight: 68,
+  cardMinWidth: 132
+} as const
 
 export const languageOptions = [
   { value: 'zh-CN', label: '简体中文', heading: '你好，世界', sample: '数据库工作区' },

@@ -23,7 +23,7 @@ import QueryResults from './components/queryResults'
 import RedisQuery from './components/redisQuery'
 import TableDesigner from './components/tableDesigner'
 import WorkspaceTabs from './components/workspaceTabs'
-import { workspaceEmptyStyle, workspaceTabLayout } from './constant/layout'
+import { workspaceEmptyStyle } from './constant/layout'
 import type { WorkspaceModel } from './hooks/useWorkspace'
 
 type Props = {
@@ -134,24 +134,6 @@ export default function Workspace({ model, active, onOpenDatabaseSection, themeM
                       {t('新建连接')}
                     </Button>
                   </div>
-                </div>
-              )}
-              {model.tabs.length > 0 && !model.pageReady && (
-                <div
-                  style={{
-                    ...surface,
-                    position: 'absolute',
-                    insetInline: 0,
-                    insetBlockStart: workspaceTabLayout.headerHeight,
-                    insetBlockEnd: 0,
-                    zIndex: 6,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: 'var(--surface)'
-                  }}
-                >
-                  {model.pageLoadFailed ? <Button onClick={model.retryPage}>{t('重试')}</Button> : <ContentLoading label={t('正在加载当前标签…')} />}
                 </div>
               )}
             </div>

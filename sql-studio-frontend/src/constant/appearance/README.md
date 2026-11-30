@@ -22,11 +22,11 @@
 
 ## 面板与弹窗
 
-根 Provider 通过 `overlayDefaults(token)` 统一 Modal、AntApp 确认框和 Drawer 的遮罩，使用新建连接同款的 8px 背景模糊及主题遮罩色。Modal 共用居中的卡片外框。系统设置弹窗宽 920px，左右内容独立滚动。
+根 Provider 通过 `overlayDefaults(token)` 统一 Modal、AntApp 确认框和 Drawer 的遮罩，使用新建连接同款的 8px 背景模糊及主题遮罩色。Modal 共用卡片外框并沿用 Ant Design 默认位置。系统设置弹窗宽 920px，正文高度由其[布局配置](../../components/systemSettings/constant/settings/README.md)统一控制。
 
 `floatingPanelStyle(token)` 供气泡、提示、下拉菜单、选项列表、页签溢出菜单及日期时间选择器使用。浮层复用二级卡片的半透明底色、圆角、细边框及四周阴影，气泡和提示使用无箭头外框。补全浮层也通过该函数合并编辑器字体和交互样式。
 
-`formModalStyles` 定义连接与系统设置弹窗的内部布局。标题行最小 56px、底栏最小 58px，正文高度为 `clamp(180px, calc(100dvh - 216px), 504px)`，水平内边距为 Ant Design `padding`，分隔线随主题切换。标题、正文、分栏和底栏共用 Modal 的 `colorBgElevated` 底色。业务表单使用左侧标签与右侧控件。
+`formModalStyles` 定义连接与系统设置弹窗的内部布局。标题行最小 56px、底栏最小 58px，连接弹窗的正文随内容展开，超出视口时由 Ant Design 滚动。系统设置通过正文样式指定视口相关高度，左右区域独立滚动。水平内边距为 Ant Design `padding`，分隔线随主题切换。标题、正文、分栏和底栏共用 Modal 的 `colorBgElevated` 底色。业务表单使用左侧标签与右侧控件。
 
 `scrollingModalBodyStyle` 供转储与 SQL 优化预览共用。正文仅纵向滚动，正文高度上限为视口减 240px，最少留出 160px。
 

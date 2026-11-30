@@ -1,7 +1,6 @@
 import { Radio, theme } from 'antd'
 import type { ReactNode } from 'react'
 
-import CheckRadio from '@/components/checkRadio'
 import { cardDockStyles } from '@/constant/theme'
 
 import { settingsLayout } from '../../constant/settings'
@@ -17,7 +16,7 @@ interface Props<T extends string> {
 /** Radio 的整张标签作为选项卡片，保留原生单选与键盘交互。 */
 export default function AppearanceCards<T extends string>({ label, value, onChange, disabled, options }: Props<T>) {
   const { token } = theme.useToken()
-  const { detail } = cardDockStyles(token)
+  const { detail, selectedDetail } = cardDockStyles(token)
   return (
     <Radio.Group
       aria-label={label}
@@ -29,28 +28,33 @@ export default function AppearanceCards<T extends string>({ label, value, onChan
       }}
       style={{ width: '100%', display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${settingsLayout.cardMinWidth}px), 1fr))`, gap: token.marginSM }}
     >
-      {options.map((option) => (
-        <CheckRadio
-          key={option.value}
-          value={option.value}
-          selected={value === option.value}
-          disabled={disabled}
-          style={{
-            ...detail,
-            display: 'flex',
-            alignItems: 'stretch',
-            margin: 0,
-            padding: token.paddingXS
-          }}
-          indicatorStyle={{ position: 'absolute', zIndex: 1, insetBlockStart: token.marginXS, insetInlineEnd: token.marginXS }}
-          labelStyle={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: token.marginXXS, paddingInline: 0, textAlign: 'center' }}
-        >
-          <div aria-hidden="true" style={{ minWidth: 0 }}>
-            {option.preview}
-          </div>
-          <span>{option.label}</span>
-        </CheckRadio>
-      ))}
+      {options.map((option) => {
+        const selected = value === option.value
+        return (
+          <Radio
+            key={option.value}
+            value={option.value}
+            className={selected ? 'settings-option-card settings-selected-card' : 'settings-option-card'}
+            style={{
+              ...(selected ? selectedDetail : detail),
+              display: 'flex',
+              alignItems: 'stretch',
+              margin: 0,
+              padding: token.paddingXS
+            }}
+            styles={{
+              root: { cursor: disabled ? 'not-allowed' : 'pointer' },
+              icon: { position: 'absolute', opacity: 0, pointerEvents: 'none' },
+              label: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: token.marginXXS, paddingInline: 0, textAlign: 'center', cursor: 'inherit' }
+            }}
+          >
+            <div aria-hidden="true" style={{ minWidth: 0 }}>
+              {option.preview}
+            </div>
+            <span>{option.label}</span>
+          </Radio>
+        )
+      })}
     </Radio.Group>
   )
 }

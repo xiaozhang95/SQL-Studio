@@ -44,7 +44,7 @@ export function overlayDefaults(token: Parameters<typeof cardDockStyles>[0]) {
   const picker = { styles: { popup: { container: floating } } }
   const mask = { background: `color-mix(in srgb, ${token.colorBgMask} 75%, transparent)`, backdropFilter: 'blur(8px)' }
   return {
-    modal: { centered: true, okButtonProps: { type: 'default' }, styles: { container: { ...cardDockStyles(token).surface, background: token.colorBgElevated }, mask } },
+    modal: { okButtonProps: { type: 'default' }, styles: { container: { ...cardDockStyles(token).surface, background: token.colorBgElevated }, mask } },
     drawer: { styles: { mask } },
     popover: bubble,
     popconfirm: bubble,
@@ -98,7 +98,7 @@ export const toolbarTagStyle = (token: Parameters<typeof cardDockStyles>[0]) =>
     paddingInline: token.paddingXS
   }) satisfies CSSProperties
 
-/** 含独立滚动内容区的表单弹窗共用行高与内边距。 */
+/** 分栏表单弹窗共用标题、底栏和内边距，正文随内容展开。 */
 export const formModalStyles = {
   container: { padding: 0, overflow: 'hidden' },
   header: {
@@ -109,7 +109,7 @@ export const formModalStyles = {
     alignItems: 'center',
     borderBlockEnd: 'var(--ant-line-width) solid var(--ant-color-border-secondary)'
   },
-  body: { padding: 0, height: 'clamp(180px, calc(100dvh - 216px), 504px)' },
+  body: { padding: 0 },
   footer: {
     margin: 0,
     minHeight: 58,

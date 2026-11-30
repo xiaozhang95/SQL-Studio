@@ -544,6 +544,11 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   }
 }
 
+// 分栏内的普通卡片页签完整显示阴影，溢出时由原生页签栏裁剪。
+.card-tabs > .ant-tabs-nav .ant-tabs-nav-wrap:not(.ant-tabs-nav-wrap-ping-left, .ant-tabs-nav-wrap-ping-right) {
+  overflow: visible;
+}
+
 .result-bars :is(.result-navigation-actions, .result-actions) {
   margin-inline-start: auto;
 }
@@ -702,9 +707,27 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
 }
 
 // 原生 Radio 仍可聚焦，隐藏的圆点将焦点提示转移到可见标签。
-.check-radio:has(input:focus-visible) {
+.settings-option-card:has(input:focus-visible) {
   outline: var(--ant-line-width) solid var(--primary);
   outline-offset: var(--ant-line-width);
+}
+
+// 设置卡片选中后，原生文字和内嵌操作跟随卡片前景色。
+.sql-studio-theme .settings-selected-card {
+  .ant-typography {
+    color: inherit;
+  }
+
+  .ant-btn:not(:disabled, .ant-btn-disabled, [aria-disabled='true']) {
+    &,
+    &:is(:hover, :active) {
+      color: var(--text-selected);
+    }
+
+    &:is(:hover, :active) {
+      background: color-mix(in srgb, var(--text-selected) 18%, transparent);
+    }
+  }
 }
 
 // Sender 内层输入聚焦时把焦点色传给外层的语义样式。

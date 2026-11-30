@@ -14,6 +14,7 @@ import {
 import { Button, Dropdown, Flex, Tabs, theme, Tooltip } from 'antd'
 import type { ReactNode } from 'react'
 
+import ContentLoading from '@/components/contentLoading'
 import { cardDockStyles } from '@/constant/theme'
 import { DatabaseEngine } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -38,6 +39,9 @@ type Props = {
     | 'runningTabId'
     | 'activeRunning'
     | 'workspaceReady'
+    | 'pageReady'
+    | 'pageLoadFailed'
+    | 'retryPage'
     | 'newQuery'
     | 'cancelQuery'
     | 'selectTab'
@@ -185,6 +189,8 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
       )}
       items={pages.map(({ item, connection, designer, icon }) => {
         const redis = item.kind === 'query' && connection?.type === DatabaseEngine.Redis
+        const isCurrent = item.id === activeTab
+        const contentPending = isCurrent && !model.pageReady
         return {
           key: item.id,
           icon,
@@ -215,12 +221,17 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
           closable: true,
           closeIcon: <CloseOutlined aria-disabled={tabBusy} style={{ opacity: tabBusy ? 0.35 : 1 }} />,
           destroyOnHidden: !designer && !redis,
-          children: designer ? (
-            renderDesigner(item)
-          ) : (
-            <div className="workspace-page" style={{ height: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0, gap }}>
-              {redis ? renderRedis(item, connection) : item.id === activeTab ? children : undefined}
-            </div>
+          children: (
+            <>
+              <div className="workspace-page" style={{ height: '100%', minWidth: 0, display: contentPending ? 'none' : 'flex', flexDirection: 'column', minHeight: 0, gap }}>
+                {designer ? renderDesigner(item) : redis ? renderRedis(item, connection) : isCurrent ? children : undefined}
+              </div>
+              {contentPending && (
+                <Flex align="center" justify="center" style={{ ...(joinEditor ? body : surface), height: '100%', minHeight: 0 }}>
+                  {model.pageLoadFailed ? <Button onClick={model.retryPage}>{t('重试')}</Button> : <ContentLoading label={t('正在加载当前标签…')} />}
+                </Flex>
+              )}
+            </>
           )
         }
       })}
