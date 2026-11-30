@@ -63,8 +63,7 @@ export default function OpenPagesMenu({ pages, activeTab, tabBusy, selectTab, cl
       styles={{
         container: {
           boxSizing: 'border-box',
-          width: `min(${workspaceTabLayout.menuWidth}px, calc(100dvw - ${2 * token.padding}px))`,
-          border: `${token.lineWidth}px solid ${token.colorBorderSecondary}`
+          width: `min(${workspaceTabLayout.menuWidth}px, calc(100dvw - ${2 * token.padding}px))`
         }
       }}
       content={

@@ -31,8 +31,32 @@ export const compactCardStyles = {
   body: { padding: 'var(--ant-padding-sm)' }
 } as const satisfies CardProps['styles']
 
-/** 原生 Modal 与 AntApp 确认弹窗的操作按钮统一使用 default。 */
-export const modalDefaults = { okButtonProps: { type: 'default' } } as const satisfies NonNullable<ConfigProviderProps['modal']>
+/** 浮层复用二级卡片材质，尺寸继续由组件及锚点决定。 */
+export function floatingPanelStyle(token: Parameters<typeof cardDockStyles>[0]) {
+  const { background, border, borderRadius, boxShadow, backdropFilter } = cardDockStyles(token).detail
+  return { background, border, borderRadius, boxShadow, backdropFilter } satisfies CSSProperties
+}
+
+/** 根 Provider 统一普通浮层、模态对话框和抽屉的外观。 */
+export function overlayDefaults(token: Parameters<typeof cardDockStyles>[0]) {
+  const floating = floatingPanelStyle(token)
+  const bubble = { arrow: false, styles: { container: floating } }
+  const picker = { styles: { popup: { container: floating } } }
+  const mask = { background: `color-mix(in srgb, ${token.colorBgMask} 75%, transparent)`, backdropFilter: 'blur(8px)' }
+  return {
+    modal: { centered: true, okButtonProps: { type: 'default' }, styles: { container: { ...cardDockStyles(token).surface, background: token.colorBgElevated }, mask } },
+    drawer: { styles: { mask } },
+    popover: bubble,
+    popconfirm: bubble,
+    tooltip: { ...bubble, styles: { container: { ...floating, color: token.colorText } } },
+    select: { styles: { popup: { root: { ...floating, padding: token.paddingXXS } } } },
+    dropdown: { styles: { root: floating } },
+    menu: { styles: { popup: { root: floating } } },
+    tabs: { styles: { popup: { root: floating } } },
+    datePicker: picker,
+    timePicker: picker
+  } as const satisfies Pick<ConfigProviderProps, 'modal' | 'drawer' | 'popover' | 'popconfirm' | 'tooltip' | 'select' | 'dropdown' | 'menu' | 'tabs' | 'datePicker' | 'timePicker'>
+}
 
 export const tagDefaults = {
   variant: 'solid',
@@ -61,30 +85,28 @@ export const toolbarTagStyle = (token: Parameters<typeof cardDockStyles>[0]) =>
     paddingInline: token.paddingXS
   }) satisfies CSSProperties
 
-/** 含独立滚动内容区的表单弹窗共用边界、行高与内边距。 */
-export const formModalStyles = (token: Parameters<typeof cardDockStyles>[0]) =>
-  ({
-    container: { ...cardDockStyles(token).surface, background: token.colorBgElevated, padding: 0, overflow: 'hidden' },
-    mask: { background: `color-mix(in srgb, ${token.colorBgMask} 75%, transparent)`, backdropFilter: 'blur(8px)' },
-    header: {
-      margin: 0,
-      minHeight: 56,
-      paddingInline: 'var(--ant-padding)',
-      display: 'flex',
-      alignItems: 'center',
-      borderBlockEnd: 'var(--ant-line-width) solid var(--ant-color-border-secondary)'
-    },
-    body: { padding: 0, height: 'clamp(180px, calc(100dvh - 216px), 504px)' },
-    footer: {
-      margin: 0,
-      minHeight: 58,
-      paddingBlock: 'var(--ant-padding-xs)',
-      paddingInline: 'var(--ant-padding)',
-      display: 'flex',
-      alignItems: 'center',
-      borderBlockStart: 'var(--ant-line-width) solid var(--ant-color-border-secondary)'
-    }
-  }) satisfies NonNullable<ModalProps['styles']>
+/** 含独立滚动内容区的表单弹窗共用行高与内边距。 */
+export const formModalStyles = {
+  container: { padding: 0, overflow: 'hidden' },
+  header: {
+    margin: 0,
+    minHeight: 56,
+    paddingInline: 'var(--ant-padding)',
+    display: 'flex',
+    alignItems: 'center',
+    borderBlockEnd: 'var(--ant-line-width) solid var(--ant-color-border-secondary)'
+  },
+  body: { padding: 0, height: 'clamp(180px, calc(100dvh - 216px), 504px)' },
+  footer: {
+    margin: 0,
+    minHeight: 58,
+    paddingBlock: 'var(--ant-padding-xs)',
+    paddingInline: 'var(--ant-padding)',
+    display: 'flex',
+    alignItems: 'center',
+    borderBlockStart: 'var(--ant-line-width) solid var(--ant-color-border-secondary)'
+  }
+} as const satisfies NonNullable<ModalProps['styles']>
 
 export const scrollingModalBodyStyle = { maxHeight: 'max(160px, calc(100dvh - 240px))', overflowY: 'auto', overflowX: 'hidden' } as const satisfies CSSProperties
 

@@ -87,9 +87,12 @@ body {
   -webkit-app-region: drag;
 }
 
-// 暗色弹窗外框用于区分遮罩中的面板边缘。
-html[data-theme='dark'] .ant-modal-container {
-  border: 1px solid var(--ant-color-border);
+// 下拉与页签溢出菜单的外层负责绘制共享浮层底板，列表只保留交互状态。
+:is(.ant-dropdown, .ant-dropdown-menu-submenu-popup) > .ant-dropdown-menu.ant-dropdown-menu,
+.ant-tabs-dropdown > .ant-tabs-dropdown-menu.ant-tabs-dropdown-menu {
+  background: transparent;
+  border-radius: inherit;
+  box-shadow: none;
 }
 
 // 会话分组与时间列，悬停时用操作按钮替换时间。

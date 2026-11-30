@@ -61,7 +61,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
         mask={{ closable: !settings.busy }}
         keyboard={!settings.busy}
         destroyOnHidden
-        styles={formModalStyles(token)}
+        styles={formModalStyles}
         footer={
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: token.marginXS, width: '100%', justifyContent: 'flex-end' }}>
             <Button style={glassControl} disabled={settings.busy} onClick={settings.close}>

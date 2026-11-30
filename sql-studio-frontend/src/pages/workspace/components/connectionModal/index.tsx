@@ -38,7 +38,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
       rootClassName="sql-studio-theme"
       centered
       width={940}
-      styles={formModalStyles(token)}
+      styles={formModalStyles}
       title={connection ? t('编辑连接') : t('新建连接')}
       open={open}
       onCancel={busy ? undefined : onClose}

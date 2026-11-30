@@ -14,15 +14,17 @@
 
 - 每个页面或弹窗操作面只设置一个 primary 主操作：工作台「运行」、AI「发送」、同步「同步检查/开始同步」、设置与连接弹窗「保存」。
 - 常规次级操作使用 default；工具栏和低频操作使用 text/icon，并提供 Tooltip 与可访问名称。
-- Modal 与 AntApp 确认弹窗通过 modalDefaults 将确认按钮默认为 default；桌面退出时的查询保存确认使用 primary，写入确认可使用 warning 按钮，危险与禁用语义保留。
+- Modal 与 AntApp 确认弹窗通过 `overlayDefaults(token)` 将确认按钮默认为 default；桌面退出时的查询保存确认使用 primary，写入确认可使用 warning 按钮，危险与禁用语义保留。
 - 主按钮的悬停、按下颜色和阴影沿用 [Ant Design 主题算法](../theme/README.md)。
 - 按钮沿用组件自身的前景、底色、边框和按下样式。全局描边重置仅作用于 `:focus:not(:focus-visible)`。
 
 ## 面板与弹窗
 
-Modal 与 AntApp 确认弹窗使用 Ant Design 容器外观，沿用默认位置。暗色模式通过 app.scss 为面板统一添加 1px colorBorder 描边。系统设置弹窗宽 920px，左右内容独立滚动。
+根 Provider 通过 `overlayDefaults(token)` 统一 Modal、AntApp 确认框和 Drawer 的遮罩，使用新建连接同款的 8px 背景模糊及主题遮罩色。Modal 共用居中的卡片外框。系统设置弹窗宽 920px，左右内容独立滚动。
 
-`formModalStyles(token)` 是连接与系统设置弹窗共用的语义样式，使用共享卡片外框和模糊遮罩。标题行最小 56px、底栏最小 58px，正文高度为 `clamp(180px, calc(100dvh - 216px), 504px)`，水平内边距为 Ant Design `padding`，分隔线随主题切换。标题、正文、分栏和底栏共用 Modal 的 `colorBgElevated` 底色。业务表单使用左侧标签与右侧控件。
+`floatingPanelStyle(token)` 供气泡、提示、下拉菜单、选项列表、页签溢出菜单及日期时间选择器使用。浮层复用二级卡片的半透明底色、圆角、细边框及四周阴影，气泡和提示使用无箭头外框。补全浮层也通过该函数合并编辑器字体和交互样式。
+
+`formModalStyles` 定义连接与系统设置弹窗的内部布局。标题行最小 56px、底栏最小 58px，正文高度为 `clamp(180px, calc(100dvh - 216px), 504px)`，水平内边距为 Ant Design `padding`，分隔线随主题切换。标题、正文、分栏和底栏共用 Modal 的 `colorBgElevated` 底色。业务表单使用左侧标签与右侧控件。
 
 `scrollingModalBodyStyle` 供转储与 SQL 优化预览共用。正文仅纵向滚动，正文高度上限为视口减 240px，最少留出 160px。
 

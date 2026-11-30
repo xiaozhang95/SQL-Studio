@@ -14,7 +14,7 @@ import DesktopTitleBar from '@/components/desktopTitleBar'
 import NavigationLockProvider from '@/components/navigationLockProvider'
 import { PageErrorsProvider } from '@/components/pageErrors'
 import SidebarWidthProvider from '@/components/sidebarWidthProvider'
-import { appearance, modalDefaults, tagDefaults } from '@/constant/appearance'
+import { appearance, overlayDefaults, tagDefaults } from '@/constant/appearance'
 import { cardDockStyles, createThemeConfig } from '@/constant/theme'
 import { LanguageContext } from '@/contexts/language'
 import { useNavigationLock } from '@/contexts/navigationLock'
@@ -129,6 +129,7 @@ function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMod
 export default function App() {
   const { preference, fontSizePreference, language, savePreferences, mode, ready } = useThemePreference()
   const themeConfig = useMemo(() => createThemeConfig(mode, fontSizePreference), [mode, fontSizePreference])
+  const overlays = useMemo(() => overlayDefaults(theme.getDesignToken(themeConfig)), [themeConfig])
   const locale = useMemo(() => (language === 'en-US' ? { ...enUS, ...xEnUS } : { ...zhCN, ...xZhCN }), [language])
 
   const appearancePreferences = {
@@ -140,7 +141,7 @@ export default function App() {
   }
   return (
     <LanguageContext.Provider value={language}>
-      <XProvider locale={locale} componentSize={appearance.controlSize} modal={modalDefaults} tag={tagDefaults} theme={themeConfig}>
+      <XProvider locale={locale} componentSize={appearance.controlSize} {...overlays} tag={tagDefaults} theme={themeConfig}>
         <AntApp style={{ background: 'var(--surface)' }} message={{ styles: { root: { display: 'none' } } }}>
           {ready ? (
             <NavigationLockProvider>

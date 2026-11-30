@@ -5,7 +5,7 @@ import type { RefSelectProps } from 'antd/es/select'
 import { useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
-import { cardDockStyles } from '@/constant/theme'
+import { floatingPanelStyle } from '@/constant/appearance'
 import { useTranslation } from '@/hooks/useTranslation'
 
 import type { SQLCompletionObjectKind } from '../../hooks/useSQLCompletion'
@@ -57,7 +57,6 @@ export default function SQLCompletionSelect({ completion, objectKinds, label }: 
     if (popup?.selected != null) select.current?.scrollTo({ index: popup.selected })
   }, [popup?.selected])
   if (!popup) return null
-  const { detail } = cardDockStyles(token)
   return createPortal(
     <div style={{ position: 'fixed', left: popup.left, top: popup.top, width: popup.width, height: popup.anchorHeight, zIndex: token.zIndexPopupBase, pointerEvents: 'none' }}>
       <Select
@@ -106,7 +105,7 @@ export default function SQLCompletionSelect({ completion, objectKinds, label }: 
         style={{ width: '100%', height: '100%', minHeight: 0, visibility: 'hidden' }}
         styles={{
           popup: {
-            root: { ...detail, ...popup.typography, padding: token.paddingXXS, visibility: 'visible', pointerEvents: 'auto' },
+            root: { ...floatingPanelStyle(token), ...popup.typography, padding: token.paddingXXS, visibility: 'visible', pointerEvents: 'auto' },
             listItem: { ...popup.typography, paddingInline: token.paddingXS, borderRadius: token.borderRadius }
           }
         }}
