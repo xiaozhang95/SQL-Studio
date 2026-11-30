@@ -70,15 +70,9 @@ body {
   outline: none;
 }
 
-// Ant Design 的默认外描边已关闭，为键盘焦点保留一条贴边指示线。
-.sql-studio-theme :is(.ant-btn, .ant-switch, .ant-tabs-nav-add, .ant-tabs-tab-remove):focus-visible:not(:disabled, [aria-disabled='true']),
-.sql-studio-theme .ant-tabs .ant-tabs-tab:has(.ant-tabs-tab-btn:focus-visible) {
-  box-shadow: inset 0 0 0 var(--ant-line-width) var(--focus-indicator-color, currentColor);
-}
-
-// 中性按钮的键盘焦点使用主题色，避免跟随亮色主题的纯黑正文。
-.sql-studio-theme .ant-btn.ant-btn-color-default:focus-visible:not([aria-pressed='true'], [aria-current='page']) {
-  --focus-indicator-color: var(--primary);
+// 仅重置浏览器按钮描边，低优先级让 Ant Design 的组件样式接管。
+:where(button, input[type='button'], input[type='submit'], input[type='reset'], [role='button']):focus {
+  outline: none;
 }
 
 // 单选和复选的实际焦点位于透明 input，指示线画在可见的控件外壳上。
@@ -427,21 +421,18 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
     border-color: transparent;
   }
 
-  &:not(:focus-visible) {
-    box-shadow: var(--dock-control-selected-shadow);
-  }
+  box-shadow: var(--dock-control-selected-shadow);
 
   &:is(.engine-choice, .settings-section-choice) {
     border-color: var(--dock-control-border);
   }
 }
 
-.sql-studio-theme .ant-btn-variant-solid.ant-btn-color-primary:not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true'], :focus-visible) {
+.sql-studio-theme .ant-btn-variant-solid.ant-btn-color-primary:not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true']) {
   box-shadow: var(--dock-control-selected-shadow);
 }
 
-.sql-studio-theme
-  .ant-btn:is(.ant-btn-variant-outlined, .ant-btn-variant-filled):not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true'], [aria-pressed='true'], :focus-visible) {
+.sql-studio-theme .ant-btn:is(.ant-btn-variant-outlined, .ant-btn-variant-filled):not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true'], [aria-pressed='true']) {
   box-shadow: var(--dock-control-shadow);
 }
 
@@ -515,7 +506,7 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
     border: var(--ant-line-width) solid var(--dock-control-border);
     background: var(--dock-control-fill);
 
-    &:not(.ant-tabs-tab-active, .ant-tabs-tab-disabled, :has(.ant-tabs-tab-btn:focus-visible)) {
+    &:not(.ant-tabs-tab-active, .ant-tabs-tab-disabled) {
       box-shadow: var(--dock-control-shadow);
     }
 
@@ -541,11 +532,6 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
     :is(.ant-tabs-tab-btn, .ant-tabs-tab-remove) {
       color: var(--text-selected);
     }
-  }
-
-  .ant-tabs-tab:has(.ant-tabs-tab-btn:focus-visible) {
-    outline: var(--ant-line-width) solid currentColor;
-    outline-offset: calc(-2 * var(--ant-line-width));
   }
 }
 
@@ -743,11 +729,6 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
 // 独立复制按钮沿用工具栏前景色，复制成功保留原生成功反馈。
 .sql-studio-theme .chat-copy-action.ant-typography-copy:not(.ant-typography-copy-success) {
   color: var(--text-secondary);
-}
-
-.sql-studio-theme .chat-copy-action.ant-typography-copy:focus-visible {
-  outline: var(--ant-line-width) solid currentColor;
-  outline-offset: calc(-2 * var(--ant-line-width));
 }
 
 // 用户消息的编辑/复制操作只在悬停或键盘聚焦时出现，保持气泡本身简洁。

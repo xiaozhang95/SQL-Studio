@@ -8,7 +8,7 @@ CSS 变量键为 `sql-studio-theme`。工作区、Agent 与弹窗通过这个作
 
 工作区（含 SQL 编辑器、结果区和 Redis 工具）、AI 助手、监控和同步的主内容区共用 `colorBgContainer`。Modal、Drawer 的内容区继承浮层底色 `colorBgElevated`。只读 SQL 预览与共用分页底栏随所在页面、浮层或卡片显示背景。
 
-`colorBorder`、`colorBorderSecondary` 和 `colorSplit` 共用低对比度的中性边框色，亮色为 `#e2e2e2`，暗色为 `#242424`。布局分隔线、卡片、表格和普通控件边框都读取这组令牌。在各主题的布局、容器和浮层背景上保留细微的分隔线。`focusOutline` 关闭 Ant Design 额外生成的外描边。`app.scss` 为按钮、页签、开关、单选和复选提供 `:focus-visible` 细线。常规中性按钮使用主题主色，选中按钮和其余控件沿用前景色。原生交互控件可显示浏览器的键盘焦点。输入框、数字输入框、下拉框和日期时间选择器沿用 Ant Design 的聚焦反馈和校验底色。填充式控件在校验失败和警告时分别使用 `colorError` 和 `colorWarning` 绘制边框，失焦时仍保留。
+`colorBorder`、`colorBorderSecondary` 和 `colorSplit` 共用低对比度的中性边框色，亮色为 `#e2e2e2`，暗色为 `#242424`。布局分隔线、卡片、表格和普通控件边框都读取这组令牌。在各主题的布局、容器和浮层背景上保留细微的分隔线。`focusOutline` 关闭 Ant Design 额外生成的外描边。按钮、页签及开关沿用 Ant Design 的交互反馈。`app.scss` 重置浏览器默认的按钮焦点外框，为单选和复选保留 `:focus-visible` 细线。输入框、数字输入框、下拉框和日期时间选择器沿用 Ant Design 的聚焦反馈和校验底色。填充式控件在校验失败和警告时分别使用 `colorError` 和 `colorWarning` 绘制边框，失焦时仍保留。
 
 `controlItemBgHover` 和 `colorBgTextHover` 共用由容器底色派生的浅中性色，Dock、下拉选项、树节点、菜单、表格行和轻量导航统一读取。`colorBgTextActive` 提供瞬时按下状态的中性底色。Tree、Select、Menu、Dropdown 和 Table 的选中底色取 `colorPrimary`，前景取 `colorTextLightSolid`，悬停时保留选中色。会话、更多菜单和频道列表通过 `--surface-selected` 与 `--text-selected` 读取同一组主题色。系统设置的当前分类、默认模型及选中的主题、字号和语言均使用同一组主题选中色。
 
