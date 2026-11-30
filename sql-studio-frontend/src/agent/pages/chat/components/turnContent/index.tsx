@@ -152,15 +152,16 @@ export function TurnContent({ entries, busy, waiting, locked, status, expanded, 
                       minHeight: 0,
                       paddingBlock: token.paddingXS,
                       borderRadius: token.borderRadiusLG,
-                      background: token.controlItemBgActive,
+                      background: token.colorPrimary,
+                      color: token.colorTextLightSolid,
                       border: `${token.lineWidth}px solid var(--dock-control-border)`,
-                      boxShadow: 'var(--dock-control-shadow)'
+                      boxShadow: 'var(--dock-control-selected-shadow)'
                     }
                   }}
                   content={
-                    <Typography.Paragraph style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', margin: 0, maxWidth: '100%' }}>
+                    <Typography.Paragraph style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', margin: 0, maxWidth: '100%', color: 'inherit' }}>
                       {e.text}
-                      {e.incomplete && <Typography.Text type="secondary">{t('（未完成）')}</Typography.Text>}
+                      {e.incomplete && <Typography.Text style={{ color: 'inherit' }}>{t('（未完成）')}</Typography.Text>}
                     </Typography.Paragraph>
                   }
                 />

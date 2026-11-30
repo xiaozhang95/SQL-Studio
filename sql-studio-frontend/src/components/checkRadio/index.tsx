@@ -17,11 +17,11 @@ export default function CheckRadio({ selected, children, className, indicatorSty
     <Radio
       {...props}
       className={className ? `check-radio ${className}` : 'check-radio'}
-      styles={{
-        root: { position: 'relative' },
+      styles={({ props: radio }) => ({
+        root: { position: 'relative', cursor: radio.disabled ? 'not-allowed' : 'pointer' },
         icon: { position: 'absolute', opacity: 0, pointerEvents: 'none' },
-        label: labelStyle
-      }}
+        label: { cursor: 'inherit', ...labelStyle }
+      })}
     >
       {selected && (
         <span

@@ -17,6 +17,7 @@ interface Props<T extends string> {
 /** Radio 的整张标签作为选项卡片，保留原生单选与键盘交互。 */
 export default function AppearanceCards<T extends string>({ label, value, onChange, disabled, options }: Props<T>) {
   const { token } = theme.useToken()
+  const { detail } = cardDockStyles(token)
   return (
     <Radio.Group
       aria-label={label}
@@ -35,14 +36,13 @@ export default function AppearanceCards<T extends string>({ label, value, onChan
           selected={value === option.value}
           disabled={disabled}
           style={{
-            ...cardDockStyles(token).option,
+            ...detail,
             display: 'flex',
             alignItems: 'stretch',
             margin: 0,
-            padding: token.paddingXS,
-            cursor: disabled ? 'not-allowed' : 'pointer'
+            padding: token.paddingXS
           }}
-          indicatorStyle={{ position: 'absolute', insetBlockStart: token.marginXS, insetInlineEnd: token.marginXS }}
+          indicatorStyle={{ position: 'absolute', zIndex: 1, insetBlockStart: token.marginXS, insetInlineEnd: token.marginXS }}
           labelStyle={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: token.marginXXS, paddingInline: 0, textAlign: 'center' }}
         >
           <div aria-hidden="true" style={{ minWidth: 0 }}>

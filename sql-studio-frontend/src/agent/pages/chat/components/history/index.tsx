@@ -253,12 +253,12 @@ function HistoryContents({
                       disabled: busy,
                       label: (
                         <Flex className="chat-history-row" align="center" justify="space-between" gap="small">
-                          <MessageOutlined className="chat-history-icon" style={{ flexShrink: 0 }} />
-                          <Typography.Text ellipsis title={i.title} style={{ minWidth: 0, flex: 1 }}>
+                          <MessageOutlined style={{ flexShrink: 0 }} />
+                          <Typography.Text ellipsis title={i.title} style={{ minWidth: 0, flex: 1, color: 'inherit' }}>
                             {i.title}
                           </Typography.Text>
                           <span style={{ display: 'grid', flex: 'none', alignItems: 'center', justifyItems: 'end' }}>
-                            <span className="chat-history-time" style={{ gridArea: '1 / 1', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
+                            <span className="chat-history-time" style={{ gridArea: '1 / 1', fontVariantNumeric: 'tabular-nums' }}>
                               {timeLabel(i.updatedAt)}
                             </span>
                             <span className="chat-history-actions" style={{ gridArea: '1 / 1', display: 'flex' }} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>

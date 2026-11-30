@@ -22,6 +22,7 @@ export default function AISettings({ model, disabled }: Props) {
   const { t } = useTranslation()
 
   const { token } = theme.useToken()
+  const { detail } = cardDockStyles(token)
   const editor = useModelEditor(model.entries, model.upsertEntry)
   const defaultModelGroup = useId()
   const locked = disabled || !model.ready || model.loading || model.busy
@@ -43,7 +44,7 @@ export default function AISettings({ model, disabled }: Props) {
                 role="listitem"
                 align="center"
                 style={{
-                  ...cardDockStyles(token).option,
+                  ...detail,
                   gap: token.marginXS,
                   padding: token.paddingSM
                 }}

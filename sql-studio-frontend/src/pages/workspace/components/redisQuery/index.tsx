@@ -65,7 +65,7 @@ export default function RedisQuery({ model, connection, active, themeMode }: Pro
           disabled={blocked}
           runActions={
             <>
-              {editorMode && <RunButton themeMode={themeMode} onClick={model.runSQL} disabled={blocked || database === undefined} />}
+              {editorMode && <RunButton onClick={model.runSQL} disabled={blocked || database === undefined} />}
               {model.activeRunning && (
                 <Button type="text" danger icon={<StopOutlined />} onClick={model.cancelQuery}>
                   {t('取消执行')}

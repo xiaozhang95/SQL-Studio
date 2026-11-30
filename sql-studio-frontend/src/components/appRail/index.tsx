@@ -74,7 +74,7 @@ export default function AppRail({ section, themeMode, disabled = false, onOpenWo
     >
       <nav style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: token.marginSM, width: '100%' }} aria-label={t('工作区')}>
         {items.map((item) => (
-          <Tooltip key={item.key} title={navigationDisabled ? t('请等待当前操作完成') : t(item.label)} placement="right" trigger={['hover', 'focus']}>
+          <Tooltip key={item.key} title={t(item.label)} placement="right" trigger={['focus']}>
             <Button
               type="text"
               className="app-rail-button"
@@ -91,7 +91,7 @@ export default function AppRail({ section, themeMode, disabled = false, onOpenWo
       <div style={{ flex: 1 }} />
       <UpdateIndicator updates={updates} disabled={disabled} />
       <Divider style={{ width: token.controlHeightSM, minWidth: 0, marginBlock: token.marginXXS }} />
-      <Tooltip title={t('切换主题')} placement="right" trigger={['hover', 'focus']}>
+      <Tooltip title={t('切换主题')} placement="right" trigger={['focus']}>
         <Button
           type="text"
           className="app-rail-button"

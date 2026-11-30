@@ -127,7 +127,7 @@ export default function QueryEditor({ model, themeMode }: Props) {
         disabled={running}
         runActions={
           <>
-            <RunButton themeMode={themeMode} onClick={runSQL} disabled={!objects.connected || running} />
+            <RunButton onClick={runSQL} disabled={!objects.connected || running} />
             {activeRunning && (
               <Button type="text" danger icon={<StopOutlined />} onClick={cancelQuery}>
                 {t('取消执行')}

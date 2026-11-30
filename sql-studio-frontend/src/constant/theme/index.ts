@@ -6,13 +6,14 @@ import type { FontSizePreference, ThemeMode } from '@/typings/theme'
 const logoPrimary = '#2569df'
 const lightTextColor = '#000'
 const defaultTextColor = 'var(--ant-color-text)'
+const selectedBackground = 'var(--ant-color-primary)'
+const selectedText = 'var(--ant-color-text-light-solid)'
 const darkAlgorithm: typeof antdTheme.darkAlgorithm = (seed, map) => ({
   ...antdTheme.darkAlgorithm(seed, map),
   colorPrimary: seed.colorPrimary
 })
 
 const defaultFontSize = antdTheme.defaultSeed.fontSize
-const formItemSpacing = antdTheme.getDesignToken().marginMD
 export const uiFontSizes = { small: defaultFontSize - 2, standard: defaultFontSize, large: defaultFontSize + 2 } as const satisfies Record<FontSizePreference, number>
 
 /** Dock、内容面板和控件的层次共用 Ant Design 主题色与中性色。 */
@@ -63,7 +64,6 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
       borderRadius: token.borderRadiusLG * 4
     } satisfies CSSProperties,
     detail,
-    option: { ...detail, background: `color-mix(in srgb, ${token.colorText} 5%, ${token.colorBgElevated})` } satisfies CSSProperties,
     inset: {
       border: `${token.lineWidth}px solid ${edge}`,
       borderRadius: token.borderRadiusLG * 2,
@@ -79,8 +79,8 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
 export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePreference = 'standard'): ThemeConfig => {
   const dark = themeMode === 'dark'
   const borderColor = dark ? '#242424' : '#e2e2e2'
-  const selectedBackground = dark ? '#303030' : '#e6e6e6'
-  const hoverForeground = dark ? 'var(--ant-color-text-light-solid)' : defaultTextColor
+  const pressedBackground = dark ? '#303030' : '#e6e6e6'
+  const hoverForeground = dark ? selectedText : defaultTextColor
   const hoverBackground = `color-mix(in srgb, var(--ant-color-bg-container) ${dark ? 95 : 97}%, ${hoverForeground})`
   return {
     algorithm: dark ? darkAlgorithm : antdTheme.defaultAlgorithm,
@@ -96,10 +96,10 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
       colorBgLayout: dark ? '#000000' : '#eeeeee',
       colorBgContainer: dark ? '#141414' : '#f2f2f2',
       colorBgTextHover: hoverBackground,
-      colorBgTextActive: selectedBackground,
+      colorBgTextActive: pressedBackground,
       controlItemBgHover: hoverBackground,
-      controlItemBgActive: selectedBackground,
-      controlItemBgActiveHover: selectedBackground,
+      controlItemBgActive: pressedBackground,
+      controlItemBgActiveHover: pressedBackground,
       ...(dark
         ? {}
         : {
@@ -109,8 +109,11 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
     },
     components: {
       Card: { actionsBg: 'transparent' },
-      Form: { itemMarginBottom: formItemSpacing },
-      Table: { rowHoverBg: 'var(--ant-control-item-bg-hover)' },
+      Dropdown: { controlItemBgActive: selectedBackground, controlItemBgActiveHover: selectedBackground },
+      Menu: { itemSelectedBg: selectedBackground, itemSelectedColor: selectedText },
+      Select: { optionSelectedBg: selectedBackground, optionSelectedColor: selectedText, controlItemBgActiveHover: selectedBackground },
+      Table: { rowHoverBg: 'var(--ant-control-item-bg-hover)', rowSelectedBg: selectedBackground, rowSelectedHoverBg: selectedBackground },
+      Tree: { nodeSelectedBg: selectedBackground, nodeSelectedColor: selectedText },
       Typography: { colorTextDescription: defaultTextColor },
       Statistic: { colorTextDescription: defaultTextColor },
       Tabs: { itemHoverColor: defaultTextColor, itemActiveColor: defaultTextColor, itemSelectedColor: defaultTextColor }

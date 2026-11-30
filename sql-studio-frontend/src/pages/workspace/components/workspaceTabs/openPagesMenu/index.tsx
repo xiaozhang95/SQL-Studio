@@ -134,7 +134,7 @@ export default function OpenPagesMenu({ pages, activeTab, tabBusy, selectTab, cl
                           </Typography.Text>
                         )}
                       </Flex>
-                      {selected && <CheckOutlined aria-hidden="true" style={{ flex: 'none', color: token.colorPrimary }} />}
+                      {selected && <CheckOutlined aria-hidden="true" style={{ flex: 'none' }} />}
                     </Flex>
                   </Button>
                   <ToolbarButton

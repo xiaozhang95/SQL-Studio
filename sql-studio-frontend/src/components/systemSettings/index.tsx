@@ -26,7 +26,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
   return (
     <>
       {variant === 'rail' ? (
-        <Tooltip title={t('系统设置')} placement="right" trigger={['hover', 'focus']}>
+        <Tooltip title={t('系统设置')} placement="right" trigger={['focus']}>
           <Button
             type="text"
             className="app-rail-button"
@@ -119,8 +119,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
                           paddingInline: compact ? 0 : 10,
                           justifyContent: compact ? 'center' : 'flex-start',
                           textAlign: 'start',
-                          whiteSpace: 'normal',
-                          color: settings.busy ? undefined : token.colorText
+                          whiteSpace: 'normal'
                         }}
                       >
                         {!compact && label}
@@ -196,9 +195,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
                         flexDirection: 'column',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        gap: token.marginXS,
-                        borderRadius: token.borderRadiusSM,
-                        background: token.colorFillAlter
+                        gap: token.marginXS
                       }}
                     >
                       <Typography.Text strong>{option.heading}</Typography.Text>

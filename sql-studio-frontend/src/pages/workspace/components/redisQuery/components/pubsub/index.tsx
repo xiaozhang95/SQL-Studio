@@ -229,6 +229,8 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
                   key={item.ref}
                   type="text"
                   block
+                  className="redis-channel-choice"
+                  aria-pressed={selectedChannel === item.ref}
                   disabled={status !== 'idle'}
                   onClick={() => chooseChannel(item)}
                   style={{
@@ -239,13 +241,11 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
                     height: objectTreeLayout.rowHeight,
                     paddingInline: token.padding,
                     lineHeight: `${objectTreeLayout.rowHeight}px`,
-                    borderRadius: token.borderRadius,
-                    background: selectedChannel === item.ref ? 'var(--surface-selected)' : undefined,
                     textAlign: 'start'
                   }}
                 >
                   <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.name}</span>
-                  <span style={{ flex: 'none', color: token.colorTextSecondary, fontVariantNumeric: 'tabular-nums' }}>{item.subscribers}</span>
+                  <span style={{ flex: 'none', fontVariantNumeric: 'tabular-nums' }}>{item.subscribers}</span>
                 </Button>
               ))
             ) : (

@@ -40,7 +40,7 @@ export default function Workspace({ model, active, onOpenDatabaseSection, themeM
 
   const sidebar = useSidebarResize(model.sidebarWidth, model.setSidebarWidth, sidebarLayout, model.workspaceReady)
   return (
-    <div className="app-shell" style={{ height: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', color: token.colorText }}>
+    <div className="app-shell" style={{ height: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0, color: token.colorText }}>
       <PageErrorBanner
         errors={[
           model.connectionError,

@@ -312,9 +312,7 @@ export default function QueryResults({ model, themeMode }: Props) {
               <SQLPreview compact sql={String(row.cells[index])} themeMode={themeMode} databaseType={databaseType} />
             </div>
           ) : row.cells[index] === null ? (
-            <Typography.Text style={{ color: token.colorTextSecondary, fontStyle: 'italic' }} type="secondary">
-              (NULL)
-            </Typography.Text>
+            <Typography.Text style={{ color: 'inherit', fontStyle: 'italic' }}>(NULL)</Typography.Text>
           ) : (
             <span
               className={run?.kind === 'structure' && column.name === '表名' ? 'database-object-name' : undefined}

@@ -323,24 +323,24 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
   }
   function icon(node: ExplorerNode) {
     if (node.connection) return <EngineIcon type={node.connection.type} connected={node.status === 'is-connected'} />
-    if (node.primary) return <KeyOutlined style={{ color: 'var(--ant-color-warning)' }} />
+    if (node.primary) return <KeyOutlined style={{ color: 'var(--object-tree-icon-color, var(--ant-color-warning))' }} />
     switch (node.kind) {
       case 'group':
       case 'schema':
         return <FolderOutlined />
       case 'redis-database':
-        return <DatabaseFilled style={{ color: 'var(--inactive-icon)' }} />
-      case 'database':
+        return <DatabaseFilled style={{ color: 'var(--object-tree-icon-color, var(--inactive-icon))' }} />
+      case 'database': {
+        const statusColor = node.databaseState === 'open' || node.databaseState === 'opening' ? 'var(--primary)' : node.databaseState === 'error' ? 'var(--ant-color-error)' : 'var(--inactive-icon)'
         return (
           <DatabaseFilled
             aria-label={
               node.databaseState === 'open' ? t('数据库已打开') : node.databaseState === 'opening' ? t('数据库正在打开') : node.databaseState === 'error' ? t('数据库打开失败') : t('数据库未打开')
             }
-            style={{
-              color: node.databaseState === 'open' || node.databaseState === 'opening' ? 'var(--primary)' : node.databaseState === 'error' ? 'var(--ant-color-error)' : 'var(--inactive-icon)'
-            }}
+            style={{ color: `var(--object-tree-icon-color, ${statusColor})` }}
           />
         )
+      }
       case 'tables':
         return <TableOutlined />
       case 'views':
