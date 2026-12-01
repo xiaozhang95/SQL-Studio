@@ -9,6 +9,7 @@ export const resultPanelLayout = { defaultHeight: 260, minimumHeight: 260, edito
 export const resultSQLLayout = { columnWidth: 520 } as const
 export const resultTableLayout = { indexWidth: 64, columnWidth: 200, selectionWidth: 32, minColumnWidth: 80 } as const
 export const resultTabLayout = { maximumVisibleTabs: 8, wrapBasis: 260 } as const
+export const resultExportLayout = { width: 460, formatWidth: 220, labelWidth: { 'zh-CN': '88px', 'en-US': '120px' } } as const
 export const resultControlProps = {
   size: appearance.controlSize,
   style: { width: appearance.selectWidth, maxWidth: '100%', minWidth: 0 } satisfies CSSProperties

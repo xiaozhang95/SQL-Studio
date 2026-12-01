@@ -18,7 +18,7 @@ model 提供 tabs/activeTab、runs、运行及正文加载状态、重试和切�
 
 Ant Design 6 主页面的 body-holder → body → content → workspace-page 连续传递高度。body 和 content 通过 Tabs.styles 继承高度。编辑器和结果区各自管理内容的滚动。
 
-model 额外提供 connections/designerDirty 和 closeTabs，renderDesigner(page) 注入表设计页面。table-create/table-design 使用设计图标，未保存修改显示 6px 琥珀色圆点。隐藏时保留已访问的组件实例，不提前加载未访问页。其他页面继续切换销毁展示组件。主页面标签的关闭和右键批量关闭复用工作区回调并检查草稿。
+model 额外提供 connections/designerDirty 和 closeTabs，renderDesigner(page) 注入表设计页面。table-create/table-design 使用设计图标。所有页签的标记、图标和标题垂直居中，类型图标使用固定的 1em 方形区域。表设计或表数据存在未保存修改时，图标前的固定区域显示 6px 琥珀色圆点，与图标间隔 4px。圆点显示和消失时图标与标题位置固定。隐藏时保留已访问的组件实例，不提前加载未访问页。其他页面继续切换销毁展示组件。主页面标签的关闭和右键批量关闭复用工作区回调并检查草稿。
 
 全局不启用 destroyOnHidden，仅逐项设置；否则全局销毁会覆盖设计页的 false，导致切页丢失草稿。查询等普通页仍按项销毁，设计页保持挂载。
 

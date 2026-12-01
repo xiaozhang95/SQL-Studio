@@ -105,7 +105,9 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
           width: workspaceTabLayout.width,
           height: 'var(--ant-control-height)',
           flex: 'none',
-          padding: '0 10px',
+          paddingBlock: 0,
+          paddingInlineStart: token.paddingXXS,
+          paddingInlineEnd: 10,
           ...glassControl
         },
         remove: {
@@ -185,32 +187,43 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
         const redis = item.kind === 'query' && connection?.type === DatabaseEngine.Redis
         const isCurrent = item.id === activeTab
         const contentPending = isCurrent && !model.pageReady
+        const unsavedLabel = designerDirty[item.id] ? t('未保存') : undefined
         return {
           key: item.id,
-          icon,
           label: (
-            <span
-              style={{ display: 'flex', flex: 1, minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap' }}
-              title={
-                item.kind === 'table-create' || item.kind === 'table-design'
-                  ? `${item.title}\n${connection?.name || ''} / ${item.database}${item.table ? ' / ' + item.table : ''}`
-                  : runs[item.id]?.source || item.resultSource
-                    ? `${workspacePageTitle(item)}\n${runs[item.id]?.source || item.resultSource}`
-                    : workspacePageTitle(item)
-              }
-            >
-              {queryPageContext(item) ? (
-                <>
-                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flexShrink: 1 }}>{queryPageContext(item)}</span>
-                  <span style={{ flexShrink: 0, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}> · {item.title}</span>
-                </>
-              ) : (
-                <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</span>
-              )}
-              {designerDirty[item.id] && (
-                <span style={{ width: 6, height: 6, flex: 'none', borderRadius: '50%', background: 'var(--ant-color-warning)' }} role="img" aria-label={t('未保存')} title={t('未保存')} />
-              )}
-            </span>
+            <Flex align="center" gap={token.marginXS} style={{ flex: 1, minWidth: 0 }}>
+              <Flex align="center" gap={token.marginXXS} style={{ flex: 'none' }}>
+                <span
+                  role={unsavedLabel ? 'img' : undefined}
+                  aria-label={unsavedLabel}
+                  aria-hidden={!unsavedLabel}
+                  title={unsavedLabel}
+                  style={{ width: 6, height: 6, borderRadius: '50%', background: unsavedLabel ? token.colorWarning : 'transparent' }}
+                />
+                <span aria-hidden="true" style={{ display: 'inline-grid', placeItems: 'center', width: '1em', height: '1em', lineHeight: 1 }}>
+                  {icon}
+                </span>
+              </Flex>
+              <span
+                style={{ display: 'flex', flex: 1, minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap' }}
+                title={
+                  designer
+                    ? `${item.title}\n${connection?.name || ''} / ${item.database}${item.table ? ' / ' + item.table : ''}`
+                    : runs[item.id]?.source || item.resultSource
+                      ? `${workspacePageTitle(item)}\n${runs[item.id]?.source || item.resultSource}`
+                      : workspacePageTitle(item)
+                }
+              >
+                {queryPageContext(item) ? (
+                  <>
+                    <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flexShrink: 1 }}>{queryPageContext(item)}</span>
+                    <span style={{ flexShrink: 0, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}> · {item.title}</span>
+                  </>
+                ) : (
+                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</span>
+                )}
+              </span>
+            </Flex>
           ),
           closable: true,
           closeIcon: <CloseOutlined aria-disabled={tabBusy} style={{ opacity: tabBusy ? 0.35 : 1 }} />,
