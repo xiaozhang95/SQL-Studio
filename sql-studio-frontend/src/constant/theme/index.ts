@@ -21,11 +21,10 @@ export const uiFontSizes = { small: 12, standard: 14, large: 16 } as const satis
 export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['token']) {
   const mix = (color: string, opacity: number) => `color-mix(in srgb, ${color} ${opacity}%, transparent)`
   const byScheme = (light: string, dark: string) => `light-dark(${light}, ${dark})`
-  const highlight = mix(token.colorWhite, 65)
-  const edge = byScheme(highlight, mix(token.colorWhite, 10))
+  const border = `${token.lineWidth}px solid ${token.colorBorderSecondary}`
   const cornerTint = mix(token.colorPrimary, 17)
   const surface = {
-    border: `${token.lineWidth}px solid ${edge}`,
+    border,
     boxSizing: 'border-box',
     minWidth: 0,
     background: mix(token.colorBgElevated, 58),
@@ -67,7 +66,7 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
       boxShadow: 'var(--option-card-shadow, var(--dock-control-primary-active-shadow))'
     } satisfies CSSProperties,
     inset: {
-      border: `${token.lineWidth}px solid ${edge}`,
+      border,
       borderRadius: token.borderRadiusLG,
       background: `light-dark(${token.colorBgElevated}, color-mix(in srgb, ${token.colorBgContainer} 75%, ${token.colorBgLayout}))`,
       overflow: 'hidden'
@@ -78,7 +77,7 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
 
 export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePreference = 'standard'): ThemeConfig => {
   const dark = themeMode === 'dark'
-  const borderColor = dark ? '#242424' : '#e2e2e2'
+  const borderColor = dark ? '#292929' : '#dedede'
   const pressedBackground = dark ? '#303030' : '#e6e6e6'
   const hoverForeground = dark ? 'var(--ant-color-text-light-solid)' : defaultTextColor
   const hoverBackground = `color-mix(in srgb, var(--ant-color-bg-container) ${dark ? 95 : 97}%, ${hoverForeground})`
@@ -95,6 +94,7 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
       controlHeight: 30,
       colorBorder: borderColor,
       colorBorderSecondary: borderColor,
+      colorBorderDisabled: borderColor,
       colorSplit: borderColor,
       colorBgElevated: dark ? '#181818' : '#f5f5f5',
       colorBgLayout: dark ? '#000000' : '#eeeeee',
@@ -127,7 +127,7 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
       Select: { optionSelectedBg: selectedBackground, optionSelectedColor: selectedText, controlItemBgActiveHover: selectedBackground },
       Switch: { handleShadow: 'none' },
       Table: { rowHoverBg: 'var(--ant-control-item-bg-hover)', rowSelectedBg: selectedRowBackground, rowSelectedHoverBg: selectedRowBackground },
-      Tree: { nodeSelectedBg: selectedRowBackground, nodeSelectedColor: defaultTextColor },
+      Tree: { nodeSelectedBg: 'var(--tree-selected-bg)', nodeSelectedColor: defaultTextColor },
       Typography: { colorTextDescription: defaultTextColor },
       Statistic: { colorTextDescription: defaultTextColor },
       Tabs: { itemHoverColor: defaultTextColor, itemActiveColor: defaultTextColor, itemSelectedColor: defaultTextColor }

@@ -22,7 +22,7 @@ function WorkspacePreview({ mode }: { mode: ThemeMode }) {
         colorScheme: mode,
         gap: 3,
         padding: 3,
-        border: `1px solid ${token.colorBorderSecondary}`,
+        border: surface.border,
         borderRadius: token.borderRadiusSM
       }}
     >
@@ -69,7 +69,7 @@ function WorkspacePreview({ mode }: { mode: ThemeMode }) {
           }}
         >
           <span style={{ width: 20, height: 4, borderRadius: 1, background: token.colorPrimary }} />
-          <span style={{ width: 16, height: 4, borderRadius: 1, border: `1px solid ${token.colorBorderSecondary}` }} />
+          <span style={{ width: 16, height: 4, borderRadius: 1, border: surface.border }} />
           <span style={{ width: 12, height: 4, borderRadius: 1, background: token.colorPrimary, marginInlineStart: 'auto' }} />
         </div>
         <div style={{ ...miniaturePanel, flex: 1, display: 'flex', flexDirection: 'column', gap: 3, padding: '5px 5px 2px' }}>
@@ -88,7 +88,7 @@ function WorkspacePreview({ mode }: { mode: ThemeMode }) {
         >
           <div style={{ height: 5, background: token.colorFillTertiary }} />
           {[0, 1].map((item) => (
-            <div key={item} style={{ height: 4, borderTop: item === 0 ? `1px solid ${token.colorBorderSecondary}` : undefined, background: token.colorBgContainer }} />
+            <div key={item} style={{ height: 4, borderTop: item === 0 ? surface.border : undefined, background: token.colorBgContainer }} />
           ))}
         </div>
       </div>

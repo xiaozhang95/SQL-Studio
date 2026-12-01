@@ -53,20 +53,25 @@ export const workspaceTabBarStyle = {
 
 /** 查询与表设计的上下半区共用卡片底色，隐藏接缝处的描边。 */
 export function workspaceCardSections(token: Parameters<typeof cardDockStyles>[0]) {
-  const { surface } = cardDockStyles(token)
-  const section = { ...surface, position: 'relative' } as const
+  const {
+    surface: { border, ...surface }
+  } = cardDockStyles(token)
+  // 独立更新外沿边框，避免切换主题时 border 简写覆盖接缝。
+  const section = { ...surface, position: 'relative', borderInline: border } as const
   return {
     header: {
       ...section,
       borderEndStartRadius: 0,
       borderEndEndRadius: 0,
-      borderBlockEndColor: 'transparent'
+      borderBlockStart: border,
+      borderBlockEnd: `${token.lineWidth}px solid transparent`
     },
     body: {
       ...section,
       borderStartStartRadius: 0,
       borderStartEndRadius: 0,
       borderBlockStart: 0,
+      borderBlockEnd: border,
       rowGap: workspaceToolbarGap,
       paddingInline: token.paddingSM,
       paddingBlockEnd: token.paddingSM

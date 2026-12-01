@@ -77,11 +77,10 @@ export default function QueryEditor({ model, themeMode }: Props) {
   const { inset } = cardDockStyles(token)
   const editorStyle = {
     ...inset,
-    '--sql-active-line-bg': `color-mix(in srgb, ${token.colorTextBase} 4%, transparent)`,
     flex: 1,
     minHeight: 0,
     position: 'relative'
-  } satisfies CSSProperties & { '--sql-active-line-bg': string }
+  } satisfies CSSProperties
   const { body } = workspaceCardSections(token)
 
   const { activeTab, running, activeRunning, cancelQuery, tab, runSQL, objects, connections, onEditorReady, columns } = model
