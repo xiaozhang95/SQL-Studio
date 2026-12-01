@@ -110,8 +110,45 @@ test('SQL keywords replace the matching word even if the active range starts mid
         assert.equal(view.transaction.annotation(pickedCompletion), completion)
       }
     }
+
+    const subtraction = 'SELECT $fee-fr'
+    const pos = subtraction.length
+    const state = EditorState.create({ doc: subtraction, selection: { anchor: pos }, extensions })
+    const sources = state.languageDataAt('autocomplete', pos)
+    const results = await Promise.all(sources.map((source) => source(new CompletionContext(state, pos, true))))
+    const keyword = results.flatMap((result) => result?.options ?? []).find((item) => item.type === 'keyword' && item.label === 'FROM')
+    const view = { state, dispatch: (spec) => (view.state = state.update(spec).state) }
+    keyword.apply(view, keyword, pos - 1, pos)
+    assert.equal(view.state.doc.toString(), 'SELECT $fee-FROM')
   }
 })
+
+for (const dialect of [mysqlCompletion, mariadbCompletion, postgresqlCompletion, oracleCompletion]) {
+  test(`${dialect.name} replaces prefixes for every SQL keyword candidate`, async () => {
+    const empty = EditorState.create({ extensions: dialect({ database: '', table: '', schema: {} }) })
+    const sources = empty.languageDataAt('autocomplete', 0)
+    const results = await Promise.all(sources.map((source) => source(new CompletionContext(empty, 0, true))))
+    const keywords = results.flatMap((result) => result?.options ?? []).filter((item) => item.type === 'keyword')
+    assert.ok(keywords.some(({ label }) => label === 'WHERE'))
+    assert.ok(keywords.some(({ label }) => label === 'END-EXEC'))
+
+    const prefix = '-- keep surrounding text\n('
+    const suffix = ') -- keep this too'
+    for (const completion of keywords) {
+      assert.equal(typeof completion.apply, 'function', completion.label)
+      const { label } = completion
+      for (const typed of new Set([label.toLowerCase(), label.slice(0, -1).toLowerCase(), label[0] + label.slice(1).toLowerCase()])) {
+        if (!typed) continue
+        const to = prefix.length + typed.length
+        const state = empty.update({ changes: { from: 0, insert: prefix + typed + suffix }, selection: { anchor: to } }).state
+        const view = { state, dispatch: (spec) => (view.state = state.update(spec).state) }
+        completion.apply(view, completion, to - 1, to)
+        assert.equal(view.state.doc.toString(), prefix + label + suffix, label)
+        assert.equal(view.state.selection.main.head, prefix.length + label.length, label)
+      }
+    }
+  })
+}
 
 test('PostgreSQL completion uses the selected schema and keeps cross-schema aliases separate', async () => {
   const support = postgresqlCompletion({ database: 'db', namespace: 'cron', table: '', schema: { db: { '"cron"."jobs"': ['job_id'], '"public"."users"': ['user_id'] } } })
