@@ -625,9 +625,18 @@ body,
   initial-value: 1;
 }
 
-// 内外层共用同一个过渡值，文字和图标在动画每一帧保持原尺寸。
+// 页面和门户内的按钮共用同一个过渡值，文字和图标在动画每一帧保持原尺寸。
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .sql-studio-theme :is(button, .ant-btn):not(:disabled, .ant-btn-disabled, .ant-btn-loading, [aria-disabled='true'], [aria-busy='true']) {
+  html[data-theme]
+    :is(button, .ant-btn, .ant-radio-wrapper:where(.dock-choice-group > *)):not(
+      :disabled,
+      .ant-btn-disabled,
+      .ant-btn-loading,
+      .ant-radio-wrapper-disabled,
+      [aria-disabled='true'],
+      [aria-busy='true'],
+      :where(.studio-form-modal *, .ant-tabs-tab-remove:has(> [aria-disabled='true']), .ant-typography-copy:has(> .anticon-loading))
+    ) {
     --studio-button-hover-scale: 1;
     scale: var(--studio-button-hover-scale);
     transition:
@@ -637,7 +646,7 @@ body,
       outline-offset 0s,
       scale 0s;
 
-    &:hover:not(:where(.studio-form-modal *)) {
+    &:hover {
       --studio-button-hover-scale: 1.03;
     }
 

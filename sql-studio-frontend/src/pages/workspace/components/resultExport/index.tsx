@@ -1,4 +1,4 @@
-import { DownloadOutlined } from '@ant-design/icons'
+import { CodeOutlined, DownloadOutlined, FileExcelOutlined, FileTextOutlined } from '@ant-design/icons'
 import { Form, Modal, Radio, theme } from 'antd'
 import { useRef, useState } from 'react'
 
@@ -13,8 +13,12 @@ import { exportXlsx } from '@/utils/xlsx'
 import { resultExportLayout } from '../../constant/layout'
 import ToolbarButton from '../toolbarButton'
 
-const formats = ['CSV', 'Excel', 'JSON'] as const
-type Format = (typeof formats)[number]
+const formats = [
+  { value: 'CSV', Icon: FileTextOutlined },
+  { value: 'Excel', Icon: FileExcelOutlined },
+  { value: 'JSON', Icon: CodeOutlined }
+] as const
+type Format = (typeof formats)[number]['value']
 type Scope = 'loaded' | 'selected'
 
 type Props = {
@@ -80,7 +84,7 @@ export default function ResultExport({ result, selectedCount, rows, disabled }: 
       <Modal
         title={t('导出查询结果')}
         width={resultExportLayout.width}
-        styles={{ body: { ...scrollingModalBodyStyle, paddingBlock: token.paddingXXS } }}
+        styles={{ body: { ...scrollingModalBodyStyle, paddingBlock: token.paddingXS } }}
         open={open}
         afterClose={() => setTarget((current) => (current === result ? current : undefined))}
         onOk={() => void save()}
@@ -105,21 +109,22 @@ export default function ResultExport({ result, selectedCount, rows, disabled }: 
           labelCol={{ flex: `0 0 ${resultExportLayout.labelWidth[language]}` }}
           wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }}
         >
-          <Form.Item label={t('导出格式')} style={{ marginBottom: token.marginSM }}>
+          <Form.Item label={t('导出格式')} style={{ marginBottom: token.margin }}>
             <Radio.Group
               aria-label={t('导出格式')}
               className="dock-choice-group"
               value={format}
               onChange={(event) => setFormat(event.target.value)}
-              style={{ display: 'flex', flexWrap: 'wrap', gap: token.marginXXS, maxWidth: resultExportLayout.formatWidth }}
+              style={{ display: 'flex', flexWrap: 'wrap', gap: token.marginXS, maxWidth: resultExportLayout.formatWidth }}
             >
-              {formats.map((value) => (
+              {formats.map(({ value, Icon }) => (
                 <Radio
                   key={value}
                   value={value}
-                  style={{ flex: '1 0 0', minHeight: token.controlHeight, justifyContent: 'center', alignItems: 'center', margin: 0 }}
-                  styles={{ icon: cardRadioIconStyle, label: { paddingInline: token.paddingXXS } }}
+                  style={{ flex: `1 1 min(100%, ${resultExportLayout.formatMinWidth}px)`, minHeight: token.controlHeight, justifyContent: 'center', alignItems: 'center', margin: 0 }}
+                  styles={{ icon: cardRadioIconStyle, label: { display: 'inline-flex', alignItems: 'center', gap: token.marginXS, paddingInline: token.paddingXS, whiteSpace: 'nowrap' } }}
                 >
+                  <Icon aria-hidden="true" />
                   {value}
                 </Radio>
               ))}
