@@ -3,7 +3,7 @@ import { Form, Modal, Radio, theme } from 'antd'
 import { useRef, useState } from 'react'
 
 import ErrorNotice from '@/components/errorNotice'
-import { formModalRootClassName, formModalStyles, scrollingModalBodyStyle } from '@/constant/appearance'
+import { cardRadioIconStyle, scrollingModalBodyStyle } from '@/constant/appearance'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { QueryResult } from '@/typings/database'
 import { exportCSV } from '@/utils/csv'
@@ -78,15 +78,9 @@ export default function ResultExport({ result, selectedCount, rows, disabled }: 
     <>
       <ToolbarButton label={t('导出查询结果')} icon={<DownloadOutlined />} disabled={blocked} loading={busy} aria-haspopup="dialog" aria-expanded={open} onClick={show} />
       <Modal
-        rootClassName={formModalRootClassName}
         title={t('导出查询结果')}
         width={resultExportLayout.width}
-        styles={{
-          ...formModalStyles,
-          body: { ...scrollingModalBodyStyle, padding: token.padding },
-          footer: { ...formModalStyles.footer, justifyContent: 'flex-end' },
-          close: { top: (formModalStyles.header.minHeight - token.controlHeight) / 2 }
-        }}
+        styles={{ body: { ...scrollingModalBodyStyle, paddingBlock: token.paddingXXS } }}
         open={open}
         afterClose={() => setTarget((current) => (current === result ? current : undefined))}
         onOk={() => void save()}
@@ -114,14 +108,22 @@ export default function ResultExport({ result, selectedCount, rows, disabled }: 
           <Form.Item label={t('导出格式')} style={{ marginBottom: token.marginSM }}>
             <Radio.Group
               aria-label={t('导出格式')}
+              className="dock-choice-group"
               value={format}
               onChange={(event) => setFormat(event.target.value)}
-              block
-              optionType="button"
-              buttonStyle="solid"
-              style={{ maxWidth: resultExportLayout.formatWidth }}
-              options={formats.map((value) => ({ value, label: value, style: { flex: '1 1 0', paddingInline: token.paddingXXS, textAlign: 'center' } }))}
-            />
+              style={{ display: 'flex', flexWrap: 'wrap', gap: token.marginXXS, maxWidth: resultExportLayout.formatWidth }}
+            >
+              {formats.map((value) => (
+                <Radio
+                  key={value}
+                  value={value}
+                  style={{ flex: '1 0 0', minHeight: token.controlHeight, justifyContent: 'center', alignItems: 'center', margin: 0 }}
+                  styles={{ icon: cardRadioIconStyle, label: { paddingInline: token.paddingXXS } }}
+                >
+                  {value}
+                </Radio>
+              ))}
+            </Radio.Group>
           </Form.Item>
           <Form.Item label={t('导出范围')} extra={result?.truncated ? t('原查询结果已截断，文件仅包含已返回的数据。') : undefined} style={{ marginBottom: 0 }}>
             <Radio.Group

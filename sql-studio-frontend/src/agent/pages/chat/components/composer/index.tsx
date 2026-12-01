@@ -107,7 +107,7 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
             footer={
               <Flex align="center" justify="space-between" gap="small" wrap>
                 <Flex align="center" gap={token.marginXXS} wrap style={{ minWidth: 0 }}>
-                  {onOpenHistory && <Button variant="filled" color="default" style={glassControl} aria-label={t('历史会话')} aria-haspopup="dialog" icon={<MenuOutlined />} onClick={onOpenHistory} />}
+                  {onOpenHistory && <Button variant="filled" color="default" aria-label={t('历史会话')} aria-haspopup="dialog" icon={<MenuOutlined />} onClick={onOpenHistory} />}
                   <Dropdown
                     trigger={['click']}
                     placement="topLeft"
@@ -169,7 +169,7 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
                     placement="topRight"
                     menu={{
                       selectedKeys: aiStatus ? [aiStatus.configId] : [],
-                      items: [...(aiStatus?.models.map((m) => ({ key: m.id, label: m.name, icon: <DeepSeekLogo size={CHAT.modelMenuIconSize} /> })) ?? [])],
+                      items: aiStatus?.models.map((model) => ({ key: model.id, label: model.name, icon: <DeepSeekLogo badge="compact" /> })) ?? [],
                       onClick: ({ key }) => {
                         void onModelChange(key)
                       }
@@ -181,7 +181,7 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
                       aria-label={t('当前模型')}
                       disabled={controlsDisabled || !aiStatus?.models.length}
                       title={aiStatus && !aiStatus.models.length ? t('请在左侧 Dock 的系统设置中添加模型') : modelName}
-                      icon={selectedModel && <DeepSeekLogo size={CHAT.modelTriggerIconSize} />}
+                      icon={selectedModel && <DeepSeekLogo badge="compact" />}
                       style={{ ...glassControl, minWidth: 0, maxWidth: CHAT.modelSelectorWidth, paddingInline: token.paddingXS }}
                       styles={{ icon: { flexShrink: 0 } }}
                     >

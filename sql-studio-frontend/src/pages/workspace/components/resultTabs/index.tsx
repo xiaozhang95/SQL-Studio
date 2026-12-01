@@ -28,7 +28,7 @@ export default function ResultTabs({ run, running, activeKey, status, onChange }
   const indexedResults = results.map((entry, resultIndex) => ({ ...entry, resultIndex }))
   const visibleResults = compact ? indexedResults.filter(({ key }) => key === activeKey) : indexedResults
   return (
-    <Flex className="result-navigation" wrap align="center" style={{ ...panelHeaderRowStyle, borderBlockEnd: 0, minWidth: 0, paddingInline: workspaceInset }}>
+    <Flex className="result-navigation" wrap align="center" style={{ ...panelHeaderRowStyle, minWidth: 0, paddingInline: workspaceInset }}>
       <Tabs
         className="statement-result-tabs"
         aria-label={t('输出内容')}

@@ -1,6 +1,6 @@
 # CHAT
 
-只读页面配置：消息长度、工具显示名称。`CHAT.content` 使用 CSSProperties 约束正文和输入区的满宽布局与主题内边距。模型菜单与入口图标尺寸分别为modelMenuIconSize（18px）和modelTriggerIconSize（20px）。modelSelectorWidth（192px）为底部模型按钮的宽度上限。
+只读页面配置包括消息长度、工具显示名称和布局尺寸。`CHAT.content` 使用 CSSProperties 约束正文和输入区的满宽布局与主题内边距。`modelSelectorWidth` 为底部模型按钮的宽度上限（192px）。模型图标由 [AIProviderIcon](../../../../../components/aiProviderIcon/README.md) 共用尺寸。
 
 modeConfirmationWidth（720px）为模式切换确认弹窗的桌面宽度，窄屏由Ant Design原生Modal适配。
 

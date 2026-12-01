@@ -3,6 +3,7 @@ import { Alert, Collapse, Flex, Grid, Progress, Tag, theme, Timeline, Typography
 import { useEffect, useRef, useState } from 'react'
 
 import ContentCard from '@/components/contentCard'
+import { layoutDividerBorder } from '@/constant/appearance'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { SyncPlan } from '@/services/databaseSync'
 
@@ -144,13 +145,13 @@ export default function SyncResult({ status, result, plan, engineLabel, sourceDa
             rowGap: token.marginSM,
             marginTop: 14,
             paddingTop: 14,
-            borderTop: '1px solid var(--border)'
+            borderBlockStart: layoutDividerBorder
           }}
         >
           {statItems.map((item, index) => {
             const firstInRow = index % statColumns === 0
             return (
-              <div key={item.key} style={{ minWidth: 0, paddingInline: firstInRow ? 0 : token.padding, borderInlineStart: firstInRow ? undefined : '1px solid var(--border)' }}>
+              <div key={item.key} style={{ minWidth: 0, paddingInline: firstInRow ? 0 : token.padding, borderInlineStart: firstInRow ? undefined : layoutDividerBorder }}>
                 <Typography.Text type="secondary" style={{ display: 'block', overflowWrap: 'anywhere' }}>
                   {item.label}
                 </Typography.Text>

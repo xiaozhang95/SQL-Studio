@@ -754,7 +754,6 @@ export const englishMessages: Readonly<Record<string, string>> = {
   '数据库注释（可选）': 'Database comment (optional)',
   运行: 'Run',
   取消执行: 'Cancel execution',
-  'SQL AI 工具': 'SQL AI tools',
   'AI 代码补全': 'AI code completion',
   'AI 代码补全中': 'Generating AI code completion',
   代码补全: 'Code completion',

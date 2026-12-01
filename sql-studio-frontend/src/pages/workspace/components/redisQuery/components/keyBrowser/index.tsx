@@ -5,6 +5,7 @@ import { useState } from 'react'
 import ContentLoading from '@/components/contentLoading'
 import ErrorNotice from '@/components/errorNotice'
 import { SidebarHeader, SidebarSearch } from '@/components/sidebarControls'
+import { layoutDividerBorder } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -118,7 +119,7 @@ export default function KeyBrowser({ id, database, themeMode, active }: { id: st
               minHeight: token.controlHeight,
               paddingBlock: token.paddingXXS,
               paddingInline: token.padding,
-              borderBlockEnd: `${token.lineWidth}px solid var(--layout-divider)`
+              borderBlockEnd: layoutDividerBorder
             }}
           >
             {needsRestart && (

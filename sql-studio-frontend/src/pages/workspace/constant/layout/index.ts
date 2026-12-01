@@ -31,13 +31,18 @@ export const resultToolbarSpacing = {
 } as const satisfies CSSProperties
 export const resultNavigationContentHeight = `calc(${appearance.panelHeaderHeight}px - var(--ant-line-width))`
 
-/** 结果状态和错误详情在亮暗底板上共用更清楚的错误文字色。 */
+/** 结果状态和详情使用主题错误文字色，详情保留换行。 */
 export function resultErrorTextStyle(token: Parameters<typeof cardDockStyles>[0]) {
   return {
-    color: `color-mix(in srgb, ${token.colorErrorText} 72%, ${token.colorText})`,
+    color: token.colorErrorText,
     whiteSpace: 'pre-wrap',
     overflowWrap: 'anywhere'
   } satisfies CSSProperties
+}
+
+/** 数据结果和摘要表与编辑区共用内嵌边框及水平留白。 */
+export function resultTableViewportStyle(token: Parameters<typeof cardDockStyles>[0]) {
+  return { ...cardDockStyles(token).inset, marginInline: token.paddingSM } satisfies CSSProperties
 }
 
 /** 主页面签栏的高度包含 Ant Design 绘制在栏内的分隔线。 */

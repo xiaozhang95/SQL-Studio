@@ -4,6 +4,7 @@ import { memo, useMemo } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 
 import ContentLoading from '@/components/contentLoading'
+import { layoutDividerBorder } from '@/constant/appearance'
 import { usePageError } from '@/contexts/pageErrors'
 import { useTranslation } from '@/hooks/useTranslation'
 
@@ -86,7 +87,7 @@ export function Transcript({ title, entries, busy, status, expanded, onExpanded,
               style={{
                 ...CHAT.content,
                 paddingBlock: index ? `${token.paddingLG}px ${token.paddingXS}px` : token.paddingXS,
-                borderTop: index ? '1px solid var(--border)' : undefined
+                borderBlockStart: index ? layoutDividerBorder : undefined
               }}
             >
               <TranscriptTurn

@@ -1,6 +1,6 @@
 import { Button, Grid, Modal, theme, Typography } from 'antd'
 
-import { appearance, formModalRootClassName, formModalStyles, railUtilityButtonStyle } from '@/constant/appearance'
+import { appearance, formModalRootClassName, formModalStyles, layoutDividerBorder, railUtilityButtonStyle } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 import type { DesktopUpdatesModel } from '@/hooks/useDesktopUpdates'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -83,7 +83,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
               gap: compact ? token.marginXS : token.margin,
               paddingBlock: token.paddingSM,
               paddingInline: compact ? token.paddingXXS : token.paddingXS,
-              borderInlineEnd: `${token.lineWidth}px solid ${token.colorBorderSecondary}`,
+              borderInlineEnd: layoutDividerBorder,
               overflowY: 'auto'
             }}
           >

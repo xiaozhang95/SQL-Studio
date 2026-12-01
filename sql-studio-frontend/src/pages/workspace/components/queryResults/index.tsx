@@ -29,7 +29,16 @@ import { DatabaseEngine } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { ThemeMode } from '@/typings/theme'
 
-import { resultControlProps, resultErrorTextStyle, resultSQLLayout, resultTableLayout, resultToolbarSpacing, workspaceEmptyStyle, workspaceInset } from '../../constant/layout'
+import {
+  resultControlProps,
+  resultErrorTextStyle,
+  resultSQLLayout,
+  resultTableLayout,
+  resultTableViewportStyle,
+  resultToolbarSpacing,
+  workspaceEmptyStyle,
+  workspaceInset
+} from '../../constant/layout'
 import { useDataEditing } from '../../hooks/useDataEditing'
 import { useResultTableScroll } from '../../hooks/useResultTableScroll'
 import { useTableViewportLayout } from '../../hooks/useTableViewportLayout'
@@ -390,7 +399,6 @@ export default function QueryResults({ model, themeMode }: Props) {
             wrap
             style={{
               ...panelHeaderRowStyle,
-              borderBlockEnd: 0,
               ...resultToolbarSpacing,
               paddingInline: workspaceInset
             }}
@@ -514,7 +522,7 @@ export default function QueryResults({ model, themeMode }: Props) {
         aria-label={t('结果数据滚动区域')}
         aria-busy={editing.saving}
         style={{
-          ...(showingResult && hasTable ? { ...cardDockStyles(token).inset, marginInline: token.paddingSM } : {}),
+          ...(showingResult && hasTable ? resultTableViewportStyle(token) : {}),
           position: 'relative',
           flex: 1,
           minHeight: 0,

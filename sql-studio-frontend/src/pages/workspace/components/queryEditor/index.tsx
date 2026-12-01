@@ -144,19 +144,21 @@ export default function QueryEditor({ model, themeMode }: Props) {
         }
       >
         {ai.hasSavedModel && (
-          <Flex align="center" gap={token.marginXS} role="group" aria-label={t('SQL AI 工具')}>
-            <Flex align="center" gap={token.marginXS}>
-              <StudioIcon name="sparkle" size={14} />
-              <span>{t('AI 补全')}</span>
-              <Switch
-                aria-description={aiModelHint}
-                aria-label={t('AI 代码补全')}
-                checked={ai.configured && ai.enabled}
-                disabled={!ai.configured || running || ai.preferenceSaving}
-                loading={ai.preferenceSaving}
-                onChange={(value) => void ai.changeCompletion(value)}
-              />
-            </Flex>
+          <Flex align="center" gap={token.marginXXS} style={{ minHeight: token.controlHeight, paddingInlineEnd: token.paddingXXS, whiteSpace: 'nowrap' }}>
+            <StudioIcon name="sparkle" size={14} />
+            <span>{t('AI 补全')}</span>
+            <Switch
+              aria-description={aiModelHint}
+              aria-label={t('AI 代码补全')}
+              checked={ai.configured && ai.enabled}
+              disabled={!ai.configured || running || ai.preferenceSaving}
+              loading={ai.preferenceSaving}
+              onChange={(value) => void ai.changeCompletion(value)}
+            />
+          </Flex>
+        )}
+        <Flex align="center" gap={token.marginXXS} wrap justify="end">
+          {ai.hasSavedModel && (
             <ToolbarButton
               label={t('优化')}
               aria-description={aiModelHint}
@@ -165,13 +167,13 @@ export default function QueryEditor({ model, themeMode }: Props) {
               loading={ai.loading}
               onClick={() => void ai.optimize()}
             />
-          </Flex>
-        )}
-        <Upload accept=".sql" showUploadList={false} beforeUpload={beforeImport} disabled={running || importing}>
-          <ToolbarButton label={t('导入')} icon={<UploadOutlined />} loading={importing} disabled={running} />
-        </Upload>
-        <ToolbarButton label={t('导出')} icon={<DownloadOutlined />} disabled={!hasSQL} onClick={model.exportCurrentSQL} />
-        <ToolbarButton label={t('执行历史')} icon={<HistoryOutlined />} disabled={!connections.some((connection) => connection.id === tab.connectionId)} onClick={model.openHistory} />
+          )}
+          <Upload accept=".sql" showUploadList={false} beforeUpload={beforeImport} disabled={running || importing}>
+            <ToolbarButton label={t('导入')} icon={<UploadOutlined />} loading={importing} disabled={running} />
+          </Upload>
+          <ToolbarButton label={t('导出')} icon={<DownloadOutlined />} disabled={!hasSQL} onClick={model.exportCurrentSQL} />
+          <ToolbarButton label={t('执行历史')} icon={<HistoryOutlined />} disabled={!connections.some((connection) => connection.id === tab.connectionId)} onClick={model.openHistory} />
+        </Flex>
       </QueryToolbar>
       <SQLOptimization model={ai} themeMode={themeMode} />
       <Dropdown

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { SidebarHeader, SidebarSearch } from '@/components/sidebarControls'
 import Switch from '@/components/switch'
-import { appearance } from '@/constant/appearance'
+import { appearance, layoutDividerBorder } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { redisSearchPattern } from '@/databases/redis/searchPattern'
@@ -267,7 +267,7 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
               minHeight: appearance.panelHeaderHeight,
               paddingInline: token.padding,
               paddingBlock: token.paddingXXS,
-              borderBlockEnd: `${token.lineWidth}px solid var(--layout-divider)`
+              borderBlockEnd: layoutDividerBorder
             }}
           >
             <Typography.Text strong>{t('消息流')}</Typography.Text>
@@ -294,7 +294,7 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
                     gap: token.marginXS,
                     paddingBlock: token.paddingXS,
                     paddingInline: token.padding,
-                    borderBlockEnd: `${token.lineWidth}px solid ${token.colorBorderSecondary}`
+                    borderBlockEnd: layoutDividerBorder
                   }}
                 >
                   <Typography.Text type="secondary" style={{ fontVariantNumeric: 'tabular-nums' }}>

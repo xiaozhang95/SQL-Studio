@@ -6,7 +6,7 @@ import { Button, Flex, Form, Input, InputNumber, Tag, theme, Typography } from '
 import { useMemo } from 'react'
 
 import StudioIcon from '@/components/studioIcon'
-import { appearance } from '@/constant/appearance'
+import { appearance, layoutDividerBorder } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 import { useTranslation } from '@/hooks/useTranslation'
 import { redisKeyLimits } from '@/services/redis'
@@ -58,7 +58,7 @@ export default function KeyEditor({ selected, detail, saving, themeMode, onSave,
           minHeight: appearance.panelHeaderHeight,
           paddingInline: token.padding,
           paddingBlock: token.paddingXS,
-          borderBlockEnd: `${token.lineWidth}px solid var(--layout-divider)`
+          borderBlockEnd: layoutDividerBorder
         }}
       >
         <Flex align="center" gap={token.marginXXS} wrap style={{ minWidth: 0 }}>
@@ -156,7 +156,7 @@ export default function KeyEditor({ selected, detail, saving, themeMode, onSave,
                 />
               </div>
               {detail.truncated && (
-                <div style={{ padding: token.paddingXS, borderBlockStart: `${token.lineWidth}px solid ${token.colorBorderSecondary}` }}>
+                <div style={{ padding: token.paddingXS, borderBlockStart: layoutDividerBorder }}>
                   <Typography.Text type="secondary">{t('仅显示部分内容')}</Typography.Text>
                 </div>
               )}
@@ -173,7 +173,7 @@ export default function KeyEditor({ selected, detail, saving, themeMode, onSave,
           gap: token.marginXS,
           minHeight: appearance.panelHeaderHeight,
           paddingInline: token.padding,
-          borderBlockStart: `${token.lineWidth}px solid var(--layout-divider)`
+          borderBlockStart: layoutDividerBorder
         }}
       >
         {editor.dirty && (

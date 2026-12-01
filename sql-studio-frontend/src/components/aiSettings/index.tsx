@@ -66,20 +66,7 @@ export default function AISettings({ model, disabled }: Props) {
                     label: { flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: token.marginXS, paddingInline: 0, cursor: 'inherit' }
                   }}
                 >
-                  <span
-                    style={{
-                      display: 'grid',
-                      placeItems: 'center',
-                      width: 30,
-                      height: 30,
-                      flex: 'none',
-                      border: `${token.lineWidth}px solid ${token.colorBorderSecondary}`,
-                      borderRadius: token.borderRadiusLG,
-                      background: token.colorBgElevated
-                    }}
-                  >
-                    <AIProviderIcon provider={entry.provider} size={18} />
-                  </span>
+                  <AIProviderIcon provider={entry.provider} badge="standard" />
                   <Flex component="span" vertical gap={1} style={{ flex: 1, minWidth: 0 }}>
                     <Typography.Text strong ellipsis={{ tooltip: entry.modelName }}>
                       {entry.modelName}

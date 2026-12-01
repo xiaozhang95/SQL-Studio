@@ -4,7 +4,7 @@ import { Alert, AutoComplete, Button, Form, Grid, Input, InputNumber, Modal, Sel
 import EngineIcon from '@/components/engineIcon'
 import ErrorNotice from '@/components/errorNotice'
 import Switch from '@/components/switch'
-import { appearance, formModalRootClassName, formModalStyles } from '@/constant/appearance'
+import { appearance, formModalRootClassName, formModalStyles, layoutDividerBorder } from '@/constant/appearance'
 import { connectionGroupLabel, connectionGroupName } from '@/constant/connectionGroup'
 import { cardDockStyles } from '@/constant/theme'
 import { databaseProfiles } from '@/databases'
@@ -67,7 +67,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
     >
       <div className="connection-dialog-body" style={{ display: 'flex', flexDirection: compact ? 'column' : 'row', minHeight: connectionModalLayout.bodyMinHeight }}>
         {compact ? (
-          <div style={{ flex: 'none', paddingBlock: token.paddingXS, paddingInline: token.paddingSM, borderBlockEnd: '1px solid var(--border)' }}>
+          <div style={{ flex: 'none', paddingBlock: token.paddingXS, paddingInline: token.paddingSM, borderBlockEnd: layoutDividerBorder }}>
             <Select
               aria-label={t('数据库类型')}
               value={engine.value}
@@ -86,7 +86,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
               flex: 'none',
               paddingBlock: token.paddingSM,
               paddingInline: token.paddingXS,
-              borderInlineEnd: '1px solid var(--border)',
+              borderInlineEnd: layoutDividerBorder,
               display: 'flex',
               flexDirection: 'column',
               gap: token.marginXXS
@@ -129,7 +129,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
               gap: compact ? 8 : 12,
               minHeight: 62,
               padding: compact ? '8px 12px' : '0 20px',
-              borderBottom: '1px solid var(--border)'
+              borderBlockEnd: layoutDividerBorder
             }}
           >
             <EngineIcon type={engine.value} size={40} />

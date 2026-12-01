@@ -7,7 +7,7 @@ import DatabasePage, { DatabasePageTitle } from '@/components/databasePage'
 import type { DatabasePageProps } from '@/components/databasePage'
 import EngineIcon from '@/components/engineIcon'
 import StudioIcon from '@/components/studioIcon'
-import { appearance, compactCardStyles } from '@/constant/appearance'
+import { appearance, compactCardStyles, layoutDividerBorder } from '@/constant/appearance'
 import { databaseSectionIconNames } from '@/constant/databaseSectionIcons'
 import { cardDockStyles } from '@/constant/theme'
 import { useNavigationLockEffect } from '@/contexts/navigationLock'
@@ -25,7 +25,6 @@ type Props = DatabasePageProps & {
   onCreated: (id: string) => void
   onOpenTarget?: (connectionId: string, database: string) => void
 }
-
 
 export default function DatabaseSync({ connections, initialConnection, onCreated, onOpenTarget, ...pageProps }: Props) {
   const { t } = useTranslation()
@@ -157,8 +156,8 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
                   </Form.Item>
                 </ContentCard>
                 <Button
-                  style={{ alignSelf: 'center', justifySelf: 'center', transform: screens.lg ? undefined : 'rotate(90deg)' }}
-                  shape="circle"
+                  style={{ alignSelf: 'center', justifySelf: 'center' }}
+                  styles={{ icon: { transform: screens.lg ? undefined : 'rotate(90deg)' } }}
                   aria-label={t('交换源端与目标端')}
                   icon={<StudioIcon name="swap" size={14} />}
                   disabled={busy}
@@ -233,7 +232,7 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
                     )}
                   </Flex>
                   {!schemaSync && (
-                    <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--border)' }}>
+                    <div style={{ marginTop: 10, paddingTop: 10, borderBlockStart: layoutDividerBorder }}>
                       <Checkbox checked={values.createDatabase} disabled={busy} onChange={(event) => update({ createDatabase: event.target.checked })}>
                         {t('目标库不存在时新建')}
                       </Checkbox>

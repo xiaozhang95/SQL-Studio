@@ -20,10 +20,11 @@ export const appearance = {
   railUtilityIconSize: number
 }
 
+export const layoutDividerBorder = 'var(--ant-line-width) solid var(--layout-divider)'
+
 export const panelHeaderRowStyle = {
   boxSizing: 'border-box',
-  minHeight: appearance.panelHeaderHeight,
-  borderBlockEnd: 'var(--ant-line-width) solid var(--layout-divider)'
+  minHeight: appearance.panelHeaderHeight
 } as const satisfies CSSProperties
 
 export const compactCardStyles = {
@@ -80,7 +81,7 @@ export const choiceControlDefaults = {
   }
 } satisfies NonNullable<ConfigProviderProps['checkbox']> & NonNullable<ConfigProviderProps['radio']>
 
-/** 选项卡片以底色表达选中态，原生 Radio 保留键盘语义。 */
+/** 选项卡片和按钮式选项以底色表达选中态，原生 Radio 保留键盘语义。 */
 export const cardRadioIconStyle = { position: 'absolute', opacity: 0, pointerEvents: 'none' } as const satisfies CSSProperties
 
 export const tagDefaults = {
@@ -120,7 +121,7 @@ export const formModalStyles = {
     paddingInline: 'var(--ant-padding)',
     display: 'flex',
     alignItems: 'center',
-    borderBlockEnd: 'var(--ant-line-width) solid var(--ant-color-border-secondary)'
+    borderBlockEnd: layoutDividerBorder
   },
   body: { padding: 0 },
   footer: {
@@ -130,7 +131,7 @@ export const formModalStyles = {
     paddingInline: 'var(--ant-padding)',
     display: 'flex',
     alignItems: 'center',
-    borderBlockStart: 'var(--ant-line-width) solid var(--ant-color-border-secondary)'
+    borderBlockStart: layoutDividerBorder
   }
 } as const satisfies NonNullable<ModalProps['styles']>
 

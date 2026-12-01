@@ -486,13 +486,50 @@ body,
   }
 }
 
-// 普通按钮的悬停和按下沿用同一条 Dock 边框，按下仅调整底色和文字。
+// 方形图标按钮跨页面共用小圆角，Dock 导航和显式形状沿用自身尺寸。
+.sql-studio-theme .ant-btn.ant-btn-icon-only:not(:where(.app-rail-button, .ant-btn-circle, .ant-btn-round)) {
+  border-radius: var(--ant-border-radius-sm);
+}
+
+// 单选选项使用标准文字按钮的完整边框，并在可见标签上绘制焦点反馈。
+.sql-studio-theme .dock-choice-group > .ant-radio-wrapper {
+  border: var(--ant-line-width) solid var(--dock-control-border);
+  border-radius: var(--ant-border-radius);
+  transition:
+    color var(--ant-motion-duration-mid),
+    background-color var(--ant-motion-duration-mid),
+    box-shadow var(--ant-motion-duration-mid);
+
+  &.ant-radio-wrapper-disabled {
+    background: var(--ant-color-bg-container-disabled);
+    border-color: var(--choice-control-disabled-border);
+  }
+
+  &.ant-radio-wrapper-checked.ant-radio-wrapper-disabled {
+    background: var(--ant-control-item-bg-active-disabled);
+  }
+
+  &:not(.ant-radio-wrapper-checked, .ant-radio-wrapper-disabled) {
+    &:has(:focus-visible) {
+      box-shadow: var(--dock-control-interaction-shadow);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        box-shadow: var(--dock-control-interaction-shadow);
+      }
+    }
+  }
+}
+
+// 普通按钮和按钮式选项的悬停和按下沿用同一条 Dock 边框。
 .sql-studio-theme
   :is(.app-rail-button.ant-btn, .ant-btn.ant-btn-color-default:where(:is(.ant-btn-variant-outlined, .ant-btn-variant-filled):not(.ant-btn-background-ghost, [aria-pressed='true']))):not(
     :disabled,
     .ant-btn-disabled,
     [aria-disabled='true']
-  ) {
+  ),
+.sql-studio-theme .dock-choice-group > .ant-radio-wrapper:not(.ant-radio-wrapper-checked, .ant-radio-wrapper-disabled) {
   &,
   &:hover {
     background: var(--dock-control-fill);
@@ -507,7 +544,7 @@ body,
   }
 }
 
-// Dock、导航和填充式工具按钮共用主题主色的选中态。
+// Dock、导航和按钮式选项共用主题主色的选中态。
 .sql-studio-theme
   .ant-btn:is(
     .redis-channel-choice[aria-pressed='true'],
@@ -516,7 +553,8 @@ body,
       .ant-btn-disabled,
       [aria-disabled='true']
     )
-  ) {
+  ),
+.sql-studio-theme .dock-choice-group > .ant-radio-wrapper.ant-radio-wrapper-checked:not(.ant-radio-wrapper-disabled) {
   &,
   &:is(:hover, :active) {
     color: var(--text-on-primary);
