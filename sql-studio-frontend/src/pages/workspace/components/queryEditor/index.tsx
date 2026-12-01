@@ -15,6 +15,7 @@ import CodeMirror from '@uiw/react-codemirror'
 import type { ReactCodeMirrorProps } from '@uiw/react-codemirror'
 import { Dropdown, Flex, theme, Upload } from 'antd'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 
 import StudioIcon from '@/components/studioIcon'
 import Switch from '@/components/switch'
@@ -74,6 +75,13 @@ export default function QueryEditor({ model, themeMode }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const { inset } = cardDockStyles(token)
+  const editorStyle = {
+    ...inset,
+    '--sql-active-line-bg': `color-mix(in srgb, ${inset.background}, ${token.colorTextBase} 4%)`,
+    flex: 1,
+    minHeight: 0,
+    position: 'relative'
+  } satisfies CSSProperties & { '--sql-active-line-bg': string }
   const { body } = workspaceCardSections(token)
 
   const { activeTab, running, activeRunning, cancelQuery, tab, runSQL, objects, connections, onEditorReady, columns } = model
@@ -192,7 +200,7 @@ export default function QueryEditor({ model, themeMode }: Props) {
           onContextMenuCapture={() => setContextSQL(model.getSelectedSQL() ?? '')}
           onScrollCapture={model.rememberEditor}
           onBlurCapture={() => model.getCurrentSQL()}
-          style={{ ...inset, flex: 1, minHeight: 0, position: 'relative' }}
+          style={editorStyle}
         >
           <CodeMirror
             key={activeTab}

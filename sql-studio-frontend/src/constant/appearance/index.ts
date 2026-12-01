@@ -73,7 +73,7 @@ export const choiceControlDefaults = {
     const checked = props.checked && !props.indeterminate
     return {
       icon: checked
-        ? { boxShadow: 'var(--choice-control-interaction-shadow, var(--dock-control-active-shadow))' }
+        ? { boxShadow: 'var(--choice-control-interaction-shadow, var(--dock-control-primary-active-shadow))' }
         : { backgroundColor: 'var(--dock-control-fill)', borderColor: 'var(--dock-control-border)', boxShadow: 'var(--choice-control-interaction-shadow, var(--dock-control-shadow))' }
     }
   }

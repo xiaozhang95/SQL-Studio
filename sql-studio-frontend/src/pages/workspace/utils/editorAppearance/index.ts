@@ -27,8 +27,8 @@ export const sqlEditorAppearance = EditorView.theme({
     color: 'var(--primary)',
     fontWeight: '500'
   },
-  '.sql-editor &.cm-editor .cm-activeLine': { backgroundColor: 'var(--row-selected-bg)', boxShadow: 'none' },
-  '.sql-editor &.cm-editor .cm-activeLineGutter': { backgroundColor: 'var(--row-selected-bg)', color: 'var(--text)' },
+  '.sql-editor &.cm-editor .cm-activeLine': { backgroundColor: 'var(--sql-active-line-bg)', boxShadow: 'none' },
+  '.sql-editor &.cm-editor .cm-activeLineGutter': { backgroundColor: 'var(--sql-active-line-bg)', color: 'var(--text)' },
   '.cm-selectionBackground': { background: 'var(--selection)' },
   '&.cm-focused .cm-selectionBackground': { background: 'var(--selection)' },
   '.ai-ghost': { color: 'var(--ant-color-text-tertiary)', whiteSpace: 'pre-wrap', pointerEvents: 'none' }

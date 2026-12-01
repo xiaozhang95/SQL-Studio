@@ -77,7 +77,7 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
       background: token.colorPrimary,
       border: `${token.lineWidth}px solid transparent`,
       color: token.colorTextLightSolid,
-      boxShadow: 'var(--option-card-shadow, var(--dock-control-active-shadow))'
+      boxShadow: 'var(--option-card-shadow, var(--dock-control-primary-active-shadow))'
     } satisfies CSSProperties,
     inset: {
       border: `${token.lineWidth}px solid ${edge}`,

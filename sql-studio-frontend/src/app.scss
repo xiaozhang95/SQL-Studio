@@ -19,7 +19,7 @@ html[data-theme='dark'] {
   --text-secondary: var(--ant-color-text-secondary);
   --text-tertiary: var(--ant-color-text-tertiary);
   --surface: var(--ant-color-bg-container);
-  --row-selected-bg: light-dark(#eaeaea, #252525);
+  --row-selected-bg: color-mix(in srgb, var(--surface), var(--ant-color-text-base) 10%);
   --text-on-primary: var(--ant-color-text-light-solid);
   --surface-pressed: var(--ant-color-bg-text-active);
   --surface-hover: var(--ant-control-item-bg-hover);
@@ -30,8 +30,8 @@ html[data-theme='dark'] {
   --dock-control-border: light-dark(color-mix(in srgb, var(--ant-color-text-light-solid) 72%, transparent), color-mix(in srgb, var(--ant-color-text-light-solid) 8%, transparent));
   --dock-shadow-tint: color-mix(in srgb, var(--text-on-primary) 70%, var(--primary));
   --dock-control-shadow: 0 0 2px light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 18%)), 0 0 10px -3px light-dark(rgb(0 0 0 / 20%), color-mix(in srgb, var(--dock-shadow-tint) 11%, transparent));
-  --dock-control-interaction-shadow: 0 0 10px color-mix(in srgb, var(--primary) 32%, transparent);
-  --dock-control-active-shadow: var(--dock-control-interaction-shadow);
+  --dock-control-interaction-shadow: 0 0 10px color-mix(in srgb, var(--primary) 18%, transparent);
+  --dock-control-primary-active-shadow: none;
   --layout-divider: var(--border);
   --engine-icon-background: var(--ant-color-text-light-solid);
   --inactive-icon: var(--ant-color-text-tertiary);
@@ -44,13 +44,12 @@ html[data-theme='dark'] {
 
 html[data-theme='dark'] .sql-studio-theme {
   --selection: color-mix(in srgb, var(--primary) 20%, transparent);
-  --dock-control-active-shadow: 0 0 10px color-mix(in srgb, var(--primary) 24%, transparent);
 }
 
-@mixin dock-active-shadow {
-  box-shadow: var(--dock-control-active-shadow);
+@mixin dock-primary-active-shadow {
+  box-shadow: var(--dock-control-primary-active-shadow);
 
-  &:is(:focus-within, :active) {
+  &:is(:focus-visible, :has(:focus-visible), :active) {
     box-shadow: var(--dock-control-interaction-shadow);
   }
 
@@ -174,7 +173,7 @@ body {
     outline-offset: var(--ant-line-width);
   }
 
-  &:has(> input:checked:focus) {
+  &:has(> input:checked:focus-visible) {
     --choice-control-interaction-shadow: var(--dock-control-interaction-shadow);
   }
 }
@@ -245,7 +244,7 @@ body {
   }
 
   &.ant-conversations-item-active {
-    @include dock-active-shadow;
+    @include dock-primary-active-shadow;
   }
 
   &.ant-conversations-item-active .chat-history-actions .ant-btn:not(:disabled, [aria-disabled='true']) {
@@ -478,7 +477,7 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   > .ant-tree-node-content-wrapper {
     &.ant-tree-node-selected {
       background: var(--row-selected-bg);
-      @include dock-active-shadow;
+      box-shadow: var(--dock-control-interaction-shadow);
     }
 
     @media (hover: hover) {
@@ -486,10 +485,6 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
         box-shadow: var(--dock-control-interaction-shadow);
       }
     }
-  }
-
-  &.ant-tree-treenode-active > .ant-tree-node-content-wrapper.ant-tree-node-selected {
-    box-shadow: var(--dock-control-interaction-shadow);
   }
 }
 
@@ -566,11 +561,15 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
     border-color: transparent;
   }
 
-  @include dock-active-shadow;
+  @include dock-primary-active-shadow;
 }
 
-.sql-studio-theme :is(.ant-btn-variant-solid.ant-btn-color-primary, .ant-switch.ant-switch-checked):not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true']) {
-  @include dock-active-shadow;
+.sql-studio-theme .ant-btn-variant-solid.ant-btn-color-primary:not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true']) {
+  box-shadow: var(--dock-control-interaction-shadow);
+}
+
+.sql-studio-theme .ant-switch.ant-switch-checked:not(:disabled, .ant-switch-disabled, [aria-disabled='true']) {
+  @include dock-primary-active-shadow;
 }
 
 .sql-studio-theme .ant-btn:is(.ant-btn-variant-outlined, .ant-btn-variant-filled):not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true'], [aria-pressed='true']) {
@@ -728,7 +727,7 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
     background: var(--primary);
     border-color: transparent;
     color: var(--text-on-primary);
-    @include dock-active-shadow;
+    @include dock-primary-active-shadow;
 
     :is(.ant-tabs-tab-btn, .ant-tabs-tab-remove) {
       color: inherit;
@@ -879,7 +878,7 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
 
   &:has(> .ant-btn[aria-current='page']) {
     background: var(--primary);
-    @include dock-active-shadow;
+    @include dock-primary-active-shadow;
 
     :is(.ant-btn, .ant-typography):not(:disabled, [aria-disabled='true']) {
       color: var(--text-on-primary);
@@ -919,8 +918,12 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
     }
   }
 
-  &:is(.ant-select-item-option-selected, .ant-dropdown-menu-item-selected, .ant-menu-item-selected, .ant-tabs-dropdown-menu-item-selected):not(.ant-dropdown-menu-item-danger, .ant-menu-item-danger) {
-    @include dock-active-shadow;
+  &.ant-tabs-dropdown-menu-item-selected {
+    box-shadow: var(--dock-control-interaction-shadow);
+  }
+
+  &:is(.ant-select-item-option-selected, .ant-dropdown-menu-item-selected, .ant-menu-item-selected):not(.ant-dropdown-menu-item-danger, .ant-menu-item-danger) {
+    @include dock-primary-active-shadow;
 
     &.ant-select-item-option-active {
       box-shadow: var(--dock-control-interaction-shadow);
@@ -932,10 +935,10 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
 .ant-picker-cell-in-view:not(.ant-picker-cell-disabled) {
   &:is(.ant-picker-cell-selected, .ant-picker-cell-range-start, .ant-picker-cell-range-end) {
     > .ant-picker-cell-inner {
-      box-shadow: var(--dock-control-active-shadow);
+      box-shadow: var(--dock-control-primary-active-shadow);
     }
 
-    &:is(:focus-within, :active) > .ant-picker-cell-inner {
+    &:is(:focus-visible, :has(:focus-visible), :active) > .ant-picker-cell-inner {
       box-shadow: var(--dock-control-interaction-shadow);
     }
   }
@@ -993,7 +996,7 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
   outline-offset: var(--ant-line-width);
 }
 
-.settings-option-card.settings-selected-card:focus-within {
+.settings-option-card.settings-selected-card:has(:focus-visible) {
   --option-card-shadow: var(--dock-control-interaction-shadow);
 }
 
