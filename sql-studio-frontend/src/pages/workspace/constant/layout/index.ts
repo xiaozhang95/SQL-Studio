@@ -40,9 +40,15 @@ export function resultErrorTextStyle(token: Parameters<typeof cardDockStyles>[0]
   } satisfies CSSProperties
 }
 
-/** 数据结果和摘要表与编辑区共用内嵌边框及水平留白。 */
+/** 查询工作区的内嵌区域透出外层卡片下的画布。 */
+export function workspaceContentInsetStyle(token: Parameters<typeof cardDockStyles>[0]) {
+  const { inset } = cardDockStyles(token)
+  return { ...inset, background: `color-mix(in srgb, ${inset.background} 24%, transparent)` } satisfies CSSProperties
+}
+
+/** 数据结果和摘要表共用内嵌底板及水平留白。 */
 export function resultTableViewportStyle(token: Parameters<typeof cardDockStyles>[0]) {
-  return { ...cardDockStyles(token).inset, marginInline: token.paddingSM } satisfies CSSProperties
+  return { ...workspaceContentInsetStyle(token), marginInline: token.paddingSM } satisfies CSSProperties
 }
 
 /** 主页面签栏的高度包含 Ant Design 绘制在栏内的分隔线。 */

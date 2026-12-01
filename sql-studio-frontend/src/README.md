@@ -60,7 +60,7 @@ Ant Design Alert 的亮暗色底色和描边共用 [主题配置](constant/theme
 
 滚动条横纵统一 6px、圆角滑块、透明轨道；亮色灰色滑块、暗色半透明白色滑块，悬停加深。原生滚动条及虚拟表格、对象树的模拟滚动条在 app.scss 统一适配。
 
-Electron 标题栏、Dock 与主页面共用从窗口四角向内淡出的主题蓝渐变画布。外侧留白随窗口宽度缩放，基础值为 `clamp(8px, 1vw, 16px)`。桌面内容的顶部留白在此基础上收紧，Windows/Linux 减 10px，macOS 减 4px，最少留 4px，使标题下方的视觉间距接近卡片底部。SQL、Redis 和表设计的页签、工具栏与正文位于同一面板，结果区和对象栏各自独立。Redis 工具、AI 会话、监控与同步按操作面使用卡片。Ant Design Card 通过 [ContentCard](components/contentCard/README.md) 复用外观。复杂面板用 `cardDockStyles(theme.useToken().token)` 将样式应用到原有滚动与交互容器。AI 正文与输入区使用同一左右内边距，过程、代码和确认使用二级卡片。
+Electron 标题栏、Dock 与主页面共用带四角与中心主题蓝渐变的画布。外侧留白随窗口宽度缩放，基础值为 `clamp(8px, 1vw, 16px)`。桌面内容的顶部留白在此基础上收紧，Windows/Linux 减 10px，macOS 减 4px，最少留 4px，使标题下方的视觉间距接近卡片底部。SQL、Redis 和表设计的页签、工具栏与正文位于同一面板，结果区和对象栏各自独立。Redis 工具、AI 会话、监控与同步按操作面使用卡片。Ant Design Card 通过 [ContentCard](components/contentCard/README.md) 复用外观。复杂面板用 `cardDockStyles(theme.useToken().token)` 将样式应用到原有滚动与交互容器。AI 正文与输入区使用同一左右内边距，过程、代码和确认使用二级卡片。
 
 树节点和表格选中行共用比 SQL 编辑器当前行更明显的[主题灰底](constant/theme/README.md)。当前 AI 会话、监控页签和普通下拉选项的激活项为蓝底白字。Dock 当前项使用主题蓝底、白色线性图标和蓝色状态点。工作区和结果页签使用 30px 控件。顶部工作区的激活页签使用由中心向外渐暗的半透明主题蓝，结果导航的激活项使用实色主题蓝，两处均使用白字。结果导航与右侧状态在窄面板中自动换行。设置选项保留原生 Radio 的键盘语义，勾选图标显示当前选项。选中前后共用底色和边框。
 

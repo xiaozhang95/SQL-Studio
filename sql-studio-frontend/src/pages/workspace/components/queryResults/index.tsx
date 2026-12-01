@@ -553,7 +553,7 @@ export default function QueryResults({ model, themeMode }: Props) {
             style={{ visibility: editing.saving ? 'hidden' : undefined, width: columnsSized ? scrollWidth : undefined, maxWidth: '100%' }}
             ref={table}
             virtual
-            className={`data-table${columnsSized ? ' data-table-sized' : ''}`}
+            className={`workspace-result-table data-table${columnsSized ? ' data-table-sized' : ''}`}
             components={{ header: { cell: ColumnResizeHeaderCell } }}
             showSorterTooltip={false}
             styles={{ header: { cell: { paddingBlock: token.paddingXXS } }, body: { cell: { paddingBlock: token.paddingXXS } } }}

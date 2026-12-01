@@ -19,13 +19,12 @@ import type { CSSProperties } from 'react'
 
 import StudioIcon from '@/components/studioIcon'
 import Switch from '@/components/switch'
-import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { DatabaseEngine } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { ThemeMode } from '@/typings/theme'
 
-import { workspaceCardSections } from '../../constant/layout'
+import { workspaceCardSections, workspaceContentInsetStyle } from '../../constant/layout'
 import { useAISQL } from '../../hooks/useAISQL'
 import { useSQLCompletion } from '../../hooks/useSQLCompletion'
 import { useSQLCompletionPopup } from '../../hooks/useSQLCompletionPopup'
@@ -74,9 +73,8 @@ const editorSetup = { foldGutter: false, autocompletion: true } satisfies ReactC
 export default function QueryEditor({ model, themeMode }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
-  const { inset } = cardDockStyles(token)
   const editorStyle = {
-    ...inset,
+    ...workspaceContentInsetStyle(token),
     flex: 1,
     minHeight: 0,
     position: 'relative'

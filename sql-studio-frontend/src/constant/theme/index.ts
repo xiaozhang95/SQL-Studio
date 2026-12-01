@@ -23,6 +23,7 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
   const byScheme = (light: string, dark: string) => `light-dark(${light}, ${dark})`
   const border = `${token.lineWidth}px solid ${token.colorBorderSecondary}`
   const cornerTint = mix(token.colorPrimary, 17)
+  const centerTint = mix(token.colorPrimary, 10)
   const surface = {
     border,
     boxSizing: 'border-box',
@@ -44,6 +45,7 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
     canvas: {
       background: [
         ...['top left', 'top right', 'bottom left', 'bottom right'].map((corner) => `radial-gradient(ellipse 60% 80% at ${corner}, ${cornerTint}, transparent 64%)`),
+        `radial-gradient(ellipse 50% 60% at center, ${centerTint}, transparent 75%)`,
         `linear-gradient(132deg, ${token.colorBgLayout}, ${byScheme(`color-mix(in srgb, ${token.colorBgLayout} 96%, ${token.colorTextBase})`, token.colorBgLayout)} 56%, ${token.colorBgContainer})`
       ].join(', ')
     } satisfies CSSProperties,

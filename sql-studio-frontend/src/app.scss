@@ -433,6 +433,10 @@ body,
 .data-table.data-table-sized table {
   min-width: 0 !important;
 }
+// 结果表体使用外部的内嵌底板，表头和固定列用组件底色遮住滚动内容。
+.workspace-result-table.ant-table-wrapper .ant-table {
+  background: transparent;
+}
 // 字段表格的底边由内嵌卡片外框绘制。
 .table-designer-fields .ant-table-tbody > tr:last-child > .ant-table-cell {
   border-bottom-width: 0;

@@ -16,7 +16,7 @@ resultTabLayout.maximumVisibleTabs 为 8。超过 8 个数据结果集时使用 
 
 `resultExportLayout` 提供查询结果导出弹框的 460px 宽度、格式按钮组的 220px 最大宽度，以及中文 88px 和英文 120px 的固定单行标签列宽。
 
-`resultErrorTextStyle(token)` 提供结果状态、摘要和消息共用的 `colorErrorText`，详情支持换行。`resultTableViewportStyle(token)` 为数据结果和摘要表提供相同的内嵌边框、圆角及 12px 左右留白。
+`resultErrorTextStyle(token)` 提供结果状态、摘要和消息共用的 `colorErrorText`，详情支持换行。`resultTableViewportStyle(token)` 为数据结果和摘要表提供相同的内嵌边框、圆角及 12px 左右留白。它复用 `workspaceContentInsetStyle(token)` 的半透明内框，该底色也用于 SQL 编辑器和执行消息。
 
 resultToolbarIconInset 由默认按钮尺寸与图标字号计算，提供结果页签的水平内边距。执行状态图标按 `controlHeight` 居中，与操作按钮采用相同宽度。
 

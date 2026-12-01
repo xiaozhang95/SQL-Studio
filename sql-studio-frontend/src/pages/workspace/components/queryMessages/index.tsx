@@ -4,13 +4,12 @@ import { useState } from 'react'
 import { Virtuoso } from 'react-virtuoso'
 import type { Components } from 'react-virtuoso'
 
-import { cardDockStyles } from '@/constant/theme'
 import type { DatabaseType } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { ThemeMode } from '@/typings/theme'
 import type { RunState, StatementRun } from '@/typings/workspace'
 
-import { resultErrorTextStyle, workspaceInset } from '../../constant/layout'
+import { resultErrorTextStyle, workspaceContentInsetStyle, workspaceInset } from '../../constant/layout'
 import { useQueryMessageScroll } from '../../hooks/useQueryMessageScroll'
 import { batchRequestError, executionCancelled, statementDuration, statementErrorDetail, statementOutputs } from '../../utils/queryOutput'
 import SQLPreview from '../sqlPreview'
@@ -32,7 +31,6 @@ const listComponents: Components<StatementRun, MessageContext> = {
     const { token } = theme.useToken()
     const { batchError, running, empty } = context
     if (!batchError && !running && !empty) return null
-    const { inset } = cardDockStyles(token)
     const errorTextStyle = resultErrorTextStyle(token)
 
     return (
@@ -40,7 +38,7 @@ const listComponents: Components<StatementRun, MessageContext> = {
         {batchError && (
           <Collapse
             bordered={false}
-            style={inset}
+            style={workspaceContentInsetStyle(token)}
             destroyOnHidden
             items={[
               {
@@ -65,7 +63,7 @@ const listComponents: Components<StatementRun, MessageContext> = {
 export default function QueryMessages({ run, running, themeMode, databaseType }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
-  const { inset } = cardDockStyles(token)
+  const inset = workspaceContentInsetStyle(token)
   const errorTextStyle = resultErrorTextStyle(token)
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null)
   const [expanded, setExpanded] = useState<ReadonlySet<number>>(() => new Set())

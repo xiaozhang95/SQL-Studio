@@ -96,6 +96,7 @@ export default function QuerySummary({ run, running, themeMode, databaseType }: 
       <div ref={viewport} style={{ ...resultTableViewportStyle(token), flex: 1, minHeight: 0 }}>
         <ResizableTable<SummaryRow>
           ref={table}
+          className="workspace-result-table"
           virtual
           resizeKey={run.id}
           columns={columns}

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'sha256-eXeEx1YSxvSubFQjypDJtVjLIyfJuuUReWr45UEOIa8='; img-src data:; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'sha256-+u3nqk6NuXqECpc+I+4GOUBzlnyInRCalmlruum+3jM='; img-src data:; base-uri 'none'; form-action 'none'"
     />
     <title>SQL Studio</title>
     <style>
@@ -16,6 +16,7 @@
         --background-mid: color-mix(in srgb, var(--background) 96%, #000);
         --background-end: #f2f2f2;
         --background-accent: color-mix(in srgb, var(--brand) 17%, transparent);
+        --background-center-accent: color-mix(in srgb, var(--brand) 10%, transparent);
         --text: #172033;
         --muted: #617087;
         --glow: color-mix(in srgb, var(--brand) 12%, transparent);
@@ -48,6 +49,7 @@
           radial-gradient(ellipse 60% 80% at top right, var(--background-accent), transparent 64%),
           radial-gradient(ellipse 60% 80% at bottom left, var(--background-accent), transparent 64%),
           radial-gradient(ellipse 60% 80% at bottom right, var(--background-accent), transparent 64%),
+          radial-gradient(ellipse 50% 60% at center, var(--background-center-accent), transparent 75%),
           linear-gradient(132deg, var(--background), var(--background-mid) 56%, var(--background-end));
         color: var(--text);
         transition: opacity 220ms ease;
