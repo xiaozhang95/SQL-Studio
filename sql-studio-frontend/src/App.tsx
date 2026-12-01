@@ -34,6 +34,8 @@ const AgentPage = lazy(() => import('@/pages/agent'))
 const MonitorPage = lazy(() => import('@/pages/databaseMonitor'))
 const SyncPage = lazy(() => import('@/pages/databaseSync'))
 const shellInset = 'clamp(8px, 1vw, 16px)'
+const desktopPlatform = window.sqlStudioDesktop?.platform
+const shellTopInset = desktopPlatform ? `max(4px, calc(${shellInset} - ${desktopPlatform === 'darwin' ? 4 : 10}px))` : shellInset
 
 function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMode: ThemeMode }) {
   const { t } = useTranslation()
@@ -77,7 +79,9 @@ function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMod
           flex: 1,
           minHeight: 0,
           display: 'flex',
-          padding: shellInset,
+          paddingInline: shellInset,
+          paddingBlockStart: shellTopInset,
+          paddingBlockEnd: shellInset,
           gap
         }}
       >
