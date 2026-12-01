@@ -53,7 +53,7 @@ export function overlayDefaults(token: Parameters<typeof cardDockStyles>[0]) {
     popover: bubble,
     popconfirm: bubble,
     tooltip: { ...bubble, styles: { ...bubble.styles, container: { ...floating, color: token.colorText } } },
-    select: { styles: { popup: { root: { ...floating, padding: token.paddingXXS }, listItem: { marginInline: token.marginXS, marginBlock: token.marginXXS / 2 } } } },
+    select: { styles: { popup: { root: { ...floating, padding: token.paddingXXS } } } },
     dropdown: {
       styles: ({ props }) => {
         if (!props.trigger?.includes('contextMenu')) return { root: floating }

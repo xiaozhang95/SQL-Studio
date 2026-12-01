@@ -1,5 +1,5 @@
 import { KeyOutlined, ReloadOutlined } from '@ant-design/icons'
-import { Button, Form, Input, Modal, Select, Space } from 'antd'
+import { Button, Flex, Form, Input, Modal, Select } from 'antd'
 
 import { aiProviders } from '@/ai'
 import type { AIProviderType } from '@/ai/typings'
@@ -36,10 +36,10 @@ export default function ModelEditor({ editor }: { editor: ReturnType<typeof useM
                 options={aiProviders.map((provider) => ({
                   value: provider.value,
                   label: (
-                    <Space>
-                      <AIProviderIcon provider={provider.value} />
+                    <Flex component="span" align="center" gap="small">
+                      <AIProviderIcon provider={provider.value} badge="compact" />
                       {provider.label}
-                    </Space>
+                    </Flex>
                   )
                 }))}
               />
@@ -61,7 +61,7 @@ export default function ModelEditor({ editor }: { editor: ReturnType<typeof useM
               validateStatus={draft.modelsError || editor.duplicate ? 'error' : undefined}
               help={draft.modelsError ? <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{t(draft.modelsError)}</span> : editor.duplicate ? t('该供应商的此模型已添加') : undefined}
             >
-              <Space.Compact style={{ width: '100%' }}>
+              <Flex align="center" gap="var(--ant-margin-xxs)">
                 <Select<string>
                   aria-label={t('模型名称')}
                   value={draft.model || undefined}
@@ -77,13 +77,15 @@ export default function ModelEditor({ editor }: { editor: ReturnType<typeof useM
                   }))}
                 />
                 <Button
+                  variant="filled"
+                  style={{ flex: 'none' }}
                   icon={<ReloadOutlined />}
                   aria-label={t('刷新模型列表')}
                   loading={draft.modelsLoading}
                   disabled={!draft.provider || (!draft.configured && !draft.apiKey.trim())}
                   onClick={() => void editor.refreshModels()}
                 />
-              </Space.Compact>
+              </Flex>
             </Form.Item>
           </Form>
         </>

@@ -30,7 +30,8 @@ html[data-theme='dark'] {
   --dock-control-border: light-dark(color-mix(in srgb, var(--ant-color-text-light-solid) 72%, transparent), color-mix(in srgb, var(--ant-color-text-light-solid) 8%, transparent));
   --choice-control-border: color-mix(in srgb, var(--surface), var(--ant-color-text-base) 48%);
   --choice-control-disabled-border: color-mix(in srgb, var(--surface), var(--ant-color-text-base) 24%);
-  --dock-control-interaction-shadow: 0 0 10px color-mix(in srgb, var(--primary) 18%, transparent);
+  --dock-control-interaction-shadow-color: color-mix(in srgb, var(--primary) 18%, transparent);
+  --dock-control-interaction-shadow: 0 0 10px var(--dock-control-interaction-shadow-color);
   --dock-control-primary-active-shadow: none;
   --layout-divider: var(--border);
   --engine-icon-background: var(--ant-color-text-light-solid);
@@ -313,12 +314,22 @@ body,
 // 虚拟列表的高度仍用于计算可见行，上下留白由滚动容器提供。
 :is(.object-tree .ant-tree-list-holder, .ant-select-dropdown .ant-select-dropdown-list-holder) {
   box-sizing: content-box;
-  padding-block: var(--object-tree-shadow-inset, var(--ant-padding-xs));
 
   // 填充层的内联 overflow 会在首尾截断阴影，滚动容器负责裁剪。
   > div:has(> :is(.ant-tree-list-holder-inner, .ant-select-dropdown-list-holder-inner)) {
     overflow: visible !important;
   }
+}
+
+.object-tree .ant-tree-list-holder {
+  padding-block: var(--object-tree-shadow-inset, var(--ant-padding-xs));
+}
+
+.ant-select-dropdown .ant-select-dropdown-list-holder {
+  padding-block: calc(var(--ant-padding-xxs) / 2);
+  // 将浮层已有的水平留白纳入滚动区，保留选项位置和宽度。
+  margin-inline: calc(-1 * var(--ant-padding-xxs));
+  padding-inline: var(--ant-padding-xxs);
 }
 
 .object-tree .ant-tree .ant-tree-treenode {
@@ -886,6 +897,11 @@ body,
 // 弹出式菜单挂载在门户，选中图标与辅助文字使用原生主题变量。
 .ant-select-dropdown .ant-select-item-option-selected:not(.ant-select-item-option-disabled) :is(.ant-select-item-option-state, .ant-typography) {
   color: inherit;
+}
+
+// 让选项的外阴影在浮层现有的窄边内淡出。
+.ant-select-dropdown .ant-select-item-option {
+  --dock-control-interaction-shadow: 0 0 4px -1px var(--dock-control-interaction-shadow-color);
 }
 
 .ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-selected:not(.ant-dropdown-menu-item-disabled, .ant-dropdown-menu-item-danger) {
