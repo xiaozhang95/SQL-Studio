@@ -1,6 +1,6 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import { Alert, AutoComplete, Checkbox, Form, Input, Select, theme } from 'antd'
-import type { CheckboxProps, TableColumnsType } from 'antd'
+import type { TableColumnsType } from 'antd'
 import type { ReactNode } from 'react'
 
 import DeleteConfirmation from '@/components/deleteConfirmation'
@@ -33,10 +33,6 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
   const databaseForm = action === ObjectAction.CreateDatabase || action === ObjectAction.EditDatabase
   const tableForm = action === ObjectAction.CreateTable || action === ObjectAction.EditTable
   const fieldOptionLabels = { nullable: t('允许 NULL'), primary: t('主键'), autoIncrement: t('自增') }
-  const fieldCheckboxStyles: CheckboxProps['styles'] = ({ props }) => {
-    if (props.checked && !props.disabled) return {}
-    return { icon: { borderColor: `color-mix(in srgb, ${token.colorBgContainer}, ${token.colorTextBase} ${props.disabled ? 24 : 48}%)` } }
-  }
   const destructive = action === ObjectAction.DropDatabase || action === ObjectAction.DropSchema || action === ObjectAction.DropTable || action === ObjectAction.TruncateTable
   const schemaForm = action === ObjectAction.CreateSchema || action === ObjectAction.RenameSchema || action === ObjectAction.DropSchema
   const charset = Form.useWatch('charset', form)
@@ -184,7 +180,6 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
                       <Checkbox
                         aria-label={fieldOptionLabels[key]}
                         disabled={locked(row)}
-                        styles={fieldCheckboxStyles}
                         onChange={(event) => {
                           if (event.target.checked && (key === 'primary' || key === 'autoIncrement')) form.setFieldValue(['fields', row.name, 'nullable'], false)
                           if (event.target.checked && key === 'autoIncrement') {

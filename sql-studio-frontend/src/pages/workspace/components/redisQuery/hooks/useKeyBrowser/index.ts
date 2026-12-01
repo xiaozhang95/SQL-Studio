@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { redisSearchPattern } from '@/databases/redis/searchPattern'
 import { useTranslation } from '@/hooks/useTranslation'
-import { changeKey, getKey, getKeyTTL, scanKeys } from '@/services/redis'
+import { changeKey, getKey, getKeyTTL, redisKeyLimits, redisKeyTextTooLong, scanKeys } from '@/services/redis'
 import type { RedisKey, RedisKeyChange, RedisKeyDetail, RedisKeyPage } from '@/services/redis'
 import { RequestError } from '@/utils/request'
 
@@ -39,6 +39,10 @@ export function useKeyBrowser(id: string, database: number, active: boolean) {
   const [saving, setSaving] = useState(false)
   const [changeError, setChangeError] = useState('')
   const [lastChange, setLastChange] = useState<RedisKeyChange['action']>()
+  const nameTooLong = Boolean(action) && redisKeyTextTooLong(target)
+  const valueTooLong = Boolean(action) && redisKeyTextTooLong(value)
+  const ttlInvalid = ttl === null || !Number.isInteger(ttl) || ttl < 0 || ttl > redisKeyLimits.ttlSeconds
+  const canSave = Boolean(action && target) && !nameTooLong && !valueTooLong && !ttlInvalid
 
   const clearMissingKey = useCallback((ref: string) => {
     if (selectedRef.current !== ref) return
@@ -202,7 +206,7 @@ export function useKeyBrowser(id: string, database: number, active: boolean) {
   }
 
   async function save() {
-    if (!action || !target || ttl === null) return
+    if (!canSave || ttl === null) return
     await commit({ action: 'create', target, value, ttl })
   }
 
@@ -261,6 +265,10 @@ export function useKeyBrowser(id: string, database: number, active: boolean) {
     setValue,
     ttl,
     setTTL,
+    nameTooLong,
+    valueTooLong,
+    ttlInvalid,
+    canSave,
     saving,
     changeError,
     lastChange,

@@ -8,7 +8,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import type { ThemeMode } from '@/typings/theme'
 import type { RunState, StatementRun } from '@/typings/workspace'
 
-import { workspaceInset } from '../../constant/layout'
+import { resultErrorTextStyle, workspaceInset } from '../../constant/layout'
 import { useTableViewportLayout } from '../../hooks/useTableViewportLayout'
 import { batchRequestError, executionCancelled, statementDuration, statementErrorDetail, statementOutputs } from '../../utils/queryOutput'
 import SQLPreview from '../sqlPreview'
@@ -26,6 +26,8 @@ export default function QuerySummary({ run, running, themeMode, databaseType }: 
   const batchError = batchRequestError(run)
   const cancelled = statements.filter(executionCancelled).length
   const failed = statements.filter((item) => item.error && !executionCancelled(item)).length
+  const errorTextStyle = resultErrorTextStyle(token)
+  const hasErrors = Boolean(batchError || failed)
   const columns: TableColumnsType<SummaryRow> = [
     {
       title: t('查询'),
@@ -40,9 +42,7 @@ export default function QuerySummary({ run, running, themeMode, databaseType }: 
         executionCancelled(item) ? (
           <Typography.Text type="secondary">{t('执行已取消')}</Typography.Text>
         ) : item.error ? (
-          <Typography.Text type="danger" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-            {t((run.kind === 'query' ? statementErrorDetail(item) : undefined) ?? '执行失败')}
-          </Typography.Text>
+          <Typography.Text style={errorTextStyle}>{t((run.kind === 'query' ? statementErrorDetail(item) : undefined) ?? '执行失败')}</Typography.Text>
         ) : (
           <Typography.Text type="success" style={{ whiteSpace: 'pre-wrap' }}>
             {item.result && !item.result.columns.length && !item.result.writeFeedbackUnavailable ? t('影响 {value1} 行', { value1: item.result.affectedRows }) : t('执行成功')}
@@ -57,7 +57,10 @@ export default function QuerySummary({ run, running, themeMode, databaseType }: 
         <div title={batchError ? t(batchError) : undefined}>
           {t('已处理：')}
           {statements.length} / {run.statementCount ?? statements.length}　{t('　成功：')}
-          {statements.length - failed - cancelled}　{batchError ? t('批次失败，语句错误 {count}', { count: failed }) : t('　错误：') + failed}
+          {statements.length - failed - cancelled}　
+          <Typography.Text strong={hasErrors} style={hasErrors ? errorTextStyle : undefined}>
+            {batchError ? t('批次失败，语句错误 {count}', { count: failed }) : t('　错误：') + failed}
+          </Typography.Text>
           {executionCancelled(run) && <>　{t('执行已取消')}</>}
         </div>
         <div>
@@ -76,7 +79,15 @@ export default function QuerySummary({ run, running, themeMode, databaseType }: 
             setErrorsOnly(event.target.checked)
             table.current?.scrollTo({ top: 0 })
           }}
-          style={{ marginInlineStart: 'auto' }}
+          style={{
+            marginInlineStart: 'auto',
+            alignItems: 'center',
+            minHeight: token.controlHeight,
+            paddingInline: token.paddingXS,
+            border: `${token.lineWidth}px solid ${errorsOnly ? token.colorPrimaryBorder : token.colorBorder}`,
+            borderRadius: token.borderRadius,
+            backgroundColor: errorsOnly ? token.colorPrimaryBg : token.colorBgContainer
+          }}
         >
           {t('仅显示错误')}
         </Checkbox>

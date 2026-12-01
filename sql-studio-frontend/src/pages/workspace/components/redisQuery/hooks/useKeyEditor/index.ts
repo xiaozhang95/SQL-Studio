@@ -1,8 +1,8 @@
 import { useState } from 'react'
 
+import { redisKeyLimits, redisKeyTextTooLong } from '@/services/redis'
 import type { RedisKey, RedisKeyChange, RedisKeyDetail } from '@/services/redis'
 
-const maximumTTL = 315360000
 export function useKeyEditor(key: RedisKey, detail: RedisKeyDetail, ttlMillis: number, onSave: (change: RedisKeyChange) => Promise<void>, clearError: () => void) {
   const initialName = detail.name ?? key.name
   const [name, setName] = useState(initialName)
@@ -11,10 +11,13 @@ export function useKeyEditor(key: RedisKey, detail: RedisKeyDetail, ttlMillis: n
   const ttl = ttlDraft ? ttlDraft.value : 0
   const remainingSeconds = ttlMillis < 0 ? undefined : Math.max(0, Math.ceil(ttlMillis / 1000))
   const ttlChanged = ttlDraft !== undefined
-  const ttlInvalid = ttlChanged && (ttl === null || !Number.isInteger(ttl) || ttl < 0 || ttl > maximumTTL)
+  const ttlInvalid = ttlChanged && (ttl === null || !Number.isInteger(ttl) || ttl < 0 || ttl > redisKeyLimits.ttlSeconds)
   const nameChanged = detail.name !== undefined && name !== initialName
   const valueChanged = detail.editable && value !== detail.preview
+  const nameTooLong = nameChanged && redisKeyTextTooLong(name)
+  const valueTooLong = valueChanged && redisKeyTextTooLong(value)
   const dirty = nameChanged || valueChanged || ttlChanged
+  const canSave = dirty && !ttlInvalid && !nameTooLong && !valueTooLong
 
   const changeName = (next: string) => {
     setName(next)
@@ -35,7 +38,7 @@ export function useKeyEditor(key: RedisKey, detail: RedisKeyDetail, ttlMillis: n
     clearError()
   }
   const save = async () => {
-    if (!dirty || ttlInvalid || ttl === null) return
+    if (!canSave || ttl === null) return
     const expiration = ttlChanged ? { ttl } : {}
     if (valueChanged) await onSave({ action: 'value', valueType: detail.type, value, before: detail.preview, target: nameChanged ? name : undefined, ...expiration })
     else if (nameChanged) await onSave({ action: 'rename', target: name, ...expiration })
@@ -47,9 +50,11 @@ export function useKeyEditor(key: RedisKey, detail: RedisKeyDetail, ttlMillis: n
     ttl,
     ttlChanged,
     remainingSeconds,
-    maximumTTL,
     ttlInvalid,
+    nameTooLong,
+    valueTooLong,
     dirty,
+    canSave,
     changeName,
     changeValue,
     changeTTL,

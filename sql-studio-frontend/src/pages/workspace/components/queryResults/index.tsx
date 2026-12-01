@@ -29,7 +29,7 @@ import { DatabaseEngine } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { ThemeMode } from '@/typings/theme'
 
-import { resultControlProps, resultSQLLayout, resultTableLayout, resultToolbarSpacing, workspaceEmptyStyle, workspaceInset } from '../../constant/layout'
+import { resultControlProps, resultErrorTextStyle, resultSQLLayout, resultTableLayout, resultToolbarSpacing, workspaceEmptyStyle, workspaceInset } from '../../constant/layout'
 import { useDataEditing } from '../../hooks/useDataEditing'
 import { useResultTableScroll } from '../../hooks/useResultTableScroll'
 import { useTableViewportLayout } from '../../hooks/useTableViewportLayout'
@@ -347,7 +347,7 @@ export default function QueryResults({ model, themeMode }: Props) {
     : stopped
       ? { icon: <StopOutlined />, label: t(shownOutput?.interrupted ? '执行已中断' : '执行已取消'), color: token.colorTextSecondary }
       : failed
-        ? { icon: <CloseCircleOutlined />, label: t('失败'), color: token.colorError }
+        ? { icon: <CloseCircleOutlined />, label: t('失败'), color: resultErrorTextStyle(token).color }
         : result
           ? { icon: <CheckCircleOutlined />, label: t('成功'), color: token.colorSuccess }
           : undefined

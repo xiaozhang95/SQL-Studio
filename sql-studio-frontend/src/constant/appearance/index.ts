@@ -34,7 +34,8 @@ export const compactCardStyles = {
 /** 浮层复用二级卡片材质，尺寸继续由组件及锚点决定。 */
 export function floatingPanelStyle(token: Parameters<typeof cardDockStyles>[0]) {
   const { background, border, borderRadius, backdropFilter } = cardDockStyles(token).detail
-  return { background, border, borderRadius, backdropFilter } satisfies CSSProperties
+  const shadowColor = `light-dark(color-mix(in srgb, ${token.colorPrimary} 22%, transparent), color-mix(in srgb, ${token.colorPrimary} 32%, transparent))`
+  return { background, border, borderRadius, backdropFilter, boxShadow: `0 6px 22px ${shadowColor}` } satisfies CSSProperties
 }
 
 /** 根 Provider 统一普通浮层、模态对话框和抽屉的外观。 */
@@ -69,12 +70,12 @@ export function overlayDefaults(token: Parameters<typeof cardDockStyles>[0]) {
 /** 在可见的单选与复选图标上绘制共享底板和投影，保持标签与控件尺寸。 */
 export const choiceControlDefaults = {
   styles: ({ props }: { props: { disabled?: boolean; checked?: boolean; indeterminate?: boolean } }) => {
-    if (props.disabled) return {}
+    if (props.disabled) return { icon: { borderColor: 'var(--choice-control-disabled-border)' } }
     const checked = props.checked && !props.indeterminate
     return {
       icon: checked
         ? { boxShadow: 'var(--choice-control-interaction-shadow, var(--dock-control-primary-active-shadow))' }
-        : { backgroundColor: 'var(--dock-control-fill)', borderColor: 'var(--dock-control-border)', boxShadow: 'var(--choice-control-interaction-shadow, none)' }
+        : { backgroundColor: 'var(--dock-control-fill)', borderColor: 'var(--choice-control-border)', boxShadow: 'var(--choice-control-interaction-shadow, none)' }
     }
   }
 } satisfies NonNullable<ConfigProviderProps['checkbox']> & NonNullable<ConfigProviderProps['radio']>

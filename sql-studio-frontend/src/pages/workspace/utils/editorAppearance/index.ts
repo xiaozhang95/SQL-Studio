@@ -1,6 +1,7 @@
 import { EditorView } from '@codemirror/view'
 
 export const sqlPreviewLayout = { lineHeight: 1.4, paddingBlock: 4 } as const
+const editorSelection = 'light-dark(color-mix(in srgb, var(--primary) 28%, transparent), color-mix(in srgb, var(--primary) 42%, transparent))'
 
 // CodeMirror 提供原生样式扩展；编辑器内部外观不进入全局 Ant Design 覆盖文件。
 export const sqlEditorAppearance = EditorView.theme({
@@ -29,8 +30,9 @@ export const sqlEditorAppearance = EditorView.theme({
   },
   '.sql-editor &.cm-editor .cm-activeLine': { backgroundColor: 'var(--sql-active-line-bg)', boxShadow: 'none' },
   '.sql-editor &.cm-editor .cm-activeLineGutter': { backgroundColor: 'var(--sql-active-line-bg)', color: 'var(--text)' },
-  '.cm-selectionBackground': { background: 'var(--selection)' },
-  '&.cm-focused .cm-selectionBackground': { background: 'var(--selection)' },
+  '&.cm-editor .cm-selectionLayer .cm-selectionBackground, &.cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': {
+    backgroundColor: editorSelection
+  },
   '.ai-ghost': { color: 'var(--ant-color-text-tertiary)', whiteSpace: 'pre-wrap', pointerEvents: 'none' }
 })
 

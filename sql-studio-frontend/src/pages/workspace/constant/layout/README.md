@@ -16,6 +16,8 @@ resultTabLayout.maximumVisibleTabs 为 8。超过 8 个数据结果集时使用 
 
 `resultExportLayout` 提供查询结果导出弹框的 460px 宽度、格式按钮组的 220px 最大宽度，以及中文 88px 和英文 120px 的固定单行标签列宽。
 
+`resultErrorTextStyle(token)` 从主题错误色和正文色派生结果状态、摘要和消息的错误文字样式，详情支持换行。
+
 resultToolbarIconInset 由默认按钮尺寸与图标字号计算，提供结果页签的水平内边距。执行状态图标按 `controlHeight` 居中，与操作按钮采用相同宽度。
 
 workspaceTabLayout.width=200：顶部工作区主标签固定等宽，长标题省略并保留悬停完整说明，关闭按钮位置保持一致；不改变下方消息、摘要和结果导航的宽度。

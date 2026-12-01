@@ -13,7 +13,7 @@ import (
 	"sql-studio-backend/internal/model"
 )
 
-const previewBytes = 16 * 1024
+const previewBytes = model.RedisKeyTextMaxBytes
 const previewItems = 50
 
 // Redis keys and values are binary-safe. Use a reversible ID for addressing

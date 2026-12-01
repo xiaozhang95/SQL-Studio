@@ -31,6 +31,15 @@ export const resultToolbarSpacing = {
 } as const satisfies CSSProperties
 export const resultNavigationContentHeight = `calc(${appearance.panelHeaderHeight}px - var(--ant-line-width))`
 
+/** 结果状态和错误详情在亮暗底板上共用更清楚的错误文字色。 */
+export function resultErrorTextStyle(token: Parameters<typeof cardDockStyles>[0]) {
+  return {
+    color: `color-mix(in srgb, ${token.colorErrorText} 72%, ${token.colorText})`,
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'anywhere'
+  } satisfies CSSProperties
+}
+
 /** 主页面签栏的高度包含 Ant Design 绘制在栏内的分隔线。 */
 export const workspaceTabBarStyle = {
   height: appearance.panelHeaderHeight,
@@ -74,7 +83,7 @@ export const objectTreeLayout = {
   itemStyle: { paddingInlineEnd: 'var(--ant-padding-sm)' } satisfies CSSProperties
 } as const
 /** Redis 键浏览与发布订阅的双栏宽度。 */
-export const redisPanelLayout = { sidebarWidth: 280, sidebarMaxWidth: '55%', valueHeight: 'clamp(150px, calc(100dvh - 384px), 650px)' } as const
+export const redisPanelLayout = { sidebarWidth: 280, sidebarMaxWidth: '55%', valueHeight: 'clamp(150px, calc(100dvh - 384px), 650px)', keyLabelWidth: { 'zh-CN': '48px', 'en-US': '64px' } } as const
 
 export const workspaceEmptyStyle = {
   display: 'flex',

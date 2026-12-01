@@ -16,7 +16,13 @@ export type RedisChannel = { name: string; ref: string; subscribers: number }
 export type RedisChannels = { channels: RedisChannel[]; patterns: number; truncated: boolean }
 export type RedisEvent = { type: 'ready' } | { type: 'message'; channel: string; payload: string; truncated?: boolean }
 
+export const redisKeyLimits = { textBytes: 16 * 1024, ttlSeconds: 315360000 } as const
+const utf8 = new TextEncoder()
 const path = (id: string) => `/connections/${encodeURIComponent(id)}/redis`
+
+export function redisKeyTextTooLong(text: string) {
+  return text.length > redisKeyLimits.textBytes || utf8.encode(text).length > redisKeyLimits.textBytes
+}
 
 export const scanKeys = (id: string, database: number, pattern: string, cursor: string, signal: AbortSignal) =>
   request<RedisKeyPage>(`${path(id)}/keys?${new URLSearchParams({ database: String(database), cursor, pattern })}`, { signal })

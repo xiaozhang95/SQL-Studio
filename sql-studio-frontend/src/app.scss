@@ -28,6 +28,8 @@ html[data-theme='dark'] {
   --border: var(--ant-color-border-secondary);
   --dock-control-fill: var(--ant-color-fill-quaternary);
   --dock-control-border: light-dark(color-mix(in srgb, var(--ant-color-text-light-solid) 72%, transparent), color-mix(in srgb, var(--ant-color-text-light-solid) 8%, transparent));
+  --choice-control-border: color-mix(in srgb, var(--surface), var(--ant-color-text-base) 48%);
+  --choice-control-disabled-border: color-mix(in srgb, var(--surface), var(--ant-color-text-base) 24%);
   --dock-control-interaction-shadow: 0 0 10px color-mix(in srgb, var(--primary) 18%, transparent);
   --dock-control-primary-active-shadow: none;
   --layout-divider: var(--border);
@@ -530,17 +532,23 @@ body,
   @include dock-primary-active-shadow;
 }
 
-@media (hover: hover) {
-  .sql-studio-theme
-    :is(.ant-btn, .ant-switch, .ant-tabs-nav-add, .ant-tabs-nav-more, .ant-tabs-tab-remove, .ant-modal-close, .ant-drawer-close, .ant-typography-copy):not(
-      :disabled,
-      .ant-btn-disabled,
-      .ant-btn-loading,
-      [aria-disabled='true'],
-      [aria-busy='true'],
-      :where(.ant-btn-variant-solid.ant-btn-color-primary, .ant-switch-checked, [aria-current='page'], [aria-pressed='true'], .workspace-open-page > .ant-btn:first-child)
-    ):hover {
+// 按钮的原生焦点描边由主题关闭，键盘焦点使用与悬停一致的阴影。
+.sql-studio-theme
+  :is(.ant-btn, .ant-switch, .ant-tabs-nav-add, .ant-tabs-nav-more, .ant-tabs-tab-remove, .ant-modal-close, .ant-drawer-close, .ant-typography-copy):not(
+    :disabled,
+    .ant-btn-disabled,
+    .ant-btn-loading,
+    [aria-disabled='true'],
+    [aria-busy='true']
+  ) {
+  &:focus-visible {
     box-shadow: var(--dock-control-interaction-shadow);
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:where(.ant-btn-variant-solid.ant-btn-color-primary, .ant-switch-checked, [aria-current='page'], [aria-pressed='true'], .workspace-open-page > .ant-btn:first-child)) {
+      box-shadow: var(--dock-control-interaction-shadow);
+    }
   }
 }
 

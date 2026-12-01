@@ -9,6 +9,7 @@ import StudioIcon from '@/components/studioIcon'
 import { appearance } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 import { useTranslation } from '@/hooks/useTranslation'
+import { redisKeyLimits } from '@/services/redis'
 import type { RedisKey, RedisKeyChange, RedisKeyDetail } from '@/services/redis'
 import type { ThemeMode } from '@/typings/theme'
 
@@ -16,8 +17,6 @@ import { redisPanelLayout } from '../../../../constant/layout'
 import { sqlEditorAppearance } from '../../../../utils/editorAppearance'
 import ToolbarButton from '../../../toolbarButton'
 import { useKeyEditor } from '../../hooks/useKeyEditor'
-
-const valueLimit = 16384
 
 type Props = {
   selected: RedisKey
@@ -46,7 +45,7 @@ export default function KeyEditor({ selected, detail, saving, themeMode, onSave,
   const countdown = !remaining ? t('永久有效') : remaining.days > 0 ? t('剩余 {days} 天 {time}', remaining) : t('剩余 {time}', remaining)
   const initialTTL = detail.ttlMillis < 0 ? 0 : Math.ceil(detail.ttlMillis / 1000)
   const valueHint = t(detail.type === 'string' ? '输入键值，可留空' : '输入 JSON 格式的键值')
-  const valueExtensions = useMemo(() => [sqlEditorAppearance, EditorState.changeFilter.of((transaction) => transaction.newDoc.length <= valueLimit), placeholder(valueHint)], [valueHint])
+  const valueExtensions = useMemo(() => [sqlEditorAppearance, EditorState.changeFilter.of((transaction) => transaction.newDoc.length <= redisKeyLimits.textBytes), placeholder(valueHint)], [valueHint])
   return (
     <Flex vertical style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
       <div
@@ -84,14 +83,29 @@ export default function KeyEditor({ selected, detail, saving, themeMode, onSave,
       </div>
 
       <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: token.padding }}>
-        <Form layout="horizontal" variant="filled" colon={false} labelCol={{ flex: '48px' }} labelAlign="right" wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }} disabled={saving}>
-          <Form.Item label={t('键名')} htmlFor="redis-detail-name" style={{ marginBlockEnd: token.margin }}>
+        <Form
+          layout="horizontal"
+          variant="filled"
+          colon={false}
+          labelCol={{ flex: redisPanelLayout.keyLabelWidth[language] }}
+          labelAlign="right"
+          wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }}
+          disabled={saving}
+        >
+          <Form.Item
+            label={t('键名')}
+            htmlFor="redis-detail-name"
+            validateStatus={editor.nameTooLong ? 'error' : undefined}
+            help={editor.nameTooLong ? t('键名最多 16 KiB') : undefined}
+            style={{ marginBlockEnd: token.margin }}
+          >
             <Input
               id="redis-detail-name"
               aria-label={t('键名')}
               value={editor.name}
               disabled={saving || detail.name === undefined}
-              maxLength={16384}
+              maxLength={redisKeyLimits.textBytes}
+              placeholder={t('输入键名')}
               spellCheck={false}
               onChange={(event) => editor.changeName(event.target.value)}
             />
@@ -110,7 +124,7 @@ export default function KeyEditor({ selected, detail, saving, themeMode, onSave,
               placeholder={t('输入过期秒数')}
               suffix={t('秒')}
               min={0}
-              max={editor.maximumTTL}
+              max={redisKeyLimits.ttlSeconds}
               precision={0}
               value={editor.ttlChanged ? editor.ttl : initialTTL}
               status={editor.ttlInvalid ? 'error' : undefined}
@@ -119,8 +133,13 @@ export default function KeyEditor({ selected, detail, saving, themeMode, onSave,
             />
           </Form.Item>
 
-          <Form.Item label={t('键值')} style={{ marginBlockEnd: token.margin }}>
-            <div style={inset}>
+          <Form.Item
+            label={t('键值')}
+            validateStatus={editor.valueTooLong ? 'error' : undefined}
+            help={editor.valueTooLong ? t('键值最多 16 KiB') : undefined}
+            style={{ marginBlockEnd: token.margin }}
+          >
+            <div style={editor.valueTooLong ? { ...inset, borderColor: token.colorError } : inset}>
               <div style={{ height: redisPanelLayout.valueHeight }}>
                 <CodeMirror
                   key={selected.ref}
@@ -167,7 +186,7 @@ export default function KeyEditor({ selected, detail, saving, themeMode, onSave,
           <Button disabled={saving || !editor.dirty} onClick={editor.cancel}>
             {t('取消')}
           </Button>
-          <Button type="primary" loading={saving} disabled={saving || !editor.dirty || editor.ttlInvalid} onClick={() => void editor.save()}>
+          <Button type="primary" loading={saving} disabled={saving || !editor.canSave} onClick={() => void editor.save()}>
             {t('保存')}
           </Button>
         </Flex>

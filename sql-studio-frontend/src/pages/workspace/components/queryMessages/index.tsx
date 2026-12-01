@@ -1,15 +1,16 @@
 import { CheckCircleOutlined, CloseCircleOutlined, StopOutlined } from '@ant-design/icons'
-import { Collapse, Empty, Flex, Space, Typography } from 'antd'
+import { Collapse, Empty, Flex, Space, theme, Typography } from 'antd'
 import { useState } from 'react'
 import { Virtuoso } from 'react-virtuoso'
 import type { Components } from 'react-virtuoso'
 
+import { cardDockStyles } from '@/constant/theme'
 import type { DatabaseType } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { ThemeMode } from '@/typings/theme'
 import type { RunState, StatementRun } from '@/typings/workspace'
 
-import { workspaceInset } from '../../constant/layout'
+import { resultErrorTextStyle, workspaceInset } from '../../constant/layout'
 import { useQueryMessageScroll } from '../../hooks/useQueryMessageScroll'
 import { batchRequestError, executionCancelled, statementDuration, statementErrorDetail, statementOutputs } from '../../utils/queryOutput'
 import SQLPreview from '../sqlPreview'
@@ -28,27 +29,28 @@ const listComponents: Components<StatementRun, MessageContext> = {
   },
   Footer: function MessageFooter({ context }) {
     const { t } = useTranslation()
+    const { token } = theme.useToken()
     const { batchError, running, empty } = context
     if (!batchError && !running && !empty) return null
+    const { inset } = cardDockStyles(token)
+    const errorTextStyle = resultErrorTextStyle(token)
 
     return (
       <Flex vertical gap={12} style={{ paddingBlock: 12, paddingInline: workspaceInset }}>
         {batchError && (
           <Collapse
+            bordered={false}
+            style={inset}
             destroyOnHidden
             items={[
               {
                 key: 'request-error',
                 label: (
-                  <Typography.Text type="danger">
+                  <Typography.Text style={errorTextStyle}>
                     <CloseCircleOutlined /> {t('请求失败')}
                   </Typography.Text>
                 ),
-                children: (
-                  <Typography.Text type="danger" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-                    {t(batchError)}
-                  </Typography.Text>
-                )
+                children: <Typography.Text style={errorTextStyle}>{t(batchError)}</Typography.Text>
               }
             ]}
           />
@@ -62,6 +64,9 @@ const listComponents: Components<StatementRun, MessageContext> = {
 
 export default function QueryMessages({ run, running, themeMode, databaseType }: Props) {
   const { t } = useTranslation()
+  const { token } = theme.useToken()
+  const { inset } = cardDockStyles(token)
+  const errorTextStyle = resultErrorTextStyle(token)
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null)
   const [expanded, setExpanded] = useState<ReadonlySet<number>>(() => new Set())
 
@@ -79,6 +84,8 @@ export default function QueryMessages({ run, running, themeMode, databaseType }:
     return (
       <div style={{ paddingBlock: 2, paddingInline: workspaceInset }}>
         <Collapse
+          bordered={false}
+          style={inset}
           destroyOnHidden
           activeKey={expanded.has(index) ? [key] : []}
           onChange={(keys) => {
@@ -99,26 +106,18 @@ export default function QueryMessages({ run, running, themeMode, databaseType }:
                       {t('语句 ')}
                       {index + 1}
                     </Typography.Text>
-                    <Typography.Text type={cancelled ? 'secondary' : item.error ? 'danger' : 'success'}>
+                    <Typography.Text type={cancelled ? 'secondary' : item.error ? undefined : 'success'} style={!cancelled && item.error ? errorTextStyle : undefined}>
                       {cancelled ? <StopOutlined /> : item.error ? <CloseCircleOutlined /> : <CheckCircleOutlined />} {t(cancelled ? '执行已取消' : item.error ? '执行失败' : '执行成功')}
                     </Typography.Text>
                     <Typography.Text type="secondary">{statementDuration(item) === undefined ? t('耗时未记录') : `${statementDuration(item)} ms`}</Typography.Text>
                   </Space>
-                  {detail && (
-                    <Typography.Text type="danger" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-                      {t(detail)}
-                    </Typography.Text>
-                  )}
+                  {detail && <Typography.Text style={errorTextStyle}>{t(detail)}</Typography.Text>}
                 </Flex>
               ),
               children: (
                 <section aria-label={t('语句 {value1} 执行消息', { value1: index + 1 })}>
                   {item.sql ? <SQLPreview compact sql={item.sql} themeMode={themeMode} databaseType={databaseType} /> : <div>{t('此结果未记录执行语句')}</div>}
-                  {requestError && (
-                    <Typography.Paragraph type="danger" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', marginBlock: '8px 0' }}>
-                      {t(requestError)}
-                    </Typography.Paragraph>
-                  )}
+                  {requestError && <Typography.Paragraph style={{ ...errorTextStyle, marginBlock: `${token.marginXS}px 0` }}>{t(requestError)}</Typography.Paragraph>}
                   {typeof affectedRows === 'number' && (
                     <Typography.Paragraph type="success" style={{ whiteSpace: 'pre-wrap', marginBlock: '8px 0' }}>
                       {t('影响 {value1} 行', { value1: affectedRows })}
