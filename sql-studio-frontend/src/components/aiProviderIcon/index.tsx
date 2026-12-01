@@ -36,11 +36,9 @@ export default function AIProviderIcon({ provider, size, className, badge }: Pro
       style={{
         display: 'inline-grid',
         placeItems: 'center',
-        boxSizing: 'border-box',
         width: badgeSize,
         height: badgeSize,
         flex: 'none',
-        border: `${token.lineWidth}px solid ${token.colorBorderSecondary}`,
         borderRadius: compact ? token.borderRadius : token.borderRadiusLG,
         background: token.colorWhite
       }}

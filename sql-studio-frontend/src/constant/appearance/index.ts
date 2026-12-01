@@ -112,7 +112,7 @@ export const toolbarTagStyle = (token: Parameters<typeof cardDockStyles>[0]) =>
 
 export const formModalRootClassName = 'sql-studio-theme studio-form-modal'
 
-/** 分栏表单弹窗共用标题、底栏和内边距，正文随内容展开。 */
+/** 分栏表单弹窗共用标题、底栏和内边距，调用方控制正文尺寸。 */
 export const formModalStyles = {
   container: { paddingBlock: 0, paddingInline: 0, overflow: 'hidden' },
   header: {

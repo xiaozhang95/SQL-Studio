@@ -1,5 +1,6 @@
 import { LinkOutlined, LoadingOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
 import { Alert, AutoComplete, Button, Form, Grid, Input, InputNumber, Modal, Select, Tabs, Tag, theme, Typography } from 'antd'
+import { useEffect, useRef } from 'react'
 
 import EngineIcon from '@/components/engineIcon'
 import ErrorNotice from '@/components/errorNotice'
@@ -32,12 +33,24 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
   const { form, selectEngine, selectRedisMode, redisMode, saving, testing, status, section, engine, busy, setStatus, setSection, test, save } = useConnectionForm({ open, connection, groups, onSaved })
   const redis = engine.value === DatabaseEngine.Redis
   const sentinel = redis && redisMode === 'sentinel'
+  const formViewport = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (open) formViewport.current?.scrollTo({ top: 0 })
+  }, [open, engine.value, section])
+
   return (
     <Modal
       forceRender
+      centered
       rootClassName={formModalRootClassName}
       width={connectionModalLayout.width}
-      styles={formModalStyles}
+      styles={{
+        ...formModalStyles,
+        container: { ...formModalStyles.container, height: connectionModalLayout.height, display: 'flex', flexDirection: 'column' },
+        header: { ...formModalStyles.header, flexShrink: 0 },
+        body: { ...formModalStyles.body, display: 'flex', flexDirection: compact ? 'column' : 'row', flex: 1, minHeight: 0 },
+        footer: { ...formModalStyles.footer, flexShrink: 0 }
+      }}
       title={connection ? t('编辑连接') : t('新建连接')}
       open={open}
       onCancel={busy ? undefined : onClose}
@@ -65,60 +78,63 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
         </div>
       }
     >
-      <div className="connection-dialog-body" style={{ display: 'flex', flexDirection: compact ? 'column' : 'row', minHeight: connectionModalLayout.bodyMinHeight }}>
-        {compact ? (
-          <div style={{ flex: 'none', paddingBlock: token.paddingXS, paddingInline: token.paddingSM, borderBlockEnd: layoutDividerBorder }}>
-            <Select
-              aria-label={t('数据库类型')}
-              value={engine.value}
-              disabled={busy || Boolean(connection)}
-              style={{ width: '100%' }}
-              options={databaseProfiles.map(({ value, label }) => ({ value, label }))}
-              onChange={selectEngine}
-            />
-          </div>
-        ) : (
-          <aside
-            className="engine-picker"
+      {compact ? (
+        <div style={{ flex: 'none', paddingBlock: token.paddingXS, paddingInline: token.paddingSM, borderBlockEnd: layoutDividerBorder }}>
+          <Select
             aria-label={t('数据库类型')}
-            style={{
-              width: 208,
-              flex: 'none',
-              paddingBlock: token.paddingSM,
-              paddingInline: token.paddingXS,
-              borderInlineEnd: layoutDividerBorder,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: token.marginXXS
-            }}
-          >
-            <Typography.Text type="secondary" strong className="engine-picker-heading" style={{ display: 'block', padding: '0 8px 8px' }}>
-              {t('数据库类型')}
-            </Typography.Text>
-            {databaseProfiles.map((profile) => (
-              <Button
-                key={profile.value}
-                type="text"
-                className="engine-choice"
-                aria-pressed={profile.value === engine.value}
-                disabled={busy || Boolean(connection && profile.value !== engine.value)}
-                onClick={() => selectEngine(profile.value)}
-                style={{
-                  height: appearance.panelHeaderHeight,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'flex-start',
-                  whiteSpace: 'normal',
-                  textAlign: 'left'
-                }}
-              >
-                <EngineIcon type={profile.value} size={24} />
-                <span>{profile.label}</span>
-              </Button>
-            ))}
-          </aside>
-        )}
-        <div className="connection-settings" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+            value={engine.value}
+            disabled={busy || Boolean(connection)}
+            style={{ width: '100%' }}
+            options={databaseProfiles.map(({ value, label }) => ({ value, label }))}
+            onChange={selectEngine}
+          />
+        </div>
+      ) : (
+        <aside
+          className="engine-picker"
+          aria-label={t('数据库类型')}
+          style={{
+            width: 208,
+            flex: 'none',
+            paddingBlock: token.paddingSM,
+            paddingInline: token.paddingXS,
+            borderInlineEnd: layoutDividerBorder,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: token.marginXXS,
+            overflowY: 'auto',
+            scrollbarGutter: 'stable'
+          }}
+        >
+          <Typography.Text type="secondary" strong className="engine-picker-heading" style={{ display: 'block', flexShrink: 0, padding: '0 8px 8px' }}>
+            {t('数据库类型')}
+          </Typography.Text>
+          {databaseProfiles.map((profile) => (
+            <Button
+              key={profile.value}
+              type="text"
+              className="engine-choice"
+              aria-pressed={profile.value === engine.value}
+              disabled={busy || Boolean(connection && profile.value !== engine.value)}
+              onClick={() => selectEngine(profile.value)}
+              style={{
+                height: appearance.panelHeaderHeight,
+                flexShrink: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-start',
+                whiteSpace: 'normal',
+                textAlign: 'left'
+              }}
+            >
+              <EngineIcon type={profile.value} size={24} />
+              <span>{profile.label}</span>
+            </Button>
+          ))}
+        </aside>
+      )}
+      <div className="connection-settings" style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        <div ref={formViewport} style={{ flex: 1, minHeight: 0, overflowY: 'auto', scrollbarGutter: 'stable' }}>
           <div
             className={`connection-engine-header ${engine.className}`}
             style={{
@@ -144,7 +160,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
               </Tag>
             </div>
           </div>
-          <div style={{ flex: 1, padding: compact ? token.paddingSM : token.paddingLG, paddingBlockStart: token.paddingXS }}>
+          <div style={{ padding: compact ? token.paddingSM : token.paddingLG, paddingBlockStart: token.paddingXS }}>
             <Form
               form={form}
               layout="horizontal"
@@ -260,23 +276,23 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
               />
             </Form>
           </div>
-          {(testing || status) && (
-            <div className="connection-test-result" style={{ flex: 'none', minWidth: 0 }}>
-              {!testing && status?.type === 'error' ? (
-                <ErrorNotice title={t('连接失败')} error={status.message} onClose={() => setStatus(undefined)} />
-              ) : (
-                <Alert
-                  showIcon
-                  role="status"
-                  type={testing ? 'info' : 'success'}
-                  icon={testing ? <LoadingOutlined /> : undefined}
-                  title={testing ? t('正在测试连接…') : t('连接成功：{value1}', { value1: status?.message ?? '' })}
-                  style={{ overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}
-                />
-              )}
-            </div>
-          )}
         </div>
+        {(testing || status) && (
+          <div className="connection-test-result" style={{ flex: 'none', minWidth: 0, maxHeight: 'min(36%, 144px)', overflowY: 'auto' }}>
+            {!testing && status?.type === 'error' ? (
+              <ErrorNotice title={t('连接失败')} error={status.message} onClose={() => setStatus(undefined)} />
+            ) : (
+              <Alert
+                showIcon
+                role="status"
+                type={testing ? 'info' : 'success'}
+                icon={testing ? <LoadingOutlined /> : undefined}
+                title={testing ? t('正在测试连接…') : t('连接成功：{value1}', { value1: status?.message ?? '' })}
+                style={{ overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}
+              />
+            )}
+          </div>
+        )}
       </div>
     </Modal>
   )

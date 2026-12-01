@@ -74,7 +74,10 @@ export function workspaceCardSections(token: Parameters<typeof cardDockStyles>[0
   } satisfies Record<string, CSSProperties>
 }
 export const sqlCompletionLayout = { width: 360, height: 256 } as const
-export const connectionModalLayout = { width: 940, bodyMinHeight: 'clamp(0px, calc(100dvh - 240px), 488px)' } as const
+export const connectionModalLayout = {
+  width: 940,
+  height: 'clamp(280px, calc(100dvh - 2 * var(--ant-margin)), 636px)'
+} as const
 export const connectionFormLabelWidth = { 'zh-CN': '7.5em', 'en-US': 'clamp(7.5em, 36%, 10.5em)' } as const
 export const scopeCloseDialogLayout = { width: 560 } as const
 const objectTreeShadowInset = 8
