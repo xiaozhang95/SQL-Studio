@@ -17,8 +17,7 @@ export const CHAT = {
         padding: 0,
         border: 'var(--ant-line-width) solid var(--dock-control-border)',
         borderRadius: 'var(--ant-border-radius-lg)',
-        background: 'var(--dock-control-fill)',
-        boxShadow: 'var(--dock-control-shadow)'
+        background: 'var(--dock-control-fill)'
       } satisfies CSSProperties
     }
   },

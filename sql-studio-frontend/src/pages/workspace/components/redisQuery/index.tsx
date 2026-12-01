@@ -59,7 +59,7 @@ export default function RedisQuery({ model, connection, active, themeMode }: Pro
 
   return (
     <section className="editor-panel" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap }}>
-      <div className="workspace-toolbar-card-body" style={{ ...body, display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+      <div style={{ ...body, display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
         <QueryToolbar
           model={model}
           disabled={blocked}

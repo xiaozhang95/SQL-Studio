@@ -20,7 +20,7 @@ export default function ErrorNotice({ error, errors = [], title, banner, action,
   const { token } = theme.useToken()
   const details = [...new Set([error, ...errors].filter((value): value is string => Boolean(value?.trim())).map((value) => t(value)))].join('\n')
   if (!details) return null
-  const { borderRadius, boxShadow } = cardDockStyles(token).detail
+  const { borderRadius } = cardDockStyles(token).detail
   const content = <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{details}</div>
   return (
     <Alert
@@ -38,7 +38,6 @@ export default function ErrorNotice({ error, errors = [], title, banner, action,
         marginBottom: banner ? token.marginSM : undefined,
         backgroundColor: `color-mix(in srgb, ${token.colorErrorBg} 60%, ${token.colorBgElevated})`,
         borderRadius,
-        boxShadow,
         ...style
       }}
     />

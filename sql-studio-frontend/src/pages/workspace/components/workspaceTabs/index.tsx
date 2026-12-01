@@ -89,7 +89,6 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
   return (
     <Tabs
       className="workspace-tabs"
-      classNames={{ header: joinToolbar ? 'workspace-toolbar-card-header' : undefined }}
       styles={{
         header: {
           ...(joinToolbar ? header : surface),
@@ -222,7 +221,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
                 {designer ? renderDesigner(item) : redis ? renderRedis(item, connection) : isCurrent ? children : undefined}
               </div>
               {contentPending && (
-                <Flex className={joinToolbar ? 'workspace-toolbar-card-body' : undefined} align="center" justify="center" style={{ ...(joinToolbar ? body : surface), height: '100%', minHeight: 0 }}>
+                <Flex align="center" justify="center" style={{ ...(joinToolbar ? body : surface), height: '100%', minHeight: 0 }}>
                   {model.pageLoadFailed ? <Button onClick={model.retryPage}>{t('重试')}</Button> : <ContentLoading label={t('正在加载当前标签…')} />}
                 </Flex>
               )}

@@ -8,7 +8,7 @@ import DatabasePage, { DatabasePageTitle } from '@/components/databasePage'
 import type { DatabasePageProps } from '@/components/databasePage'
 import EngineIcon from '@/components/engineIcon'
 import StudioIcon from '@/components/studioIcon'
-import { compactCardStyles, engineSelectStyles } from '@/constant/appearance'
+import { compactCardStyles } from '@/constant/appearance'
 import { databaseSectionIconNames } from '@/constant/databaseSectionIcons'
 import { cardDockStyles } from '@/constant/theme'
 import { getDatabaseMonitorPanel, getDatabaseProfile } from '@/databases'
@@ -54,7 +54,6 @@ export default function DatabaseMonitor({ connections, initialConnection, initia
               <Select
                 aria-label={t('选择连接')}
                 style={{ ...glassControl, width: 180, flex: '0 1 180px', minWidth: 0 }}
-                styles={engineSelectStyles}
                 value={connection?.id}
                 options={options}
                 showSearch={{ optionFilterProp: 'searchText' }}

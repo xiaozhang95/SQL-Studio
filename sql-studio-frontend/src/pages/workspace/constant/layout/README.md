@@ -18,7 +18,7 @@ resultToolbarIconInset 由默认按钮尺寸与图标字号计算，提供结果
 
 workspaceTabLayout.width=200：顶部工作区主标签固定等宽，长标题省略并保留悬停完整说明，关闭按钮位置保持一致；不改变下方消息、摘要和结果导航的宽度。
 
-主页面签导航高度为标准控件高度加两倍 `workspaceToolbarGap`（当前为 46px）。`workspaceCardSections(token)` 让 SQL、Redis 和表设计的页签、工具栏和正文共享连续边缘，接缝隐藏边框颜色，页签栏保留底边占位。页签到工具栏与工具栏到正文都使用 `workspaceToolbarGap`（主题 `paddingXS`，8px），左右对齐使用 `paddingSM`（12px）。边缘投影由独立伪元素在接缝处裁剪，选择器和工具按钮的阴影可越过接缝。`workspaceTabLayout` 统一设置页签宽度和更多面板尺寸。`workspaceInset` 供消息、摘要、结果状态和工具栏使用。结果表和编辑器使用主题内嵌边框。
+主页面签导航高度为标准控件高度加两倍 `workspaceToolbarGap`（当前为 46px）。`workspaceCardSections(token)` 让 SQL、Redis 和表设计的页签、工具栏和正文共享连续边缘，接缝隐藏边框颜色，页签栏保留底边占位。页签到工具栏与工具栏到正文都使用 `workspaceToolbarGap`（主题 `paddingXS`，8px），左右对齐使用 `paddingSM`（12px）。选择器和工具按钮的交互阴影可越过接缝。`workspaceTabLayout` 统一设置页签宽度和更多面板尺寸。`workspaceInset` 供消息、摘要、结果状态和工具栏使用。结果表和编辑器使用主题内嵌边框。
 
 scopeCloseDialogLayout.width=560：关闭数据库或连接前的保存确认弹窗宽度。
 

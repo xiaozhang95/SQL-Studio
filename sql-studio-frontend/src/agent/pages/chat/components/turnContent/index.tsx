@@ -154,8 +154,7 @@ export function TurnContent({ entries, busy, waiting, locked, status, expanded, 
                       borderRadius: token.borderRadiusLG,
                       background: token.colorPrimary,
                       color: token.colorTextLightSolid,
-                      border: `${token.lineWidth}px solid var(--dock-control-border)`,
-                      boxShadow: 'var(--dock-control-interaction-shadow)'
+                      border: `${token.lineWidth}px solid var(--dock-control-border)`
                     }
                   }}
                   content={

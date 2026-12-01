@@ -1,6 +1,5 @@
 import { LinkOutlined, SettingOutlined } from '@ant-design/icons'
 import { Alert, Button, Checkbox, Flex, Form, Grid, Input, Select, Steps, theme, Typography } from 'antd'
-import type { CardProps } from 'antd'
 import { useId } from 'react'
 
 import ContentCard from '@/components/contentCard'
@@ -8,7 +7,7 @@ import DatabasePage, { DatabasePageTitle } from '@/components/databasePage'
 import type { DatabasePageProps } from '@/components/databasePage'
 import EngineIcon from '@/components/engineIcon'
 import StudioIcon from '@/components/studioIcon'
-import { appearance, compactCardStyles, engineSelectStyles } from '@/constant/appearance'
+import { appearance, compactCardStyles } from '@/constant/appearance'
 import { databaseSectionIconNames } from '@/constant/databaseSectionIcons'
 import { cardDockStyles } from '@/constant/theme'
 import { useNavigationLockEffect } from '@/contexts/navigationLock'
@@ -27,7 +26,6 @@ type Props = DatabasePageProps & {
   onOpenTarget?: (connectionId: string, database: string) => void
 }
 
-const connectionCardStyles = { ...compactCardStyles, title: { overflow: 'visible' } } as const satisfies NonNullable<CardProps['styles']>
 
 export default function DatabaseSync({ connections, initialConnection, onCreated, onOpenTarget, ...pageProps }: Props) {
   const { t } = useTranslation()
@@ -72,7 +70,6 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
             aria-label={t('数据库类型')}
             value={model.profile.value}
             style={{ ...glassControl, width: appearance.selectWidth, flex: `0 1 ${appearance.selectWidth}px`, minWidth: 0, marginInlineStart: 'auto' }}
-            styles={engineSelectStyles}
             disabled={busy}
             options={sqlDatabaseProfiles.map(({ value, label }) => ({
               value,
@@ -96,7 +93,7 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
               <div style={{ display: 'grid', gridTemplateColumns: screens.lg ? 'minmax(0, 1fr) auto minmax(0, 1fr)' : 'minmax(0, 1fr)', gap: token.marginSM }}>
                 <ContentCard
                   level="panel"
-                  styles={connectionCardStyles}
+                  styles={compactCardStyles}
                   title={
                     <Flex gap="small" align="center">
                       <EngineIcon type={model.profile.value} />
@@ -169,7 +166,7 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
                 />
                 <ContentCard
                   level="panel"
-                  styles={connectionCardStyles}
+                  styles={compactCardStyles}
                   title={
                     <Flex gap="small" align="center">
                       <EngineIcon type={model.profile.value} />

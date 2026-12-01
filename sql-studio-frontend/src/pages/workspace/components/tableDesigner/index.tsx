@@ -26,7 +26,7 @@ export default function TableDesigner({ themeMode, available, active, ...options
   usePageError(active ? manager.refreshError : undefined)
   return (
     <section
-      className="workspace-page workspace-toolbar-card-body"
+      className="workspace-page"
       aria-label={t('表设计工作区')}
       style={{ ...body, flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0, paddingBlockEnd: 0 }}
     >

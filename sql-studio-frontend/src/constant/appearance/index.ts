@@ -1,4 +1,4 @@
-import type { ButtonProps, CardProps, ConfigProviderProps, ModalProps, SelectProps, SwitchProps } from 'antd'
+import type { ButtonProps, CardProps, ConfigProviderProps, ModalProps, SwitchProps } from 'antd'
 import type { CSSProperties } from 'react'
 
 import { cardDockStyles } from '@/constant/theme'
@@ -33,24 +33,24 @@ export const compactCardStyles = {
 
 /** 浮层复用二级卡片材质，尺寸继续由组件及锚点决定。 */
 export function floatingPanelStyle(token: Parameters<typeof cardDockStyles>[0]) {
-  const { background, border, borderRadius, boxShadow, backdropFilter } = cardDockStyles(token).detail
-  return { background, border, borderRadius, boxShadow, backdropFilter } satisfies CSSProperties
+  const { background, border, borderRadius, backdropFilter } = cardDockStyles(token).detail
+  return { background, border, borderRadius, backdropFilter } satisfies CSSProperties
 }
 
 /** 根 Provider 统一普通浮层、模态对话框和抽屉的外观。 */
 export function overlayDefaults(token: Parameters<typeof cardDockStyles>[0]) {
   const floating = floatingPanelStyle(token)
-  const bubble = { arrow: false, styles: { container: floating } }
+  const bubble = { arrow: false, styles: { root: { filter: 'none' }, container: floating } }
   const picker = { styles: { popup: { container: floating } } }
   const mask = { background: `color-mix(in srgb, ${token.colorBgMask} 75%, transparent)`, backdropFilter: 'blur(14px)' }
   const modalContainer = { ...cardDockStyles(token).modal, paddingBlock: token.paddingLG + token.paddingXXS } satisfies CSSProperties
   const nonSelectable = { userSelect: 'none' } satisfies CSSProperties
   return {
     modal: { okButtonProps: { type: 'default' }, styles: { container: modalContainer, mask } },
-    drawer: { styles: { mask } },
+    drawer: { styles: { mask, wrapper: { boxShadow: 'none' } } },
     popover: bubble,
     popconfirm: bubble,
-    tooltip: { ...bubble, styles: { container: { ...floating, color: token.colorText } } },
+    tooltip: { ...bubble, styles: { ...bubble.styles, container: { ...floating, color: token.colorText } } },
     select: { styles: { popup: { root: { ...floating, padding: token.paddingXXS }, listItem: { marginInline: token.marginXS, marginBlock: token.marginXXS / 2 } } } },
     dropdown: {
       styles: ({ props }) => {
@@ -74,7 +74,7 @@ export const choiceControlDefaults = {
     return {
       icon: checked
         ? { boxShadow: 'var(--choice-control-interaction-shadow, var(--dock-control-primary-active-shadow))' }
-        : { backgroundColor: 'var(--dock-control-fill)', borderColor: 'var(--dock-control-border)', boxShadow: 'var(--choice-control-interaction-shadow, var(--dock-control-shadow))' }
+        : { backgroundColor: 'var(--dock-control-fill)', borderColor: 'var(--dock-control-border)', boxShadow: 'var(--choice-control-interaction-shadow, none)' }
     }
   }
 } satisfies NonNullable<ConfigProviderProps['checkbox']> & NonNullable<ConfigProviderProps['radio']>
@@ -90,7 +90,6 @@ export const tagDefaults = {
       root: {
         borderRadius: 'var(--ant-border-radius-sm)',
         ...(!props.disabled && {
-          boxShadow: 'var(--dock-control-shadow)',
           ...((neutral || props.variant !== 'outlined') && { borderColor: 'var(--dock-control-border)' }),
           ...(neutral && { background: 'var(--dock-control-fill)', color: 'var(--text-secondary)' })
         })
@@ -135,9 +134,6 @@ export const formModalStyles = {
 } as const satisfies NonNullable<ModalProps['styles']>
 
 export const scrollingModalBodyStyle = { maxHeight: 'max(160px, calc(100dvh - 208px))', overflowY: 'auto', overflowX: 'hidden' } as const satisfies CSSProperties
-
-/** 带引擎图标的选择器将省略效果留给名称，底板阴影可延伸到控件内边距。 */
-export const engineSelectStyles = { content: { overflow: 'visible' } } as const satisfies NonNullable<SelectProps['styles']>
 
 export const railButtonStyle = {
   position: 'relative',

@@ -28,8 +28,6 @@ html[data-theme='dark'] {
   --border: var(--ant-color-border-secondary);
   --dock-control-fill: var(--ant-color-fill-quaternary);
   --dock-control-border: light-dark(color-mix(in srgb, var(--ant-color-text-light-solid) 72%, transparent), color-mix(in srgb, var(--ant-color-text-light-solid) 8%, transparent));
-  --dock-shadow-tint: color-mix(in srgb, var(--text-on-primary) 70%, var(--primary));
-  --dock-control-shadow: 0 0 2px light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 18%)), 0 0 10px -3px light-dark(rgb(0 0 0 / 20%), color-mix(in srgb, var(--dock-shadow-tint) 11%, transparent));
   --dock-control-interaction-shadow: 0 0 10px color-mix(in srgb, var(--primary) 18%, transparent);
   --dock-control-primary-active-shadow: none;
   --layout-divider: var(--border);
@@ -137,18 +135,6 @@ html .sql-studio-theme {
   &.ant-menu-css-var {
     --ant-menu-group-title-font-size: var(--ant-font-size);
   }
-}
-
-// 亮色模式下，已连接图标的白色底板使用向四周淡出的双层阴影。
-html[data-theme='light'] .engine-symbol.is-connected {
-  box-shadow:
-    0 0 3px color-mix(in srgb, var(--text) 17%, transparent),
-    0 0 7px 1px color-mix(in srgb, var(--text) 9%, transparent);
-}
-
-// 下拉选项的内容层没有独立的样式槽，放开带引擎图标的选项内层裁切。
-html[data-theme='light'] .ant-select-item-option-content:has(.engine-symbol) {
-  overflow: visible;
 }
 
 * {
@@ -369,10 +355,6 @@ body,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-// 连接行的名称在独立容器中省略，底板阴影可延伸到行内留白。
-html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connection-tree-label) {
-  overflow: visible;
-}
 // Tree 在 showIcon=false 的加载期仍插入额外图标，占位会挤动标题；加载状态已显示在展开箭头中。
 .object-tree .ant-tree .ant-tree-node-content-wrapper .ant-tree-iconEle.ant-tree-icon_loading {
   display: none;
@@ -387,33 +369,12 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-// 内容由面板内层负责裁切，结果和编辑卡片的投影可延伸到父层间隙。
+// 内容由面板内层负责裁切，控件的交互阴影可延伸到父层间隙。
 .workspace-tabs > .ant-tabs-body-holder {
   min-height: 0;
   overflow: visible;
 }
 
-// 接缝只裁剪卡片的投影层，页签和工具栏控件保留完整阴影。
-.workspace-toolbar-card-header::after,
-.workspace-toolbar-card-body::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: inherit;
-  box-shadow: var(--workspace-toolbar-card-shadow);
-}
-
-.workspace-toolbar-card-header::after {
-  inset: calc(-1 * var(--ant-line-width));
-  clip-path: inset(-100% -100% 0);
-}
-
-.workspace-toolbar-card-body::before {
-  inset: 0 calc(-1 * var(--ant-line-width)) calc(-1 * var(--ant-line-width));
-  clip-path: inset(0 -100% -100%);
-}
 .results-resizer:hover > span,
 .results-panel.is-resizing .results-resizer > span {
   --resize-grip-color: var(--text-tertiary);
@@ -564,21 +525,9 @@ html[data-theme='light'] .object-tree .ant-tree-node-content-wrapper:has(.connec
   @include dock-primary-active-shadow;
 }
 
-.sql-studio-theme .ant-btn-variant-solid.ant-btn-color-primary:not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true']) {
-  box-shadow: var(--dock-control-interaction-shadow);
-}
-
+.sql-studio-theme .ant-btn-variant-solid.ant-btn-color-primary:not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true']),
 .sql-studio-theme .ant-switch.ant-switch-checked:not(:disabled, .ant-switch-disabled, [aria-disabled='true']) {
   @include dock-primary-active-shadow;
-}
-
-.sql-studio-theme .ant-btn:is(.ant-btn-variant-outlined, .ant-btn-variant-filled):not(:disabled, .ant-btn-disabled, .ant-btn-background-ghost, [aria-disabled='true'], [aria-pressed='true']) {
-  box-shadow: var(--button-hover-shadow, var(--dock-control-shadow));
-}
-
-// 暗色画布上的 Dock 辅助入口也需要可见的层次。
-html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rail-status):not(:disabled, .ant-btn-disabled, [aria-disabled='true'], [aria-current='page']) {
-  box-shadow: var(--button-hover-shadow, var(--dock-control-shadow));
 }
 
 @media (hover: hover) {
@@ -591,8 +540,7 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
       [aria-busy='true'],
       :where(.ant-btn-variant-solid.ant-btn-color-primary, .ant-switch-checked, [aria-current='page'], [aria-pressed='true'], .workspace-open-page > .ant-btn:first-child)
     ):hover {
-    --button-hover-shadow: var(--dock-control-interaction-shadow);
-    box-shadow: var(--button-hover-shadow);
+    box-shadow: var(--dock-control-interaction-shadow);
   }
 }
 
@@ -660,7 +608,6 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
   ):not(:disabled, [class*='-disabled']) {
   &:not([class*='-status-error'], [class*='-status-warning']) {
     border-color: var(--dock-control-border);
-    box-shadow: var(--dock-control-shadow);
 
     &:not(:focus-within, .ant-select-focused, .ant-input-number-focused, .ant-picker-focused) {
       background: var(--dock-control-fill);
@@ -701,8 +648,6 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
     background: var(--dock-control-fill);
 
     &:not(.ant-tabs-tab-active, .ant-tabs-tab-disabled) {
-      box-shadow: var(--dock-control-shadow);
-
       @media (hover: hover) {
         &:hover {
           box-shadow: var(--dock-control-interaction-shadow);
@@ -829,7 +774,7 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
   }
 }
 
-// Tabs 的新增按钮与对象栏的标准图标按钮共用尺寸、底板和阴影。
+// Tabs 的新增按钮与对象栏的标准图标按钮共用尺寸、底板和边框。
 .workspace-tabs.ant-tabs.ant-tabs-editable-card > .ant-tabs-nav .ant-tabs-nav-add {
   display: inline-flex;
   box-sizing: border-box;
@@ -847,10 +792,6 @@ html[data-theme='dark'] .sql-studio-theme :is(.app-rail-button.ant-btn, .app-rai
   color: var(--text-secondary);
   font-size: var(--ant-font-size);
   line-height: 1;
-
-  &:not(:disabled, [aria-disabled='true']) {
-    box-shadow: var(--button-hover-shadow, var(--dock-control-shadow));
-  }
 
   &:hover {
     color: var(--text-secondary);

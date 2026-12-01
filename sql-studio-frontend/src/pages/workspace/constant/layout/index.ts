@@ -36,10 +36,10 @@ export const workspaceTabBarStyle = {
   margin: 0
 } as const satisfies CSSProperties
 
-/** 查询与表设计在接缝处裁剪投影层，控件阴影可越过接缝。 */
+/** 查询与表设计的上下半区共用卡片底色，隐藏接缝处的描边。 */
 export function workspaceCardSections(token: Parameters<typeof cardDockStyles>[0]) {
   const { surface } = cardDockStyles(token)
-  const section = { ...surface, position: 'relative', boxShadow: 'none', '--workspace-toolbar-card-shadow': surface.boxShadow } as const
+  const section = { ...surface, position: 'relative' } as const
   return {
     header: {
       ...section,
@@ -56,7 +56,7 @@ export function workspaceCardSections(token: Parameters<typeof cardDockStyles>[0
       paddingInline: token.paddingSM,
       paddingBlockEnd: token.paddingSM
     }
-  } satisfies Record<string, CSSProperties & { '--workspace-toolbar-card-shadow': string }>
+  } satisfies Record<string, CSSProperties>
 }
 export const sqlCompletionLayout = { width: 360, height: 256 } as const
 export const connectionModalLayout = { width: 940, bodyMinHeight: 'clamp(0px, calc(100dvh - 240px), 488px)' } as const

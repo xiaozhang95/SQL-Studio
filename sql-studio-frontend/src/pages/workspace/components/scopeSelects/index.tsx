@@ -3,7 +3,6 @@ import { Flex, Select, theme } from 'antd'
 import type { CSSProperties } from 'react'
 
 import EngineIcon from '@/components/engineIcon'
-import { engineSelectStyles } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 import { getDatabaseAdapter } from '@/databases'
 import { selectedRedisDatabase } from '@/databases/redis'
@@ -55,7 +54,6 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
       <Select
         className="connection-select"
         style={scopeSelectStyle}
-        styles={engineSelectStyles}
         aria-label={t('选择连接')}
         showSearch={{ optionFilterProp: 'searchText' }}
         placeholder={t('选择连接')}
