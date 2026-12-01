@@ -127,7 +127,7 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
       Select: { optionSelectedBg: selectedBackground, optionSelectedColor: selectedText, controlItemBgActiveHover: selectedBackground },
       Switch: { handleShadow: 'none' },
       Table: { rowHoverBg: 'var(--ant-control-item-bg-hover)', rowSelectedBg: selectedRowBackground, rowSelectedHoverBg: selectedRowBackground },
-      Tree: { nodeSelectedBg: 'var(--tree-selected-bg)', nodeSelectedColor: defaultTextColor },
+      Tree: { nodeSelectedBg: selectedRowBackground, nodeSelectedColor: defaultTextColor },
       Typography: { colorTextDescription: defaultTextColor },
       Statistic: { colorTextDescription: defaultTextColor },
       Tabs: { itemHoverColor: defaultTextColor, itemActiveColor: defaultTextColor, itemSelectedColor: defaultTextColor }

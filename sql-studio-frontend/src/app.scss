@@ -19,9 +19,8 @@ html[data-theme='dark'] {
   --text-secondary: var(--ant-color-text-secondary);
   --text-tertiary: var(--ant-color-text-tertiary);
   --surface: var(--ant-color-bg-container);
-  --row-selected-bg: color-mix(in srgb, var(--surface), var(--ant-color-text-base) 10%);
+  --row-selected-bg: color-mix(in srgb, var(--surface), var(--ant-color-text-base) 9%);
   --subtle-highlight-bg: color-mix(in srgb, var(--ant-color-text-base) 4%, transparent);
-  --tree-selected-bg: color-mix(in srgb, var(--ant-color-text-base) 6%, transparent);
   --text-on-primary: var(--ant-color-text-light-solid);
   --surface-pressed: var(--ant-color-bg-text-active);
   --surface-hover: var(--ant-control-item-bg-hover);
@@ -448,16 +447,15 @@ body,
   margin-bottom: 0;
 }
 
-// 对象树与 Redis 键树沿用同一套悬停阴影和灰色选中底板。
+// 选中节点与表格行共用灰色底板，悬停阴影仅用于普通节点。
 .object-tree .ant-tree .ant-tree-treenode:not(.ant-tree-treenode-disabled) {
   > .ant-tree-node-content-wrapper {
     &.ant-tree-node-selected {
-      background: var(--tree-selected-bg);
-      box-shadow: var(--dock-control-interaction-shadow);
+      background: var(--row-selected-bg);
     }
 
     @media (hover: hover) {
-      &:hover {
+      &:not(.ant-tree-node-selected):hover {
         box-shadow: var(--dock-control-interaction-shadow);
       }
     }
