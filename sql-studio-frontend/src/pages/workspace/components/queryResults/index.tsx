@@ -358,7 +358,7 @@ export default function QueryResults({ model, themeMode }: Props) {
       : failed
         ? { icon: <CloseCircleOutlined />, label: t('失败'), color: resultErrorTextStyle(token).color }
         : result
-          ? { icon: <CheckCircleOutlined />, label: t('成功'), color: token.colorSuccess }
+          ? { icon: <CheckCircleOutlined />, label: t('成功'), color: token.colorSuccessText }
           : undefined
   const resultStatus = status && (
     <Flex align="center" gap={token.marginXS} wrap justify="end" style={{ fontVariantNumeric: 'tabular-nums' }}>

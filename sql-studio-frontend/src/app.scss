@@ -29,8 +29,6 @@ html[data-theme='dark'] {
   --border: var(--ant-color-border-secondary);
   --dock-control-fill: var(--ant-color-fill-quaternary);
   --dock-control-border: var(--border);
-  --choice-control-border: color-mix(in srgb, var(--surface), var(--ant-color-text-base) 48%);
-  --choice-control-disabled-border: color-mix(in srgb, var(--surface), var(--ant-color-text-base) 24%);
   --dock-control-interaction-shadow-color: color-mix(in srgb, var(--primary) 18%, transparent);
   --dock-control-interaction-shadow: 0 0 10px var(--dock-control-interaction-shadow-color);
   --dock-control-primary-active-shadow: none;
@@ -250,6 +248,7 @@ body {
 .sql-studio-theme .ant-table-wrapper .ant-table.ant-table {
   scrollbar-color: auto;
 }
+
 ::-webkit-scrollbar {
   width: var(--scrollbar-size) !important;
   height: var(--scrollbar-size) !important;
@@ -434,6 +433,10 @@ body,
 .data-table.data-table-sized table {
   min-width: 0 !important;
 }
+// 字段表格的底边由内嵌卡片外框绘制。
+.table-designer-fields .ant-table-tbody > tr:last-child > .ant-table-cell {
+  border-bottom-width: 0;
+}
 // 暂存单元格保留警示底色与可读前景。
 .data-table .ant-table-tbody .ant-table-row > .ant-table-cell.data-cell-dirty {
   background: var(--ant-color-warning-bg);
@@ -498,7 +501,7 @@ body,
 }
 
 // 方形图标按钮跨页面共用小圆角，Dock 导航和显式形状沿用自身尺寸。
-.sql-studio-theme .ant-btn.ant-btn-icon-only:not(:where(.app-rail-button, .ant-btn-circle, .ant-btn-round)) {
+.sql-studio-theme :is(.ant-btn.ant-btn-icon-only:not(:where(.app-rail-button, .ant-btn-circle, .ant-btn-round)), .chat-copy-action) {
   border-radius: var(--ant-border-radius-sm);
 }
 
@@ -513,7 +516,7 @@ body,
 
   &.ant-radio-wrapper-disabled {
     background: var(--ant-color-bg-container-disabled);
-    border-color: var(--choice-control-disabled-border);
+    border-color: var(--ant-color-border-disabled);
   }
 
   &.ant-radio-wrapper-checked.ant-radio-wrapper-disabled {
@@ -581,15 +584,11 @@ body,
   @include dock-primary-active-shadow;
 }
 
+$inactive-button: ':disabled, .ant-btn-disabled, .ant-btn-loading, [aria-disabled="true"], [aria-busy="true"], :where(.ant-tabs-tab-remove:has(> [aria-disabled="true"]), .ant-typography-copy:has(> .anticon-loading))';
+
 // 按钮的原生焦点描边由主题关闭，键盘焦点使用与悬停一致的阴影。
 .sql-studio-theme
-  :is(.ant-btn, .ant-switch, .ant-tabs-nav-add, .ant-tabs-nav-more, .ant-tabs-tab-remove, .ant-modal-close, .ant-drawer-close, .ant-typography-copy):not(
-    :disabled,
-    .ant-btn-disabled,
-    .ant-btn-loading,
-    [aria-disabled='true'],
-    [aria-busy='true']
-  ) {
+  :is(.ant-btn, .ant-switch, .ant-tabs-nav-add, .ant-tabs-nav-more, .ant-tabs-tab-remove, .ant-modal-close, .ant-drawer-close, .ant-alert-close-icon, .ant-typography-copy):not(#{$inactive-button}) {
   &:focus-visible {
     box-shadow: var(--dock-control-interaction-shadow);
   }
@@ -625,16 +624,7 @@ body,
 
 // 页面和门户内的按钮共用同一个过渡值，文字和图标在动画每一帧保持原尺寸。
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html[data-theme]
-    :is(button, .ant-btn, .ant-radio-wrapper:where(.dock-choice-group > *)):not(
-      :disabled,
-      .ant-btn-disabled,
-      .ant-btn-loading,
-      .ant-radio-wrapper-disabled,
-      [aria-disabled='true'],
-      [aria-busy='true'],
-      :where(.studio-form-modal *, .ant-tabs-tab-remove:has(> [aria-disabled='true']), .ant-typography-copy:has(> .anticon-loading))
-    ) {
+  html[data-theme] :is(button, .ant-btn, .ant-radio-wrapper:where(.dock-choice-group > *)):not(#{$inactive-button}, .ant-radio-wrapper-disabled, :where(.studio-form-modal *)) {
     --studio-button-hover-scale: 1;
     scale: var(--studio-button-hover-scale);
     transition:

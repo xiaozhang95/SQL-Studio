@@ -256,7 +256,15 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
               ]
               return (
                 <>
-                  <ResizableTable rowKey="key" dataSource={fields} columns={columns} pagination={false} scroll={{ x: 1250 }} styles={{ root: cardDockStyles(token).inset }} />
+                  <ResizableTable
+                    className="table-designer-fields"
+                    rowKey="key"
+                    dataSource={fields}
+                    columns={columns}
+                    pagination={false}
+                    scroll={{ x: 1250 }}
+                    styles={{ root: cardDockStyles(token).inset }}
+                  />
                   <ToolbarButton label={t('添加字段')} icon={<PlusOutlined />} style={{ marginTop: 12 }} onClick={() => add(manager.defaultField())} />
                 </>
               )

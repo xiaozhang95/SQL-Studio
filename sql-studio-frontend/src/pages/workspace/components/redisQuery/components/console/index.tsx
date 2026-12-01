@@ -171,7 +171,7 @@ export default function Console({ page, id, database, databases, visible, themeM
         {entries.map((entry) => (
           <div key={entry.index} style={{ marginBottom: token.marginXS, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
             <div>
-              <span style={{ color: token.colorWarningText }}>{entry.prompt}</span> {entry.command}
+              {entry.prompt} {entry.command}
             </div>
             {entry.command.trim() && (
               <div style={{ color: entry.error ? token.colorErrorText : token.colorText }}>
@@ -194,9 +194,7 @@ export default function Console({ page, id, database, databases, visible, themeM
         ))}
       </div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: token.marginXS, width: '100%' }}>
-        <span aria-hidden="true" style={{ color: token.colorWarningText }}>
-          {prompt}
-        </span>
+        <span aria-hidden="true">{prompt}</span>
         <ConsoleInput
           value={command}
           initialSelection={initial.selection}

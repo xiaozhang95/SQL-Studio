@@ -5,7 +5,7 @@ import type { RefSelectProps } from 'antd/es/select'
 import { useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
-import { floatingPanelStyle } from '@/constant/appearance'
+import { selectPopupRootStyle } from '@/constant/appearance'
 import { useTranslation } from '@/hooks/useTranslation'
 
 import type { SQLCompletionObjectKind } from '../../hooks/useSQLCompletion'
@@ -106,8 +106,8 @@ export default function SQLCompletionSelect({ completion, objectKinds, label }: 
         style={{ width: '100%', height: '100%', minHeight: 0, visibility: 'hidden' }}
         styles={{
           popup: {
-            root: { ...floatingPanelStyle(token), ...typography, padding: token.paddingXXS, visibility: 'visible', pointerEvents: 'auto' },
-            listItem: { ...typography, paddingInline: token.paddingXS, borderRadius: token.borderRadius }
+            root: { ...selectPopupRootStyle(token), ...typography, visibility: 'visible', pointerEvents: 'auto' },
+            listItem: typography
           }
         }}
       />

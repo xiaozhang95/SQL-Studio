@@ -38,7 +38,7 @@ export default function SyncResult({ status, result, plan, engineLabel, sourceDa
   const running = status === 'running'
   const done = status === 'completed'
   const statusText = done ? '同步完成' : status === 'cancelled' ? '同步已取消' : status === 'error' ? '同步已停止' : '正在同步'
-  const statusColor = done ? token.colorSuccess : status === 'error' ? token.colorError : status === 'cancelled' ? token.colorWarning : token.colorPrimary
+  const statusColor = done ? token.colorSuccessText : status === 'error' ? token.colorErrorText : status === 'cancelled' ? token.colorWarningText : token.colorPrimary
   const { progress, logs, error, endedAt, startedAt } = result
   const tables = progress.tables || plan?.tables || 0
   const seconds = (Math.max(0, (endedAt ?? now) - startedAt) / 1000).toFixed(1)
@@ -127,7 +127,7 @@ export default function SyncResult({ status, result, plan, engineLabel, sourceDa
               <Typography.Title level={5} style={{ margin: 0 }}>
                 {t(statusText)}
               </Typography.Title>
-              <Tag color={done ? 'success' : status === 'error' ? 'error' : 'warning'}>{percent}%</Tag>
+              <Tag color={running ? 'processing' : done ? 'success' : status === 'error' ? 'error' : 'warning'}>{percent}%</Tag>
             </Flex>
             <Typography.Text type="secondary" style={{ overflowWrap: 'anywhere' }}>
               {t(schemaSync ? '源 Schema {value1} → 目标 Schema {value2}' : '源库 {value1} → 目标库 {value2}', { value1: sourceDatabase, value2: targetDatabase })}

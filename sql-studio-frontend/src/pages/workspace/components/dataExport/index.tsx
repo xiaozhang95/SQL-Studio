@@ -1,8 +1,9 @@
-import { Alert, Button, Descriptions, Modal, Progress } from 'antd'
+import { Alert, Button, Descriptions, Modal, Progress, theme } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 
 import ErrorNotice from '@/components/errorNotice'
 import { scrollingModalBodyStyle } from '@/constant/appearance'
+import { cardDockStyles } from '@/constant/theme'
 import { useTranslation } from '@/hooks/useTranslation'
 
 import type { useDataExport } from '../../hooks/useDataExport'
@@ -10,6 +11,8 @@ import type { useDataExport } from '../../hooks/useDataExport'
 /** Compact summary, bounded log and table progress with native theme tokens. */
 export default function DataExport({ model }: { model: ReturnType<typeof useDataExport> }) {
   const { t, language } = useTranslation()
+  const { token } = theme.useToken()
+  const { inset } = cardDockStyles(token)
 
   const { state, busy } = model
   const [now, setNow] = useState(() => Date.now())
@@ -45,7 +48,7 @@ export default function DataExport({ model }: { model: ReturnType<typeof useData
       }
     >
       {state && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: token.margin }}>
           <Descriptions
             column={{ xs: 1, sm: 2 }}
             styles={{ label: { whiteSpace: 'nowrap' }, content: { minWidth: 0, overflowWrap: 'anywhere' } }}
@@ -63,12 +66,7 @@ export default function DataExport({ model }: { model: ReturnType<typeof useData
           />
           <Alert type="info" variant="filled" showIcon title={t('导出可访问的表和视图结构；不包含例程、触发器、事件及权限。跨表不保证同一时间快照，导出期间请避免修改结构及数据。')} />
           <ErrorNotice title={t('导出失败，未保存完整文件')} error={state.error} />
-          <div
-            ref={logs}
-            role="log"
-            aria-label={t('导出日志')}
-            style={{ height: 200, overflow: 'auto', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', border: '1px solid var(--ant-color-border)', padding: 12 }}
-          >
+          <div ref={logs} role="log" aria-label={t('导出日志')} style={{ ...inset, height: 200, overflow: 'auto', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', padding: token.paddingSM }}>
             {state.logs.join('\n')}
           </div>
           {state.status !== 'cancelled' && <Progress percent={state.percent} status={state.status === 'error' ? 'exception' : state.status === 'completed' ? 'success' : 'active'} />}

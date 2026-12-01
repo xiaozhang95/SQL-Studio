@@ -16,7 +16,6 @@ export const CHAT = {
         height: 'var(--ant-control-height)',
         padding: 0,
         border: 'var(--ant-line-width) solid var(--dock-control-border)',
-        borderRadius: 'var(--ant-border-radius-lg)',
         background: 'var(--dock-control-fill)'
       } satisfies CSSProperties
     }
