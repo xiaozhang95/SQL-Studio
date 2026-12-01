@@ -21,7 +21,7 @@
 
 MySQL、MariaDB、PostgreSQL 和 Oracle 的多语句批次使用独立会话，批次内共享会话设置、临时对象及事务。请将事务控制语句和事务内 SQL 放在同一次运行中。批次结果通过原脚本重跑。MySQL 和 MariaDB 支持含 `DELIMITER` 的脚本，选中完整存储程序也可右键「作为单条 SQL 运行」。这两个引擎的 `CALL` 和 `EXECUTE` 返回的数据集各自显示为结果页签，执行历史按语句记录。批量写入事务表时，选中两条以上以 `INSERT` 开头的语句，可右键「在事务中运行 INSERT」，由工作台在同批次加入 `START TRANSACTION` 和 `COMMIT`。
 
-MySQL 和 MariaDB 使用反引号和 SHOW CREATE TABLE。成功的 USE 更新发起查询页的库，批次内后续语句使用服务器当前库，独立请求则显式传入新库。同次运行中，独立的会话级字面量 `SET sql_mode = '…'` 可切换 `NO_BACKSLASH_ESCAPES`，工作台用新规则切分后续字符串。
+MySQL 和 MariaDB 使用反引号和 SHOW CREATE TABLE。成功的 USE 更新发起查询页的库，批次内后续语句使用服务器当前库，独立请求则显式传入新库。同次运行中，独立的会话级字面量 `SET sql_mode = '…'` 可切换 `NO_BACKSLASH_ESCAPES`，工作台用新规则切分后续字符串。同一形式的 `SET` 设置 `ANSI_QUOTES` 或 `ANSI` 时，双引号内按标识符处理，反斜线保持原义。
 
 PostgreSQL 在顶部数据库选择器切换连接目标，默认未选库时连接维护库。其表/视图使用完整 `"schema"."table"` 身份，预览 SQL 仅限定 schema/table，数据库通过请求字段传递。不同 schema 的同名表互不混淆。脚本切分支持美元引号、E 字符串与嵌套块注释。普通字符串默认使用 `standard_conforming_strings=on`，同次运行可用字面量 `SET`、`SET LOCAL` 或 `RESET` 改变解析规则，并遵循事务作用域。选区内的语句共用一次运行，依赖会话设置时应把设置语句一并选中。
 
@@ -54,7 +54,7 @@ docker compose -f sql/oracle/docker-compose.yml up -d
 容器状态变为 `healthy` 后，在应用中填 `127.0.0.1`、`11521`、`FREEPDB1`、`SQL_STUDIO_DEMO` 和密码 `00000000`。该项目同时提供 Oracle XE 21c。端口及版本选择见 [本地测试数据库](../sql/README.md)。
 
 - 对象树按服务 → Schema → 表/视图显示，可展开列、主键、索引和外键。结构页独立读取列。查看 DDL 使用 `DBMS_METADATA`，读取期限为 30 秒，跨 Schema 读取完整定义由数据库权限决定。结构或 DDL 加载失败可在原页重试。
-- SQL 窗口支持 SELECT、DDL、DML、PL/SQL、选区运行、补全、历史、结果导出和取消。表预览使用 `FETCH FIRST 1000 ROWS ONLY`，数据页标注「无排序预览」。表头排序只处理当前已加载的结果。脚本通过分号切分 SQL，PL/SQL 块及程序定义用独立一行的 `/` 分隔。工作台普通写入逐条提交，显式事务与其语句放在同一次运行。Oracle DDL 会隐式提交，已提交的操作会保留。
+- SQL 窗口支持 SELECT、DDL、DML、PL/SQL、选区运行、补全、历史、结果导出和取消。表预览使用 `FETCH FIRST 1000 ROWS ONLY`，数据页标注「无排序预览」。表头排序只处理当前已加载的结果。脚本通过分号切分 SQL，PL/SQL 块、程序定义及带 `WITH FUNCTION`／`WITH PROCEDURE` 声明的查询用独立一行的 `/` 分隔。工作台普通写入逐条提交，显式事务与其语句放在同一次运行。Oracle DDL 会隐式提交，已提交的操作会保留。
 - 支持表设计、重命名、清空、删除表或视图，以及数据网格编辑。复杂字段可通过 SQL 窗口处理。转储包含表和视图 DDL，也可流式导出表数据。恢复前需准备同名 Schema 和外部依赖；完整实例级备份使用 Oracle Data Pump。
 - 同步可以将一个源 Schema 的普通表复制到目标账号所属的已有空 Schema。支持常用字符、数字、日期、时间戳、RAW、CLOB 和 BLOB 数据，保留主键及延后建立的外键。视图跳过，依赖范围外的外键、外部表、分区表和需另行迁移的复杂类型会在检查时被拒绝。数据按表提交，DDL 和已经提交的表数据会保留。
 - 监控包括登录用户的表、视图、索引和无效对象。有 `V$SESSION` 读取权限时显示当前容器的用户会话。AI SQL 使用 Oracle 方言，Agent 支持发现连接、读取元数据和查询，写入沿用逐次确认。

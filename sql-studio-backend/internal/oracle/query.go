@@ -90,7 +90,7 @@ func (c *Client) Execute(ctx context.Context, connection model.Connection, input
 	}
 	var result model.QueryResult
 	if input.AllowWrite {
-		result, err = runStatement(ctx, conn, statement, selectStatement(tokens), input.Limit)
+		result, err = runStatement(ctx, conn, statement, inlinePLSQL(tokens) || selectStatement(tokens), input.Limit)
 	} else {
 		err = readOnlySnapshot(ctx, conn, func(tx *sql.Tx) (bool, error) {
 			var readErr error

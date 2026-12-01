@@ -107,6 +107,7 @@ export const useWorkspace = (active = true) => {
   const [ddl, setDDL] = useState('')
   const [structureError, setStructureError] = useState('')
   const [operationError, setOperationError] = useState('')
+  const [queryPreparationError, setQueryPreparationError] = useState<{ tabId: string; reason: string }>()
   const [structureLoading, setStructureLoading] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [historySearch, setHistorySearch] = useState('')
@@ -204,9 +205,7 @@ export const useWorkspace = (active = true) => {
   const statementRun = batch?.statements?.[resultIndex]
   const statementResult = statementRun ? statementRun.result : batch?.result
   const result = statementResult?.additionalResults?.[resultSetIndex - 1] ?? statementResult
-  const run = statementRun
-    ? { ...batch, result, error: statementRun.error, cancelled: statementRun.cancelled, id: `${batch.id}:${resultOutputKey(resultIndex, resultSetIndex)}` }
-    : batch
+  const run = statementRun ? { ...batch, result, error: statementRun.error, cancelled: statementRun.cancelled, id: `${batch.id}:${resultOutputKey(resultIndex, resultSetIndex)}` } : batch
   const resultSearch = resultViews[activeTab]?.search || ''
   const openedKey = JSON.stringify(
     Object.keys(objects.snapshots)
@@ -932,8 +931,17 @@ export const useWorkspace = (active = true) => {
     objects,
     running,
     request,
-    message: { info: (content) => message.info(typeof content === 'string' ? t(content) : content), error: setOperationError },
-    startRun,
+    message: {
+      info: (content) => message.info(typeof content === 'string' ? t(content) : content),
+      error: (reason, tabId) => {
+        if (tabId) setQueryPreparationError({ reason, tabId })
+        else setOperationError(reason)
+      }
+    },
+    startRun: (tabId, run) => {
+      setQueryPreparationError((error) => (error?.tabId === tabId ? undefined : error))
+      return startRun(tabId, run)
+    },
     finishRun,
     publishResult,
     setTabs,
@@ -1139,7 +1147,11 @@ export const useWorkspace = (active = true) => {
     pageLoadFailed: storage.pageLoadFailed,
     retryPage: storage.retryPage,
     operationError,
-    clearOperationError: () => setOperationError(''),
+    queryPreparationError: queryPreparationError?.tabId === tab.id ? queryPreparationError.reason : undefined,
+    clearOperationError: () => {
+      setOperationError('')
+      setQueryPreparationError((error) => (error?.tabId === tab.id ? undefined : error))
+    },
     saving,
     explorer,
     updateExplorer,

@@ -15,6 +15,7 @@ export function splitSQLStatements(script: string, executableComments: readonly 
   let lineStart = 0
   let delimiter = ';'
   let noBackslashEscapes = false
+  let ansiQuotes = false
   let commentGaps: number[] = []
   const append = (end: number, nextStart = end) => {
     if (hasSQL) {
@@ -28,11 +29,14 @@ export function splitSQLStatements(script: string, executableComments: readonly 
       const statement = parts.join('').trim()
       statements.push(statement)
       const mode = ansi ? undefined : sessionSQLMode.exec(statement)?.[1]
-      if (mode !== undefined)
-        noBackslashEscapes = mode
+      if (mode !== undefined) {
+        const modes = mode
           .toUpperCase()
           .split(',')
-          .some((name) => name.trim() === 'NO_BACKSLASH_ESCAPES')
+          .map((name) => name.trim())
+        noBackslashEscapes = modes.includes('NO_BACKSLASH_ESCAPES')
+        ansiQuotes = modes.includes('ANSI_QUOTES') || modes.includes('ANSI')
+      }
     }
     start = nextStart
     hasSQL = false
@@ -54,7 +58,8 @@ export function splitSQLStatements(script: string, executableComments: readonly 
       continue
     }
     if (quote) {
-      if (char === '\\' && !ansi && !noBackslashEscapes && quote !== '`') i++
+      const identifier = quote === '`' || (quote === '"' && ansiQuotes)
+      if (char === '\\' && !ansi && !noBackslashEscapes && !identifier) i++
       else if (char === quote) {
         if (next === quote) i++
         else quote = ''

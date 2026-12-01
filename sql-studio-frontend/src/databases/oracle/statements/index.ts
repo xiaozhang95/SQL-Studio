@@ -62,6 +62,7 @@ export function* oracleTokens(sql: string, strict = false): Generator<Token> {
 
 function procedural(words: readonly string[]) {
   if (words[0] === 'BEGIN' || words[0] === 'DECLARE') return true
+  if (words[0] === 'WITH') return words[1] === 'FUNCTION' || words[1] === 'PROCEDURE'
   if (words[0] !== 'CREATE') return false
   let index = words[1] === 'OR' && words[2] === 'REPLACE' ? 3 : 1
   if (words[index] === 'EDITIONABLE' || words[index] === 'NONEDITIONABLE') index++

@@ -45,6 +45,7 @@ export default function Workspace({ model, active, onOpenDatabaseSection, themeM
         errors={[
           model.connectionError,
           model.operationError,
+          model.queryPreparationError,
           model.connectionGroups.moveError,
           model.objectManagement.dialog ? undefined : model.objectManagement.refreshError,
           model.pageLoadFailed ? t('标签内容暂不可用') : undefined

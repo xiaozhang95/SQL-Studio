@@ -109,7 +109,7 @@ func (s *batchSession) run(ctx context.Context, statement batchStatement, limit 
 	if statement.err != nil {
 		return model.QueryResult{}, statement.err
 	}
-	query := selectStatement(statement.tokens)
+	query := inlinePLSQL(statement.tokens) || selectStatement(statement.tokens)
 	if !s.manual {
 		return runStatement(ctx, s.conn, statement.text, query, limit)
 	}

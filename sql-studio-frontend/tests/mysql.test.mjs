@@ -71,6 +71,18 @@ test('literal session sql_mode changes quoting for subsequent MySQL statements o
   assert.throws(() => splitSQLStatements("SET sql_mode='NO_BACKSLASH_ESCAPES'; SELECT 'unfinished"), /未闭合/)
 })
 
+test('ANSI and ANSI_QUOTES change double-quoted identifiers without changing string escapes', () => {
+  const alias = 'SELECT 17 AS "trail\\";'
+  const string = "SELECT 'it\\'s;SQL';"
+  const doubleQuotedString = 'SELECT "it\\"s;SQL";'
+  for (const mode of ['ANSI', 'STRICT_TRANS_TABLES, ansi_quotes']) {
+    const statements = [`SET SESSION sql_mode='${mode}';`, alias, string, "SET SESSION sql_mode='';", doubleQuotedString]
+    assert.deepEqual(splitSQLStatements(statements.join('\n')), statements)
+  }
+  const statements = ["SET SESSION sql_mode='ANSI_QUOTES,NO_BACKSLASH_ESCAPES';", alias, "SELECT 'trail\\';"]
+  assert.deepEqual(splitSQLStatements(statements.join('\n')), statements)
+})
+
 test('preserves comments and ignores their delimiters and quotes', () => {
   assert.deepEqual(splitSQLStatements("-- 历史记录 ; '\nSELECT 1; # comment ;\nSELECT 2; /* ; */"), ["-- 历史记录 ; '\nSELECT 1;", '# comment ;\nSELECT 2;'])
   assert.deepEqual(splitSQLStatements("/* ; ' */ SELECT 1; -- tail ;"), ["/* ; ' */ SELECT 1;"])

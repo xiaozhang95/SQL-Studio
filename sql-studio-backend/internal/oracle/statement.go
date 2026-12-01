@@ -107,6 +107,10 @@ func alternativeQuoteEnd(input string, start int) int {
 	return -1
 }
 
+func inlinePLSQL(tokens []sqlToken) bool {
+	return len(tokens) >= 2 && tokens[0].word == "WITH" && (tokens[1].word == "FUNCTION" || tokens[1].word == "PROCEDURE")
+}
+
 func procedural(tokens []sqlToken) bool {
 	switch tokens[0].word {
 	case "BEGIN", "DECLARE":
@@ -153,9 +157,11 @@ func normalizedStatement(input string) (string, []sqlToken, error) {
 			}
 			last = tokens[len(tokens)-1]
 		}
-		for _, token := range tokens {
-			if token.word == ";" {
-				return "", nil, errSingleStatement
+		if !inlinePLSQL(tokens) {
+			for _, token := range tokens {
+				if token.word == ";" {
+					return "", nil, errSingleStatement
+				}
 			}
 		}
 	}

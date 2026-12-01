@@ -15,6 +15,14 @@ test('keeps q literals and PL/SQL blocks intact in a mixed script', () => {
   assert.deepEqual(splitOracleStatements(cleanOracleHistory(block) + '\n' + cleanOracleHistory(last)), [block, last])
 })
 
+test('preserves an inline PL/SQL declaration and its SELECT as a single statement', () => {
+  const query = 'WITH FUNCTION qa_double(x NUMBER) RETURN NUMBER IS BEGIN RETURN 2*x; END;\nSELECT qa_double(6) FROM dual;'
+  const following = 'SELECT 23 FROM dual'
+  assert.deepEqual(splitOracleStatements(`${query}\n/\n${following};`), [query, following])
+  assert.deepEqual(splitOracleStatements(query), [query])
+  assert.equal(cleanOracleHistory(query), query + '\n/')
+})
+
 test('rejects an incomplete script before submitting any statement', () => {
   for (const tail of ["SELECT q'[incomplete", '/* incomplete', 'SELECT "incomplete']) {
     assert.throws(() => splitOracleStatements('SELECT 1 FROM DUAL;\n' + tail), /未闭合/)

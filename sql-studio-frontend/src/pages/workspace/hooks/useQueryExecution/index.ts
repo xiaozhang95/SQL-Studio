@@ -19,7 +19,7 @@ type Options = {
   objects: Pick<ReturnType<typeof useDatabaseObjects>, 'snapshots' | 'verifyConnection'>
   running: boolean
   request: { current: AbortController | null }
-  message: Pick<MessageInstance, 'info'> & { error: (reason: string) => unknown }
+  message: Pick<MessageInstance, 'info'> & { error: (reason: string, tabId?: string) => unknown }
   startRun: (id: string, run: RunState) => AbortController
   finishRun: (controller: AbortController) => void
   publishResult: (id: string, run: RunState) => void
@@ -40,7 +40,7 @@ export function createQueryExecutor({ connections, objects, running, request, me
     try {
       statements = adapter ? (mysqlCompatible && singleStatement && statement.trim() ? [statement.trim()] : adapter.splitStatements(statement)) : splitRedisLines(statement)
     } catch (error) {
-      message.error(error instanceof Error ? error.message : 'SQL 解析失败')
+      message.error(error instanceof Error ? error.message : 'SQL 解析失败', tabId)
       return
     }
     if (!statements.length) {

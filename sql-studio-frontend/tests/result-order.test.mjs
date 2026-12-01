@@ -68,9 +68,10 @@ test('CSV selected export contains a header and only the two chosen cross-page r
   })
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const rows = Array.from({ length: 100 }, (_, i) => [String(i), 'record ' + i])
+  rows[50] = ['-12345.1234', '-text']
   exportCSV(['id', 'name'], selectedResultRows(rows, [0, 50]))
   const lines = (await blob.text()).replace(/^\uFEFF/, '').split('\r\n')
-  assert.deepEqual(lines, ['"id","name"', '"0","record 0"', '"50","record 50"'])
+  assert.deepEqual(lines, ['"id","name"', '"0","record 0"', `"-12345.1234","'-text"`])
   assert.equal(clicked, 1)
   assert.equal(attached, false)
   assert.equal(revoked, false)

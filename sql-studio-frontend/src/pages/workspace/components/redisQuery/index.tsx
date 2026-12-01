@@ -56,6 +56,7 @@ export default function RedisQuery({ model, connection, active, themeMode }: Pro
   const consoleMode = tool === 'console'
   const { beforeImport, importing, error: importError } = useSQLImport((script, title) => model.addTab(script, { connectionId: connection.id, database: database ?? '', table: '' }, title))
   usePageError(active ? importError : undefined)
+  usePageError(active && status === 'error' ? snapshot?.error : undefined, connection.id)
 
   return (
     <section className="editor-panel" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap }}>

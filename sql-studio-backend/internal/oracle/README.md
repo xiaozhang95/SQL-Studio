@@ -6,7 +6,7 @@
 
 `Databases` 返回连接配置的服务名。`Schemas` 返回登录用户的 Schema 及具有可见表或视图的用户 Schema。`Tables`、`Columns`、`Indexes`、`ForeignKeys` 和 `DDL` 通过 Oracle 目录视图读取，表和视图使用 `"OWNER"."OBJECT"` 身份。DDL 来自 `DBMS_METADATA`，附独立索引和注释。工作台 DDL 接口提供 30 秒期限，以容纳首次加载目录。数据库根据登录用户的目录权限决定可见和可导出的对象。
 
-`Execute` 接收单条 SQL 或完整 PL/SQL 块。默认只读通过 Oracle `SET TRANSACTION READ ONLY` 执行 SELECT，写入由调用者显式启用。可选 Schema 通过同一物理会话设置 `CURRENT_SCHEMA`。返回受共享查询超时、并发及行数限制约束，结果预算约 8 MiB。NUMBER 转成精确文本，RAW/BLOB 以十六进制表示。Oracle 错误映射到共享语句和约束错误类别。首次取得结果前遇到旧快照错误 ORA-01466 时，只读请求在原有期限内回滚并刷新快照。
+`Execute` 接收单条 SQL 或完整 PL/SQL 块。默认只读通过 Oracle `SET TRANSACTION READ ONLY` 执行 SELECT，写入由调用者显式启用。以 WITH FUNCTION 或 WITH PROCEDURE 开头的查询保留内联声明，仅走显式写入路径。可选 Schema 通过同一物理会话设置 `CURRENT_SCHEMA`。返回受共享查询超时、并发及行数限制约束，结果预算约 8 MiB。NUMBER 转成精确文本，RAW/BLOB 以十六进制表示。Oracle 错误映射到共享语句和约束错误类别。首次取得结果前遇到旧快照错误 ORA-01466 时，只读请求在原有期限内回滚并刷新快照。
 
 `ExecuteBatch` 使用一个会话。普通脚本逐条提交。含 COMMIT、ROLLBACK、SAVEPOINT 或 SET TRANSACTION 的脚本由显式事务控制。出错、取消或事务尚未结束时停止并释放会话，已提交的写入及 Oracle DDL 隐式提交保留。匿名块与存储程序文本由 Oracle 解析，编辑器识别独立一行的 `/`。
 

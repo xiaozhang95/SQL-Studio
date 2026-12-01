@@ -88,6 +88,7 @@ export default function QueryEditor({ model, themeMode }: Props) {
     error: importError
   } = useSQLImport((sql, title) => model.addTab(sql, { connectionId: tab.connectionId, database: tab.database, schema: tab.schema, table: tab.table }, title))
   usePageError(importError)
+  usePageError(objects.error, tab.connectionId)
   usePageError(objects.tableError, `${tab.connectionId}:${tab.database}`)
   const [contextSQL, setContextSQL] = useState('')
   const engine = connections.find((connection) => connection.id === tab.connectionId)?.type
