@@ -8,7 +8,7 @@ import { settingsLayout } from '../../constant/settings'
 /** 用独立主题 token 绘制 Dock 与工作台的卡片比例。 */
 function WorkspacePreview({ mode }: { mode: ThemeMode }) {
   const token = theme.getDesignToken(createThemeConfig(mode))
-  const { canvas, dock, surface } = cardDockStyles(token)
+  const { canvas, surface } = cardDockStyles(token)
   const miniaturePanel = { ...surface, borderRadius: token.borderRadiusXS }
   const line = (key: string, width: string, color = token.colorTextQuaternary) => <span key={key} style={{ width, height: 2, borderRadius: 1, background: color }} />
   return (
@@ -28,8 +28,7 @@ function WorkspacePreview({ mode }: { mode: ThemeMode }) {
     >
       <div
         style={{
-          ...dock,
-          borderRadius: token.borderRadiusSM,
+          ...miniaturePanel,
           width: 12,
           flex: 'none',
           display: 'flex',

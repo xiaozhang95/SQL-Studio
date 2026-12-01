@@ -1,12 +1,11 @@
 import { EyeOutlined, ReloadOutlined, SaveOutlined } from '@ant-design/icons'
 import { Alert, Space, Spin, theme, Typography } from 'antd'
 
-import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { ThemeMode } from '@/typings/theme'
 
-import { workspaceInset, workspaceToolbarContentGap } from '../../constant/layout'
+import { workspaceCardSections } from '../../constant/layout'
 import { useTableDesigner } from '../../hooks/useTableDesigner'
 import type { TableDesignerOptions } from '../../hooks/useTableDesigner'
 import ObjectManagementForm from '../objectManagementForm'
@@ -20,15 +19,16 @@ type Props = TableDesignerOptions & {
 export default function TableDesigner({ themeMode, available, active, ...options }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
+  const { body } = workspaceCardSections(token)
 
   const manager = useTableDesigner(options)
   usePageError(active ? manager.error : undefined)
   usePageError(active ? manager.refreshError : undefined)
   return (
     <section
-      className="workspace-page"
+      className="workspace-page workspace-toolbar-card-body"
       aria-label={t('表设计工作区')}
-      style={{ ...cardDockStyles(token).surface, height: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}
+      style={{ ...body, flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0, paddingBlockEnd: 0 }}
     >
       <div
         className="editor-toolbar"
@@ -39,8 +39,6 @@ export default function TableDesigner({ themeMode, available, active, ...options
           gap: token.marginXS,
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          paddingInline: workspaceInset,
-          paddingBlockStart: token.paddingXS,
           userSelect: 'none'
         }}
       >
@@ -51,7 +49,17 @@ export default function TableDesigner({ themeMode, available, active, ...options
           {manager.dirty && <Typography.Text type="secondary">{t('未保存')}</Typography.Text>}
         </Space>
       </div>
-      <div style={{ flex: 1, minHeight: 0, overflow: 'auto', paddingInline: workspaceInset, paddingBlockStart: workspaceToolbarContentGap, paddingBlockEnd: workspaceInset }}>
+      <div
+        style={{
+          flex: 1,
+          minHeight: 0,
+          overflow: 'auto',
+          // 让控件阴影延伸到卡片的左右留白。
+          marginInline: -body.paddingInline,
+          paddingInline: body.paddingInline,
+          paddingBlockEnd: body.paddingBlockEnd
+        }}
+      >
         {!available && <Alert type="warning" showIcon title={t('连接未打开，请重新打开连接后保存。')} style={{ marginBottom: 12 }} />}
         <Spin spinning={manager.loading}>
           <ObjectManagementForm manager={manager} themeMode={themeMode} showErrors={false} />

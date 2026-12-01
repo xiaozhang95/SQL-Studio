@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react'
 import type { FontSizePreference, ThemeMode } from '@/typings/theme'
 
 const logoPrimary = '#2569df'
+const panelBorderRadius = 15
 const lightTextColor = '#000'
 const defaultTextColor = 'var(--ant-color-text)'
 const selectedBackground = 'var(--ant-color-primary)'
@@ -14,7 +15,7 @@ const darkAlgorithm: typeof antdTheme.darkAlgorithm = (seed, map) => ({
   colorPrimary: seed.colorPrimary
 })
 
-export const uiFontSizes = { small: 11, standard: 13, large: 15 } as const satisfies Record<FontSizePreference, number>
+export const uiFontSizes = { small: 12, standard: 14, large: 16 } as const satisfies Record<FontSizePreference, number>
 
 /** Dock、内容面板和控件的层次共用 Ant Design 主题色与中性色。 */
 export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['token']) {
@@ -32,21 +33,21 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
     boxSizing: 'border-box',
     minWidth: 0,
     background: mix(token.colorBgElevated, 58),
-    borderRadius: token.borderRadiusLG * 3,
+    borderRadius: panelBorderRadius,
     boxShadow: panelShadow,
     backdropFilter: 'blur(24px) saturate(1.35)'
   } satisfies CSSProperties
   const control = {
     boxShadow: `0 0 6px -2px ${shadow}`,
-    borderRadius: token.borderRadiusLG
+    borderRadius: token.borderRadius
   } satisfies CSSProperties
   const glassControl = {
     borderRadius: control.borderRadius
   } satisfies CSSProperties
   const detail = {
     ...surface,
+    borderRadius: token.borderRadiusLG,
     background: mix(token.colorBgElevated, 92),
-    borderRadius: token.borderRadiusLG * 2,
     boxShadow: `0 0 14px -4px ${shadow}, ${control.boxShadow}`
   } satisfies CSSProperties
   return {
@@ -60,10 +61,6 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
       ].join(', ')
     } satisfies CSSProperties,
     surface,
-    dock: {
-      ...surface,
-      borderRadius: token.borderRadiusLG * 4
-    } satisfies CSSProperties,
     modal: {
       ...surface,
       background: token.colorBgElevated,
@@ -80,11 +77,11 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
       background: token.colorPrimary,
       border: `${token.lineWidth}px solid transparent`,
       color: token.colorTextLightSolid,
-      boxShadow: 'var(--dock-control-interaction-shadow)'
+      boxShadow: 'var(--option-card-shadow, var(--dock-control-active-shadow))'
     } satisfies CSSProperties,
     inset: {
       border: `${token.lineWidth}px solid ${edge}`,
-      borderRadius: token.borderRadiusLG * 2,
+      borderRadius: token.borderRadiusLG,
       background: `light-dark(${token.colorBgElevated}, color-mix(in srgb, ${token.colorBgContainer} 75%, ${token.colorBgLayout}))`,
       overflow: 'hidden'
     } satisfies CSSProperties,
@@ -104,8 +101,7 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
     token: {
       colorPrimary: logoPrimary,
       fontSize: uiFontSizes[fontSizeMode],
-      borderRadius: 4,
-      borderRadiusLG: 5,
+      borderRadius: 8,
       lineWidthFocus: 1,
       controlHeight: 30,
       colorBorder: borderColor,
@@ -128,9 +124,10 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
     },
     components: {
       Button: { lineWidthFocus: 0, defaultHoverBorderColor: 'var(--ant-color-border)', defaultActiveBorderColor: 'var(--ant-color-border)' },
-      Card: { actionsBg: 'transparent' },
+      Card: { actionsBg: 'transparent', borderRadiusLG: panelBorderRadius },
       Dropdown: { controlItemBgActive: selectedBackground, controlItemBgActiveHover: selectedBackground },
       Menu: { itemSelectedBg: selectedBackground, itemSelectedColor: selectedText },
+      Modal: { borderRadiusLG: panelBorderRadius },
       Select: { optionSelectedBg: selectedBackground, optionSelectedColor: selectedText, controlItemBgActiveHover: selectedBackground },
       Table: { rowHoverBg: 'var(--ant-control-item-bg-hover)', rowSelectedBg: selectedRowBackground, rowSelectedHoverBg: selectedRowBackground },
       Tree: { nodeSelectedBg: selectedRowBackground, nodeSelectedColor: defaultTextColor },

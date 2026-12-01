@@ -42,15 +42,16 @@ export function overlayDefaults(token: Parameters<typeof cardDockStyles>[0]) {
   const floating = floatingPanelStyle(token)
   const bubble = { arrow: false, styles: { container: floating } }
   const picker = { styles: { popup: { container: floating } } }
-  const mask = { background: `color-mix(in srgb, ${token.colorBgMask} 75%, transparent)`, backdropFilter: 'blur(10px)' }
+  const mask = { background: `color-mix(in srgb, ${token.colorBgMask} 75%, transparent)`, backdropFilter: 'blur(14px)' }
+  const modalContainer = { ...cardDockStyles(token).modal, paddingBlock: token.paddingLG + token.paddingXXS } satisfies CSSProperties
   const nonSelectable = { userSelect: 'none' } satisfies CSSProperties
   return {
-    modal: { okButtonProps: { type: 'default' }, styles: { container: cardDockStyles(token).modal, mask } },
+    modal: { okButtonProps: { type: 'default' }, styles: { container: modalContainer, mask } },
     drawer: { styles: { mask } },
     popover: bubble,
     popconfirm: bubble,
     tooltip: { ...bubble, styles: { container: { ...floating, color: token.colorText } } },
-    select: { styles: { popup: { root: { ...floating, padding: token.paddingXXS }, listItem: { marginInline: token.marginXXS, marginBlock: token.marginXXS / 2 } } } },
+    select: { styles: { popup: { root: { ...floating, padding: token.paddingXXS }, listItem: { marginInline: token.marginXS, marginBlock: token.marginXXS / 2 } } } },
     dropdown: {
       styles: ({ props }) => {
         if (!props.trigger?.includes('contextMenu')) return { root: floating }
@@ -72,8 +73,8 @@ export const choiceControlDefaults = {
     const checked = props.checked && !props.indeterminate
     return {
       icon: checked
-        ? { boxShadow: 'var(--dock-control-interaction-shadow)' }
-        : { backgroundColor: 'var(--dock-control-fill)', borderColor: 'var(--dock-control-border)', boxShadow: 'var(--choice-control-hover-shadow, var(--dock-control-shadow))' }
+        ? { boxShadow: 'var(--choice-control-interaction-shadow, var(--dock-control-active-shadow))' }
+        : { backgroundColor: 'var(--dock-control-fill)', borderColor: 'var(--dock-control-border)', boxShadow: 'var(--choice-control-interaction-shadow, var(--dock-control-shadow))' }
     }
   }
 } satisfies NonNullable<ConfigProviderProps['checkbox']> & NonNullable<ConfigProviderProps['radio']>
@@ -87,7 +88,7 @@ export const tagDefaults = {
     const neutral = !props.color || props.color === 'default'
     return {
       root: {
-        borderRadius: 'var(--ant-border-radius-lg)',
+        borderRadius: 'var(--ant-border-radius-sm)',
         ...(!props.disabled && {
           boxShadow: 'var(--dock-control-shadow)',
           ...((neutral || props.variant !== 'outlined') && { borderColor: 'var(--dock-control-border)' }),
@@ -108,9 +109,11 @@ export const toolbarTagStyle = (token: Parameters<typeof cardDockStyles>[0]) =>
     paddingInline: token.paddingXS
   }) satisfies CSSProperties
 
+export const formModalRootClassName = 'sql-studio-theme studio-form-modal'
+
 /** 分栏表单弹窗共用标题、底栏和内边距，正文随内容展开。 */
 export const formModalStyles = {
-  container: { padding: 0, overflow: 'hidden' },
+  container: { paddingBlock: 0, paddingInline: 0, overflow: 'hidden' },
   header: {
     margin: 0,
     minHeight: 56,
@@ -131,7 +134,7 @@ export const formModalStyles = {
   }
 } as const satisfies NonNullable<ModalProps['styles']>
 
-export const scrollingModalBodyStyle = { maxHeight: 'max(160px, calc(100dvh - 240px))', overflowY: 'auto', overflowX: 'hidden' } as const satisfies CSSProperties
+export const scrollingModalBodyStyle = { maxHeight: 'max(160px, calc(100dvh - 208px))', overflowY: 'auto', overflowX: 'hidden' } as const satisfies CSSProperties
 
 /** 带引擎图标的选择器将省略效果留给名称，底板阴影可延伸到控件内边距。 */
 export const engineSelectStyles = { content: { overflow: 'visible' } } as const satisfies NonNullable<SelectProps['styles']>
@@ -142,12 +145,11 @@ export const railButtonStyle = {
   height: 'clamp(36px, 4vw, 46px)',
   padding: 0,
   flexShrink: 0,
-  borderRadius: 'calc(1.75 * var(--ant-border-radius-lg))'
+  borderRadius: 'var(--ant-border-radius-lg)'
 } as const satisfies NonNullable<ButtonProps['style']>
 
 export const railUtilityButtonStyle = {
   ...railButtonStyle,
   width: 'clamp(32px, 3.1vw, 38px)',
-  height: 'clamp(32px, 3.1vw, 38px)',
-  borderRadius: 'calc(1.5 * var(--ant-border-radius-lg))'
+  height: 'clamp(32px, 3.1vw, 38px)'
 } as const satisfies NonNullable<ButtonProps['style']>

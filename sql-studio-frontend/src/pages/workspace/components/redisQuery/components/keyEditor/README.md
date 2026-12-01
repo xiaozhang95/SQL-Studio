@@ -1,6 +1,6 @@
 # 键详情直接编辑
 
-详情头部与底部操作栏使用 `--layout-divider`。键名、TTL 和键值编辑器的常态边框与圆角共用 Ant Design 的 `colorBorder` 和 `borderRadius`。
+详情头部与底部操作栏使用 `--layout-divider`。键名与 TTL 沿用 Ant Design 输入控件的边框和圆角，键值编辑器复用工作区的内嵌卡片外观。
 
 `KeyEditor({selected,detail,saving,onSave,clearError,ttlMillis,onDelete,onRefresh})` 渲染完整的键详情面板：头部仅保留类型/大小/TTL 标签和刷新、删除操作，主体表单依次编辑键名、TTL 和键值，底部固定保存/取消。ttlMillis 是父级维护的当前剩余毫秒数，仅驱动头部标签的实时剩余秒数；TTL 输入显示读取时的剩余秒数，取消和重新载入恢复为该值；头部倒计时独立刷新且不回填输入。未编辑 TTL 时保存保留原期限，只有用户明确编辑 TTL 后保存才提交。TTL 以整数秒直接设置，填 0 移除过期时间，不打开弹窗；与键名、键值共用的保存/取消按钮始终显示，未修改、TTL 空值或越界时禁用保存，保存期间禁用两者。键名和键值仅保留表单输入，不提供复制按钮。草稿由 [useKeyEditor](../../hooks/useKeyEditor/README.md) 管理。
 

@@ -12,7 +12,7 @@
 
 仅在 kind=query 的主页面内展示，页面导航与关闭行为由 workspaceTabs 管理。本组件负责连接/库选择器、运行/取消、导入/导出、历史工具栏和 CodeMirror。
 
-每页范围由 model 管理，SQL 由当前 CodeMirror 实例持有并批量同步至 model；切页恢复草稿。左侧树与选择器独立，仅共用元数据缓存。连接必须成功加载结构才允许运行，切连接清库表，切库清表；没有表下拉。补全保留主题，编辑器使用系统默认字体；支持 Ctrl+Enter，结果页快捷键不会执行旧 SQL。
+每页范围由 model 管理，SQL 由当前 CodeMirror 实例持有并批量同步至 model；切页恢复草稿。左侧树与选择器独立，仅共用元数据缓存。连接必须成功加载结构才允许运行，切连接清库表，切库清表；没有表下拉。补全保留主题，编辑器使用系统默认字体，当前行和行号栏高亮与对象树选中项共用淡灰底。支持 Ctrl+Enter，结果页快捷键不会执行旧 SQL。
 
 查询结果在同一页面编辑器下方展示，重复执行替换该页最新结果，不创建额外标签。当前页执行时显示取消，其他页面执行时只应用全局操作锁。请求不传行数；MySQL/PostgreSQL SQL 窗口均显式传 allowWrite=true，支持 DDL/DML；PostgreSQL 支持 RETURNING。
 
@@ -24,7 +24,7 @@
 
 SQL 补全浮层跟随光标，并在底部空间不足时向上展开。候选列表复用工作台的半透明卡片与主题蓝选中态，字体、字号、字重和行高与当前编辑区一致。关键字与数据库对象等类型使用 Ant Design SVG 图标，不使用 emoji 或斜体详情。
 
-外层容器与工具栏布局使用组件 style；编辑器、行号和 AI 建议外观由 [editorAppearance](../../utils/editorAppearance/README.md) 的 EditorView.theme 扩展提供。补全展示由 sqlCompletionSelect 提供，app.scss 仅隐藏被替代的原生候选列表。
+外层容器与工具栏布局使用组件 style。页签到工具栏、工具栏到编辑区均留 8px，与 Redis 和表设计对齐。编辑器、行号和 AI 建议外观由 [editorAppearance](../../utils/editorAppearance/README.md) 的 EditorView.theme 扩展提供。补全展示由 sqlCompletionSelect 提供，app.scss 仅隐藏被替代的原生候选列表。
 
 运行按钮、Ctrl+Enter 与右键选区执行共用多语句流程：只切分选中的 SQL（未选中则为完整草稿），依次执行，在本页结果选择器查看每条输出；失败或取消后停止后续语句。
 

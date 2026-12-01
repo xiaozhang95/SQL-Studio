@@ -29,7 +29,7 @@ interface Props extends AppearancePreferences {
 export default function AppRail({ section, themeMode, disabled = false, onOpenWorkspace, onOpenAgent, onOpenDatabaseSection, ...preferences }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
-  const { dock } = cardDockStyles(token)
+  const { surface } = cardDockStyles(token)
   const { locked } = useNavigationLock()
   const updates = useDesktopUpdates()
   const navigationDisabled = disabled || locked
@@ -60,7 +60,7 @@ export default function AppRail({ section, themeMode, disabled = false, onOpenWo
       className="app-rail"
       aria-label={t('工作区')}
       style={{
-        ...dock,
+        ...surface,
         display: 'flex',
         flex: 'none',
         width: 'clamp(50px, 5.625vw, 78px)',

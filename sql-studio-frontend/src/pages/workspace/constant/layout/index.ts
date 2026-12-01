@@ -16,10 +16,14 @@ export const resultControlProps = {
 export const queryScopeLayout = { width: 240, minWidth: 112 } as const
 /** 默认图标按钮从点击边界到居中图标的水平留白。 */
 export const resultToolbarIconInset = 'calc((var(--ant-control-height) - var(--ant-font-size)) / 2)'
-export const workspaceTabLayout = { width: 200, headerHeight: 46, menuWidth: 336, menuListHeight: 320 } as const
-
 export const workspaceInset = 'var(--workspace-inset)'
-export const workspaceToolbarContentGap = 'var(--ant-padding-sm)'
+const workspaceToolbarGap = 'var(--ant-padding-xs)'
+export const workspaceTabLayout = {
+  width: 200,
+  headerHeight: `calc(var(--ant-control-height) + 2 * ${workspaceToolbarGap})`,
+  menuWidth: 336,
+  menuListHeight: 320
+} as const
 export const resultToolbarSpacing = {
   paddingBlock: 'var(--ant-padding-xxs)',
   gap: 'var(--ant-margin-xs)'
@@ -32,10 +36,10 @@ export const workspaceTabBarStyle = {
   margin: 0
 } as const satisfies CSSProperties
 
-/** 查询页在接缝处裁剪独立的投影层，控件阴影可越过接缝。 */
+/** 查询与表设计在接缝处裁剪投影层，控件阴影可越过接缝。 */
 export function workspaceCardSections(token: Parameters<typeof cardDockStyles>[0]) {
   const { surface } = cardDockStyles(token)
-  const section = { ...surface, position: 'relative', boxShadow: 'none', '--workspace-query-shadow': surface.boxShadow } as const
+  const section = { ...surface, position: 'relative', boxShadow: 'none', '--workspace-toolbar-card-shadow': surface.boxShadow } as const
   return {
     header: {
       ...section,
@@ -48,19 +52,24 @@ export function workspaceCardSections(token: Parameters<typeof cardDockStyles>[0
       borderStartStartRadius: 0,
       borderStartEndRadius: 0,
       borderBlockStart: 0,
+      rowGap: workspaceToolbarGap,
       paddingInline: token.paddingSM,
       paddingBlockEnd: token.paddingSM
     }
-  } satisfies Record<string, CSSProperties & { '--workspace-query-shadow': string }>
+  } satisfies Record<string, CSSProperties & { '--workspace-toolbar-card-shadow': string }>
 }
 export const sqlCompletionLayout = { width: 360, height: 256 } as const
+export const connectionModalLayout = { width: 940, bodyMinHeight: 'clamp(0px, calc(100dvh - 240px), 488px)' } as const
 export const connectionFormLabelWidth = { 'zh-CN': '7.5em', 'en-US': 'clamp(7.5em, 36%, 10.5em)' } as const
 export const scopeCloseDialogLayout = { width: 560 } as const
+const objectTreeShadowInset = 8
 export const objectTreeLayout = {
   rowHeight: 30,
   switcherWidth: 20,
   scrollSaveDelay: 150,
-  // 在虚拟滚动的裁剪边界内为节点阴影留出空间。
+  // 上下留白占用视口高度，虚拟行高保持与实际节点一致。
+  shadowInset: objectTreeShadowInset,
+  rootStyle: { background: 'transparent', '--object-tree-shadow-inset': `${objectTreeShadowInset}px` } satisfies CSSProperties & { '--object-tree-shadow-inset': string },
   itemStyle: { paddingInlineEnd: 'var(--ant-padding-sm)' } satisfies CSSProperties
 } as const
 /** Redis 键浏览与发布订阅的双栏宽度。 */

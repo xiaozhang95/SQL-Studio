@@ -1,6 +1,6 @@
 import { Button, Grid, Modal, theme, Typography } from 'antd'
 
-import { appearance, formModalStyles, railUtilityButtonStyle } from '@/constant/appearance'
+import { appearance, formModalRootClassName, formModalStyles, railUtilityButtonStyle } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 import type { DesktopUpdatesModel } from '@/hooks/useDesktopUpdates'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -51,7 +51,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
         </Button>
       )}
       <Modal
-        rootClassName="sql-studio-theme"
+        rootClassName={formModalRootClassName}
         title={t('系统设置')}
         width={settingsLayout.width}
         open={settings.open}

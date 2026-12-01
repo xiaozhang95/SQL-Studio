@@ -218,9 +218,9 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
             actions={<ToolbarButton icon={<ReloadOutlined />} label={t('刷新')} loading={loading} onClick={() => setRequest({ pattern: filter })} />}
           />
           <SidebarSearch value={filter} onChange={setFilter} placeholder={t('搜索频道名称')} label={t('筛选频道')} maxLength={256} />
-          <div style={{ flex: 1, minHeight: 0, overflow: 'auto', paddingBlockStart: token.paddingXXS, paddingBlockEnd: token.paddingXS }}>
+          <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: token.paddingXS }}>
             {loading && !channels ? (
-              <Typography.Text type="secondary" style={{ display: 'block', padding: token.padding }}>
+              <Typography.Text type="secondary" style={{ display: 'block', paddingBlock: token.padding, paddingInline: token.padding - token.paddingXS }}>
                 {t('正在读取频道…')}
               </Typography.Text>
             ) : channels?.channels.length ? (
@@ -239,7 +239,7 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
                     alignItems: 'center',
                     gap: token.marginXS,
                     height: objectTreeLayout.rowHeight,
-                    paddingInline: token.padding,
+                    paddingInline: token.padding - token.paddingXS,
                     lineHeight: `${objectTreeLayout.rowHeight}px`,
                     textAlign: 'start'
                   }}

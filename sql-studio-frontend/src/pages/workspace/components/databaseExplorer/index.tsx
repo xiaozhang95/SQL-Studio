@@ -440,7 +440,7 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
             ) : (
               <Tree<ExplorerNode>
                 disabled={running}
-                styles={{ root: { background: 'transparent' }, item: objectTreeLayout.itemStyle, itemTitle: { display: 'block', flex: 1, minWidth: 0 } }}
+                styles={{ root: objectTreeLayout.rootStyle, item: objectTreeLayout.itemStyle, itemTitle: { display: 'block', flex: 1, minWidth: 0 } }}
                 ref={treeRef}
                 aria-label={t('数据库连接树')}
                 showIcon={false}
@@ -450,7 +450,7 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
                 virtual
                 // 折叠时数据会裁剪后代，禁用依赖旧节点层级的离场动画，避免缩进先归零。
                 motion={{ motionAppear: false, motionEnter: false, motionLeave: false }}
-                height={treeHeight}
+                height={Math.max(1, treeHeight - 2 * objectTreeLayout.shadowInset)}
                 itemHeight={objectTreeLayout.rowHeight}
                 onScroll={onTreeScroll}
                 treeData={data.nodes}

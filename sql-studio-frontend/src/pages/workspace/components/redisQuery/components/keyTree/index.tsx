@@ -120,9 +120,9 @@ export default function KeyTree({ keys, selected, expandedKeys, onExpand, onSele
           motion={{ motionAppear: false, motionEnter: false, motionLeave: false }}
           virtual
           itemHeight={objectTreeLayout.rowHeight}
-          height={Math.min(height, visibleCount(nodes, expanded) * objectTreeLayout.rowHeight)}
+          height={Math.min(Math.max(1, height - 2 * objectTreeLayout.shadowInset), visibleCount(nodes, expanded) * objectTreeLayout.rowHeight)}
           styles={{
-            root: { background: 'transparent' },
+            root: objectTreeLayout.rootStyle,
             item: objectTreeLayout.itemStyle,
             itemSwitcher: { width: objectTreeLayout.switcherWidth, flexBasis: objectTreeLayout.switcherWidth },
             itemTitle: { display: 'block', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }

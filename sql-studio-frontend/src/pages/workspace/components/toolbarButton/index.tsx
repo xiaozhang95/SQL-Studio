@@ -2,7 +2,6 @@ import { Button, theme } from 'antd'
 import type { ButtonProps, GetRef } from 'antd'
 import { forwardRef } from 'react'
 
-import { cardDockStyles } from '@/constant/theme'
 import { useTranslation } from '@/hooks/useTranslation'
 
 interface Props extends Omit<ButtonProps, 'children' | 'type' | 'title' | 'aria-label'> {
@@ -16,7 +15,15 @@ const ToolbarButton = forwardRef<GetRef<typeof Button>, Props>(function ToolbarB
   const { t } = useTranslation()
   const { token } = theme.useToken()
   return (
-    <Button {...props} ref={ref} type="text" variant="filled" color={props.danger ? 'danger' : 'default'} style={{ ...cardDockStyles(token).glassControl, ...props.style }} aria-label={t(label)}>
+    <Button
+      {...props}
+      ref={ref}
+      type="text"
+      variant="filled"
+      color={props.danger ? 'danger' : 'default'}
+      style={{ borderRadius: showLabel ? token.borderRadius : token.borderRadiusSM, ...props.style }}
+      aria-label={t(label)}
+    >
       {showLabel && t(label)}
     </Button>
   )

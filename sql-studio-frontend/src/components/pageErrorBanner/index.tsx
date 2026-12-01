@@ -14,17 +14,15 @@ interface Props {
 export default function PageErrorBanner({ errors = [], errorAction, onErrorClose, errorScope }: Props) {
   const pageErrors = usePageErrors()
   return (
-    <div style={{ flexShrink: 0, maxHeight: '25dvh', overflowY: 'auto' }}>
-      <ErrorNotice
-        key={errorScope}
-        banner
-        errors={[...errors, ...(pageErrors?.errors ?? [])]}
-        action={errorAction}
-        onClose={() => {
-          pageErrors?.clearErrors()
-          onErrorClose?.()
-        }}
-      />
-    </div>
+    <ErrorNotice
+      key={errorScope}
+      banner
+      errors={[...errors, ...(pageErrors?.errors ?? [])]}
+      action={errorAction}
+      onClose={() => {
+        pageErrors?.clearErrors()
+        onErrorClose?.()
+      }}
+    />
   )
 }

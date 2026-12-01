@@ -4,7 +4,7 @@ import { Alert, AutoComplete, Button, Form, Grid, Input, InputNumber, Modal, Sel
 import EngineIcon from '@/components/engineIcon'
 import ErrorNotice from '@/components/errorNotice'
 import Switch from '@/components/switch'
-import { appearance, formModalStyles } from '@/constant/appearance'
+import { appearance, formModalRootClassName, formModalStyles } from '@/constant/appearance'
 import { connectionGroupLabel, connectionGroupName } from '@/constant/connectionGroup'
 import { cardDockStyles } from '@/constant/theme'
 import { databaseProfiles } from '@/databases'
@@ -13,7 +13,7 @@ import { DatabaseEngine } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { Connection } from '@/typings/database'
 
-import { connectionFormLabelWidth } from '../../constant/layout'
+import { connectionFormLabelWidth, connectionModalLayout } from '../../constant/layout'
 import { useConnectionForm } from '../../hooks/useConnectionForm'
 
 type Props = {
@@ -35,8 +35,8 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
   return (
     <Modal
       forceRender
-      rootClassName="sql-studio-theme"
-      width={940}
+      rootClassName={formModalRootClassName}
+      width={connectionModalLayout.width}
       styles={formModalStyles}
       title={connection ? t('编辑连接') : t('新建连接')}
       open={open}
@@ -65,7 +65,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
         </div>
       }
     >
-      <div className="connection-dialog-body" style={{ display: 'flex', flexDirection: compact ? 'column' : 'row' }}>
+      <div className="connection-dialog-body" style={{ display: 'flex', flexDirection: compact ? 'column' : 'row', minHeight: connectionModalLayout.bodyMinHeight }}>
         {compact ? (
           <div style={{ flex: 'none', paddingBlock: token.paddingXS, paddingInline: token.paddingSM, borderBlockEnd: '1px solid var(--border)' }}>
             <Select

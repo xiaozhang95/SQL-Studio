@@ -121,7 +121,7 @@ export default function QueryEditor({ model, themeMode }: Props) {
     [updateCompletion]
   )
   return (
-    <section className="editor-panel workspace-query-card-body" style={{ ...body, flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+    <section className="editor-panel workspace-toolbar-card-body" style={{ ...body, flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       <QueryToolbar
         model={model}
         disabled={running}

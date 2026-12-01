@@ -32,7 +32,7 @@ export const fontSizeOptions = [
 
 export const settingsLayout = {
   width: 920,
-  bodyHeight: 'clamp(180px, calc(100dvh - 216px), 504px)',
+  bodyHeight: 'clamp(180px, calc(100dvh - 216px), 552px)',
   sidebarWidth: 208,
   compactSidebarWidth: 48,
   previewHeight: 88,

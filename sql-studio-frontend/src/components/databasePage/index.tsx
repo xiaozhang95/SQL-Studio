@@ -35,7 +35,6 @@ export default function DatabasePage({ title, connectionError, retryConnections,
   const { token } = theme.useToken()
   const { gap } = cardDockStyles(token)
   const pageErrors = [connectionError, ...errors]
-  const hasErrors = pageErrors.some((error) => Boolean(error?.trim()))
   const shadowGutter = token.paddingSM
   return (
     <Flex vertical style={{ height: '100%', minWidth: 0, color: token.colorText }}>
@@ -46,9 +45,9 @@ export default function DatabasePage({ title, connectionError, retryConnections,
           flex: 1,
           minHeight: 0,
           overflow: 'auto',
-          // 扩展滚动区来容纳卡片阴影，顶部有错误提示时为它保留独立空间。
+          // 扩展滚动区来容纳卡片阴影，错误通栏自身提供下方间距。
           marginInline: -shadowGutter,
-          marginBlockStart: hasErrors ? 0 : -shadowGutter,
+          marginBlockStart: -shadowGutter,
           padding: shadowGutter
         }}
       >

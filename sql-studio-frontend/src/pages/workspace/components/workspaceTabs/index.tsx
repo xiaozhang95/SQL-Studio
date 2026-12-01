@@ -60,7 +60,6 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
   const { surface, glassControl, gap } = cardDockStyles(token)
 
   const { savedConnections: connections, designerDirty, tabs, activeTab, runs, tabBusy, runningTabId, selectTab, closeTab, closeTabs } = model
-  const joinEditor = tabs.find(({ id }) => id === activeTab)?.kind === 'query'
   const { header, body } = workspaceCardSections(token)
   const canAdd = model.workspaceReady && !model.running
   const showCancel = Boolean(runningTabId && !model.activeRunning)
@@ -84,17 +83,19 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
       )
     return { item, connection, designer, icon }
   })
+  const currentPage = pages.find(({ item }) => item.id === activeTab)
+  const joinToolbar = currentPage?.item.kind === 'query' || currentPage?.designer === true
 
   return (
     <Tabs
       className="workspace-tabs"
-      classNames={{ header: joinEditor ? 'workspace-query-card-header' : undefined }}
+      classNames={{ header: joinToolbar ? 'workspace-toolbar-card-header' : undefined }}
       styles={{
         header: {
-          ...(joinEditor ? header : surface),
+          ...(joinToolbar ? header : surface),
           ...workspaceTabBarStyle,
           height: workspaceTabLayout.headerHeight,
-          marginBlockEnd: joinEditor ? 0 : gap,
+          marginBlockEnd: joinToolbar ? 0 : gap,
           userSelect: 'none'
         },
         body: { height: '100%' },
@@ -221,7 +222,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
                 {designer ? renderDesigner(item) : redis ? renderRedis(item, connection) : isCurrent ? children : undefined}
               </div>
               {contentPending && (
-                <Flex className={joinEditor ? 'workspace-query-card-body' : undefined} align="center" justify="center" style={{ ...(joinEditor ? body : surface), height: '100%', minHeight: 0 }}>
+                <Flex className={joinToolbar ? 'workspace-toolbar-card-body' : undefined} align="center" justify="center" style={{ ...(joinToolbar ? body : surface), height: '100%', minHeight: 0 }}>
                   {model.pageLoadFailed ? <Button onClick={model.retryPage}>{t('重试')}</Button> : <ContentLoading label={t('正在加载当前标签…')} />}
                 </Flex>
               )}
