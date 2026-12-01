@@ -149,7 +149,7 @@ export default function OpenPagesMenu({ pages, activeTab, tabBusy, selectTab, cl
                     className="workspace-open-page-close"
                     label={t('关闭页面 {value1}', { value1: page.title })}
                     icon={<CloseOutlined />}
-                    style={{ background: 'transparent' }}
+                    style={{ background: 'transparent', borderColor: selected ? 'transparent' : undefined }}
                     disabled={tabBusy}
                     onClick={() => closeTab(page.id)}
                   />
