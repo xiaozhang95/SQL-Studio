@@ -5,24 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'sha256-3e6lb9uQBr028wOghwJliTER1wFmE3qZtKkMebdOMV4='; img-src data:; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'sha256-eXeEx1YSxvSubFQjypDJtVjLIyfJuuUReWr45UEOIa8='; img-src data:; base-uri 'none'; form-action 'none'"
     />
     <title>SQL Studio</title>
     <style>
       :root {
         color-scheme: light;
         --brand: #2569df;
-        --background: #f2f2f2;
-        --text: #141414;
-        --muted: #757575;
+        --background: #eeeeee;
+        --background-mid: color-mix(in srgb, var(--background) 96%, #000);
+        --background-end: #f2f2f2;
+        --background-accent: color-mix(in srgb, var(--brand) 17%, transparent);
+        --text: #172033;
+        --muted: #617087;
         --glow: color-mix(in srgb, var(--brand) 12%, transparent);
       }
 
       :root[data-theme='dark'] {
         color-scheme: dark;
-        --background: #141414;
-        --text: #f5f5f5;
-        --muted: #969696;
+        --background: #000000;
+        --background-mid: var(--background);
+        --background-end: #141414;
+        --text: #eef3fc;
+        --muted: #a1aec3;
         --glow: color-mix(in srgb, var(--brand) 20%, transparent);
       }
 
@@ -38,7 +43,12 @@
       }
       body {
         font: message-box;
-        background: var(--background);
+        background:
+          radial-gradient(ellipse 60% 80% at top left, var(--background-accent), transparent 64%),
+          radial-gradient(ellipse 60% 80% at top right, var(--background-accent), transparent 64%),
+          radial-gradient(ellipse 60% 80% at bottom left, var(--background-accent), transparent 64%),
+          radial-gradient(ellipse 60% 80% at bottom right, var(--background-accent), transparent 64%),
+          linear-gradient(132deg, var(--background), var(--background-mid) 56%, var(--background-end));
         color: var(--text);
         transition: opacity 220ms ease;
       }

@@ -14,20 +14,26 @@ resultTableLayout 定义结果表的行号列 64px、普通数据列 200px、复
 
 resultTabLayout.maximumVisibleTabs 为 8。超过 8 个数据结果集时使用 Select 切换，标签栏保留当前结果。执行回执不占结果标签。弹性布局使用 260px 的页签基准宽度。选择器与筛选框同时出现时，通过子网格共用列宽，面板小于 580px 时页签单独占行，小于 520px 时选中行提示或编辑操作也独立占行。`resultControlProps` 为结果集选择器和筛选框提供同一组中号尺寸（宽 220px，高 30px），`resultToolbarSpacing` 提供共用的 4px 垂直留白和 8px 组间距。
 
+`resultExportLayout` 提供查询结果导出弹框的 460px 宽度、格式按钮组的 220px 最大宽度，以及中文 88px 和英文 120px 的固定单行标签列宽。
+
+`resultErrorTextStyle(token)` 提供结果状态、摘要和消息共用的 `colorErrorText`，详情支持换行。`resultTableViewportStyle(token)` 为数据结果和摘要表提供相同的内嵌边框、圆角及 12px 左右留白。
+
 resultToolbarIconInset 由默认按钮尺寸与图标字号计算，提供结果页签的水平内边距。执行状态图标按 `controlHeight` 居中，与操作按钮采用相同宽度。
 
 workspaceTabLayout.width=200：顶部工作区主标签固定等宽，长标题省略并保留悬停完整说明，关闭按钮位置保持一致；不改变下方消息、摘要和结果导航的宽度。
 
-workspaceTabBarStyle 为主页面签栏提供 42px 栏高和表面底色，分隔线在栏内绘制。结果页签栏由外层绘制分隔线，`resultNavigationContentHeight` 从标准栏高中扣除边框线宽。workspaceInset 引用 `--workspace-inset`（16px），供页签栏、消息列表、摘要统计、结果工具栏和底部条数栏使用。摘要表和结果表的容器横向贴边。workspaceTabBarSpacer 为主页面签预留滚动边距。workspaceTabLayout 同时约定主页面签宽和更多面板的宽度及滚动区域上限。
+主页面签导航高度为标准控件高度加两倍 `workspaceToolbarGap`（当前为 46px）。`workspaceCardSections(token)` 让 SQL、Redis 和表设计的页签、工具栏和正文共享连续边缘，接缝隐藏边框颜色，页签栏保留底边占位。页签到工具栏与工具栏到正文都使用 `workspaceToolbarGap`（主题 `paddingXS`，8px），左右对齐使用 `paddingSM`（12px）。选择器和工具按钮的交互阴影可越过接缝。`workspaceTabLayout` 统一设置页签宽度和更多面板尺寸。`workspaceInset` 供消息、摘要、结果状态和工具栏使用。结果表和编辑器使用主题内嵌边框。
 
 scopeCloseDialogLayout.width=560：关闭数据库或连接前的保存确认弹窗宽度。
 
+`connectionModalLayout` 提供连接弹窗的 940px 宽度和 636px 外框高度。高度根据视口预留主题外边距，最低为 280px。表单内容滚动时使用同一外框高度。
+
 `connectionFormLabelWidth` 按界面语言提供连接表单的共享标签列宽。中文给必填标记、字段名和冒号留足空间，英文以表单宽度为基准弹性分配标签列。两种语言的字号变化都会同步调整列宽。
 
-objectTreeLayout.rowHeight=30 由连接对象树和 Redis 键树共用，与 28px 节点内容和 2px 行距一致；switcherWidth=20 用于 Redis 键树统一分组箭头与叶节点占位列宽，使同层文件夹和键图标、文字对齐；scrollSaveDelay=150ms 在连接对象树滚动结束后保存位置。
+`objectTreeLayout.rowHeight` 为 30px，由连接对象树和 Redis 键树共用，与 28px 节点内容和 2px 行距一致。`switcherWidth` 为 20px，统一 Redis 键树的分组箭头与叶节点占位列宽。`itemStyle` 为两棵树在滚动区内预留右侧阴影空间。`rootStyle` 提供背景和上下留白使用的 `shadowInset`（每侧 8px），虚拟列表的可用高度扣除这部分空间。连接对象树在滚动结束 150ms 后保存位置。
 
-Redis 键浏览和发布订阅共用 `redisPanelLayout`，左栏宽度取 320px 和面板宽度的 55% 中较小者。标题栏与搜索行沿用 `appearance.panelHeaderHeight`，与工作区其他工具栏对齐。
+Redis 键浏览和发布订阅共用 `redisPanelLayout`，左栏宽度取 280px 和面板宽度的 55% 中较小者。标题栏与搜索行沿用 `appearance.panelHeaderHeight`，与工作区其他工具栏对齐。
 
-`queryScopeLayout` 定义查询范围选择器的统一上限 240px 和换行前的最小宽度 144px。
+`queryScopeLayout` 定义查询范围选择器的统一上限 240px 和换行前的最小宽度 112px。
 
 sqlCompletionLayout.width=360、height=256：Ant Design 语法候选下拉的最大尺寸，实际宽度受窗口限制。

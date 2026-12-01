@@ -17,10 +17,3 @@ export function conversationRounds(entries: Entry[]): ConversationRound[] {
   }
   return rounds
 }
-/** A bounded rail; the searchable full list retains every round. */
-export function roundMarkers(count: number, active: number, limit = 24): number[] {
-  if (count <= limit) return Array.from({ length: count }, (_, index) => index)
-  const values = new Set([0, count - 1, Math.max(0, Math.min(count - 1, active))])
-  for (let i = 0; i < limit - 3; i++) values.add(Math.round((i * (count - 1)) / (limit - 4)))
-  return [...values].sort((a, b) => a - b)
-}

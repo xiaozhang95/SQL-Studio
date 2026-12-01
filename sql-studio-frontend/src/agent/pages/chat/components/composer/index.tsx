@@ -1,9 +1,10 @@
-import { ArrowUpOutlined, CheckOutlined, EditOutlined, InfoCircleOutlined, LockOutlined, MenuOutlined } from '@ant-design/icons'
+import { ArrowUpOutlined, CheckOutlined, EditOutlined, LockOutlined, MenuOutlined } from '@ant-design/icons'
 import { Sender } from '@ant-design/x'
-import { Alert, Button, Dropdown, Flex, Form, theme, Tooltip } from 'antd'
+import { Alert, Button, Dropdown, Flex, Form, theme, Typography } from 'antd'
 import type { FormInstance } from 'antd'
 
 import DropdownChevron from '@/components/dropdownChevron'
+import { cardDockStyles } from '@/constant/theme'
 import { useTranslation } from '@/hooks/useTranslation'
 
 import type { TokenUsage } from '../../../../typings/chat'
@@ -33,6 +34,7 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
   const { t } = useTranslation()
 
   const { token } = theme.useToken()
+  const { glassControl, detail } = cardDockStyles(token)
   const { container: containerRef, height, minimum, maximum, resizer } = useComposerResize()
   const question = Form.useWatch('question', form) ?? ''
   const tooLong = new TextEncoder().encode(question).length > CHAT.maxQuestionBytes
@@ -73,7 +75,14 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
           <Sender
             className="agent-composer"
             styles={{
-              root: { height, display: 'flex', flexDirection: 'column', borderRadius: token.borderRadius, background: token.colorBgContainer, boxShadow: 'var(--composer-shadow)' },
+              root: {
+                ...detail,
+                height,
+                display: 'flex',
+                flexDirection: 'column',
+                borderColor: 'var(--chat-composer-border, var(--dock-control-border))',
+                boxShadow: 'var(--chat-composer-shadow, none)'
+              },
               content: { padding: token.paddingSM, ...(height === undefined ? {} : { flex: 1, minHeight: 0 }) },
               input: { border: 0, outline: 'none', boxShadow: 'none', ...(height === undefined ? {} : { height: '100%', overflowY: 'auto' }) },
               footer: { paddingInline: token.paddingSM, paddingBlockEnd: token.paddingSM }
@@ -98,14 +107,20 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
             footer={
               <Flex align="center" justify="space-between" gap="small" wrap>
                 <Flex align="center" gap={token.marginXXS} wrap style={{ minWidth: 0 }}>
-                  {onOpenHistory && (
-                    <Tooltip title={t('历史会话')}>
-                      <Button type="text" aria-label={t('历史会话')} aria-haspopup="dialog" icon={<MenuOutlined />} onClick={onOpenHistory} />
-                    </Tooltip>
-                  )}
+                  {onOpenHistory && <Button variant="filled" color="default" aria-label={t('历史会话')} aria-haspopup="dialog" icon={<MenuOutlined />} onClick={onOpenHistory} />}
                   <Dropdown
                     trigger={['click']}
                     placement="topLeft"
+                    popupRender={(menu) => (
+                      <>
+                        {menu}
+                        <Typography.Paragraph type="secondary" style={{ maxWidth: token.controlHeight * 10, margin: 0, padding: token.paddingXS }}>
+                          {t('只读模式仅查询；完全访问模式可修改数据及结构，执行前逐次确认，操作可能不可撤销。删除和清空始终禁止执行。{value1}', {
+                            value1: usage ? t(' 1M上下文 · 输入 {tokens} token', { tokens: usage.promptTokens || '—' }) : ''
+                          })}
+                        </Typography.Paragraph>
+                      </>
+                    )}
                     menu={{
                       selectable: false,
                       items: [
@@ -136,23 +151,17 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
                     }}
                   >
                     <Button
-                      type="text"
+                      variant="filled"
+                      color="default"
                       aria-label={t('操作模式')}
                       disabled={controlsDisabled}
                       icon={mode === 'write' ? <EditOutlined /> : <LockOutlined />}
-                      style={mode === 'write' && !controlsDisabled ? { color: token.colorWarningText } : undefined}
+                      style={{ ...glassControl, color: mode === 'write' && !controlsDisabled ? token.colorWarningText : undefined }}
                     >
                       {mode === 'write' ? t('完全访问模式') : t('只读模式')}
                       <DropdownChevron disabled={controlsDisabled} />
                     </Button>
                   </Dropdown>
-                  <Tooltip
-                    title={t('只读模式仅查询；完全访问模式可修改数据及结构，执行前逐次确认，操作可能不可撤销。删除和清空始终禁止执行。{value1}', {
-                      value1: usage ? t(' 1M上下文 · 输入 {tokens} token', { tokens: usage.promptTokens || '—' }) : ''
-                    })}
-                  >
-                    <Button type="text" aria-label={t('模式说明')} icon={<InfoCircleOutlined style={{ color: token.colorIcon }} />} />
-                  </Tooltip>
                 </Flex>
                 <Flex align="center" gap={token.marginXS} style={{ minWidth: 0, maxWidth: '100%', marginInlineStart: 'auto' }}>
                   <Dropdown
@@ -160,19 +169,20 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
                     placement="topRight"
                     menu={{
                       selectedKeys: aiStatus ? [aiStatus.configId] : [],
-                      items: [...(aiStatus?.models.map((m) => ({ key: m.id, label: m.name, icon: <DeepSeekLogo size={CHAT.modelMenuIconSize} /> })) ?? [])],
+                      items: aiStatus?.models.map((model) => ({ key: model.id, label: model.name, icon: <DeepSeekLogo badge="compact" /> })) ?? [],
                       onClick: ({ key }) => {
                         void onModelChange(key)
                       }
                     }}
                   >
                     <Button
-                      type="text"
+                      variant="filled"
+                      color="default"
                       aria-label={t('当前模型')}
                       disabled={controlsDisabled || !aiStatus?.models.length}
-                      title={aiStatus && !aiStatus.models.length ? t('请在右上角系统设置中添加模型') : modelName}
-                      icon={selectedModel && <DeepSeekLogo size={CHAT.modelTriggerIconSize} />}
-                      style={{ minWidth: 0, maxWidth: CHAT.modelSelectorWidth, paddingInline: token.paddingXS }}
+                      title={aiStatus && !aiStatus.models.length ? t('请在左侧 Dock 的系统设置中添加模型') : modelName}
+                      icon={selectedModel && <DeepSeekLogo badge="compact" />}
+                      style={{ ...glassControl, minWidth: 0, maxWidth: CHAT.modelSelectorWidth, paddingInline: token.paddingXS }}
                       styles={{ icon: { flexShrink: 0 } }}
                     >
                       <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{modelName}</span>
@@ -180,21 +190,19 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
                     </Button>
                   </Dropdown>
                   {busy ? (
-                    <Tooltip title={t('终止生成')}>
-                      <Button
-                        {...CHAT.iconButton}
-                        danger
-                        style={{ flexShrink: 0 }}
-                        aria-label={t('停止生成')}
-                        icon={<span aria-hidden="true" style={{ display: 'block', width: token.sizeXS, height: token.sizeXS, background: 'currentColor', borderRadius: token.borderRadiusXS }} />}
-                        onClick={onStop}
-                      />
-                    </Tooltip>
+                    <Button
+                      {...CHAT.iconButton}
+                      danger
+                      style={{ flexShrink: 0 }}
+                      aria-label={t('停止生成')}
+                      icon={<span aria-hidden="true" style={{ display: 'block', width: token.sizeXS, height: token.sizeXS, background: 'currentColor', borderRadius: token.borderRadiusXS }} />}
+                      onClick={onStop}
+                    />
                   ) : (
                     <Button
                       {...CHAT.iconButton}
                       type="primary"
-                      style={{ flexShrink: 0 }}
+                      style={{ ...glassControl, borderRadius: '50%', flexShrink: 0 }}
                       onClick={() => submit(question)}
                       aria-label={t('发送消息')}
                       icon={<ArrowUpOutlined />}

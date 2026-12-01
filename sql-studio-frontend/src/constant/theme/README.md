@@ -1,15 +1,19 @@
 # 主题配置
 
-`createThemeConfig(themeMode, fontSizeMode = 'standard')` 返回 App 使用的 Ant Design `ThemeConfig`。`themeMode` 选择亮色或暗色算法，`fontSizeMode` 通过主题和设置预览共用的 `uiFontSizes` 选择 12、14 或 16px。控件高度为 30px。函数无状态、请求和持久化。
+`createThemeConfig(themeMode, fontSizeMode = 'standard')` 返回 App 使用的 Ant Design `ThemeConfig`。`themeMode` 选择亮色或暗色算法，`fontSizeMode` 通过主题和设置预览共用的 `uiFontSizes` 选择 12、14 或 16px，默认 14px。控件高度为 30px。函数无状态、请求和持久化。
 
-亮暗主题的 `colorPrimary` 都使用 [Logo 放大镜描边](../../../public/studio.svg) 的蓝色 `#2569DF`。Ant Design 按当前算法派生悬浮色、按下色、信息色和其他语义色。亮色布局底为 `#eeeeee`，工作台、编辑器、Redis 终端和应用加载界面共用容器底 `#f2f2f2`。暗色布局底和容器底沿用 Ant Design 默认令牌。亮色浮层底为 `#f5f5f5`，暗色浮层底为接近主内容背景的 `#181818`。字体族和圆角沿用组件默认值。Typography 的正文、标题和次级说明、Statistic 的指标标签以及 Tabs 页签的正常交互状态共用全局正文色 `colorText`。亮色主题将 `colorText` 和 `colorTextSecondary` 设为纯黑 `#000`。链接和状态文字使用各自的语义色。弹窗遮罩沿用 Ant Design 默认样式，暗色弹窗边框取自 `colorBorder`。
+亮暗主题的 `colorPrimary` 都使用 [Logo 放大镜描边](../../../public/studio.svg) 的蓝色 `#2569DF`。Ant Design 按当前算法派生悬浮色、按下色、信息色和其他语义色。亮色布局底为 `#eeeeee`，工作台、编辑器、Redis 终端和应用加载界面共用容器底 `#f2f2f2`。暗色布局底为 `#000000`，容器底为 `#141414`。亮色浮层底为 `#f5f5f5`，暗色浮层底为接近主内容背景的 `#181818`。字体族沿用组件默认值。全局 `borderRadius` 为 8px，用于标准表单控件、文字按钮和页签。Ant Design 派生的 `borderRadiusSM`（6px）用于紧凑工具按钮和标签，`borderRadiusLG`（10px）用于导航入口及内层容器。Typography 的正文、标题和次级说明、Statistic 的指标标签以及 Tabs 页签的正常交互状态共用全局正文色 `colorText`。亮色主题将 `colorText` 和 `colorTextSecondary` 设为纯黑 `#000`。链接和状态文字使用各自的语义色。普通浮层复用主题二级卡片。Modal 与 Drawer 遮罩使用 Ant Design 的 `colorBgMask` 派生色和 14px 背景模糊。
 
-CSS 变量键为 `sql-studio-theme`。工作区、Agent 与弹窗通过这个作用域读取 Ant Design CSS 变量。字号和主题由 `useThemePreference` 保存后应用。`--selection` 从当前主色派生，供页面文本和 SQL 编辑器选区共用。
+CSS 变量键为 `sql-studio-theme`。工作区、Agent 与弹窗通过这个作用域读取 Ant Design CSS 变量。字号和主题由 `useThemePreference` 保存后应用。app.scss 将页签、按钮、表单控件、表格和其他组件各自的字号变量连接到 `--ant-font-size`，并保留标题、正文和小号文字的层级。`--selection` 从当前主色派生，供页面文本和 SQL 编辑器选区共用。
 
 工作区（含 SQL 编辑器、结果区和 Redis 工具）、AI 助手、监控和同步的主内容区共用 `colorBgContainer`。Modal、Drawer 的内容区继承浮层底色 `colorBgElevated`。只读 SQL 预览与共用分页底栏随所在页面、浮层或卡片显示背景。
 
-`colorBorder`、`colorBorderSecondary` 和 `colorSplit` 共用低对比度的中性边框色，亮色为 `#e2e2e2`，暗色为 `#242424`。布局分隔线、卡片、表格和普通控件边框都读取这组令牌。在各主题的布局、容器和浮层背景上保留细微的分隔线。`focusOutline` 关闭 Ant Design 额外生成的外描边。`app.scss` 为按钮、页签、开关、单选和复选提供 `:focus-visible` 细线，颜色取控件前景色。原生交互控件可显示浏览器的键盘焦点。输入框、数字输入框、下拉框和日期时间选择器沿用 Ant Design 聚焦边框、阴影和校验色。
+`colorBorder`、`colorBorderSecondary` 和 `colorSplit` 共用低对比度的中性边框色，亮色为 `#e2e2e2`，暗色为 `#242424`。布局分隔线、卡片、表格和普通控件边框都读取这组令牌。在各主题的布局、容器和浮层背景上保留细微的分隔线。Ant Design 的键盘焦点线宽通过 `lineWidthFocus` 设为 1px，Button 组件单独使用 0。app.scss 重置浏览器默认的按钮焦点描边，可用按钮在键盘聚焦时显示共享主题色阴影。输入框、数字输入框、下拉框和日期时间选择器在普通聚焦态使用透明边框与主题色柔和外阴影。校验状态使用对应语义色。填充式控件在校验失败和警告时分别使用 `colorError` 和 `colorWarning` 绘制边框，失焦时仍保留。
 
-`controlItemBgActive` 和 `controlItemBgActiveHover` 使用同一个不透明的中性选中底，亮色为 `#e6e6e6`，暗色为 `#303030`。Ant Design 下拉选项、树节点和表格选中行沿用这组令牌。自定义的连接类型、设置分类、对象树、会话列表、Redis 工具和频道列表通过 `--surface-selected` 引用同一颜色。主题、字号和语言卡片沿用弹窗底色，通过 Radio 圆点标记当前选项。
+`controlItemBgHover` 和 `colorBgTextHover` 共用由容器底色派生的浅中性色，下拉选项、树节点、菜单、表格行和轻量导航统一读取。左侧 Dock 悬停时保留当前底色。`colorBgTextActive` 提供瞬时按下状态的中性底色。Tree 节点与 Table 数据行的选中底色共用 `--row-selected-bg`，由容器底色混入 10% 的基础文字色，亮暗主题使用同一比例。SQL 编辑器的当前行使用半透明高亮，保留下层的主题蓝选区。Select、Menu、Dropdown、AI 会话、更多菜单、频道列表及普通工具沿用主题蓝底和白色前景。悬停时保留选中色。复选、单选和开关的选中态沿用 Ant Design 的主题主色。单选与复选的空框由 `--choice-control-border` 绘制，禁用框由 `--choice-control-disabled-border` 绘制。两者分别从容器底色混入 48% 和 24% 的基础文字色。系统设置的当前分类、默认模型及选中的主题、字号和语言均使用同一组主题选中色。
 
-左侧主导航的当前页图标和左侧竖线在亮暗模式下均使用 `colorPrimary`。设置分类使用 `--navigation-icon-selected`，亮色模式为主题正文色，暗色模式为白色。主导航普通入口的图标使用次级文字色，悬停或按下时使用正文色。工作区卡片页签采用透明底和中性边框，标签和图标沿用默认文字色，当前页通过主题色活动线标记。线形页签由原生活动线标记当前项。普通导航项使用 `controlItemBgHover` 悬浮底，结果表表头使用 `colorFillAlter`。AI 欢迎卡片图标的底板使用 `colorPrimaryBg`，图标在亮色下使用主色、暗色下使用正文色。助手正文与行内过程入口沿用会话容器底色。
+Ant Design Form 沿用默认字段间距，单行校验提示复用输入下方的间距。表格编辑等紧凑区域按需在组件内设置间距。
+
+`cardDockStyles(token)` 从 `theme.useToken().token` 派生画布、Dock、卡片、编辑区和结果区的样式及面板间距。亮暗画布在中性底色上，从四角用同一强度的主题蓝径向渐变向内淡出。Dock 和外层面板共用 `surface` 的半透明底色、背板模糊和四边等宽的 1px 描边。模态弹框使用实色浮层底板。面板和详情卡片通过底色和描边区分层次。普通浮层由共享控件外观添加主题色阴影。`boxShadow`、`boxShadowSecondary` 和 `boxShadowTertiary` 关闭 Ant Design 的默认投影。外层面板和模态弹框使用 `panelBorderRadius`（15px），Card 与 Modal 的原生组件样式使用同一个值。详情卡片、普通浮层和内嵌区域使用 `borderRadiusLG`（10px）。`optionDetail` 为可点击的未选中设置卡片提供悬停投影。`selectedDetail` 为设置中的选中卡片提供主题主色和白色前景，边框透明，悬停或键盘聚焦时显示交互阴影。外观预览在自己的 color-scheme 下复用这套配置。
+
+`glassControl` 提供标准控件的 8px 基础圆角。app.scss 中的 Dock 控件变量供普通实体按钮、卡片页签和带边框的表单控件全局复用，也由 appearance 的 Tag 默认样式读取。中性控件使用半透明底板和细白边，带语义色的控件保留状态颜色。普通、主操作和危险按钮及开关滑块的原生阴影均关闭。普通实体按钮和输入控件悬停时维持底色和前景色。可用控件的悬停、键盘焦点与灰底节点等选中态使用 `--dock-control-interaction-shadow`。主题蓝底控件的静止激活态由 `--dock-control-primary-active-shadow` 设为无阴影。普通按钮按下仍保留共享细边框，其余默认色按钮的悬停与按下边框取 `colorBorder`。可用按钮与左侧 Dock 入口默认使用 `1.03` 倍、`160ms` 的悬停外观缩放。系统设置和新建／编辑连接弹框的按钮悬停时保持原尺寸。文字和图标通过同一过渡值维持原尺寸，布局保持稳定，动效遵循系统的减少动态效果偏好。`--dock-control-border` 取主题白色，不透明度在亮色下为 72%，在暗色下为 8%，与设计稿一致。亮暗主题的交互阴影均使用 18% 主题主色和 10px 模糊半径。工作台顶部的激活页签在亮暗主题下使用中心稍亮、边缘透底的径向主题渐变。输入框和下拉框沿用 Ant Design 的校验和禁用样式。设置分类和引擎选择复用同一实色主题选中态与透明边框。

@@ -25,12 +25,20 @@ export const themeOptions = [
 ] as const satisfies readonly { value: ThemePreference; label: string }[]
 
 export const fontSizeOptions = [
-  { value: 'small', label: '较小（12px）', fontSize: uiFontSizes.small },
-  { value: 'standard', label: '标准（14px）', fontSize: uiFontSizes.standard },
-  { value: 'large', label: '稍大（16px）', fontSize: uiFontSizes.large }
+  { value: 'small', label: '较小（{value1}px）', fontSize: uiFontSizes.small },
+  { value: 'standard', label: '标准（{value1}px）', fontSize: uiFontSizes.standard },
+  { value: 'large', label: '稍大（{value1}px）', fontSize: uiFontSizes.large }
 ] as const satisfies readonly { value: FontSizePreference; label: string; fontSize: number }[]
 
-export const settingsLayout = { width: 920, sidebarWidth: 208, compactSidebarWidth: 48, previewHeight: 96, cardMinWidth: 132 } as const
+export const settingsLayout = {
+  width: 920,
+  bodyHeight: 'clamp(180px, calc(100dvh - 216px), 552px)',
+  sidebarWidth: 208,
+  compactSidebarWidth: 48,
+  previewHeight: 88,
+  languagePreviewHeight: 68,
+  cardMinWidth: 132
+} as const
 
 export const languageOptions = [
   { value: 'zh-CN', label: '简体中文', heading: '你好，世界', sample: '数据库工作区' },

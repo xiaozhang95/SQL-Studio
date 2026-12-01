@@ -1,5 +1,5 @@
 import { ExportOutlined } from '@ant-design/icons'
-import { Button, Collapse, Flex, Tooltip, Typography } from 'antd'
+import { Button, Collapse, Flex, Typography } from 'antd'
 
 import { useNavigationLock } from '@/contexts/navigationLock'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -54,12 +54,12 @@ export function RoundFooter({ entries, ongoing, waiting }: Props) {
       {(sql || table) && (
         <Flex align="center" gap={CHAT.spacing.detail} wrap>
           {sql && (
-            <Typography.Text copyable={{ text: sql, tooltips: [t('复制 SQL'), t('已复制')] }} type="secondary">
+            <Typography.Text {...CHAT.copyControl} copyable={{ text: sql, tooltips: false }} type="secondary">
               {t('复制 SQL')}
             </Typography.Text>
           )}
           {sql && (
-            <Button type="text" icon={<ExportOutlined />} disabled={locked} onClick={() => requestOpenQuery(sql)}>
+            <Button variant="filled" icon={<ExportOutlined />} disabled={locked} onClick={() => requestOpenQuery(sql)}>
               {t('在查询页打开')}
             </Button>
           )}
@@ -67,16 +67,12 @@ export function RoundFooter({ entries, ongoing, waiting }: Props) {
         </Flex>
       )}
       <Flex align="center" gap={CHAT.spacing.detail} wrap>
-        {answer && <Typography.Text copyable={{ text: answer, tooltips: [t('复制回答'), t('已复制')] }} />}
+        {answer && <Typography.Text {...CHAT.copyControl} copyable={{ text: answer, tooltips: false }} />}
         <Typography.Text type="secondary">
           {ongoing ? (waiting ? t('等待确认') : t('生成中')) : stopped ? t('已停止') : failed ? t('未完成') : t('已完成')}
           {tools > 0 ? t(' · {value1} 项操作', { value1: tools }) : ''}
         </Typography.Text>
-        {question?.createdAt && (
-          <Tooltip title={t('提问时间')}>
-            <Typography.Text type="secondary">{new Date(question.createdAt).toLocaleTimeString(language, { hour12: false })}</Typography.Text>
-          </Tooltip>
-        )}
+        {question?.createdAt && <Typography.Text type="secondary">{new Date(question.createdAt).toLocaleTimeString(language, { hour12: false })}</Typography.Text>}
       </Flex>
     </Flex>
   )

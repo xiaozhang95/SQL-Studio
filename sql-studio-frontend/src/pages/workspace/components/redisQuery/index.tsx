@@ -1,8 +1,10 @@
 import { CodeOutlined, DownloadOutlined, HistoryOutlined, IdcardOutlined, ReloadOutlined, StopOutlined, UploadOutlined } from '@ant-design/icons'
-import { Button, Flex, Tag, theme, Upload } from 'antd'
+import { Flex, Tag, theme, Upload } from 'antd'
 import { useRef, useState } from 'react'
 
 import ContentLoading from '@/components/contentLoading'
+import { toolbarTagStyle } from '@/constant/appearance'
+import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { redisModeLabel, selectedRedisDatabase } from '@/databases/redis'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -10,6 +12,7 @@ import type { Connection } from '@/typings/database'
 import type { ThemeMode } from '@/typings/theme'
 import type { HistoryItem } from '@/typings/workspace'
 
+import { workspaceCardSections } from '../../constant/layout'
 import { useSQLImport } from '../../hooks/useSQLImport'
 import type { WorkspaceModel } from '../../hooks/useWorkspace'
 import QueryHistory from '../queryHistory'
@@ -35,6 +38,8 @@ const tools = [
 export default function RedisQuery({ model, connection, active, themeMode }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
+  const { gap, inset } = cardDockStyles(token)
+  const { body } = workspaceCardSections(token)
   const [tool, setTool] = useState(() => readRedisTool(model.tab.id))
   const [commandBusy, setCommandBusy] = useState(false)
   const [keysOpened, setKeysOpened] = useState(tool === 'keys')
@@ -53,105 +58,104 @@ export default function RedisQuery({ model, connection, active, themeMode }: Pro
   usePageError(active ? importError : undefined)
 
   return (
-    <section className="editor-panel" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: token.colorBgContainer }}>
-      <QueryToolbar
-        model={model}
-        disabled={blocked}
-        runActions={
-          <>
-            {editorMode && <RunButton themeMode={themeMode} onClick={model.runSQL} disabled={blocked || database === undefined} />}
-            {model.activeRunning && (
-              <Button type="text" danger icon={<StopOutlined />} onClick={model.cancelQuery}>
-                {t('取消执行')}
-              </Button>
-            )}
-            {status === 'error' && <ToolbarButton label={t('重试连接')} hint={snapshot?.error} icon={<ReloadOutlined />} onClick={() => model.connectionAction('open', connection.id)} />}
-          </>
-        }
-      >
-        <Tag title={t('连接模式')} style={{ marginInlineEnd: token.marginXXS }}>
-          {t(redisModeLabel(connection.redisMode))}
-        </Tag>
-        <Flex
-          align="center"
-          gap={token.marginXXS}
-          role="group"
-          aria-label={t('Redis 查询工具')}
-          style={{ paddingInlineEnd: token.paddingXS, borderInlineEnd: `${token.lineWidth}px solid ${token.colorBorderSecondary}` }}
-        >
-          {tools.map(({ id, label, icon }) => (
-            <ToolbarButton
-              key={id}
-              label={label}
-              icon={icon}
-              aria-pressed={tool === id}
-              style={tool === id ? { background: 'var(--surface-selected)' } : undefined}
-              onClick={() => {
-                model.getCurrentSQL()
-                model.setHistoryOpen(false)
-                historyLoad.current = undefined
-                const next = tool === id ? 'editor' : id
-                setTool(next)
-                saveRedisTool(tab.id, next)
-                if (id === 'keys') setKeysOpened(true)
-                if (id === 'pubsub') setPubSubOpened(true)
-              }}
-            />
-          ))}
-        </Flex>
-        <Upload accept=".sql" showUploadList={false} beforeUpload={beforeImport} disabled={blocked || !editorMode || importing}>
-          <ToolbarButton label={t('导入')} icon={<UploadOutlined />} loading={importing} disabled={blocked || !editorMode} />
-        </Upload>
-        <ToolbarButton label={t('导出')} icon={<DownloadOutlined />} disabled={blocked || !editorMode || !hasText} onClick={() => void model.exportCurrentSQL()} />
-        <ToolbarButton label={t('执行历史')} icon={<HistoryOutlined />} disabled={blocked || (!editorMode && !consoleMode)} onClick={model.openHistory} />
-      </QueryToolbar>
-      {database === undefined ? (
-        status !== 'error' && <ContentLoading label={t('正在加载数据库…')} style={{ flex: 1, minHeight: 0 }} />
-      ) : (
-        <>
-          <Console
-            page={tab.id}
-            id={connection.id}
-            connectionName={connection.name}
-            host={connection.host}
-            database={Number(database)}
-            databases={snapshot?.databases ?? []}
-            visible={active && consoleMode}
-            themeMode={themeMode}
-            blocked={model.running}
-            loadedCommand={loadedCommand}
-            onHistory={model.appendHistory}
-            onBusy={setCommandBusy}
-            onDatabase={(next) => model.selectRedisDatabase(tab.id, connection.id, String(next))}
-            onVerifyConnection={objects.verifyConnection}
-          />
-          {active && editorMode && (
+    <section className="editor-panel" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap }}>
+      <div style={{ ...body, display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+        <QueryToolbar
+          model={model}
+          disabled={blocked}
+          runActions={
             <>
-              <Editor
-                model={model}
-                themeMode={themeMode}
-                shortcutEnabled={!blocked && !model.historyOpen}
-                onRun={model.runSQL}
-                onViewChange={(view) => {
-                  if (view) setHasText(Boolean(view.state.doc.toString().trim()))
-                }}
-                onContentChange={setHasText}
-              />
-              <QueryResults model={{ ...model, running: blocked }} themeMode={themeMode} />
+              {editorMode && <RunButton onClick={model.runSQL} disabled={blocked || database === undefined} />}
+              {model.activeRunning && <ToolbarButton label="取消执行" danger icon={<StopOutlined />} onClick={model.cancelQuery} />}
+              {status === 'error' && (
+                <ToolbarButton
+                  label={t('重试连接')}
+                  aria-description={snapshot?.error ? t(snapshot.error) : undefined}
+                  icon={<ReloadOutlined />}
+                  onClick={() => model.connectionAction('open', connection.id)}
+                />
+              )}
             </>
-          )}
-          {keysOpened && (
-            <div style={{ display: active && tool === 'keys' ? 'flex' : 'none', flex: 1, minWidth: 0, minHeight: 0 }}>
-              <KeyBrowser key={`${connection.id}:${database}`} id={connection.id} database={Number(database)} themeMode={themeMode} active={active && tool === 'keys'} />
-            </div>
-          )}
-          {pubSubOpened && (
-            <div style={{ display: active && tool === 'pubsub' ? 'flex' : 'none', flex: 1, minWidth: 0, minHeight: 0 }}>
-              <PubSub id={connection.id} active={active && tool === 'pubsub'} />
-            </div>
-          )}
-        </>
-      )}
+          }
+        >
+          <Flex align="center" gap={token.marginXXS} justify="flex-end" wrap style={{ minWidth: 0 }} role="group" aria-label={t('Redis 查询工具')}>
+            <Tag variant="filled" aria-label={t('连接模式')} style={toolbarTagStyle(token)}>
+              {t(redisModeLabel(connection.redisMode))}
+            </Tag>
+            {tools.map(({ id, label, icon }) => (
+              <ToolbarButton
+                key={id}
+                label={label}
+                showLabel
+                icon={icon}
+                aria-pressed={tool === id}
+                onClick={() => {
+                  model.getCurrentSQL()
+                  model.setHistoryOpen(false)
+                  historyLoad.current = undefined
+                  const next = tool === id ? 'editor' : id
+                  setTool(next)
+                  saveRedisTool(tab.id, next)
+                  if (id === 'keys') setKeysOpened(true)
+                  if (id === 'pubsub') setPubSubOpened(true)
+                }}
+              />
+            ))}
+          </Flex>
+          <Upload accept=".sql" showUploadList={false} beforeUpload={beforeImport} disabled={blocked || !editorMode || importing}>
+            <ToolbarButton label={t('导入')} icon={<UploadOutlined />} loading={importing} disabled={blocked || !editorMode} />
+          </Upload>
+          <ToolbarButton label={t('导出')} icon={<DownloadOutlined />} disabled={blocked || !editorMode || !hasText} onClick={() => void model.exportCurrentSQL()} />
+          <ToolbarButton label={t('执行历史')} icon={<HistoryOutlined />} disabled={blocked || (!editorMode && !consoleMode)} onClick={model.openHistory} />
+        </QueryToolbar>
+        {database === undefined ? (
+          status !== 'error' && <ContentLoading label={t('正在加载数据库…')} style={{ flex: 1, minHeight: 0 }} />
+        ) : (
+          <>
+            <Console
+              page={tab.id}
+              id={connection.id}
+              connectionName={connection.name}
+              host={connection.host}
+              database={Number(database)}
+              databases={snapshot?.databases ?? []}
+              visible={active && consoleMode}
+              themeMode={themeMode}
+              blocked={model.running}
+              loadedCommand={loadedCommand}
+              onHistory={model.appendHistory}
+              onBusy={setCommandBusy}
+              onDatabase={(next) => model.selectRedisDatabase(tab.id, connection.id, String(next))}
+              onVerifyConnection={objects.verifyConnection}
+            />
+            {active && editorMode && (
+              <div style={{ ...inset, display: 'flex', flex: 1, minWidth: 0, minHeight: 0 }}>
+                <Editor
+                  model={model}
+                  themeMode={themeMode}
+                  shortcutEnabled={!blocked && !model.historyOpen}
+                  onRun={model.runSQL}
+                  onViewChange={(view) => {
+                    if (view) setHasText(Boolean(view.state.doc.toString().trim()))
+                  }}
+                  onContentChange={setHasText}
+                />
+              </div>
+            )}
+            {keysOpened && (
+              <div style={{ display: active && tool === 'keys' ? 'flex' : 'none', flex: 1, minWidth: 0, minHeight: 0 }}>
+                <KeyBrowser key={`${connection.id}:${database}`} id={connection.id} database={Number(database)} themeMode={themeMode} active={active && tool === 'keys'} />
+              </div>
+            )}
+            {pubSubOpened && (
+              <div style={{ display: active && tool === 'pubsub' ? 'flex' : 'none', flex: 1, minWidth: 0, minHeight: 0 }}>
+                <PubSub id={connection.id} active={active && tool === 'pubsub'} />
+              </div>
+            )}
+          </>
+        )}
+      </div>
+      {database !== undefined && active && editorMode && <QueryResults model={{ ...model, running: blocked }} themeMode={themeMode} />}
       {active && (
         <QueryHistory
           model={{ ...model, running: blocked }}

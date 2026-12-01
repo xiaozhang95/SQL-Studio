@@ -1,6 +1,7 @@
-import { Button, Grid, Modal, theme, Tooltip, Typography } from 'antd'
+import { Button, Grid, Modal, theme, Typography } from 'antd'
 
-import { appearance, formModalStyles, railButtonStyle } from '@/constant/appearance'
+import { appearance, formModalRootClassName, formModalStyles, layoutDividerBorder, railUtilityButtonStyle } from '@/constant/appearance'
+import { cardDockStyles } from '@/constant/theme'
 import type { DesktopUpdatesModel } from '@/hooks/useDesktopUpdates'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { AppearancePreferences } from '@/typings/theme'
@@ -19,24 +20,23 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
 
   const settings = useSystemSettings(preferences)
   const { token } = theme.useToken()
+  const { glassControl } = cardDockStyles(token)
   const compact = Grid.useBreakpoint().xs
   const sectionTitle = t(settingsSections.find((section) => section.value === settings.section)?.label ?? '')
   return (
     <>
       {variant === 'rail' ? (
-        <Tooltip title={t('系统设置')} placement="right">
-          <Button
-            type="text"
-            className="app-rail-button"
-            style={railButtonStyle}
-            aria-label={t('系统设置')}
-            aria-haspopup="dialog"
-            aria-expanded={settings.open}
-            icon={<StudioIcon name="settings" size={appearance.railIconSize} />}
-            disabled={preferences.themeReady === false}
-            onClick={settings.show}
-          />
-        </Tooltip>
+        <Button
+          type="text"
+          className="app-rail-button"
+          style={railUtilityButtonStyle}
+          aria-label={t('系统设置')}
+          aria-haspopup="dialog"
+          aria-expanded={settings.open}
+          icon={<StudioIcon name="sliders" size={appearance.railUtilityIconSize} />}
+          disabled={preferences.themeReady === false}
+          onClick={settings.show}
+        />
       ) : (
         <Button
           type="text"
@@ -51,7 +51,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
         </Button>
       )}
       <Modal
-        rootClassName="sql-studio-theme"
+        rootClassName={formModalRootClassName}
         title={t('系统设置')}
         width={settingsLayout.width}
         open={settings.open}
@@ -60,13 +60,13 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
         mask={{ closable: !settings.busy }}
         keyboard={!settings.busy}
         destroyOnHidden
-        styles={formModalStyles}
+        styles={{ ...formModalStyles, body: { ...formModalStyles.body, height: settingsLayout.bodyHeight } }}
         footer={
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: token.marginXS, width: '100%', justifyContent: 'flex-end' }}>
-            <Button disabled={settings.busy} onClick={settings.close}>
+            <Button style={glassControl} disabled={settings.busy} onClick={settings.close}>
               {t('取消')}
             </Button>
-            <Button type="primary" loading={settings.busy} disabled={!settings.canSave} onClick={() => void settings.save()}>
+            <Button style={glassControl} type="primary" loading={settings.busy} disabled={!settings.canSave} onClick={() => void settings.save()}>
               {t('保存')}
             </Button>
           </div>
@@ -83,14 +83,14 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
               gap: compact ? token.marginXS : token.margin,
               paddingBlock: token.paddingSM,
               paddingInline: compact ? token.paddingXXS : token.paddingXS,
-              borderInlineEnd: `${token.lineWidth}px solid ${token.colorBorderSecondary}`,
+              borderInlineEnd: layoutDividerBorder,
               overflowY: 'auto'
             }}
           >
             {settingsGroups.map((group) => (
               <div key={group.label} role="group" aria-label={t(group.label)} style={{ display: 'flex', flexDirection: 'column', gap: token.marginXXS, flexShrink: 0 }}>
                 {!compact && (
-                  <Typography.Text strong style={{ padding: '4px 10px 6px' }}>
+                  <Typography.Text type="secondary" style={{ padding: '4px 10px 6px' }}>
                     {t(group.label)}
                   </Typography.Text>
                 )}
@@ -98,39 +98,36 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
                   const active = settings.section === section.value
                   const label = t(section.label)
                   return (
-                    <Tooltip key={section.value} title={compact ? label : undefined} placement="right" trigger={['hover', 'focus']}>
-                      <Button
-                        type="text"
-                        className="settings-section-choice"
-                        icon={<section.icon style={{ fontSize: token.fontSizeLG, color: active && !settings.busy ? 'var(--navigation-icon-selected)' : undefined }} aria-hidden="true" />}
-                        aria-label={label}
-                        aria-pressed={active}
-                        disabled={settings.busy}
-                        onClick={() => settings.setSection(section.value)}
-                        style={{
-                          width: '100%',
-                          height: 40,
-                          minHeight: 40,
-                          flexShrink: 0,
-                          gap: 10,
-                          paddingInline: compact ? 0 : 10,
-                          borderRadius: token.borderRadius,
-                          justifyContent: compact ? 'center' : 'flex-start',
-                          textAlign: 'start',
-                          whiteSpace: 'normal',
-                          color: settings.busy ? undefined : token.colorText
-                        }}
-                      >
-                        {!compact && label}
-                      </Button>
-                    </Tooltip>
+                    <Button
+                      key={section.value}
+                      type="text"
+                      className="settings-section-choice"
+                      icon={<section.icon style={{ fontSize: token.fontSize }} aria-hidden="true" />}
+                      aria-label={label}
+                      aria-pressed={active}
+                      disabled={settings.busy}
+                      onClick={() => settings.setSection(section.value)}
+                      style={{
+                        width: '100%',
+                        height: token.controlHeightLG,
+                        minHeight: token.controlHeightLG,
+                        flexShrink: 0,
+                        gap: 10,
+                        paddingInline: compact ? 0 : 10,
+                        justifyContent: compact ? 'center' : 'flex-start',
+                        textAlign: 'start',
+                        whiteSpace: 'normal'
+                      }}
+                    >
+                      {!compact && label}
+                    </Button>
                   )
                 })}
               </div>
             ))}
           </nav>
           <section aria-label={sectionTitle} style={{ flex: 1, minWidth: 0, minHeight: 0, overflowY: 'auto', padding: compact ? token.padding : '20px 24px' }}>
-            <Typography.Title level={5} style={{ marginTop: 0, marginBottom: 20 }}>
+            <Typography.Title level={5} style={{ marginTop: 0, marginBottom: token.margin }}>
               {sectionTitle}
             </Typography.Title>
             <ErrorNotice error={settings.appearanceSaveFailed ? '外观配置保存失败' : undefined} style={{ marginBottom: token.marginSM }} />
@@ -138,7 +135,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
             {settings.section === SettingsSection.About && <About updates={updates} disabled={settings.busy} />}
             {settings.section === SettingsSection.Appearance && (
               <>
-                <Typography.Text strong style={{ display: 'block', marginBottom: 9 }}>
+                <Typography.Text strong style={{ display: 'block', marginBottom: token.marginXS }}>
                   {t('主题模式')}
                 </Typography.Text>
                 <AppearanceCards
@@ -148,7 +145,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
                   disabled={settings.busy}
                   options={themeOptions.map((option) => ({ ...option, label: t(option.label), preview: <ThemePreview preference={option.value} /> }))}
                 />
-                <div style={{ marginTop: 22 }}>
+                <div style={{ marginTop: token.marginLG }}>
                   <Typography.Text strong style={{ display: 'block', marginBottom: 9 }}>
                     {t('界面字号')}
                   </Typography.Text>
@@ -159,23 +156,18 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
                     disabled={settings.busy}
                     options={fontSizeOptions.map((option) => ({
                       ...option,
-                      label: t(option.label),
+                      label: t(option.label, { value1: option.fontSize }),
                       preview: (
                         <div
                           style={{
-                            height: settingsLayout.previewHeight,
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: token.marginXS,
-                            borderRadius: token.borderRadiusSM,
-                            background: token.colorFillAlter,
-                            fontSize: option.fontSize
+                            display: 'grid',
+                            placeItems: 'center',
+                            minHeight: token.controlHeightLG,
+                            fontSize: option.fontSize,
+                            fontWeight: token.fontWeightStrong
                           }}
                         >
-                          <span>SQL Studio</span>
-                          <span>{t('数据查询')}</span>
+                          Aa
                         </div>
                       )
                     }))}
@@ -194,14 +186,12 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
                   preview: (
                     <div
                       style={{
-                        height: settingsLayout.previewHeight,
+                        height: settingsLayout.languagePreviewHeight,
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        gap: token.marginXS,
-                        borderRadius: token.borderRadiusSM,
-                        background: token.colorFillAlter
+                        gap: token.marginXS
                       }}
                     >
                       <Typography.Text strong>{option.heading}</Typography.Text>

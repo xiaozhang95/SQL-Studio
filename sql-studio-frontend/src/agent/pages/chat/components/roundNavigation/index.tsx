@@ -1,40 +1,30 @@
 import { UnorderedListOutlined } from '@ant-design/icons'
-import { Button, Flex, Popover, Select, theme, Typography } from 'antd'
-import { useState } from 'react'
+import { Button, Popover, Select, Typography } from 'antd'
+import { useId, useState } from 'react'
 
 import { useTranslation } from '@/hooks/useTranslation'
 
-import { roundMarkers } from '../../../../utils/conversationRounds'
 import type { ConversationRound } from '../../../../utils/conversationRounds'
 
 interface Props {
   rounds: ConversationRound[]
-  activeIndex: number
   onJump: (index: number) => void
 }
-export function RoundNavigation({ rounds, activeIndex, onJump }: Props) {
+export function RoundNavigation({ rounds, onJump }: Props) {
   const { t } = useTranslation()
-
-  const { token } = theme.useToken()
+  const panelId = useId()
+  const label = t('问题列表')
   const [open, setOpen] = useState(false)
   return (
-    <Flex
-      vertical
-      align="center"
-      gap={token.marginXXS}
-      role="navigation"
-      aria-label={t('提问导航')}
-      className="chat-round-navigation"
-      style={{ position: 'absolute', insetInlineStart: 0, top: '50%', transform: 'translateY(-50%)', zIndex: 2, maxHeight: '80%', width: 32 }}
-    >
+    <div role="navigation" aria-label={t('提问导航')} style={{ flex: 'none' }}>
       <Popover
         trigger="click"
-        placement="rightTop"
+        placement="bottomRight"
         open={open}
         onOpenChange={setOpen}
         content={
-          <div style={{ width: 'min(320px, 75vw)' }}>
-            <Typography.Paragraph>{t('问题列表')}</Typography.Paragraph>
+          <div id={panelId} role="dialog" aria-label={label} style={{ width: 'min(320px, 75vw)' }}>
+            <Typography.Paragraph>{label}</Typography.Paragraph>
             <Select<number>
               aria-label={t('搜索并跳转问题')}
               showSearch={{ optionFilterProp: 'label' }}
@@ -60,50 +50,10 @@ export function RoundNavigation({ rounds, activeIndex, onJump }: Props) {
           </div>
         }
       >
-        <Button type="text" aria-label={t('问题列表')} icon={<UnorderedListOutlined />} />
+        <span style={{ display: 'inline-flex' }}>
+          <Button variant="filled" aria-label={label} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? panelId : undefined} icon={<UnorderedListOutlined />} />
+        </span>
       </Popover>
-      {roundMarkers(rounds.length, activeIndex).map((index) => (
-        <Popover
-          key={rounds[index].id}
-          placement="right"
-          mouseEnterDelay={0.15}
-          content={
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => {
-                onJump(index)
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
-                  onJump(index)
-                }
-              }}
-              style={{ width: 'min(280px, 70vw)', cursor: 'pointer' }}
-            >
-              <Typography.Paragraph ellipsis={{ rows: 2 }}>
-                {index + 1}. {rounds[index].question}
-              </Typography.Paragraph>
-              <Typography.Paragraph type="secondary" ellipsis={{ rows: 3 }} style={{ margin: 0 }}>
-                {rounds[index].summary || t('暂无回答摘要')}
-              </Typography.Paragraph>
-            </div>
-          }
-        >
-          <button
-            className="chat-round-marker"
-            style={{ border: 0, background: 'transparent', cursor: 'pointer', width: 28, height: 10, padding: 0, display: 'grid', placeItems: 'center' }}
-            aria-label={t('跳转问题 {value1}', { value1: index + 1 })}
-            aria-current={activeIndex === index ? 'step' : undefined}
-            onClick={() => {
-              onJump(index)
-            }}
-          >
-            <span />
-          </button>
-        </Popover>
-      ))}
-    </Flex>
+    </div>
   )
 }

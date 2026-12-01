@@ -1,6 +1,7 @@
 import { DatabaseOutlined, SearchOutlined, TableOutlined } from '@ant-design/icons'
-import { Card, Flex, Space, theme, Typography } from 'antd'
+import { Flex, Space, theme, Typography } from 'antd'
 
+import ContentCard from '@/components/contentCard'
 import { useTranslation } from '@/hooks/useTranslation'
 
 const examples = [
@@ -23,9 +24,9 @@ export function Welcome() {
       </Space>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: token.marginSM, width: '100%' }}>
         {examples.map((example) => (
-          <Card key={example.title}>
+          <ContentCard key={example.title}>
             <span
-              className="agent-icon-badge"
+              className="studio-icon-badge"
               style={{
                 display: 'grid',
                 placeItems: 'center',
@@ -42,7 +43,7 @@ export function Welcome() {
             <Typography.Text type="secondary" style={{ display: 'block', marginTop: 3 }}>
               {t(example.question)}
             </Typography.Text>
-          </Card>
+          </ContentCard>
         ))}
       </div>
       <Typography.Text type="secondary">{t('在下方输入问题，涉及数据或结构修改时会逐次请求确认。')}</Typography.Text>

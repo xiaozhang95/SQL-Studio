@@ -96,7 +96,7 @@ export default function QueryHistory({ model, themeMode, terminal = false, onLoa
           <Space size={2}>
             <ToolbarButton
               label={t(terminal ? '载入命令行' : '载入编辑器')}
-              hint={missing ? t('原连接已删除') : undefined}
+              aria-description={missing ? t('原连接已删除') : undefined}
               icon={<ImportOutlined />}
               disabled={running || missing}
               onClick={() => (onLoad ?? loadHistory)(item)}
@@ -116,7 +116,9 @@ export default function QueryHistory({ model, themeMode, terminal = false, onLoa
             <span title={connection.name} style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {connection.name}
             </span>
-            <span aria-hidden="true" style={{ flexShrink: 0 }}>·</span>
+            <span aria-hidden="true" style={{ flexShrink: 0 }}>
+              ·
+            </span>
             <span style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>{t('执行历史')}</span>
           </span>
         ) : (
@@ -155,6 +157,7 @@ export default function QueryHistory({ model, themeMode, terminal = false, onLoa
       />
       <div ref={viewport} style={{ flex: 1, minHeight: 0, minWidth: 0, marginTop: 16, overflow: 'hidden' }}>
         <ResizableTable<HistoryItem>
+          showSorterTooltip={false}
           ref={table}
           virtual
           resizeKey={connectionId ?? ''}

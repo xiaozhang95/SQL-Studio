@@ -1,33 +1,38 @@
 import { EditorView } from '@codemirror/view'
 
 export const sqlPreviewLayout = { lineHeight: 1.4, paddingBlock: 4 } as const
+const editorSelection = 'light-dark(color-mix(in srgb, var(--primary) 28%, transparent), color-mix(in srgb, var(--primary) 42%, transparent))'
 
 // CodeMirror 提供原生样式扩展；编辑器内部外观不进入全局 Ant Design 覆盖文件。
 export const sqlEditorAppearance = EditorView.theme({
   '&.cm-editor': {
     height: '100%',
-    background: 'var(--surface)',
+    background: 'transparent',
     color: 'var(--text)',
     fontFamily: 'inherit',
     fontSize: 'var(--ant-font-size)'
   },
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': { fontFamily: 'inherit', lineHeight: '1.72' },
-  '.cm-content': { padding: '6px 0 28px' },
+  '.cm-content': { paddingBlock: 'var(--ant-padding-xxs) 28px', paddingInline: 0 },
   '.cm-line': { padding: '0 20px 0 8px' },
   '&.cm-editor .cm-gutters': {
-    background: 'var(--surface)',
+    background: 'var(--ant-color-fill-quaternary)',
     color: 'var(--text)',
     borderRight: '1px solid var(--border)'
   },
-  '.cm-lineNumbers .cm-gutterElement': { padding: '0 8px 0 20px' },
-  '.cm-activeLine': { background: 'transparent' },
+  '.cm-lineNumbers .cm-gutterElement': { padding: '0 10px 0 27px' },
+  '&.cm-editor .cm-activeLine': { background: 'var(--selection)', boxShadow: 'inset 2px 0 var(--primary)' },
   '&.cm-editor .cm-activeLineGutter': {
-    backgroundColor: 'var(--surface-selected)',
+    backgroundColor: 'var(--selection)',
+    color: 'var(--primary)',
     fontWeight: '500'
   },
-  '.cm-selectionBackground': { background: 'var(--selection)' },
-  '&.cm-focused .cm-selectionBackground': { background: 'var(--selection)' },
+  '.sql-editor &.cm-editor .cm-activeLine': { backgroundColor: 'var(--sql-active-line-bg)', boxShadow: 'none' },
+  '.sql-editor &.cm-editor .cm-activeLineGutter': { backgroundColor: 'var(--sql-active-line-bg)', color: 'var(--text)' },
+  '&.cm-editor .cm-selectionLayer .cm-selectionBackground, &.cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': {
+    backgroundColor: editorSelection
+  },
   '.ai-ghost': { color: 'var(--ant-color-text-tertiary)', whiteSpace: 'pre-wrap', pointerEvents: 'none' }
 })
 

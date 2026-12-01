@@ -1,9 +1,11 @@
 import { CheckCircleOutlined, CloseCircleOutlined, DeleteOutlined, EditOutlined, LinkOutlined, PlusOutlined } from '@ant-design/icons'
-import { Button, Empty, Flex, Radio, Spin, theme, Tooltip, Typography } from 'antd'
+import { Button, Empty, Flex, Radio, Spin, theme, Typography } from 'antd'
 import { useId } from 'react'
 
 import { maxAIConfigurations } from '@/ai/typings'
 import DeleteConfirmation from '@/components/deleteConfirmation'
+import { cardRadioIconStyle } from '@/constant/appearance'
+import { cardDockStyles } from '@/constant/theme'
 import type { useAISettings } from '@/hooks/useAISettings'
 import { useTranslation } from '@/hooks/useTranslation'
 
@@ -20,8 +22,9 @@ export default function AISettings({ model, disabled }: Props) {
   const { t } = useTranslation()
 
   const { token } = theme.useToken()
+  const { optionDetail, selectedDetail } = cardDockStyles(token)
   const editor = useModelEditor(model.entries, model.upsertEntry)
-  const defaultModelGroup = useId()
+  const modelGroupName = useId()
   const locked = disabled || !model.ready || model.loading || model.busy
   return (
     <Flex vertical>
@@ -39,71 +42,59 @@ export default function AISettings({ model, disabled }: Props) {
               <Flex
                 key={entry.id}
                 role="listitem"
-                align="center"
-                style={{
-                  minWidth: 0,
-                  gap: 10,
-                  padding: '11px 12px',
-                  borderRadius: token.borderRadiusLG,
-                  border: `${token.lineWidth}px solid ${token.colorBorderSecondary}`
-                }}
+                align="stretch"
+                className={isDefault ? 'settings-option-card settings-selected-card' : 'settings-option-card'}
+                style={isDefault ? selectedDetail : optionDetail}
               >
-                <span
+                <Radio
+                  name={modelGroupName}
+                  checked={isDefault}
+                  disabled={locked}
+                  aria-label={t('默认模型 {value1}', { value1: entry.modelName })}
+                  onChange={() => model.selectActive(entry.id)}
                   style={{
-                    display: 'grid',
-                    placeItems: 'center',
-                    width: 30,
-                    height: 30,
-                    flex: 'none',
-                    border: `${token.lineWidth}px solid ${token.colorBorderSecondary}`,
-                    borderRadius: token.borderRadiusLG,
-                    background: token.colorBgElevated
+                    flex: 1,
+                    minWidth: 0,
+                    margin: 0,
+                    padding: token.paddingSM,
+                    borderRadius: optionDetail.borderRadius,
+                    color: isDefault ? 'inherit' : undefined,
+                    cursor: locked ? 'not-allowed' : 'pointer'
+                  }}
+                  styles={{
+                    icon: cardRadioIconStyle,
+                    label: { flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: token.marginXS, paddingInline: 0, cursor: 'inherit' }
                   }}
                 >
-                  <AIProviderIcon provider={entry.provider} size={18} />
-                </span>
-                <Flex vertical gap={1} style={{ flex: 1, minWidth: 0 }}>
-                  <Flex align="center" gap={6} style={{ minWidth: 0 }}>
+                  <AIProviderIcon provider={entry.provider} badge="standard" />
+                  <Flex component="span" vertical gap={1} style={{ flex: 1, minWidth: 0 }}>
                     <Typography.Text strong ellipsis={{ tooltip: entry.modelName }}>
                       {entry.modelName}
                     </Typography.Text>
+                    <Typography.Text type="secondary" ellipsis={{ tooltip: entry.model }}>
+                      {entry.model}
+                    </Typography.Text>
                   </Flex>
-                  <Typography.Text type="secondary" ellipsis={{ tooltip: entry.model }}>
-                    {entry.model}
-                  </Typography.Text>
-                </Flex>
-                <Flex align="center" gap={4} style={{ flexShrink: 0 }}>
-                  <Radio
-                    name={defaultModelGroup}
-                    checked={isDefault}
+                </Radio>
+                <Flex align="center" gap={4} style={{ flexShrink: 0, paddingInlineEnd: token.paddingSM }}>
+                  <Button
+                    type="text"
+                    icon={test?.success === true ? <CheckCircleOutlined /> : test?.success === false ? <CloseCircleOutlined /> : <LinkOutlined />}
+                    aria-label={testStatus ? `${testLabel} · ${testStatus}` : testLabel}
+                    loading={test?.loading}
                     disabled={locked}
-                    aria-label={t('默认模型 {value1}', { value1: entry.modelName })}
-                    onChange={() => model.selectActive(entry.id)}
-                  >
-                    {isDefault ? t('默认') : t('设为默认')}
-                  </Radio>
-                  <Tooltip title={testStatus || t('测试连接')} trigger={['hover', 'focus']}>
-                    <Button
-                      type="text"
-                      icon={test?.success === true ? <CheckCircleOutlined /> : test?.success === false ? <CloseCircleOutlined /> : <LinkOutlined />}
-                      aria-label={testStatus ? `${testLabel} · ${testStatus}` : testLabel}
-                      loading={test?.loading}
-                      disabled={locked}
-                      danger={test?.success === false}
-                      style={test?.success === true ? { color: token.colorSuccessText } : undefined}
-                      onClick={() => void model.testConnection(entry.id)}
-                    />
-                  </Tooltip>
-                  <Tooltip title={t('编辑模型')}>
-                    <Button type="text" icon={<EditOutlined />} aria-label={t('编辑模型 {value1}', { value1: entry.model })} disabled={locked} onClick={() => editor.show(entry)} />
-                  </Tooltip>
+                    danger={test?.success === false}
+                    style={!isDefault && test?.success === true ? { color: token.colorSuccessText } : undefined}
+                    onClick={() => void model.testConnection(entry.id)}
+                  />
+                  <Button type="text" icon={<EditOutlined />} aria-label={t('编辑模型 {value1}', { value1: entry.model })} disabled={locked} onClick={() => editor.show(entry)} />
                   <DeleteConfirmation
                     title={t('删除这个模型？')}
                     description={<span style={{ overflowWrap: 'anywhere' }}>{t('「{name}」将在保存设置后删除。', { name: entry.modelName })}</span>}
                     disabled={locked}
                     onConfirm={() => model.removeEntry(entry.id)}
                   >
-                    <Button type="text" danger icon={<DeleteOutlined />} aria-label={t('删除模型 {value1}', { value1: entry.modelName })} title={t('删除模型')} disabled={locked} />
+                    <Button type="text" danger icon={<DeleteOutlined />} aria-label={t('删除模型 {value1}', { value1: entry.modelName })} disabled={locked} />
                   </DeleteConfirmation>
                 </Flex>
               </Flex>
@@ -113,11 +104,12 @@ export default function AISettings({ model, disabled }: Props) {
         </Flex>
       </Spin>
       <Button
-        type="dashed"
+        color="default"
+        variant="filled"
         icon={<PlusOutlined />}
         disabled={locked || model.entries.length >= maxAIConfigurations}
         onClick={() => editor.show()}
-        style={{ alignSelf: 'flex-start', marginTop: token.marginXS }}
+        style={{ alignSelf: 'flex-start', marginTop: token.marginSM }}
       >
         {t('添加模型')}
       </Button>

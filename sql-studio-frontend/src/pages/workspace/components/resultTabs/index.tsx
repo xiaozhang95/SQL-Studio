@@ -1,8 +1,9 @@
 import { LoadingOutlined, MessageOutlined, ProfileOutlined } from '@ant-design/icons'
-import { Flex, Select, Tabs } from 'antd'
+import { Flex, Select, Tabs, theme } from 'antd'
 import type { ReactNode } from 'react'
 
 import { panelHeaderRowStyle } from '@/constant/appearance'
+import { cardDockStyles } from '@/constant/theme'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { RunState } from '@/typings/workspace'
 
@@ -19,6 +20,8 @@ type Props = {
 /** 消息、摘要与逐条结果共用一层受控导航。 */
 export default function ResultTabs({ run, running, activeKey, status, onChange }: Props) {
   const { t } = useTranslation()
+  const { token } = theme.useToken()
+  const { glassControl } = cardDockStyles(token)
 
   const results = resultOutputs(run)
   const compact = results.length > resultTabLayout.maximumVisibleTabs
@@ -33,7 +36,7 @@ export default function ResultTabs({ run, running, activeKey, status, onChange }
         style={{ flex: `1 1 ${resultTabLayout.wrapBasis}px`, minWidth: 0, maxWidth: '100%' }}
         styles={{
           header: { ...workspaceTabBarStyle, height: resultNavigationContentHeight },
-          item: { height: 'var(--ant-control-height)', paddingBlock: 0, paddingInline: resultToolbarIconInset, borderRadius: 'var(--ant-border-radius)' }
+          item: { ...glassControl, height: 'var(--ant-control-height)', paddingBlock: 0, paddingInline: resultToolbarIconInset }
         }}
         tabBarGutter={4}
         activeKey={activeKey}
@@ -54,16 +57,11 @@ export default function ResultTabs({ run, running, activeKey, status, onChange }
         ]}
       />
       {(compact || status) && (
-        <Flex
-          className="result-navigation-actions"
-          align="center"
-          justify="end"
-          wrap
-          style={{ ...resultToolbarSpacing, minHeight: resultNavigationContentHeight, minWidth: 0, maxWidth: '100%' }}
-        >
+        <Flex className="result-navigation-actions" align="center" justify="end" wrap style={{ ...resultToolbarSpacing, minHeight: resultNavigationContentHeight, minWidth: 0, maxWidth: '100%' }}>
           {compact && (
             <Select
               {...resultControlProps}
+              style={{ ...resultControlProps.style, ...glassControl }}
               className="result-picker"
               aria-label={t('选择结果集')}
               disabled={running}

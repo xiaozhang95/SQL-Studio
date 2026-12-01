@@ -1,6 +1,6 @@
 import { DeleteOutlined, EditOutlined, MessageOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import { Conversations } from '@ant-design/x'
-import { Button, Drawer, Empty, Flex, Form, Input, Modal, Spin, theme, Tooltip, Typography } from 'antd'
+import { Button, Drawer, Empty, Flex, Form, Input, Modal, Spin, theme, Typography } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 
 import DeleteDialog from '@/components/deleteDialog'
@@ -12,6 +12,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import type { ConversationInfo } from '../../../../typings/workspace'
 import { CHAT } from '../../constant/chat'
 import { useSessionRename } from '../../hooks/sessionRename'
+import { ChatSidebar } from '../layout'
 
 interface Props {
   mobile: boolean
@@ -77,37 +78,17 @@ export function History(props: Props) {
   const keyword = search.trim().toLowerCase()
   const items = keyword ? props.items.filter(({ title }) => title.toLowerCase().includes(keyword)) : props.items
   const contentsProps = { ...props, items, search, startOfToday, onSearchChange: setSearch, onRenameOpen: rename.show, onDeleteOpen: requestDelete }
-  const refreshAction = (
-    <Tooltip title={t('刷新历史')}>
-      <Button type="text" aria-label={t('刷新历史')} icon={<ReloadOutlined />} onClick={() => void props.onRefresh()} disabled={props.loading} />
-    </Tooltip>
-  )
-  const newAction = (
-    <Tooltip title={t('新建会话')}>
-      <Button type="text" aria-label={t('新建会话')} icon={<PlusOutlined />} onClick={props.onNew} disabled={props.busy || props.selecting || props.loading} />
-    </Tooltip>
-  )
+  const refreshAction = <Button variant="filled" aria-label={t('刷新历史')} icon={<ReloadOutlined />} onClick={() => void props.onRefresh()} disabled={props.loading} />
+  const newAction = <Button variant="filled" aria-label={t('新建会话')} icon={<PlusOutlined />} onClick={props.onNew} disabled={props.busy || props.selecting || props.loading} />
   return (
     <>
-      <aside
-        ref={panelRef}
-        style={{
-          position: 'relative',
-          display: mobile ? 'none' : 'flex',
-          flexDirection: 'column',
-          flexShrink: 0,
-          height: '100%',
-          width: visibleWidth,
-          background: token.colorBgContainer,
-          borderRight: '1px solid var(--layout-divider)'
-        }}
-      >
+      <ChatSidebar mobile={mobile} width={visibleWidth} panelRef={panelRef}>
         <SidebarHeader
-          title={t('会话')}
+          title={t('AI 助手')}
           actions={
             <>
-              {refreshAction}
               {newAction}
+              {refreshAction}
             </>
           }
         />
@@ -124,7 +105,7 @@ export function History(props: Props) {
           {...resizer}
           style={{ position: 'absolute', insetBlock: 0, insetInlineEnd: 0, width: 5, zIndex: 3, cursor: 'col-resize', touchAction: 'none' }}
         />
-      </aside>
+      </ChatSidebar>
       <Drawer
         title={t('历史会话')}
         extra={
@@ -236,7 +217,7 @@ function HistoryContents({
   return (
     <Flex vertical style={{ flex: 1, height: '100%', minHeight: 0 }}>
       <SidebarSearch value={search} onChange={onSearchChange} placeholder={t('搜索会话标题')} />
-      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingInline: token.padding, paddingBlock: token.paddingXS }}>
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingInline: token.padding, paddingBlock: token.paddingSM }}>
         <Spin spinning={loading} styles={{ container: { display: 'flex', flexDirection: 'column', rowGap: token.marginXS } }}>
           {items.length === 0 && !loading ? (
             <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={search.trim() ? t('没有匹配的会话') : t('还没有对话')} />
@@ -256,20 +237,20 @@ function HistoryContents({
                       if (!busy) void onSelect(key)
                     }}
                     styles={{
-                      root: { display: 'flex', flexDirection: 'column', rowGap: token.marginXXS, padding: 0 },
-                      item: { minHeight: 34, padding: '5px 8px', borderRadius: token.borderRadius }
+                      root: { display: 'flex', flexDirection: 'column', rowGap: token.marginXXS, padding: 0, overflow: 'visible' },
+                      item: { minHeight: 34, padding: '5px 8px', border: `${token.lineWidth}px solid transparent`, borderRadius: token.borderRadiusLG }
                     }}
                     items={group.items.map((i) => ({
                       key: i.id,
                       disabled: busy,
                       label: (
                         <Flex className="chat-history-row" align="center" justify="space-between" gap="small">
-                          <MessageOutlined className="chat-history-icon" style={{ flexShrink: 0 }} />
-                          <Typography.Text ellipsis title={i.title} style={{ minWidth: 0, flex: 1 }}>
+                          <MessageOutlined style={{ flexShrink: 0 }} />
+                          <Typography.Text ellipsis title={i.title} style={{ minWidth: 0, flex: 1, color: 'inherit' }}>
                             {i.title}
                           </Typography.Text>
                           <span style={{ display: 'grid', flex: 'none', alignItems: 'center', justifyItems: 'end' }}>
-                            <span className="chat-history-time" style={{ gridArea: '1 / 1', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
+                            <span className="chat-history-time" style={{ gridArea: '1 / 1', fontVariantNumeric: 'tabular-nums' }}>
                               {timeLabel(i.updatedAt)}
                             </span>
                             <span className="chat-history-actions" style={{ gridArea: '1 / 1', display: 'flex' }} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>

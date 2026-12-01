@@ -2,6 +2,8 @@ import { Think } from '@ant-design/x'
 import { theme } from 'antd'
 import type { ReactNode } from 'react'
 
+import { cardDockStyles } from '@/constant/theme'
+
 import { DeepSeekLogo } from '../deepseekLogo'
 
 interface Props {
@@ -20,8 +22,8 @@ export function ProcessCard({ title, expanded, onExpand, children, icon }: Props
       expanded={expanded}
       onExpand={onExpand}
       styles={{
-        root: { minWidth: 0 },
-        status: { maxWidth: '100%', minHeight: token.controlHeight },
+        root: { ...cardDockStyles(token).detail, padding: token.paddingXS },
+        status: { width: '100%', minHeight: token.controlHeight },
         content: { marginBlockStart: token.marginXS, minWidth: 0 }
       }}
     >

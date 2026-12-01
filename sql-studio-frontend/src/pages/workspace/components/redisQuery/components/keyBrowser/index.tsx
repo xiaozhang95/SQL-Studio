@@ -5,8 +5,11 @@ import { useState } from 'react'
 import ContentLoading from '@/components/contentLoading'
 import ErrorNotice from '@/components/errorNotice'
 import { SidebarHeader, SidebarSearch } from '@/components/sidebarControls'
+import { layoutDividerBorder } from '@/constant/appearance'
+import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { useTranslation } from '@/hooks/useTranslation'
+import { redisKeyLimits } from '@/services/redis'
 import type { RedisKey } from '@/services/redis'
 import type { ThemeMode } from '@/typings/theme'
 
@@ -20,6 +23,7 @@ import KeyTree from '../keyTree'
 export default function KeyBrowser({ id, database, themeMode, active }: { id: string; database: number; themeMode: ThemeMode; active: boolean }) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
+  const { gap, surface } = cardDockStyles(token)
   const [deleteTarget, setDeleteTarget] = useState<RedisKey>()
   const {
     filter,
@@ -41,6 +45,10 @@ export default function KeyBrowser({ id, database, themeMode, active }: { id: st
     setValue,
     ttl,
     setTTL,
+    nameTooLong,
+    valueTooLong,
+    ttlInvalid,
+    canSave,
     saving,
     changeError,
     lastChange,
@@ -76,18 +84,18 @@ export default function KeyBrowser({ id, database, themeMode, active }: { id: st
   }
 
   return (
-    <div style={{ display: 'flex', flex: 1, minWidth: 0, minHeight: 0 }}>
+    <div style={{ display: 'flex', flex: 1, minWidth: 0, minHeight: 0, gap }}>
       <aside
         aria-label={t('键浏览')}
         style={{
+          ...surface,
+          overflow: 'hidden',
           display: 'flex',
           flex: 'none',
           flexDirection: 'column',
           width: redisPanelLayout.sidebarWidth,
           maxWidth: redisPanelLayout.sidebarMaxWidth,
-          minHeight: 0,
-          borderInlineEnd: `${token.lineWidth}px solid var(--layout-divider)`,
-          background: token.colorBgContainer
+          minHeight: 0
         }}
       >
         <SidebarHeader
@@ -111,7 +119,7 @@ export default function KeyBrowser({ id, database, themeMode, active }: { id: st
               minHeight: token.controlHeight,
               paddingBlock: token.paddingXXS,
               paddingInline: token.padding,
-              borderBlockEnd: `${token.lineWidth}px solid var(--layout-divider)`
+              borderBlockEnd: layoutDividerBorder
             }}
           >
             {needsRestart && (
@@ -157,7 +165,7 @@ export default function KeyBrowser({ id, database, themeMode, active }: { id: st
         </div>
       </aside>
 
-      <section style={{ display: 'flex', flex: 1, minWidth: 0, minHeight: 0 }}>
+      <section style={{ ...surface, display: 'flex', flex: 1, minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
         {!selected ? (
           <div style={{ display: 'grid', flex: 1, placeItems: 'center', padding: 24 }}>
             <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('选择一个键查看详情')} />
@@ -210,25 +218,33 @@ export default function KeyBrowser({ id, database, themeMode, active }: { id: st
         mask={{ closable: !saving }}
         keyboard={!saving}
         cancelButtonProps={{ disabled: saving }}
-        okButtonProps={{ disabled: !target || ttl === null }}
+        okButtonProps={{ disabled: !canSave }}
         okText={t('保存')}
       >
         <ErrorNotice error={lastChange === 'create' ? changeError : undefined} />
         {action === 'create' && (
           <Form layout="horizontal" labelWrap labelCol={{ flex: '92px' }} wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }} disabled={saving}>
-            <Form.Item label={t('键名')} htmlFor="redis-key-target">
-              <Input id="redis-key-target" placeholder={t('输入键名')} maxLength={16384} value={target} spellCheck={false} onChange={(event) => setTarget(event.target.value)} />
+            <Form.Item label={t('键名')} htmlFor="redis-key-target" validateStatus={nameTooLong ? 'error' : undefined} help={nameTooLong ? t('键名最多 16 KiB') : undefined}>
+              <Input id="redis-key-target" placeholder={t('输入键名')} maxLength={redisKeyLimits.textBytes} value={target} spellCheck={false} onChange={(event) => setTarget(event.target.value)} />
             </Form.Item>
-            <Form.Item label={t('键值')} htmlFor="redis-key-value">
-              <Input.TextArea id="redis-key-value" placeholder={t('输入键值，可留空')} maxLength={16384} value={value} rows={8} spellCheck={false} onChange={(event) => setValue(event.target.value)} />
+            <Form.Item label={t('键值')} htmlFor="redis-key-value" validateStatus={valueTooLong ? 'error' : undefined} help={valueTooLong ? t('键值最多 16 KiB') : undefined}>
+              <Input.TextArea
+                id="redis-key-value"
+                placeholder={t('输入键值，可留空')}
+                maxLength={redisKeyLimits.textBytes}
+                value={value}
+                rows={8}
+                spellCheck={false}
+                onChange={(event) => setValue(event.target.value)}
+              />
             </Form.Item>
-            <Form.Item label="TTL" htmlFor="redis-key-ttl" extra={t('填 0 设为永久有效')}>
+            <Form.Item label="TTL" htmlFor="redis-key-ttl" validateStatus={ttlInvalid ? 'error' : undefined} help={ttlInvalid ? t('Redis TTL 秒数无效') : undefined} extra={t('填 0 设为永久有效')}>
               <InputNumber
                 id="redis-key-ttl"
                 placeholder={t('输入过期秒数')}
                 suffix={<Typography.Text type="secondary">{t('秒')}</Typography.Text>}
                 min={0}
-                max={315360000}
+                max={redisKeyLimits.ttlSeconds}
                 precision={0}
                 value={ttl}
                 onChange={(next) => setTTL(next)}

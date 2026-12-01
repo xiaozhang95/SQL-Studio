@@ -7,6 +7,7 @@
 - [pageErrorBanner](pageErrorBanner/README.md)：工作区及各功能页共用的错误通栏。
 - [databasePage](databasePage/README.md)：监控与同步共用的内容布局。
 - [engineIcon](engineIcon/README.md)：对象树、连接选择及数据库页面共用的引擎图标。
+- [aiProviderIcon](aiProviderIcon/README.md)：模型设置和聊天模型选择共用的供应商品牌图标与圆角底板。
 - [errorNotice](errorNotice/README.md)：页面、弹框和抽屉共用的错误提示。
 - [pageErrors](pageErrors/README.md)：将子区域的操作错误登记到页面错误通栏。
 - [deleteDialog](deleteDialog/README.md) 为数据行、Redis 键、执行历史及 AI 会话提供带目标范围的确认弹框。

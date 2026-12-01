@@ -145,17 +145,17 @@ func (s *Service) ChangeKey(ctx context.Context, id, database string, ref *strin
 			return result, err
 		}
 	}
-	if (change.TTL == nil && (change.Action == "create" || change.Action == "ttl")) || (change.TTL != nil && (*change.TTL < 0 || *change.TTL > 315360000)) {
+	if (change.TTL == nil && (change.Action == "create" || change.Action == "ttl")) || (change.TTL != nil && (*change.TTL < 0 || *change.TTL > model.RedisKeyTTLMaxSeconds)) {
 		return result, errors.New("Redis TTL 秒数无效")
 	}
 	switch change.Action {
 	case "delete", "ttl":
 	case "rename", "copy":
-		if change.Target == nil || len(*change.Target) > 16*1024 || *change.Target == name {
+		if change.Target == nil || len(*change.Target) > model.RedisKeyTextMaxBytes || *change.Target == name {
 			return result, errors.New("请输入不同的目标键名")
 		}
 	case "create", "value":
-		if change.Value == nil || len(*change.Value) > 16*1024 || (change.Before != nil && len(*change.Before) > 16*1024) {
+		if change.Value == nil || len(*change.Value) > model.RedisKeyTextMaxBytes || (change.Before != nil && len(*change.Before) > model.RedisKeyTextMaxBytes) {
 			return result, errors.New("Redis 键值超过编辑上限或未提供")
 		}
 		if change.Action == "value" {
@@ -171,7 +171,7 @@ func (s *Service) ChangeKey(ctx context.Context, id, database string, ref *strin
 				return result, errors.New("请刷新 Redis 键值后再编辑")
 			}
 		}
-		if (change.Action == "create" && (change.Target == nil || *change.Target == "")) || (change.Target != nil && len(*change.Target) > 16*1024) {
+		if (change.Action == "create" && (change.Target == nil || *change.Target == "")) || (change.Target != nil && len(*change.Target) > model.RedisKeyTextMaxBytes) {
 			return result, errors.New("Redis 键名无效")
 		}
 	default:

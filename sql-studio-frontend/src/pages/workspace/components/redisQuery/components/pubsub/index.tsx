@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 
 import { SidebarHeader, SidebarSearch } from '@/components/sidebarControls'
 import Switch from '@/components/switch'
-import { appearance } from '@/constant/appearance'
+import { appearance, layoutDividerBorder } from '@/constant/appearance'
+import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { redisSearchPattern } from '@/databases/redis/searchPattern'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -23,6 +24,7 @@ const messageLimit = 100
 export default function PubSub({ id, active }: { id: string; active: boolean }) {
   const { t, language } = useTranslation()
   const { token } = theme.useToken()
+  const { gap, surface, glassControl } = cardDockStyles(token)
   const [filter, setFilter] = useState('')
   const [request, setRequest] = useState<ChannelRequest>({ pattern: '' })
   const [response, setResponse] = useState<ChannelResponse>()
@@ -147,18 +149,17 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
   const statusText = status === 'ready' ? t('正在接收消息') : status === 'connecting' ? t('正在订阅…') : t('尚未订阅')
 
   return (
-    <Flex vertical style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
+    <Flex vertical gap={gap} style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
       <div
         style={{
+          ...surface,
           display: 'flex',
           flex: 'none',
           flexWrap: 'wrap',
           alignItems: 'center',
           gap: token.marginXS,
           paddingBlock: token.paddingXS,
-          paddingInline: token.padding,
-          borderBlockEnd: `${token.lineWidth}px solid var(--layout-divider)`,
-          background: token.colorBgContainer
+          paddingInline: token.padding
         }}
       >
         <Typography.Text type="secondary">{t('频道或模式')}</Typography.Text>
@@ -172,37 +173,37 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
             setChannel(event.target.value)
             setSelectedChannel('')
           }}
-          style={{ flex: '1 1 220px', maxWidth: 420, minWidth: 180 }}
+          style={{ ...glassControl, flex: '1 1 220px', maxWidth: 420, minWidth: 180 }}
         />
         <Checkbox checked={pattern} disabled={status !== 'idle'} onChange={(event) => setPattern(event.target.checked)}>
           {t('按模式订阅')}
         </Checkbox>
         {status === 'idle' ? (
-          <Button disabled={!channel.trim()} onClick={() => void start()}>
+          <Button style={glassControl} disabled={!channel.trim()} onClick={() => void start()}>
             {t('开始订阅')}
           </Button>
         ) : (
-          <Button danger onClick={stop}>
+          <Button style={glassControl} danger onClick={stop}>
             {t('停止订阅')}
           </Button>
         )}
-        <Typography.Text type={status === 'ready' ? 'success' : 'secondary'} aria-live="polite">
+        <Typography.Text type={status === 'ready' ? 'success' : 'secondary'} aria-live="polite" style={{ marginInlineStart: 'auto' }}>
           {statusText}
         </Typography.Text>
       </div>
 
-      <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
+      <div style={{ display: 'flex', flex: 1, minHeight: 0, gap }}>
         <aside
           aria-label={t('活跃频道')}
           style={{
+            ...surface,
+            overflow: 'hidden',
             display: 'flex',
             flex: 'none',
             flexDirection: 'column',
             width: redisPanelLayout.sidebarWidth,
             maxWidth: redisPanelLayout.sidebarMaxWidth,
-            minHeight: 0,
-            borderInlineEnd: `${token.lineWidth}px solid var(--layout-divider)`,
-            background: token.colorBgContainer
+            minHeight: 0
           }}
         >
           <SidebarHeader
@@ -217,9 +218,9 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
             actions={<ToolbarButton icon={<ReloadOutlined />} label={t('刷新')} loading={loading} onClick={() => setRequest({ pattern: filter })} />}
           />
           <SidebarSearch value={filter} onChange={setFilter} placeholder={t('搜索频道名称')} label={t('筛选频道')} maxLength={256} />
-          <div style={{ flex: 1, minHeight: 0, overflow: 'auto', paddingBlockStart: token.paddingXXS, paddingBlockEnd: token.paddingXS }}>
+          <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: token.paddingXS }}>
             {loading && !channels ? (
-              <Typography.Text type="secondary" style={{ display: 'block', padding: token.padding }}>
+              <Typography.Text type="secondary" style={{ display: 'block', paddingBlock: token.padding, paddingInline: token.padding - token.paddingXS }}>
                 {t('正在读取频道…')}
               </Typography.Text>
             ) : channels?.channels.length ? (
@@ -228,6 +229,8 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
                   key={item.ref}
                   type="text"
                   block
+                  className="redis-channel-choice"
+                  aria-pressed={selectedChannel === item.ref}
                   disabled={status !== 'idle'}
                   onClick={() => chooseChannel(item)}
                   style={{
@@ -236,15 +239,13 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
                     alignItems: 'center',
                     gap: token.marginXS,
                     height: objectTreeLayout.rowHeight,
-                    paddingInline: token.padding,
+                    paddingInline: token.padding - token.paddingXS,
                     lineHeight: `${objectTreeLayout.rowHeight}px`,
-                    borderRadius: token.borderRadius,
-                    background: selectedChannel === item.ref ? 'var(--surface-selected)' : undefined,
                     textAlign: 'start'
                   }}
                 >
                   <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.name}</span>
-                  <span style={{ flex: 'none', color: token.colorTextSecondary, fontVariantNumeric: 'tabular-nums' }}>{item.subscribers}</span>
+                  <span style={{ flex: 'none', fontVariantNumeric: 'tabular-nums' }}>{item.subscribers}</span>
                 </Button>
               ))
             ) : (
@@ -255,7 +256,7 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
           </div>
         </aside>
 
-        <section style={{ display: 'flex', flex: 1, flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
+        <section style={{ ...surface, overflow: 'hidden', display: 'flex', flex: 1, flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
           <div
             style={{
               display: 'flex',
@@ -266,8 +267,7 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
               minHeight: appearance.panelHeaderHeight,
               paddingInline: token.padding,
               paddingBlock: token.paddingXXS,
-              borderBlockEnd: `${token.lineWidth}px solid var(--layout-divider)`,
-              background: token.colorBgContainer
+              borderBlockEnd: layoutDividerBorder
             }}
           >
             <Typography.Text strong>{t('消息流')}</Typography.Text>
@@ -294,7 +294,7 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
                     gap: token.marginXS,
                     paddingBlock: token.paddingXS,
                     paddingInline: token.padding,
-                    borderBlockEnd: `${token.lineWidth}px solid ${token.colorBorderSecondary}`
+                    borderBlockEnd: layoutDividerBorder
                   }}
                 >
                   <Typography.Text type="secondary" style={{ fontVariantNumeric: 'tabular-nums' }}>

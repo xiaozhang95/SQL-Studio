@@ -8,7 +8,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import type { ThemeMode } from '@/typings/theme'
 import type { RunState, StatementRun } from '@/typings/workspace'
 
-import { workspaceInset } from '../../constant/layout'
+import { resultErrorTextStyle, resultTableViewportStyle } from '../../constant/layout'
 import { useTableViewportLayout } from '../../hooks/useTableViewportLayout'
 import { batchRequestError, executionCancelled, statementDuration, statementErrorDetail, statementOutputs } from '../../utils/queryOutput'
 import SQLPreview from '../sqlPreview'
@@ -26,6 +26,8 @@ export default function QuerySummary({ run, running, themeMode, databaseType }: 
   const batchError = batchRequestError(run)
   const cancelled = statements.filter(executionCancelled).length
   const failed = statements.filter((item) => item.error && !executionCancelled(item)).length
+  const errorTextStyle = resultErrorTextStyle(token)
+  const hasErrors = Boolean(batchError || failed)
   const columns: TableColumnsType<SummaryRow> = [
     {
       title: t('查询'),
@@ -40,9 +42,7 @@ export default function QuerySummary({ run, running, themeMode, databaseType }: 
         executionCancelled(item) ? (
           <Typography.Text type="secondary">{t('执行已取消')}</Typography.Text>
         ) : item.error ? (
-          <Typography.Text type="danger" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-            {t((run.kind === 'query' ? statementErrorDetail(item) : undefined) ?? '执行失败')}
-          </Typography.Text>
+          <Typography.Text style={errorTextStyle}>{t((run.kind === 'query' ? statementErrorDetail(item) : undefined) ?? '执行失败')}</Typography.Text>
         ) : (
           <Typography.Text type="success" style={{ whiteSpace: 'pre-wrap' }}>
             {item.result && !item.result.columns.length && !item.result.writeFeedbackUnavailable ? t('影响 {value1} 行', { value1: item.result.affectedRows }) : t('执行成功')}
@@ -52,36 +52,48 @@ export default function QuerySummary({ run, running, themeMode, databaseType }: 
     { title: t('查询耗时'), width: 120, render: (_, item) => (statementDuration(item) === undefined ? t('未记录') : `${statementDuration(item)} ms`) }
   ]
   return (
-    <Flex vertical style={{ height: '100%', minHeight: 0 }}>
-      <Flex wrap gap={24} align="center" style={{ paddingBlock: token.paddingSM, paddingInline: workspaceInset, flex: 'none', maxHeight: '50%', overflow: 'auto' }}>
-        <div title={batchError ? t(batchError) : undefined}>
-          {t('已处理：')}
-          {statements.length} / {run.statementCount ?? statements.length}　{t('　成功：')}
-          {statements.length - failed - cancelled}　{batchError ? t('批次失败，语句错误 {count}', { count: failed }) : t('　错误：') + failed}
-          {executionCancelled(run) && <>　{t('执行已取消')}</>}
-        </div>
-        <div>
-          {t('开始时间：')}
-          {run.startedAt ? new Date(run.startedAt).toLocaleString(language, { hour12: false }) : t('未记录')}
-          <br />
-          {t('结束时间：')}
-          {running ? t('执行中') : run.endedAt ? new Date(run.endedAt).toLocaleString(language, { hour12: false }) : t('未记录')}
-          <br />
-          {t('运行时间：')}
-          {run.durationMs === undefined ? t('未记录') : `${run.durationMs} ms`}
-        </div>
+    <Flex vertical gap={token.marginXXS} style={{ height: '100%', minHeight: 0 }}>
+      <Flex wrap gap={token.marginSM} align="center" style={{ paddingBlock: token.paddingXS, paddingInline: token.paddingSM, flex: 'none', maxHeight: '50%', overflow: 'auto' }}>
+        <Flex wrap gap={token.marginXS} align="center" title={batchError ? t(batchError) : undefined}>
+          <span>
+            {t('已处理：')}
+            {statements.length} / {run.statementCount ?? statements.length}
+          </span>
+          <span>
+            {t('成功：')}
+            {statements.length - failed - cancelled}
+          </span>
+          <Typography.Text strong={hasErrors} style={hasErrors ? errorTextStyle : undefined}>
+            {batchError ? t('批次失败，语句错误 {count}', { count: failed }) : t('错误：') + failed}
+          </Typography.Text>
+          {executionCancelled(run) && <span>{t('执行已取消')}</span>}
+        </Flex>
+        <Flex vertical align="start" style={{ minWidth: 0, color: token.colorTextSecondary }}>
+          <span>
+            {t('开始时间：')}
+            {run.startedAt ? new Date(run.startedAt).toLocaleString(language, { hour12: false }) : t('未记录')}
+          </span>
+          <span>
+            {t('结束时间：')}
+            {running ? t('执行中') : run.endedAt ? new Date(run.endedAt).toLocaleString(language, { hour12: false }) : t('未记录')}
+          </span>
+          <span>
+            {t('运行时间：')}
+            {run.durationMs === undefined ? t('未记录') : `${run.durationMs} ms`}
+          </span>
+        </Flex>
         <Checkbox
           checked={errorsOnly}
           onChange={(event) => {
             setErrorsOnly(event.target.checked)
             table.current?.scrollTo({ top: 0 })
           }}
-          style={{ marginInlineStart: 'auto' }}
+          style={{ marginInlineStart: 'auto', alignItems: 'center', minHeight: token.controlHeight, whiteSpace: 'nowrap' }}
         >
           {t('仅显示错误')}
         </Checkbox>
       </Flex>
-      <div ref={viewport} style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+      <div ref={viewport} style={{ ...resultTableViewportStyle(token), flex: 1, minHeight: 0 }}>
         <ResizableTable<SummaryRow>
           ref={table}
           virtual

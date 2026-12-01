@@ -8,7 +8,7 @@
 
 ObjectManagementForm 接收 manager（对象管理 hook 的表单展示子集）和 themeMode。复用库/表名、字符集/排序规则、危险名称确认、字段表格、错误与高亮 SQL 预览；不请求数据库、不生成协议 SQL。
 
-由 objectManagementModal 承载库和危险操作，由 tableDesigner 承载新建表/设计表。表设计器隐藏重复范围文案，字段编辑、主键/NULL/自增联动和特殊定义保护与原弹窗一致。字段表格使用可调列宽表格，可拖动表头右缘调整各列宽度，文字统一左对齐。表单变化调用 invalidatePreview 清理旧预览并标记草稿；所有受控值、加载和保存状态归对应 hook。正文由宿主负责滚动。
+由 objectManagementModal 承载库和危险操作，由 tableDesigner 承载新建表/设计表。表设计器隐藏重复范围文案，字段编辑、主键/NULL/自增联动和特殊定义保护与原弹窗一致。字段表格使用和 SQL 编辑区、结果表共用的内嵌卡片样式。允许 NULL、主键和自增复选框使用列名作为可访问名称。空框使用高对比的主题中性色描边，禁用态以低对比描边区分，选中态沿用 Ant Design 主色。可拖动表头右缘调整列宽，表格内可横向滚动，文字统一左对齐。表单变化调用 invalidatePreview 清理旧预览并标记草稿；所有受控值、加载和保存状态归对应 hook。正文由宿主负责滚动。
 
 可见库表名称、字符集、排序规则及字段名/类型/默认值类型/默认值/注释均提供用途明确的placeholder；隐藏originalName/extra不显示占位文字。
 
@@ -26,4 +26,4 @@ ObjectManagementForm 接收 manager（对象管理 hook 的表单展示子集）
 
 右侧控件列统一使用flex:1 1 0及minWidth:0，保留原标签宽度与右对齐；允许长内容和帮助说明在控件列内换行，不通过内容最小宽度撑开表单。
 
-添加和删除字段复用 ToolbarButton 图标按钮；特殊字段仍禁用，禁用时可通过 Tooltip 查看原因。字段删除通过全局 DeleteConfirmation 气泡确认后只修改当前表单，提交行为由宿主控制。
+添加和删除字段复用 ToolbarButton 图标按钮；特殊字段仍禁用，原因通过可访问说明提供。字段删除通过全局 DeleteConfirmation 气泡确认后只修改当前表单，提交行为由宿主控制。

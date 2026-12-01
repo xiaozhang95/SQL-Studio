@@ -10,10 +10,11 @@ type RefreshInterval = (typeof refreshIntervals)[number]
 const maximumHistory = 120
 const initialSampleDelay = 1000
 type MonitorResult = { scope: string; snapshot?: MonitorSnapshot; history: readonly MonitorSnapshot[]; error?: string }
+type MonitorDatabases = { scope: string; names: string[]; error?: string }
 
 export function useDatabaseMonitor(connections: readonly Connection[], initialConnection: Connection | undefined, initialDatabase: string) {
   const [selection, setSelection] = useState({ connectionId: initialConnection?.id ?? connections[0]?.id ?? '', database: initialConnection ? initialDatabase : '' })
-  const [databaseList, setDatabaseList] = useState<{ connectionId: string; names: string[] }>()
+  const [databaseList, setDatabaseList] = useState<MonitorDatabases>()
   const [result, setResult] = useState<MonitorResult>()
   const latestResult = useRef<MonitorResult | undefined>(undefined)
   const [refreshCount, setRefreshCount] = useState(0)
@@ -28,7 +29,8 @@ export function useDatabaseMonitor(connections: readonly Connection[], initialCo
   const databaseScoped = connection?.type === DatabaseEngine.PostgreSQL || connection?.type === DatabaseEngine.GreptimeDB
   const scopeDatabase = databaseScoped ? database : ''
   const scope = JSON.stringify([connectionId, connection?.type, scopeDatabase])
-  const databases = databaseList?.connectionId === connectionId ? databaseList.names : []
+  const databaseListScope = JSON.stringify([connectionId, connection?.type])
+  const currentDatabaseList = databaseList?.scope === databaseListScope ? databaseList : undefined
 
   function selectConnection(id: string) {
     if (id === connectionId || !connections.some((item) => item.id === id)) return
@@ -47,13 +49,18 @@ export function useDatabaseMonitor(connections: readonly Connection[], initialCo
     const controller = new AbortController()
     void getDatabases(connectionId, controller.signal)
       .then((names) => {
-        if (!controller.signal.aborted) setDatabaseList({ connectionId, names })
+        if (!controller.signal.aborted) setDatabaseList({ scope: databaseListScope, names })
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setDatabaseList({ connectionId, names: [] })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return
+        setDatabaseList((previous) => ({
+          scope: databaseListScope,
+          names: previous?.scope === databaseListScope ? previous.names : [],
+          error: error instanceof Error ? error.message : '未读取到数据库列表'
+        }))
       })
     return () => controller.abort()
-  }, [connectionId, databaseScoped])
+  }, [connectionId, databaseListScope, databaseScoped, refreshCount])
 
   useEffect(() => {
     if (!connectionId) return
@@ -114,7 +121,8 @@ export function useDatabaseMonitor(connections: readonly Connection[], initialCo
 
   return {
     connection,
-    databases,
+    databases: currentDatabaseList?.names ?? [],
+    databaseListError: currentDatabaseList?.error,
     databaseScoped,
     database,
     loading: Boolean(connection) && loading,

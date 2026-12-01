@@ -1,21 +1,25 @@
-import { Card, type CardProps } from 'antd'
+import { Card, theme, type CardProps } from 'antd'
 
-export interface ContentCardProps extends Omit<CardProps, 'size' | 'styles'> {
+import { cardDockStyles } from '@/constant/theme'
+
+export interface ContentCardProps extends Omit<CardProps, 'size'> {
   code?: boolean
+  level?: 'panel' | 'detail'
 }
 /** 内容与代码卡片共用外框，布局通过 Card 的原生样式 API 提供。 */
-export default function ContentCard({ code = false, style, ...props }: ContentCardProps) {
+export default function ContentCard({ code = false, level = 'detail', style, styles, ...props }: ContentCardProps) {
+  const { token } = theme.useToken()
+  const { surface, detail } = cardDockStyles(token)
   return (
     <Card
       {...props}
       style={{
         width: '100%',
-        minWidth: 0,
-        boxShadow: 'var(--card-shadow)',
+        ...(level === 'panel' ? surface : detail),
         ...(code ? { overflow: 'hidden' } : {}),
         ...style
       }}
-      styles={code ? { body: { padding: 0 }, header: { marginBottom: 0, minHeight: 32, paddingInline: 10 } } : undefined}
+      styles={styles ?? (code ? { body: { padding: 0 }, header: { marginBottom: 0, minHeight: 32, paddingInline: token.paddingXS } } : undefined)}
     />
   )
 }

@@ -1,6 +1,6 @@
 import { CodeOutlined, EditOutlined, LoadingOutlined } from '@ant-design/icons'
 import { Bubble } from '@ant-design/x'
-import { Alert, Button, Divider, Flex, theme, Tooltip, Typography } from 'antd'
+import { Alert, Button, Divider, Flex, theme, Typography } from 'antd'
 import { Fragment, useMemo } from 'react'
 
 import { useTranslation } from '@/hooks/useTranslation'
@@ -60,7 +60,7 @@ function ProcessDetails({ entries }: { entries: Entry[] }) {
           <Flex vertical gap={CHAT.spacing.detail} style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
             <Typography.Text type="secondary">{t('执行过程')}</Typography.Text>
             <Typography.Text type="secondary">
-              {toolNumber}. {t(CHAT.tools[e.tool ?? ''] ?? '处理请求')} · <Typography.Text copyable={{ text: e.tool ?? '' }}>{e.tool ?? t('未知工具')}</Typography.Text>
+              {toolNumber}. {t(CHAT.tools[e.tool ?? ''] ?? '处理请求')} · <Typography.Text copyable={{ text: e.tool ?? '', tooltips: false }}>{e.tool ?? t('未知工具')}</Typography.Text>
             </Typography.Text>
             <Typography.Text type="secondary">{t('通过 Go 业务模块在进程内调用')}</Typography.Text>
             {e.text.trim() && !/^\{\s*\}$/.test(e.text.trim()) && <CodeBlock text={e.text} language="json" title={t('请求参数')} formatJson />}
@@ -148,21 +148,26 @@ export function TurnContent({ entries, busy, waiting, locked, status, expanded, 
                   styles={{
                     root: { width: '100%' },
                     body: { maxWidth: '78%', minWidth: 0 },
-                    content: { minHeight: 0, paddingBlock: token.paddingXS, borderRadius: token.borderRadius }
+                    content: {
+                      minHeight: 0,
+                      paddingBlock: token.paddingXS,
+                      borderRadius: token.borderRadiusLG,
+                      background: token.colorPrimary,
+                      color: token.colorTextLightSolid,
+                      border: `${token.lineWidth}px solid var(--dock-control-border)`
+                    }
                   }}
                   content={
-                    <Typography.Paragraph style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', margin: 0, maxWidth: '100%' }}>
+                    <Typography.Paragraph style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', margin: 0, maxWidth: '100%', color: 'inherit' }}>
                       {e.text}
-                      {e.incomplete && <Typography.Text type="secondary">{t('（未完成）')}</Typography.Text>}
+                      {e.incomplete && <Typography.Text style={{ color: 'inherit' }}>{t('（未完成）')}</Typography.Text>}
                     </Typography.Paragraph>
                   }
                 />
                 <Flex className="user-message-actions" justify="end" align="center" gap={CHAT.spacing.detail} wrap>
                   {e.createdAt && <Typography.Text type="secondary">{new Date(e.createdAt).toLocaleString(language, { hour12: false })}</Typography.Text>}
-                  <Tooltip title={t('编辑问题')}>
-                    <Button type="text" aria-label={t('编辑问题')} disabled={locked} icon={<EditOutlined />} onClick={() => onEdit(e.text)} />
-                  </Tooltip>
-                  <Typography.Text copyable={{ text: e.text, tooltips: [t('复制问题'), t('已复制')] }} />
+                  <Button variant="filled" aria-label={t('编辑问题')} disabled={locked} icon={<EditOutlined />} onClick={() => onEdit(e.text)} />
+                  <Typography.Text {...CHAT.copyControl} copyable={{ text: e.text, tooltips: false }} />
                 </Flex>
               </Flex>
             )

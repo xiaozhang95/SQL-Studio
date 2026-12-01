@@ -1,5 +1,5 @@
 import { DownloadOutlined } from '@ant-design/icons'
-import { Button, Tooltip } from 'antd'
+import { Button } from 'antd'
 import { useState } from 'react'
 
 import { appearance } from '@/constant/appearance'
@@ -32,10 +32,8 @@ export function ExportExcel({ value, title }: { value: unknown; title: string })
   const label = t('导出 Excel')
   const truncatedLabel = data.truncated ? `${label}${t('（当前截断结果）')}` : undefined
   return (
-    <Tooltip title={truncatedLabel} trigger={['hover', 'focus']}>
-      <Button type="primary" size={appearance.controlSize} aria-label={truncatedLabel} icon={<DownloadOutlined />} loading={busy} onClick={() => void download()}>
-        {label}
-      </Button>
-    </Tooltip>
+    <Button size={appearance.controlSize} aria-label={truncatedLabel} icon={<DownloadOutlined />} loading={busy} onClick={() => void download()}>
+      {label}
+    </Button>
   )
 }

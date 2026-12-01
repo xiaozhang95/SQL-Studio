@@ -10,8 +10,8 @@
 - [查询工具栏](queryToolbar/README.md)
 - [SQL 编辑与执行](queryEditor/README.md)
 - [Redis 查询工具](redisQuery/README.md)
-- [工具栏图标按钮](toolbarButton/README.md)：查询、结果、表设计、历史和 SQL 预览等操作共用，仅图标并保留悬停说明和可访问名称。
-- [运行按钮](runButton/README.md)：SQL 窗口与 Redis 编辑器共用的唯一 primary 运行操作，统一快捷键提示。
+- [工具栏图标按钮](toolbarButton/README.md)：查询、结果、表设计、历史和 SQL 预览等操作共用，使用图标和可访问名称。
+- [运行按钮](runButton/README.md)：SQL 窗口与 Redis 编辑器共用的播放图标按钮，快捷键通过可访问属性提供。
 - [主区域页面标签](workspaceTabs/README.md)统一切换查询、对象和设计页，右侧「更多」可搜索和管理全部已打开的页面。
 - [结果、字段与 DDL](queryResults/README.md)
 - [查询结果导出弹框](resultExport/README.md)
@@ -26,7 +26,7 @@
 - [库表管理弹窗](objectManagementModal/README.md)：可视化库表编辑、名称确认与 SQL 预览。
 
 - [对象管理共享表单](objectManagementForm/README.md)：弹窗与页面复用的库表字段展示。
-- [表设计标签页](tableDesigner/README.md)：新建表/设计表固定在右侧主工作区，保存与预览工具栏。
+- [表设计标签页](tableDesigner/README.md)：新建表和设计表共用字段编辑卡片及保存、预览工具栏。
 
 - [dataCellEditor](dataCellEditor/README.md)：数据页双击后的单元格输入与保存/取消。
 

@@ -1,11 +1,12 @@
 import { XProvider } from '@ant-design/x'
 import xEnUS from '@ant-design/x/locale/en_US'
 import xZhCN from '@ant-design/x/locale/zh_CN'
-import { App as AntApp } from 'antd'
+import { App as AntApp, theme } from 'antd'
 import enUS from 'antd/locale/en_US'
 import zhCN from 'antd/locale/zh_CN'
 import { lazy, Suspense, useEffect, useMemo, useRef } from 'react'
 
+import { ChatLoading } from '@/agent/pages/chat/components/layout'
 import AppRail from '@/components/appRail'
 import ContentLoading from '@/components/contentLoading'
 import DatabasePage from '@/components/databasePage'
@@ -13,8 +14,8 @@ import DesktopTitleBar from '@/components/desktopTitleBar'
 import NavigationLockProvider from '@/components/navigationLockProvider'
 import { PageErrorsProvider } from '@/components/pageErrors'
 import SidebarWidthProvider from '@/components/sidebarWidthProvider'
-import { appearance, modalDefaults, tagDefaults } from '@/constant/appearance'
-import { createThemeConfig } from '@/constant/theme'
+import { appearance, choiceControlDefaults, overlayDefaults, tagDefaults } from '@/constant/appearance'
+import { cardDockStyles, createThemeConfig } from '@/constant/theme'
 import { LanguageContext } from '@/contexts/language'
 import { useNavigationLock } from '@/contexts/navigationLock'
 import { DatabaseEngine } from '@/databases/typings'
@@ -32,9 +33,14 @@ import { translate } from '@/utils/translate'
 const AgentPage = lazy(() => import('@/pages/agent'))
 const MonitorPage = lazy(() => import('@/pages/databaseMonitor'))
 const SyncPage = lazy(() => import('@/pages/databaseSync'))
+const shellInset = 'clamp(8px, 1vw, 16px)'
+const desktopPlatform = window.sqlStudioDesktop?.platform
+const shellTopInset = desktopPlatform ? `max(4px, calc(${shellInset} - ${desktopPlatform === 'darwin' ? 4 : 10}px))` : shellInset
 
 function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMode: ThemeMode }) {
   const { t } = useTranslation()
+  const { token } = theme.useToken()
+  const { canvas, gap } = cardDockStyles(token)
   const navigation = useAppSection()
   const { section, connectionId, database } = navigation
   const active = section === 'workspace'
@@ -65,9 +71,20 @@ function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMod
   )
   if (model.desktopClosing) return <ContentLoading label={t('正在保存工作区并关闭全部连接…')} style={{ height: '100dvh' }} />
   return (
-    <div className="studio-shell" style={{ height: '100dvh', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--surface)', color: 'var(--text)' }}>
+    <div className="studio-shell" style={{ height: '100dvh', display: 'flex', flexDirection: 'column', overflow: 'hidden', ...canvas, color: token.colorText }}>
       <DesktopTitleBar showTitle title={desktopTitle} />
-      <div className="studio-body" style={{ flex: 1, minHeight: 0, display: 'flex' }}>
+      <div
+        className="studio-body"
+        style={{
+          flex: 1,
+          minHeight: 0,
+          display: 'flex',
+          paddingInline: shellInset,
+          paddingBlockStart: shellTopInset,
+          paddingBlockEnd: shellInset,
+          gap
+        }}
+      >
         <AppRail
           section={section}
           themeMode={themeMode}
@@ -84,7 +101,7 @@ function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMod
             </PageErrorsProvider>
           </div>
           {section === 'agent' && (
-            <Suspense fallback={null}>
+            <Suspense fallback={<ChatLoading dark={themeMode === 'dark'} label="正在加载 AI 助手…" />}>
               <AgentPage themeMode={themeMode} />
             </Suspense>
           )}
@@ -126,6 +143,7 @@ function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMod
 export default function App() {
   const { preference, fontSizePreference, language, savePreferences, mode, ready } = useThemePreference()
   const themeConfig = useMemo(() => createThemeConfig(mode, fontSizePreference), [mode, fontSizePreference])
+  const overlays = useMemo(() => overlayDefaults(theme.getDesignToken(themeConfig)), [themeConfig])
   const locale = useMemo(() => (language === 'en-US' ? { ...enUS, ...xEnUS } : { ...zhCN, ...xZhCN }), [language])
 
   const appearancePreferences = {
@@ -137,7 +155,7 @@ export default function App() {
   }
   return (
     <LanguageContext.Provider value={language}>
-      <XProvider locale={locale} componentSize={appearance.controlSize} modal={modalDefaults} tag={tagDefaults} theme={themeConfig}>
+      <XProvider locale={locale} componentSize={appearance.controlSize} {...overlays} checkbox={choiceControlDefaults} radio={choiceControlDefaults} tag={tagDefaults} theme={themeConfig}>
         <AntApp style={{ background: 'var(--surface)' }} message={{ styles: { root: { display: 'none' } } }}>
           {ready ? (
             <NavigationLockProvider>

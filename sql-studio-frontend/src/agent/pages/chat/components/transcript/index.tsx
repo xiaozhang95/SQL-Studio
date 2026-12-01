@@ -1,9 +1,10 @@
 import { CaretDownFilled } from '@ant-design/icons'
-import { Button, Flex, theme, Tooltip } from 'antd'
+import { Button, Flex, theme, Typography } from 'antd'
 import { memo, useMemo } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 
 import ContentLoading from '@/components/contentLoading'
+import { layoutDividerBorder } from '@/constant/appearance'
 import { usePageError } from '@/contexts/pageErrors'
 import { useTranslation } from '@/hooks/useTranslation'
 
@@ -24,6 +25,7 @@ const transcriptLayout = {
 } satisfies CSSProperties
 
 interface Props {
+  title: string
   entries: Entry[]
   busy: boolean
   status: string
@@ -32,7 +34,7 @@ interface Props {
   onEdit: (text: string) => void
   confirmation?: ReactNode
 }
-export function Transcript({ entries, busy, status, expanded, onExpanded, onEdit, confirmation }: Props) {
+export function Transcript({ title, entries, busy, status, expanded, onExpanded, onEdit, confirmation }: Props) {
   const { t } = useTranslation()
 
   const { token } = theme.useToken()
@@ -43,7 +45,17 @@ export function Transcript({ entries, busy, status, expanded, onExpanded, onEdit
   usePageError(roundErrors, activeRound?.id)
   return (
     <Flex vertical style={transcriptLayout}>
-      <RoundNavigation rounds={rounds} activeIndex={activeIndex} onJump={jump} />
+      <Flex
+        align="center"
+        justify="space-between"
+        gap={token.marginSM}
+        style={{ ...CHAT.content, minHeight: token.controlHeightLG, flex: 'none', paddingBlockStart: token.paddingXXS, overflow: 'hidden', scrollbarGutter: 'stable' }}
+      >
+        <Typography.Text strong ellipsis={{ tooltip: title }} style={{ minWidth: 0 }}>
+          {title}
+        </Typography.Text>
+        <RoundNavigation rounds={rounds} onJump={jump} />
+      </Flex>
       <div
         ref={viewportRef}
         role="region"
@@ -74,8 +86,8 @@ export function Transcript({ entries, busy, status, expanded, onExpanded, onEdit
               data-round-index={index}
               style={{
                 ...CHAT.content,
-                paddingBlock: index ? '26px 8px' : token.paddingXS,
-                borderTop: index ? '1px solid var(--border)' : undefined
+                paddingBlock: index ? `${token.paddingLG}px ${token.paddingXS}px` : token.paddingXS,
+                borderBlockStart: index ? layoutDividerBorder : undefined
               }}
             >
               <TranscriptTurn
@@ -100,15 +112,13 @@ export function Transcript({ entries, busy, status, expanded, onExpanded, onEdit
         </div>
       )}
       {!atBottom && (
-        <Tooltip title={t('回到底部')} trigger={['hover', 'focus']}>
-          <Button
-            {...CHAT.iconButton}
-            aria-label={t('回到底部')}
-            icon={<CaretDownFilled />}
-            onClick={toLatest}
-            style={{ position: 'absolute', insetInlineEnd: `max(${token.marginLG}px, calc((100% - ${CHAT.conversationMaxWidth}px) * 0.35))`, insetBlockEnd: token.marginSM, zIndex: 1 }}
-          />
-        </Tooltip>
+        <Button
+          {...CHAT.iconButton}
+          aria-label={t('回到底部')}
+          icon={<CaretDownFilled />}
+          onClick={toLatest}
+          style={{ position: 'absolute', insetInlineEnd: token.marginLG, insetBlockEnd: token.marginSM, zIndex: 1 }}
+        />
       )}
     </Flex>
   )

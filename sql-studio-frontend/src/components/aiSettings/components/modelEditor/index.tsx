@@ -1,5 +1,5 @@
 import { KeyOutlined, ReloadOutlined } from '@ant-design/icons'
-import { Button, Form, Input, Modal, Select, Space, Tooltip } from 'antd'
+import { Button, Form, Input, Modal, Select, Space } from 'antd'
 
 import { aiProviders } from '@/ai'
 import type { AIProviderType } from '@/ai/typings'
@@ -76,15 +76,13 @@ export default function ModelEditor({ editor }: { editor: ReturnType<typeof useM
                     disabled: editor.usedModels.includes(model.id)
                   }))}
                 />
-                <Tooltip title={t('刷新模型列表')}>
-                  <Button
-                    icon={<ReloadOutlined />}
-                    aria-label={t('刷新模型列表')}
-                    loading={draft.modelsLoading}
-                    disabled={!draft.provider || (!draft.configured && !draft.apiKey.trim())}
-                    onClick={() => void editor.refreshModels()}
-                  />
-                </Tooltip>
+                <Button
+                  icon={<ReloadOutlined />}
+                  aria-label={t('刷新模型列表')}
+                  loading={draft.modelsLoading}
+                  disabled={!draft.provider || (!draft.configured && !draft.apiKey.trim())}
+                  onClick={() => void editor.refreshModels()}
+                />
               </Space.Compact>
             </Form.Item>
           </Form>

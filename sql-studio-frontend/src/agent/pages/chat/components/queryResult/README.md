@@ -8,10 +8,10 @@ QueryResult({value:unknown,sql?:string,title?:string,tool?:string,showExport?:bo
 
 二维结果、字符串目录及对象目录表格使用可调列宽的 ResizableTable 和滚动条，非固定列可拖动表头右缘调整宽度，字符串目录及对象目录的分页位于表格下方。私有 ResultTable 通过 Flex 组合可选标题、数量和表格。非表格回执、目标信息和回退文本复用公共 ContentCard。
 
-Excel 导出与回答底部共用带下载图标和文字的蓝色主按钮。结果内容由 Flex 统一使用 CHAT.spacing.block（16px），整体宽度与正文一致，组件自身不追加上下外边距。带模型恢复指令的工具失败告警由 DeepSeek 纳入最终回答，结果区跳过该告警。已执行操作的结果截断提示照常展示。错误结果直接返回 null，不留下空容器和多余间隔。结构化回退文本沿用 small Card 默认内边距。
+Excel 导出与回答底部共用带下载图标和文字的中性工具按钮。结果内容由 Flex 统一使用 CHAT.spacing.block（16px），整体宽度与正文一致，组件自身不追加上下外边距。带模型恢复指令的工具失败告警由 DeepSeek 纳入最终回答，结果区跳过该告警。已执行操作的结果截断提示照常展示。错误结果直接返回 null，不留下空容器和多余间隔。结构化回退文本沿用 small Card 默认内边距。
 
 二维结果表格的 `#` 序号列宽度固定为 56px 并右对齐，其余数据列文字左对齐。最后一个数据列在首次手动调整前吸收剩余空间，调整后按实际列宽布局并保留横向滚动。
 
 目录表格复用 `useTablePagination`。二维结果可滚动访问所有返回行，查询请求及截断提示保持原有行为。
 
-三个结果表格分支通过共享 resultTableStyles 的 section 语义样式应用 --card-shadow，与 ContentCard 的轻微阴影一致；颜色随亮暗主题切换，不对工作区主结果表格添加阴影。
+三个结果表格分支通过共享 `resultTableStyles` 的 `section` 语义样式复用标准控件圆角，颜色随亮暗主题切换。

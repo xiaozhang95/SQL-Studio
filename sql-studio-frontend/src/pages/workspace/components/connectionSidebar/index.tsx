@@ -1,8 +1,9 @@
 import { PlusOutlined } from '@ant-design/icons'
-import { Button, theme, Tooltip } from 'antd'
+import { Button, theme } from 'antd'
 
 import ContentLoading from '@/components/contentLoading'
 import { SidebarHeader } from '@/components/sidebarControls'
+import { cardDockStyles } from '@/constant/theme'
 import type { DatabaseSection, DatabaseSectionScope } from '@/hooks/useAppSection'
 import type { useSidebarResize } from '@/hooks/useSidebarResize'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -42,25 +43,20 @@ export default function ConnectionSidebar({ model, layout, onNewConnection, onOp
       ref={panel}
       className={`sidebar${resizing ? ' is-resizing' : ''}`}
       style={{
+        ...cardDockStyles(token).surface,
         position: 'relative',
         flex: 'none',
         display: 'flex',
         flexDirection: 'column',
         minHeight: 0,
         overflow: 'hidden',
-        background: token.colorBgContainer,
-        borderInlineEnd: `${token.lineWidth}px solid var(--layout-divider)`,
         width: visibleWidth,
         maxWidth: '45%'
       }}
     >
       <SidebarHeader
         title={t('对象')}
-        actions={
-          <Tooltip title={t('新建连接')}>
-            <Button type="text" icon={<PlusOutlined />} aria-label={t('新建连接')} disabled={model.running} onClick={onNewConnection} />
-          </Tooltip>
-        }
+        actions={<Button color="default" variant="filled" icon={<PlusOutlined />} aria-label={t('新建连接')} disabled={model.running} onClick={onNewConnection} />}
       />
       {model.connectionLoading && !model.savedConnections.length ? <ContentLoading label={t('正在加载连接…')} /> : <DatabaseExplorer model={model} onOpenDatabaseSection={onOpenDatabaseSection} />}
       <div

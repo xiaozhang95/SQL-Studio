@@ -1,3 +1,3 @@
 # DeepSeekLogo
 
-装饰性蓝鲸图标，size 可选，默认 24px。过程标题使用主题 fontSize，模型入口与菜单尺寸由 CHAT 统一配置。className 通过 AIProviderIcon 透传至 img，使 Ant Design 菜单注入的图标类与默认图文间距生效。图标从 DeepSeek 适配器的 profile 获取，与模型配置共用品牌蓝色 SVG。
+装饰性蓝鲸图标，通过 [AIProviderIcon](../../../../../components/aiProviderIcon/README.md) 读取 DeepSeek 品牌 SVG。裸图标默认 24px，过程标题通过 `size` 使用主题字号。模型入口与菜单传入 `badge="compact"`，复用模型设置的白色圆角底板。可选 `size` 和 `className` 通过公共组件传递。

@@ -1,10 +1,11 @@
 import { PlusOutlined } from '@ant-design/icons'
-import { Button, Typography } from 'antd'
+import { Button, theme, Typography } from 'antd'
 
 import ContentLoading from '@/components/contentLoading'
 import PageErrorBanner from '@/components/pageErrorBanner'
 import StudioIcon from '@/components/studioIcon'
 import { sidebarLayout } from '@/constant/sidebarLayout'
+import { cardDockStyles } from '@/constant/theme'
 import { DatabaseEngine } from '@/databases/typings'
 import type { DatabaseSection, DatabaseSectionScope } from '@/hooks/useAppSection'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
@@ -22,7 +23,7 @@ import QueryResults from './components/queryResults'
 import RedisQuery from './components/redisQuery'
 import TableDesigner from './components/tableDesigner'
 import WorkspaceTabs from './components/workspaceTabs'
-import { workspaceEmptyStyle, workspaceTabBarStyle } from './constant/layout'
+import { workspaceEmptyStyle } from './constant/layout'
 import type { WorkspaceModel } from './hooks/useWorkspace'
 
 type Props = {
@@ -34,10 +35,12 @@ type Props = {
 /** 页面入口只组合区域组件，执行和状态逻辑由独立 hook 管理。 */
 export default function Workspace({ model, active, onOpenDatabaseSection, themeMode }: Props) {
   const { t } = useTranslation()
+  const { token } = theme.useToken()
+  const { gap, surface } = cardDockStyles(token)
 
   const sidebar = useSidebarResize(model.sidebarWidth, model.setSidebarWidth, sidebarLayout, model.workspaceReady)
   return (
-    <div className="app-shell" style={{ height: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', color: 'var(--text)', background: 'var(--surface)' }}>
+    <div className="app-shell" style={{ height: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0, color: token.colorText }}>
       <PageErrorBanner
         errors={[
           model.connectionError,
@@ -61,11 +64,11 @@ export default function Workspace({ model, active, onOpenDatabaseSection, themeM
         errorScope={model.activeTab}
       />
       {!model.workspaceReady ? (
-        <div className="workspace-empty" style={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, background: 'var(--surface)' }}>
+        <div className="workspace-empty" style={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center', padding: token.paddingXL }}>
           <ContentLoading label={t('正在恢复工作区…')} />
         </div>
       ) : (
-        <div className="workspace" style={{ position: 'relative', display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden' }}>
+        <div className="workspace" style={{ position: 'relative', display: 'flex', flex: 1, minHeight: 0, gap }}>
           <ConnectionSidebar
             model={model}
             layout={sidebar}
@@ -75,8 +78,8 @@ export default function Workspace({ model, active, onOpenDatabaseSection, themeM
               model.setConnectionModal(true)
             }}
           />
-          <main className="main-area" aria-label={t('工作台')} style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
-            <div className="query-workspace" style={{ position: 'relative', flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
+          <main className="main-area" aria-label={t('工作台')} style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex' }}>
+            <div className="query-workspace" style={{ position: 'relative', flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
               {model.tabs.length > 0 ? (
                 <WorkspaceTabs
                   model={model}
@@ -109,7 +112,7 @@ export default function Workspace({ model, active, onOpenDatabaseSection, themeM
                   </>
                 </WorkspaceTabs>
               ) : (
-                <div style={workspaceEmptyStyle}>
+                <div style={{ ...surface, ...workspaceEmptyStyle }}>
                   <Typography.Title level={3} style={{ margin: 0 }}>
                     {t('开始一次查询')}
                   </Typography.Title>
@@ -131,23 +134,6 @@ export default function Workspace({ model, active, onOpenDatabaseSection, themeM
                       {t('新建连接')}
                     </Button>
                   </div>
-                </div>
-              )}
-              {model.tabs.length > 0 && !model.pageReady && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    insetInline: 0,
-                    insetBlockStart: workspaceTabBarStyle.height,
-                    insetBlockEnd: 0,
-                    zIndex: 6,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: 'var(--surface)'
-                  }}
-                >
-                  {model.pageLoadFailed ? <Button onClick={model.retryPage}>{t('重试')}</Button> : <ContentLoading label={t('正在加载当前标签…')} />}
                 </div>
               )}
             </div>

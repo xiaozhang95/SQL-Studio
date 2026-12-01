@@ -1,11 +1,12 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
-import { Alert, AutoComplete, Checkbox, Form, Input, Select } from 'antd'
+import { Alert, AutoComplete, Checkbox, Form, Input, Select, theme } from 'antd'
 import type { TableColumnsType } from 'antd'
 import type { ReactNode } from 'react'
 
 import DeleteConfirmation from '@/components/deleteConfirmation'
 import ErrorNotice from '@/components/errorNotice'
 import { ResizableTable } from '@/components/resizableTable'
+import { cardDockStyles } from '@/constant/theme'
 import { getDatabaseAdapter } from '@/databases'
 import { ObjectAction } from '@/databases/typings/objectManagement'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -24,12 +25,14 @@ type Props = { manager: FormManager; themeMode: ThemeMode; showErrors?: boolean 
 type FormField = { name: number; key: number }
 export default function ObjectManagementForm({ manager, themeMode, showErrors = true }: Props) {
   const { t } = useTranslation()
+  const { token } = theme.useToken()
 
   const { dialog, form, loading, saving, ready, error, collations, original, previewSQL } = manager
   const action = dialog?.action
   const postgresDesign = Boolean(dialog && getDatabaseAdapter(dialog.connection.type).tableDesign)
   const databaseForm = action === ObjectAction.CreateDatabase || action === ObjectAction.EditDatabase
   const tableForm = action === ObjectAction.CreateTable || action === ObjectAction.EditTable
+  const fieldOptionLabels = { nullable: t('允许 NULL'), primary: t('主键'), autoIncrement: t('自增') }
   const destructive = action === ObjectAction.DropDatabase || action === ObjectAction.DropSchema || action === ObjectAction.DropTable || action === ObjectAction.TruncateTable
   const schemaForm = action === ObjectAction.CreateSchema || action === ObjectAction.RenameSchema || action === ObjectAction.DropSchema
   const charset = Form.useWatch('charset', form)
@@ -170,11 +173,12 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
                   render: (_, row) => item(row, 'type', <AutoComplete placeholder={t('选择或输入字段类型')} disabled={locked(row)} options={manager.fieldTypes.map((value) => ({ value }))} />, true)
                 },
                 ...(['nullable', 'primary', 'autoIncrement'] as const).map((key) => ({
-                  title: { nullable: t('允许 NULL'), primary: t('主键'), autoIncrement: t('自增') }[key],
+                  title: fieldOptionLabels[key],
                   width: 85,
                   render: (_: unknown, row: FormField) => (
                     <Form.Item name={[row.name, key]} valuePropName="checked" style={{ margin: 0 }}>
                       <Checkbox
+                        aria-label={fieldOptionLabels[key]}
                         disabled={locked(row)}
                         onChange={(event) => {
                           if (event.target.checked && (key === 'primary' || key === 'autoIncrement')) form.setFieldValue(['fields', row.name, 'nullable'], false)
@@ -245,14 +249,14 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
                         if (!locked(row)) remove(row.name)
                       }}
                     >
-                      <ToolbarButton label={t('删除字段')} danger icon={<DeleteOutlined />} disabled={locked(row)} hint={locked(row) ? t('特殊字段暂不支持修改或删除') : t('删除字段')} />
+                      <ToolbarButton label={t('删除字段')} danger icon={<DeleteOutlined />} disabled={locked(row)} aria-description={locked(row) ? t('特殊字段暂不支持修改或删除') : undefined} />
                     </DeleteConfirmation>
                   )
                 }
               ]
               return (
                 <>
-                  <ResizableTable rowKey="key" dataSource={fields} columns={columns} pagination={false} scroll={{ x: 1250 }} />
+                  <ResizableTable rowKey="key" dataSource={fields} columns={columns} pagination={false} scroll={{ x: 1250 }} styles={{ root: cardDockStyles(token).inset }} />
                   <ToolbarButton label={t('添加字段')} icon={<PlusOutlined />} style={{ marginTop: 12 }} onClick={() => add(manager.defaultField())} />
                 </>
               )

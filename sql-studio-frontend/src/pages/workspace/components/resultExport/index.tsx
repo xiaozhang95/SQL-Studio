@@ -1,14 +1,16 @@
 import { DownloadOutlined } from '@ant-design/icons'
-import { Form, Modal, Radio } from 'antd'
+import { Form, Modal, Radio, theme } from 'antd'
 import { useRef, useState } from 'react'
 
 import ErrorNotice from '@/components/errorNotice'
+import { cardRadioIconStyle, scrollingModalBodyStyle } from '@/constant/appearance'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { QueryResult } from '@/typings/database'
 import { exportCSV } from '@/utils/csv'
 import { downloadBlob } from '@/utils/downloadBlob'
 import { exportXlsx } from '@/utils/xlsx'
 
+import { resultExportLayout } from '../../constant/layout'
 import ToolbarButton from '../toolbarButton'
 
 const formats = ['CSV', 'Excel', 'JSON'] as const
@@ -23,7 +25,8 @@ type Props = {
 }
 
 export default function ResultExport({ result, selectedCount, rows, disabled }: Props) {
-  const { t } = useTranslation()
+  const { language, t } = useTranslation()
+  const { token } = theme.useToken()
   const [target, setTarget] = useState<QueryResult>()
   const [format, setFormat] = useState<Format>('CSV')
   const [scope, setScope] = useState<Scope>('loaded')
@@ -76,6 +79,8 @@ export default function ResultExport({ result, selectedCount, rows, disabled }: 
       <ToolbarButton label={t('导出查询结果')} icon={<DownloadOutlined />} disabled={blocked} loading={busy} aria-haspopup="dialog" aria-expanded={open} onClick={show} />
       <Modal
         title={t('导出查询结果')}
+        width={resultExportLayout.width}
+        styles={{ body: { ...scrollingModalBodyStyle, paddingBlock: token.paddingXXS } }}
         open={open}
         afterClose={() => setTarget((current) => (current === result ? current : undefined))}
         onOk={() => void save()}
@@ -85,16 +90,40 @@ export default function ResultExport({ result, selectedCount, rows, disabled }: 
         okText={t('导出')}
         cancelText={t('取消')}
         confirmLoading={busy}
-        okButtonProps={{ disabled: cannotExport }}
+        okButtonProps={{ type: 'primary', disabled: cannotExport }}
         cancelButtonProps={{ disabled: busy }}
         closable={!busy}
         mask={{ closable: !busy }}
         keyboard={!busy}
       >
-        <ErrorNotice error={error} onClose={() => setError('')} style={{ marginBottom: 16 }} />
-        <Form layout="horizontal" labelWrap disabled={busy} labelCol={{ flex: '104px' }} wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }}>
-          <Form.Item label={t('导出格式')}>
-            <Radio.Group aria-label={t('导出格式')} value={format} onChange={(event) => setFormat(event.target.value)} orientation="horizontal" options={[...formats]} />
+        <ErrorNotice error={error} onClose={() => setError('')} style={{ marginBottom: token.margin }} />
+        <Form
+          layout="horizontal"
+          labelAlign="right"
+          colon={false}
+          disabled={busy}
+          labelCol={{ flex: `0 0 ${resultExportLayout.labelWidth[language]}` }}
+          wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }}
+        >
+          <Form.Item label={t('导出格式')} style={{ marginBottom: token.marginSM }}>
+            <Radio.Group
+              aria-label={t('导出格式')}
+              className="dock-choice-group"
+              value={format}
+              onChange={(event) => setFormat(event.target.value)}
+              style={{ display: 'flex', flexWrap: 'wrap', gap: token.marginXXS, maxWidth: resultExportLayout.formatWidth }}
+            >
+              {formats.map((value) => (
+                <Radio
+                  key={value}
+                  value={value}
+                  style={{ flex: '1 0 0', minHeight: token.controlHeight, justifyContent: 'center', alignItems: 'center', margin: 0 }}
+                  styles={{ icon: cardRadioIconStyle, label: { paddingInline: token.paddingXXS } }}
+                >
+                  {value}
+                </Radio>
+              ))}
+            </Radio.Group>
           </Form.Item>
           <Form.Item label={t('导出范围')} extra={result?.truncated ? t('原查询结果已截断，文件仅包含已返回的数据。') : undefined} style={{ marginBottom: 0 }}>
             <Radio.Group
@@ -102,6 +131,7 @@ export default function ResultExport({ result, selectedCount, rows, disabled }: 
               value={scope}
               onChange={(event) => setScope(event.target.value)}
               orientation="horizontal"
+              style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', minHeight: token.controlHeight, rowGap: token.marginXXS }}
               options={[
                 { value: 'loaded', label: t('已加载的筛选结果') },
                 { value: 'selected', label: t('选中行（{value1}）', { value1: selectedCount }), disabled: !selectedCount }

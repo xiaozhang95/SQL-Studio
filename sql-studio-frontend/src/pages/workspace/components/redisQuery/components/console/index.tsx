@@ -3,6 +3,7 @@ import type { EditorView } from '@codemirror/view'
 import { theme } from 'antd'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
+import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { redisCommandHints } from '@/databases/redis/editor'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -156,6 +157,7 @@ export default function Console({ page, id, database, databases, visible, themeM
         if (!selection || selection.isCollapsed || !event.currentTarget.contains(selection.anchorNode)) input.current?.focus()
       }}
       style={{
+        ...cardDockStyles(token).surface,
         flex: 1,
         minHeight: 0,
         overflow: 'auto',
