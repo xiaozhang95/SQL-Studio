@@ -1,7 +1,8 @@
-import { PLSQL, sql } from '@codemirror/lang-sql'
+import { PLSQL } from '@codemirror/lang-sql'
 
+import { sqlCompletion } from '../../sqlCompletion/index.ts'
 import type { SQLCompletionContext } from '../../typings'
-import { tableIdentity } from '../query'
+import { tableIdentity } from '../query/index.ts'
 
 export function oracleCompletion({ database, table, schema, namespace }: SQLCompletionContext) {
   const namespaces: Record<string, Record<string, string[]>> = Object.create(null)
@@ -10,5 +11,5 @@ export function oracleCompletion({ database, table, schema, namespace }: SQLComp
     ;(namespaces[owner] ??= Object.create(null))[name] = columns
   }
   const selected = table ? tableIdentity(table) : undefined
-  return sql({ dialect: PLSQL, upperCaseKeywords: true, schema: namespaces, defaultSchema: selected?.schema ?? namespace, defaultTable: selected?.name })
+  return sqlCompletion({ dialect: PLSQL, schema: namespaces, defaultSchema: selected?.schema ?? namespace, defaultTable: selected?.name })
 }

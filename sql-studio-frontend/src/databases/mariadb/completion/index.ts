@@ -1,7 +1,8 @@
-import { MariaSQL, sql } from '@codemirror/lang-sql'
+import { MariaSQL } from '@codemirror/lang-sql'
 
+import { sqlCompletion } from '../../sqlCompletion/index.ts'
 import type { SQLCompletionContext } from '../../typings'
 
 export function mariadbCompletion({ database, table, schema }: SQLCompletionContext) {
-  return sql({ dialect: MariaSQL, upperCaseKeywords: true, defaultSchema: database || undefined, defaultTable: table || undefined, schema })
+  return sqlCompletion({ dialect: MariaSQL, defaultSchema: database || undefined, defaultTable: table || undefined, schema })
 }

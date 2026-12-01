@@ -10,4 +10,4 @@
 
 把 QueryScope.schema 映射为 SQLCompletionContext.namespace，并作为 memo 依赖；选择另一个 schema 后重建当前页补全。
 
-图标类型映射复用实际元数据和数据库适配器的 tableIdentity；同名对象类型冲突时归为通用数据库对象。字段、关键字、函数及数据类型继续使用原生 Completion.type，不改变补全文本、引号或应用行为。
+图标类型映射复用实际元数据和数据库适配器的 tableIdentity；同名对象类型冲突时归为通用数据库对象。字段、关键字、函数及数据类型继续使用原生 Completion.type。关键字接受时的替换范围由[共享 SQL 补全](../../../../databases/sqlCompletion/README.md)处理。

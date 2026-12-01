@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { CompletionContext } from '@codemirror/autocomplete'
+import { CompletionContext, pickedCompletion } from '@codemirror/autocomplete'
 import { EditorState } from '@codemirror/state'
 import { keymap } from '@codemirror/view'
 
+import { mariadbCompletion } from '../src/databases/mariadb/completion/index.ts'
 import { mysqlCompletion } from '../src/databases/mysql/completion/index.ts'
+import { oracleCompletion } from '../src/databases/oracle/completion/index.ts'
 import { postgresqlCompletion } from '../src/databases/postgresql/completion/index.ts'
 import { buildAIContext } from '../src/pages/workspace/utils/aiContext/index.ts'
 import { editorTabKeymap } from '../src/pages/workspace/utils/editorKeymap/index.ts'
@@ -20,7 +22,10 @@ test('editor Tab inserts at the end of the last line and still indents selected 
       editor.state = transaction.state
     }
   }
-  const binding = editor.state.facet(keymap).flat().find((entry) => entry.key === 'Tab')
+  const binding = editor.state
+    .facet(keymap)
+    .flat()
+    .find((entry) => entry.key === 'Tab')
   assert.ok(binding)
   assert.equal(binding.run(editor), true)
   assert.equal(editor.state.doc.toString(), `${doc}\t`)
@@ -81,6 +86,31 @@ test('native SQL completion still supports database prefixes, aliases and cached
   assert.ok(alias.has('id'))
   assert.ok(alias.has('total'))
   assert.ok(!alias.has('name'))
+})
+
+test('SQL keywords replace the matching word even if the active range starts midway through it', async () => {
+  const prefix = '-- 查询customers\nSELECT * '
+  for (const dialect of [mysqlCompletion, mariadbCompletion, postgresqlCompletion, oracleCompletion]) {
+    const extensions = [dialect({ database: '', table: '', schema: {} })]
+    for (const typed of ['fr', 'from', 'fRoM']) {
+      const doc = prefix + typed
+      const pos = doc.length
+      const state = EditorState.create({ doc, selection: { anchor: pos }, extensions })
+      const sources = state.languageDataAt('autocomplete', pos)
+      const results = await Promise.all(sources.map((source) => source(new CompletionContext(state, pos, true))))
+      const completion = results.flatMap((result) => result?.options ?? []).find((item) => item.type === 'keyword' && item.label === 'FROM')
+      assert.equal(typeof completion?.apply, 'function')
+
+      // Simulate a live candidate whose range covers only the final part of the word.
+      for (const from of new Set([prefix.length, pos - 2, pos - 1, pos])) {
+        const view = { state, dispatch: (spec) => (view.transaction = state.update(spec)) }
+        completion.apply(view, completion, from, pos)
+        assert.equal(view.transaction.state.doc.toString(), prefix + 'FROM')
+        assert.equal(view.transaction.state.selection.main.head, prefix.length + 4)
+        assert.equal(view.transaction.annotation(pickedCompletion), completion)
+      }
+    }
+  }
 })
 
 test('PostgreSQL completion uses the selected schema and keeps cross-schema aliases separate', async () => {

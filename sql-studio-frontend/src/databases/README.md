@@ -6,6 +6,8 @@ getDatabaseAdapter(type?) 接收 DatabaseType，省略时使用 MySQL，返回 D
 
 页面、组件和 hooks 通过适配器获取 profile、completion、splitStatements、cleanHistory 和 tableDataSQL。MySQL、MariaDB、PostgreSQL、Oracle 和 GreptimeDB 各自在本目录维护品牌、端口、方言及专属 SQL。
 
+SQL 方言通过 [SQL 关键字补全](sqlCompletion/README.md) 共用关键字接受行为，原生候选继续按各引擎的方言和元数据生成。
+
 支持表数据编辑的适配器生成单行更新和删除。无主键时共用[原始行校验](originalRow/README.md)，由各引擎生成匹配条件。
 
 HTTP 仍统一通过 services/database 请求后端，数据库模块不保管凭据、不发起网络请求，不扩大只读权限。数据库间存在实际不同的请求/表单/组件时，将实现放到对应数据库目录并经此入口暴露。
