@@ -15,7 +15,7 @@ export default function UpdateIndicator({ updates, disabled }: Props) {
   const { desktop, downloadStatus, error, pending, progress, result, run } = updates
   if (!desktop) return null
   const size = appearance.railUtilityIconSize
-  const spinner = <StudioIcon name="spinner" size={size} />
+  const spinner = <StudioIcon name="spinner" size={size} style={{ color: 'var(--primary)' }} />
 
   if (pending === 'check' || pending === 'download') {
     const label = t(pending === 'check' ? '正在检查更新' : downloadStatus)

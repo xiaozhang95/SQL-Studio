@@ -75,8 +75,8 @@ export default function StudioIcon({ name, size = 16, progress = 0, className, s
     spinner: <path d="M12 3a9 9 0 1 1-9 9" />,
     progress: (
       <>
-        <circle cx="12" cy="12" r="9" stroke="var(--ant-color-border)" />
-        {progress > 0 && <circle cx="12" cy="12" r="9" transform="rotate(-90 12 12)" pathLength={100} strokeDasharray={`${progress} 100`} />}
+        <circle cx="12" cy="12" r="9" stroke="var(--text)" />
+        {progress > 0 && <circle cx="12" cy="12" r="9" transform="rotate(-90 12 12)" pathLength={100} stroke="var(--primary)" strokeDasharray={`${progress} 100`} />}
       </>
     ),
     sparkle: (

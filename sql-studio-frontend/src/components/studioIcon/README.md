@@ -15,7 +15,7 @@
 
 `database`、`bot`、`activity`、`swap`、`play`、`folder`、`table`、`eye`、`key`、`sun`、`moon`、`settings`、`sliders`、`download`、`restart`、`spinner`、`progress`、`sparkle`、`zap`。
 
-普通图标使用 1.7px 圆角描边；`play` 为实心三角形。图标默认 `aria-hidden`，按钮和状态容器负责提供可访问名称。`progress` 通过同名参数接收 0–100 的百分比，`spinner` 在系统允许动画时旋转。
+普通图标使用 1.7px 圆角描边；`play` 为实心三角形。图标默认 `aria-hidden`，按钮和状态容器负责提供可访问名称。`progress` 通过同名参数接收 0–100 的百分比，进度弧用主题主色，轨道用当前主题正文色。`spinner` 在系统允许动画时旋转。
 
 全局 Rail 和连接右键菜单共用 [数据库页面图标映射](../../constant/databaseSectionIcons/README.md)。Rail 使用 20px，右键菜单使用默认 16px。
 

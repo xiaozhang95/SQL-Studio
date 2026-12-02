@@ -50,7 +50,7 @@ export default function About({ disabled, updates }: { disabled: boolean; update
                       percent={Math.floor(progress?.percent ?? 0)}
                       showInfo={false}
                       strokeColor={downloading ? token.colorPrimary : token.colorError}
-                      railColor={token.colorBorder}
+                      railColor={token.colorText}
                       status={downloading ? 'active' : 'exception'}
                       aria-label={t('更新下载进度')}
                     />
