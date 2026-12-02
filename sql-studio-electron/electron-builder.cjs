@@ -4,6 +4,7 @@ const path = require('node:path')
 const { version } = require('../sql-studio-frontend/package.json')
 
 const windowsIcon = 'build/icons/windows-icon.png'
+const macIcon = 'build/icons/mac-icon.icns'
 
 // electron-builder 的辅助工具与 Electron 本体分别下载，两个镜像都需要设置。
 process.env.ELECTRON_BUILDER_BINARIES_MIRROR ||= 'https://npmmirror.com/mirrors/electron-builder-binaries/'
@@ -20,7 +21,8 @@ module.exports = {
     { from: 'build/icons/icon.png', to: 'icon.png' }
   ],
   electronDownload: { mirror: process.env.ELECTRON_MIRROR || 'https://npmmirror.com/mirrors/electron/' },
-  mac: { target: ['dmg'], category: 'public.app-category.developer-tools', identity: null },
+  mac: { target: ['dmg'], icon: macIcon, category: 'public.app-category.developer-tools', identity: null },
+  dmg: { icon: macIcon },
   win: {
     target: ['nsis'],
     icon: windowsIcon,
@@ -32,6 +34,7 @@ module.exports = {
     const backend = windows ? 'sql-studio-backend.exe' : 'sql-studio-backend'
     const resources = ['build/runtime/web/index.html', `build/runtime/${backend}`, 'build/icons/icon.png']
     if (windows) resources.push('build/launcher.exe', windowsIcon)
+    if (electronPlatformName === 'darwin') resources.push(macIcon)
     try {
       await Promise.all(resources.map((file) => access(path.join(__dirname, file))))
     } catch (error) {

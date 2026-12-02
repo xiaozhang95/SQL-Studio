@@ -106,7 +106,7 @@ async function loadIcons() {
   }
   const { renderAppIcon } = await import('../scripts/icons.mjs')
   const icon = nativeImage.createFromBuffer(renderAppIcon())
-  const appIcon = windows ? nativeImage.createFromBuffer(renderAppIcon('win32')) : icon
+  const appIcon = windows || process.platform === 'darwin' ? nativeImage.createFromBuffer(renderAppIcon(process.platform)) : icon
   return { icon, appIcon }
 }
 
