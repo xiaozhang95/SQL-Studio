@@ -23,6 +23,7 @@ export default function EngineIcon({ type, connected = true, size = engineIconSi
         placeItems: 'center',
         isolation: closedMask ? 'isolate' : undefined,
         borderRadius: size === engineIconSize ? 'var(--ant-border-radius-sm)' : 'var(--ant-border-radius)',
+        boxShadow: connected ? '0 1px 5px light-dark(color-mix(in srgb, var(--ant-color-text-base) 15%, transparent), transparent)' : undefined,
         // 灰色与容器底色合成，避免选中行透入半透明底板。
         background: connected ? 'var(--engine-icon-background)' : 'linear-gradient(var(--inactive-icon), var(--inactive-icon)), var(--surface)'
       }}

@@ -19,7 +19,7 @@ html[data-theme='dark'] {
   --text-secondary: var(--ant-color-text-secondary);
   --text-tertiary: var(--ant-color-text-tertiary);
   --surface: var(--ant-color-bg-container);
-  --row-selected-bg: color-mix(in srgb, var(--surface), var(--ant-color-text-base) 9%);
+  --row-selected-bg: light-dark(color-mix(in srgb, var(--ant-color-bg-layout), var(--primary) 5%), color-mix(in srgb, var(--surface), var(--ant-color-text-base) 9%));
   --subtle-highlight-bg: color-mix(in srgb, var(--ant-color-text-base) 4%, transparent);
   --text-on-primary: var(--ant-color-text-light-solid);
   --surface-pressed: var(--ant-color-bg-text-active);
@@ -460,7 +460,7 @@ html[data-theme='light'] .workspace-result-table.ant-table-wrapper {
   margin-bottom: 0;
 }
 
-// 选中节点与表格行共用灰色底板，悬停阴影仅用于普通节点。
+// 选中节点与表格行共用主题底板，悬停阴影仅用于普通节点。
 .object-tree .ant-tree .ant-tree-treenode:not(.ant-tree-treenode-disabled) {
   > .ant-tree-node-content-wrapper {
     &.ant-tree-node-selected {
