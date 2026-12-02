@@ -25,7 +25,7 @@ export type ExplorerNode = Omit<DataNode, 'key' | 'title' | 'children'> & {
   connection?: Connection
   status?: 'is-connected' | 'is-error' | 'is-closed'
   databaseState?: DatabaseOpenState
-  retry?: 'connection' | 'database' | 'table'
+  retry?: 'connection' | 'database' | 'table' | 'procedures'
   children?: ExplorerNode[]
 }
 type Snapshots = ReturnType<typeof useDatabaseObjects>['snapshots']
@@ -46,7 +46,10 @@ export function selectedConnectionScope(node: string | undefined, connections: r
 export function explorerQueryScope(node: ExplorerNode | undefined, connected: boolean, layout?: DatabaseExplorerAdapter): QueryScope | undefined {
   if (!node || !connected || !node.owner) return undefined
   if (node.kind === 'connection') return { connectionId: node.owner, database: '', table: '' }
-  if (!node.database || !['database', 'redis-database', 'schema', 'tables', 'views', 'table', 'columns', 'column', 'indexes', 'index', 'foreign-keys', 'foreign-key'].includes(node.kind))
+  if (
+    !node.database ||
+    !['database', 'redis-database', 'schema', 'tables', 'views', 'procedures', 'procedure', 'table', 'columns', 'column', 'indexes', 'index', 'foreign-keys', 'foreign-key'].includes(node.kind)
+  )
     return undefined
   const schema = node.schema || (node.table && layout ? layout.tableIdentity(node.table).schema : undefined)
   return { connectionId: node.owner, database: node.database, ...(schema ? { schema } : {}), table: '' }
@@ -117,7 +120,7 @@ export function buildExplorerTree(
       const databases = state.databases.filter((db) => {
         if (connectionMatch || matches(db)) return true
         if (connection.type === DatabaseEngine.Redis) return false
-        return !state.tables[db] || state.tables[db].some((table) => matches(table.name)) || state.schemas?.[db]?.some(matches)
+        return !state.tables[db] || state.tables[db].some((table) => matches(table.name)) || state.schemas?.[db]?.some(matches) || state.procedures?.[db]?.items.some((item) => matches(item.name))
       })
       // 折叠分支保留原始元数据，不创建后代节点、React 元素或右键菜单。
       if ((open.has(key('group', groupName)) || term) && (open.has(root.key) || term))
@@ -159,6 +162,7 @@ export function buildExplorerTree(
               if (!open.has(category.key)) continue
               category.children = items.map((table) => {
                 const node = make('table', names.get(table.name) ?? table.name, id, db, table.name)
+                node.schema = schema
                 node.view = view
                 node.isLeaf = view
                 node.tooltip = table.name + (table.comment ? `\n${table.comment}` : '')
@@ -233,8 +237,34 @@ export function buildExplorerTree(
               }
             }
           }
-          if (!layout) addCategories(databaseNode, values)
-          else {
+          if (!layout) {
+            addCategories(databaseNode, values)
+            if (connection.type === DatabaseEngine.MySQL || connection.type === DatabaseEngine.MariaDB) {
+              const category = make('procedures', '存储过程', id, db)
+              category.isLeaf = false
+              databaseNode.children!.push(category)
+              loadedKeys.push(category.key)
+              if (open.has(category.key)) {
+                const list = state.procedures?.[db]
+                if (!list) pendingLoads.push(category)
+                if (!list || list.loading) category.children = [placeholder('empty-loading-procedures', '正在加载存储过程…', id, db)]
+                else if (list.error) {
+                  const error = placeholder('procedures-error', list.error, id, db)
+                  error.retry = 'procedures'
+                  category.children = [error]
+                } else {
+                  category.children = list.items
+                    .filter((item) => connectionMatch || matches(db) || matches(item.name))
+                    .map(({ name, comment }) => {
+                      const item = make('procedure', name, id, db, name)
+                      item.tooltip = comment ? `${name}\n${comment}` : name
+                      return item
+                    })
+                  if (!category.children.length) category.children = [placeholder('empty-procedures', '暂无存储过程', id, db)]
+                }
+              }
+            }
+          } else {
             const schemas = new Map<string, typeof values>((state.schemas?.[db] || []).map((schema) => [schema, []]))
             for (const table of values) {
               const identity = layout.tableIdentity(table.name)

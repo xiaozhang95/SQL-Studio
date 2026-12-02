@@ -7,6 +7,11 @@ var nestedCaptures = map[string][]int{
 
 // Keep messages as complete units; numbered placeholders preserve formatted dynamic values.
 var messages = map[string]string{
+	"必须指定数据库":                                     "A database is required",
+	"必须指定存储过程":                                    "A stored procedure is required",
+	"该引擎暂不支持浏览存储过程":                               "This engine does not support browsing stored procedures",
+	"存储过程不存在或当前账号不可见":                             "The stored procedure does not exist or is not visible to the current account",
+	"数据库返回的存储过程定义不完整":                             "The database returned an incomplete stored procedure definition",
 	"Oracle 目标账号需要 CREATE TABLE 权限":               "The Oracle target user needs CREATE TABLE privilege",
 	"Oracle 服务名无效":                                "Invalid Oracle service name",
 	"请选择该 Oracle 连接配置的服务名":                        "Select the service configured for this Oracle connection",

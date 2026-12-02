@@ -17,11 +17,13 @@ import ConnectionModal from './components/connectionModal'
 import ConnectionSidebar from './components/connectionSidebar'
 import DataExport from './components/dataExport'
 import ObjectManagementModal from './components/objectManagementModal'
+import ProcedureDefinition from './components/procedureDefinition'
 import QueryEditor from './components/queryEditor'
 import QueryHistory from './components/queryHistory'
 import QueryResults from './components/queryResults'
 import RedisQuery from './components/redisQuery'
 import TableDesigner from './components/tableDesigner'
+import ViewDesigner from './components/viewDesigner'
 import WorkspaceTabs from './components/workspaceTabs'
 import { workspaceEmptyStyle } from './constant/layout'
 import type { WorkspaceModel } from './hooks/useWorkspace'
@@ -86,6 +88,32 @@ export default function Workspace({ model, active, onOpenDatabaseSection, themeM
                   model={model}
                   renderRedis={(page, connection) => (
                     <RedisQuery key={connection.id} model={{ ...model, tab: page }} connection={connection} active={active && page.id === model.activeTab && model.pageReady} themeMode={themeMode} />
+                  )}
+                  renderViewDesigner={(page) => (
+                    <ViewDesigner
+                      key={page.id}
+                      page={page}
+                      engine={model.connections.find((connection) => connection.id === page.connectionId)?.type}
+                      themeMode={themeMode}
+                      available={model.objects.snapshots[page.connectionId]?.status === 'connected'}
+                      blocked={model.isTableDesignerBlocked(page)}
+                      onBusyChange={model.setTableDesignerBusy}
+                      onDirtyChange={model.setTableDesignerDirty}
+                      onCommitted={model.viewDesignerCommitted}
+                      onChanged={model.refreshViewList}
+                    />
+                  )}
+                  renderProcedure={(page) => (
+                    <ProcedureDefinition
+                      key={page.id}
+                      page={page}
+                      engine={model.connections.find((connection) => connection.id === page.connectionId)?.type}
+                      themeMode={themeMode}
+                      available={model.objects.snapshots[page.connectionId]?.status === 'connected'}
+                      blocked={model.running}
+                      load={model.objects.loadProcedure}
+                      openCall={model.openProcedureCall}
+                    />
                   )}
                   renderDesigner={(page) => (
                     <TableDesigner

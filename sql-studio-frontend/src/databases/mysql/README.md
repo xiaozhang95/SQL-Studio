@@ -7,6 +7,7 @@
 专属逻辑在对应子模块实现，入口只负责组合；外部通过 databases/getDatabaseAdapter 调用。通用连接表单、结果表格、HTTP 传输及连接分组不归属 MySQL，不在此复制。本模块只实现 MySQL；SQL 窗口显式允许写入；元数据和表数据预览沿用默认读取请求，对象管理确认后显式写入，并按读取的 SQL mode 转义。
 
 - [对象管理](objectManagement/README.md)：MySQL 库表元数据、差异 DDL 和结构转储。
+- [视图编辑](viewEditor/README.md)和[存储过程调用草稿](procedures/README.md)也供 MariaDB 适配器使用。
 
 - [数据编辑](dataEditing/README.md)支持新增，以及按主键或原始整行更新和删除。
 

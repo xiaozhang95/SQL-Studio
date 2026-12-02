@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { getColumns, getDatabases, getDDL, getForeignKeys, getIndexes, getSchemas, getTables, setConnectionSession } from '@/services/database'
-import type { Column, DBTable, TableDetails } from '@/typings/database'
+import { getColumns, getDatabases, getDDL, getForeignKeys, getIndexes, getProcedure, getProcedures, getSchemas, getTables, setConnectionSession } from '@/services/database'
+import type { Column, DBProcedure, DBTable, TableDetails } from '@/typings/database'
 
 import { DatabaseLifecycle } from '../../utils/databaseLifecycle'
 
 type TableStructure = { columns: Column[]; ddl: string }
+type ProcedureList = { items: DBProcedure[]; loading: boolean; error?: string }
 
 type Snapshot = {
   schemas?: Record<string, string[]>
@@ -17,6 +18,7 @@ type Snapshot = {
   tableErrors: Record<string, string>
   structures: Record<string, TableStructure>
   details: Record<string, TableDetails>
+  procedures?: Record<string, ProcedureList>
   detailErrors: Record<string, string>
 }
 const emptySnapshot = {
@@ -44,6 +46,7 @@ type Session = {
   pendingStructures: Map<string, Promise<TableStructure>>
   details: Record<string, TableDetails>
   pendingDetails: Map<string, Promise<TableDetails>>
+  pendingProcedures: Map<string, Promise<void>>
 }
 
 /** 各连接分别维护结构缓存；关闭或刷新时取消旧代请求，避免迟到响应重新点亮节点。 */
@@ -162,7 +165,8 @@ export function useDatabaseObjects(
         structures: {},
         pendingStructures: new Map(),
         details: {},
-        pendingDetails: new Map()
+        pendingDetails: new Map(),
+        pendingProcedures: new Map()
       }
       sessions.current.set(id, session)
       const valid = () => sessions.current.get(id) === session && !session.controller.signal.aborted
@@ -213,6 +217,7 @@ export function useDatabaseObjects(
     delete session.tables[name]
     delete session.schemas[name]
     session.pending.delete(name)
+    session.pendingProcedures.delete(name)
     session.structures = without(session.structures)
     session.details = without(session.details)
     for (const pending of [session.pendingStructures, session.pendingDetails]) for (const key of pending.keys()) if (JSON.parse(key)[0] === name) pending.delete(key)
@@ -221,7 +226,9 @@ export function useDatabaseObjects(
       if (!state || sessions.current.get(id) !== session) return previous
       const tables = { ...state.tables },
         schemas = { ...state.schemas },
-        tableErrors = { ...state.tableErrors }
+        tableErrors = { ...state.tableErrors },
+        procedures = { ...state.procedures }
+      delete procedures[name]
       if (!keepVisibleTables) {
         delete tables[name]
         delete schemas[name]
@@ -234,6 +241,7 @@ export function useDatabaseObjects(
           tables,
           schemas,
           tableErrors,
+          procedures,
           loadingTables: state.loadingTables.filter((item) => item !== name),
           structures: without(state.structures),
           details: without(state.details),
@@ -295,6 +303,39 @@ export function useDatabaseObjects(
     },
     [connectionId, loadTables]
   )
+
+  const loadProcedures = useCallback((id: string, name: string) => {
+    const session = sessions.current.get(id)
+    if (!session?.tables[name] || session.controller.signal.aborted) return Promise.resolve()
+    const pending = session.pendingProcedures.get(name)
+    if (pending) return pending
+    const scope = session.lifecycle.scope(name)
+    const update = (value: ProcedureList) =>
+      setSnapshots((previous) => {
+        const state = previous[id]
+        if (!state || sessions.current.get(id) !== session || !scope.valid()) return previous
+        return { ...previous, [id]: { ...state, procedures: { ...state.procedures, [name]: value } } }
+      })
+    update({ items: [], loading: true })
+    const task = getProcedures(id, name, scope.signal)
+      .then((items) => update({ items, loading: false }))
+      .catch((error: unknown) => update({ items: [], loading: false, error: error instanceof Error ? error.message : '存储过程列表加载失败' }))
+      .finally(() => {
+        if (session.pendingProcedures.get(name) === task) session.pendingProcedures.delete(name)
+      })
+    session.pendingProcedures.set(name, task)
+    return task
+  }, [])
+
+  const loadProcedure = useCallback(async (id: string, database: string, name: string, signal?: AbortSignal) => {
+    const session = sessions.current.get(id)
+    if (!session?.databases || session.controller.signal.aborted) throw new Error('连接未打开')
+    const scope = session.lifecycle.scope(database)
+    const combined = signal ? AbortSignal.any([signal, scope.signal]) : scope.signal
+    const result = await getProcedure(id, database, name, combined)
+    combined.throwIfAborted()
+    return result
+  }, [])
 
   const loadStructure = useCallback(
     (database: string, table: string, id = connectionId): Promise<TableStructure> => {
@@ -437,6 +478,8 @@ export function useDatabaseObjects(
     refreshTables,
     loadTables,
     loadSchemas,
+    loadProcedures,
+    loadProcedure,
     loadStructure,
     loadTableDetails,
     connected: current?.status === 'connected',

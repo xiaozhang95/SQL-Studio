@@ -1,5 +1,6 @@
 import type { RunState, WorkspaceSnapshot, WorkspaceTab } from '@/typings/workspace'
 
+import { workspacePageKinds } from '../../typings/workspace/index.ts'
 import { request, RequestError } from '../../utils/request/index.ts'
 
 export type StoredPage = Omit<WorkspaceTab, 'sql'> & { draftRef: string; resultRef: string; interrupted?: boolean }
@@ -18,7 +19,7 @@ function document(value: unknown): Document {
       (page: unknown) =>
         object(page) &&
         ['id', 'title', 'kind', 'connectionId', 'database', 'table'].every((key) => typeof page[key] === 'string') &&
-        ['query', 'data', 'structure', 'ddl', 'table-create', 'table-design'].includes(String(page.kind)) &&
+        workspacePageKinds.some((kind) => kind === page.kind) &&
         reference(page.draftRef) &&
         Boolean(page.draftRef) &&
         reference(page.resultRef) &&

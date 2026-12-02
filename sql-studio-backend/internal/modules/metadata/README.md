@@ -6,6 +6,7 @@
 - `Tables(ctx, id, database) ([]model.Table, error)`：获取指定库的表与视图。
 - `Columns(ctx, id, database, table) ([]model.Column, error)`：读取字段结构。
 - `DDL(ctx, id, database, table) (string, error)`：读取对象 DDL。
+- `Procedures(ctx, id, database)` 和 `Procedure(ctx, id, database, name)` 读取 MySQL/MariaDB 可见的存储过程、参数和定义。读取继承普通目录的 10 秒期限和显式连接范围。定义不可见时返回空文本。
 
 所有方法的 `ctx` 为 `context.Context`，其余参数为 `string`。每次按显式连接 ID 读取凭据，继承调用者取消。普通目录读取的期限为 10 秒，Oracle DDL 读取的期限为 30 秒。Oracle DDL 达到本模块期限时返回可重试的超时提示。对象范围通过 `model.TableRef` 交给引擎，不拼协议 SQL，不缓存可变连接范围。
 

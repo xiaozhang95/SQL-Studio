@@ -5,6 +5,7 @@ import {
   EditOutlined,
   FileTextOutlined,
   LoadingOutlined,
+  NodeIndexOutlined,
   PlusOutlined,
   ProfileOutlined,
   RightOutlined,
@@ -51,10 +52,12 @@ type Props = {
   >
   children: ReactNode
   renderDesigner: (page: WorkspaceTab) => ReactNode
+  renderViewDesigner: (page: WorkspaceTab) => ReactNode
+  renderProcedure: (page: WorkspaceTab) => ReactNode
   renderRedis: (page: WorkspaceTab, connection: Connection) => ReactNode
 }
 /** 主区域只保留这一层页面标签；各页内容、执行状态和关闭目标独立。 */
-export default function WorkspaceTabs({ model, children, renderDesigner, renderRedis }: Props) {
+export default function WorkspaceTabs({ model, children, renderDesigner, renderViewDesigner, renderProcedure, renderRedis }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const { surface, glassControl, gap } = cardDockStyles(token)
@@ -66,12 +69,15 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
   const addLabel = t('新建查询')
   const pages = tabs.map((item) => {
     const connection = connections.find((value) => value.id === item.connectionId)
-    const designer = item.kind === 'table-create' || item.kind === 'table-design'
+    const viewDesigner = item.kind === 'view-create' || item.kind === 'view-design'
+    const designer = item.kind === 'table-create' || item.kind === 'table-design' || viewDesigner
     const icon =
       runningTabId === item.id ? (
         <LoadingOutlined spin />
       ) : designer ? (
         <EditOutlined />
+      ) : item.kind === 'procedure' ? (
+        <NodeIndexOutlined />
       ) : item.kind === 'query' ? (
         <CodeOutlined />
       ) : item.kind === 'data' ? (
@@ -81,10 +87,10 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
       ) : (
         <ProfileOutlined />
       )
-    return { item, connection, designer, icon }
+    return { item, connection, designer, viewDesigner, icon }
   })
   const currentPage = pages.find(({ item }) => item.id === activeTab)
-  const joinToolbar = currentPage?.item.kind === 'query' || currentPage?.designer === true
+  const joinToolbar = currentPage?.item.kind === 'query' || currentPage?.item.kind === 'procedure' || currentPage?.designer === true
 
   return (
     <Tabs
@@ -183,7 +189,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
           }}
         </DefaultTabBar>
       )}
-      items={pages.map(({ item, connection, designer, icon }) => {
+      items={pages.map(({ item, connection, designer, viewDesigner, icon }) => {
         const redis = item.kind === 'query' && connection?.type === DatabaseEngine.Redis
         const isCurrent = item.id === activeTab
         const contentPending = isCurrent && !model.pageReady
@@ -231,7 +237,17 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderR
           children: (
             <>
               <div className="workspace-page" style={{ height: '100%', minWidth: 0, display: contentPending ? 'none' : 'flex', flexDirection: 'column', minHeight: 0, gap }}>
-                {designer ? renderDesigner(item) : redis ? renderRedis(item, connection) : isCurrent ? children : undefined}
+                {viewDesigner
+                  ? renderViewDesigner(item)
+                  : designer
+                    ? renderDesigner(item)
+                    : redis
+                      ? renderRedis(item, connection)
+                      : isCurrent && item.kind === 'procedure'
+                        ? renderProcedure(item)
+                        : isCurrent
+                          ? children
+                          : undefined}
               </div>
               {contentPending && (
                 <Flex align="center" justify="center" style={{ ...(joinToolbar ? body : surface), height: '100%', minHeight: 0 }}>

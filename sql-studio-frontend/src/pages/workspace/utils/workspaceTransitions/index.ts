@@ -53,7 +53,7 @@ export function pagesForObjectDrop(tabs: readonly WorkspaceTab[], action: Object
   const scoped = pagesForScope(tabs, target.connectionId, target.database)
   if (action === ObjectAction.DropDatabase) return scoped
   if (!target.table) return []
-  return scoped.filter((page) => page.table === target.table && (!target.schema || !page.schema || page.schema === target.schema))
+  return scoped.filter((page) => page.kind !== 'procedure' && page.table === target.table && (!target.schema || !page.schema || page.schema === target.schema))
 }
 
 /** SQL 文本及结果快照保留；更新重命名后的页面范围，删除时只清空查询范围。 */

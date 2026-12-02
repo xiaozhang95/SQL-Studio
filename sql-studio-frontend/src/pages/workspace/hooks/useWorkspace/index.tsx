@@ -11,7 +11,7 @@ import type { ObjectChange, ObjectTarget } from '@/databases/typings/objectManag
 import { useSidebarWidth } from '@/hooks/useSidebarWidth'
 import { useTranslation } from '@/hooks/useTranslation'
 import { getColumns, getDDL, deleteConnection as removeConnection } from '@/services/database'
-import type { Column, Connection } from '@/typings/database'
+import type { Column, Connection, DBProcedureDefinition } from '@/typings/database'
 import type { EditorLayout, ExplorerLayout, HistoryItem, QueryScope, WorkspacePageKind, WorkspaceSnapshot, WorkspaceTab } from '@/typings/workspace'
 import { exportSQL } from '@/utils/sqlExport'
 import { saveSQL } from '@/utils/sqlSave'
@@ -183,6 +183,18 @@ export const useWorkspace = (active = true) => {
     (id: string, change: ObjectChange) =>
       setTabs((previous) => previous.map((page) => (page.id === id ? { ...page, kind: 'table-design', table: change.name, title: change.name + t(' · 设计') } : page))),
     [setTabs, t]
+  )
+  const viewDesignerCommitted = useCallback(
+    (id: string, table: string, name: string) => {
+      setTabs((previous) => previous.map((page) => (page.id === id ? { ...page, kind: 'view-design', table, title: name + t(' · 视图') } : page)))
+    },
+    [setTabs, t]
+  )
+  const refreshViewList = useCallback(
+    async (id: string, database: string) => {
+      await objects.refreshTables(database, id, true)
+    },
+    [objects.refreshTables]
   )
   function isTableDesignerBlocked(page: WorkspaceTab) {
     return (
@@ -503,6 +515,37 @@ export const useWorkspace = (active = true) => {
     const number = Math.max(0, ...tabs.filter((page) => page.kind === 'table-create').map((page) => Number(page.title.match(/^新建表 (\d+)/)?.[1]) || 0)) + 1
     createPage(kind, scope, kind === 'table-create' ? t('新建表 ') + number + ' · ' + scope.database : scope.table + t(' · 设计'))
   }
+  function openViewDesigner(scope: QueryScope) {
+    if (running || request.current) return
+    const connection = connections.find((item) => item.id === scope.connectionId)
+    const adapter = getDatabaseAdapter(connection?.type)
+    if (!connection || !scope.database || !adapter.viewEditor || (adapter.explorer && !scope.schema)) return
+    const existing = scope.table && tabs.find((page) => page.kind === 'view-design' && page.connectionId === scope.connectionId && page.database === scope.database && page.table === scope.table)
+    if (existing) selectTab(existing.id)
+    else createPage(scope.table ? 'view-design' : 'view-create', scope, scope.table ? adapter.tableLabel(scope.table) + t(' · 视图') : t('新建视图'))
+  }
+  function openProcedure(id: string, database: string, name: string) {
+    if (running || request.current) return
+    const existing = tabs.find((page) => page.kind === 'procedure' && page.connectionId === id && page.database === database && page.table === name)
+    if (existing) selectTab(existing.id)
+    else createPage('procedure', { connectionId: id, database, table: name }, name + t(' · 存储过程'))
+  }
+  function openProcedureCall(id: string, database: string, definition: DBProcedureDefinition) {
+    const adapter = getDatabaseAdapter(connections.find((connection) => connection.id === id)?.type)
+    const statement = (definition.ddl || definition.parameters.length) && adapter.procedureCall?.(database, definition.name, definition.parameters)
+    if (!statement) throw new Error(t('无法确认存储过程的参数'))
+    const draft = statement.includes('?') ? '-- ' + t('运行前请将 ? 替换为实际参数值。') + '\n' + statement : statement
+    addTab(draft, { connectionId: id, database, table: '' }, t('调用 {value1}', { value1: definition.name }))
+  }
+  async function prepareProcedureCall(id: string, database: string, name: string) {
+    if (running || request.current) return
+    try {
+      const definition = await objects.loadProcedure(id, database, name)
+      openProcedureCall(id, database, definition)
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setOperationError(error instanceof Error ? error.message : t('存储过程加载失败'))
+    }
+  }
   function selectConnection(id: string) {
     const target = savedConnections.find((item) => item.id === id)
     if (running || !storage.pageReady || !target || id === connectionId) return
@@ -648,7 +691,16 @@ export const useWorkspace = (active = true) => {
     const removed = new Set(pagesForObjectDrop(tabs, action, target).map((page) => page.id))
     const activeRemoved = removed.has(activeTabRef.current)
     if (removed.size) removePages(removed, tabs.find((page) => !removed.has(page.id))?.id || '')
-    setTabs((previous) => queryScopesAfterChange(previous, change))
+    setTabs((previous) => {
+      const adjusted = queryScopesAfterChange(previous, change)
+      if (action !== ObjectAction.RenameTable || !target.view) return adjusted
+      const adapter = getDatabaseAdapter(connections.find((connection) => connection.id === target.connectionId)?.type)
+      return adjusted.map((page) =>
+        page.kind === 'view-design' && page.connectionId === target.connectionId && page.database === target.database && page.table === target.table
+          ? { ...page, table: name, title: adapter.tableLabel(name) + t(' · 视图') }
+          : page
+      )
+    })
     setExplorer((previous) => explorerAfterChange(previous, change))
     if (!activeRemoved && connectionId === target.connectionId && database === target.database && (!target.table || selectedTable === target.table)) {
       resetStructure()
@@ -758,9 +810,12 @@ export const useWorkspace = (active = true) => {
         return
       if (
         (objectAction === ObjectAction.RenameSchema || objectAction === ObjectAction.DropSchema) &&
-        tabs.some((page) => page.connectionId === id && page.database === db && page.schema === schema && (page.kind === 'table-design' || page.kind === 'table-create' || designerDirty[page.id]))
+        tabs.some(
+          (page) =>
+            page.connectionId === id && page.database === db && page.schema === schema && (['table-design', 'table-create', 'view-design', 'view-create'].includes(page.kind) || designerDirty[page.id])
+        )
       ) {
-        message.info(t('请先保存或关闭此 Schema 中的表设计及未保存的数据修改'))
+        message.info(t('请先保存或关闭此 Schema 中的设计及未保存的数据修改'))
         return
       }
       if (objectAction === ObjectAction.CreateTable) {
@@ -1182,6 +1237,12 @@ export const useWorkspace = (active = true) => {
     replayRequiresSession,
     setTableDesignerDirty,
     tableDesignerCommitted,
+    viewDesignerCommitted,
+    refreshViewList,
+    openViewDesigner,
+    openProcedure,
+    openProcedureCall,
+    prepareProcedureCall,
     isTableDesignerBlocked,
     onObjectChanged,
     objectManagement,

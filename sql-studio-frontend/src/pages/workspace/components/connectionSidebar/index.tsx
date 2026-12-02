@@ -26,6 +26,9 @@ type Props = {
     | 'databaseAction'
     | 'tableAction'
     | 'openExplorerPage'
+    | 'openViewDesigner'
+    | 'openProcedure'
+    | 'prepareProcedureCall'
     | 'objects'
     | 'running'
     | 'explorer'
@@ -54,10 +57,7 @@ export default function ConnectionSidebar({ model, layout, onNewConnection, onOp
         maxWidth: '45%'
       }}
     >
-      <SidebarHeader
-        title={t('对象')}
-        actions={<Button color="default" variant="filled" icon={<PlusOutlined />} aria-label={t('新建连接')} disabled={model.running} onClick={onNewConnection} />}
-      />
+      <SidebarHeader title={t('对象')} actions={<Button color="default" variant="filled" icon={<PlusOutlined />} aria-label={t('新建连接')} disabled={model.running} onClick={onNewConnection} />} />
       {model.connectionLoading && !model.savedConnections.length ? <ContentLoading label={t('正在加载连接…')} /> : <DatabaseExplorer model={model} onOpenDatabaseSection={onOpenDatabaseSection} />}
       <div
         className="sidebar-resizer"

@@ -4,7 +4,7 @@
 
 ## 职责
 
-MySQL 的连接测试、结构读取、DDL 与 SQL 执行。
+MySQL 的连接测试、结构读取、DDL 与 SQL 执行。存储过程读取可见目录、顺序参数与服务器原始定义，MariaDB 复用此协议能力。
 
 GreptimeDB 通过 `NewClientWithDefaultDatabase` 指定维护库，沿用连接租约和元数据读取。`ExecuteStatement` 接收调用引擎已校验和分类的单条 SQL，使用共享的自动提交、结果读取、取消和大小限制。
 

@@ -197,6 +197,16 @@ func tableDefinition(ctx context.Context, conn definitionReader, schema, table s
 		prefix := "CREATE VIEW "
 		if kind == "m" {
 			prefix = "CREATE MATERIALIZED VIEW "
+		} else {
+			var options string
+			err := conn.QueryRowContext(ctx, `SELECT COALESCE(string_agg(format('%I = %L', option_name, option_value), ', ' ORDER BY option_name), '')
+				FROM pg_class c CROSS JOIN LATERAL pg_options_to_table(c.reloptions) WHERE c.oid=$1::oid`, oid).Scan(&options)
+			if err != nil {
+				return "", err
+			}
+			if options != "" {
+				qualified += " WITH (" + options + ")"
+			}
 		}
 		return prefix + qualified + " AS\n" + strings.TrimSuffix(definition, ";") + ";", nil
 	}

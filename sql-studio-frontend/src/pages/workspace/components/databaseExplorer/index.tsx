@@ -12,6 +12,7 @@ import {
   FolderOutlined,
   KeyOutlined,
   LinkOutlined,
+  NodeIndexOutlined,
   PlusOutlined,
   ProfileOutlined,
   ReloadOutlined,
@@ -55,6 +56,9 @@ type Props = {
     | 'databaseAction'
     | 'tableAction'
     | 'openExplorerPage'
+    | 'openViewDesigner'
+    | 'openProcedure'
+    | 'prepareProcedureCall'
     | 'objects'
     | 'running'
     | 'explorer'
@@ -94,15 +98,15 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
   const failures = useMemo(() => Array.from(data.byKey.values()).filter((node) => node.retry && node.retry !== 'connection'), [data])
   const { container: treeContainerRef, tree: treeRef, height: treeHeight, onScroll: onTreeScroll } = useTreeViewport<ExplorerNode>(explorer.top, (top) => updateExplorer({ top }), data.ready)
   const selectedKeys = selected.filter((key) => data.byKey.has(key))
-  const { loadTables, loadTableDetails } = objects
+  const { loadTables, loadTableDetails, loadProcedures } = objects
   useEffect(() => {
     if (running) return
     // 已展开的节点可能不在虚拟列表视口内，恢复布局时仍需加载其子项。
     for (const { kind, owner, database, table } of data.pendingLoads) {
-      const load = kind === 'database' ? loadTables(database, owner) : loadTableDetails(database, table, owner)
+      const load = kind === 'database' ? loadTables(database, owner) : kind === 'procedures' ? loadProcedures(owner, database) : loadTableDetails(database, table, owner)
       void load.catch(() => {})
     }
-  }, [data.pendingLoads, running, loadTables, loadTableDetails])
+  }, [data.pendingLoads, running, loadTables, loadTableDetails, loadProcedures])
 
   // 菜单在右键时生成，不为几千张表预建按钮、图标和闭包。
   function menuFor(node: ExplorerNode): MenuProps | undefined {
@@ -242,17 +246,32 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
         { key: 'tables', label: t('查看表列表'), icon: <TableOutlined /> },
         { key: 'refresh', label: t('刷新'), icon: <ReloadOutlined /> }
       ]
+    } else if (node.kind === 'views') {
+      items = [...(engine.viewEditor ? [{ key: 'create-view', label: t('新建视图'), icon: <PlusOutlined /> }] : []), { key: 'refresh', label: t('刷新'), icon: <ReloadOutlined /> }]
+    } else if (node.kind === 'procedures') {
+      items = [{ key: 'refresh-procedures', label: t('刷新'), icon: <ReloadOutlined /> }]
+    } else if (node.kind === 'procedure') {
+      items = [
+        { key: 'procedure-definition', label: t('查看定义'), icon: <NodeIndexOutlined /> },
+        { key: 'procedure-call', label: t('生成调用 SQL'), icon: <CodeOutlined /> }
+      ]
     } else if (node.kind === 'table') {
       items = [
         { key: 'new', label: t('新建查询'), icon: <CodeOutlined /> },
-        { key: 'data', label: t('打开表'), icon: <TableOutlined /> },
-        { key: 'design', label: t('设计表'), icon: <EditOutlined />, disabled: node.view },
-        { key: 'create', label: t('新建表'), icon: <PlusOutlined /> },
+        { key: 'data', label: t(node.view ? '预览数据' : '打开表'), icon: node.view ? <EyeOutlined /> : <TableOutlined /> },
+        ...(node.view
+          ? engine.viewEditor
+            ? [{ key: 'edit-view', label: t('编辑定义'), icon: <EditOutlined /> }]
+            : []
+          : [
+              { key: 'design', label: t('设计表'), icon: <EditOutlined /> },
+              { key: 'create', label: t('新建表'), icon: <PlusOutlined /> }
+            ]),
         { key: 'structure', label: t('查询结构'), icon: <ProfileOutlined /> },
         { key: 'ddl', label: t('查看 DDL'), icon: <FileTextOutlined /> },
         { type: 'divider' },
         { key: 'delete', label: node.view ? t('删除视图') : t('删除表'), icon: <DeleteOutlined />, danger: true },
-        { key: 'truncate', label: t('清空表'), icon: <ClearOutlined />, danger: true, disabled: node.view },
+        ...(!node.view ? [{ key: 'truncate', label: t('清空表'), icon: <ClearOutlined />, danger: true }] : []),
         { key: 'rename', label: t('重命名'), icon: <EditOutlined /> },
         {
           key: 'export',
@@ -313,7 +332,11 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
       onClick: ({ key, domEvent }) => {
         domEvent.stopPropagation()
         setMenuOpen(false)
-        if (node.kind === 'connection' && key.startsWith('move-group:') && node.connection) void connectionGroups.move(node.connection, key.slice('move-group:'.length))
+        if (key === 'create-view' || key === 'edit-view') model.openViewDesigner({ connectionId: id, database: db, schema: node.schema, table })
+        else if (key === 'refresh-procedures') void loadProcedures(id, db)
+        else if (key === 'procedure-definition') model.openProcedure(id, db, table)
+        else if (key === 'procedure-call') void model.prepareProcedureCall(id, db, table)
+        else if (node.kind === 'connection' && key.startsWith('move-group:') && node.connection) void connectionGroups.move(node.connection, key.slice('move-group:'.length))
         else if (node.kind === 'connection' && (key === 'monitor' || key === 'sync')) onOpenDatabaseSection(key, { connectionId: id })
         else if (node.kind === 'connection') model.connectionAction(key, id)
         else if (node.kind === 'table') void model.tableAction(key, id, db, table)
@@ -345,6 +368,9 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
         return <TableOutlined />
       case 'views':
         return <EyeOutlined />
+      case 'procedures':
+      case 'procedure':
+        return <NodeIndexOutlined />
       case 'table':
         return node.view ? <EyeOutlined /> : <TableOutlined />
       case 'columns':
@@ -364,10 +390,11 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
     if (node.retry === 'connection') void model.openConnection(node.owner).catch(() => {})
     else if (node.retry === 'database') void objects.loadTables(node.database, node.owner).catch(() => {})
     else if (node.retry === 'table') void objects.loadTableDetails(node.database, node.table, node.owner).catch(() => {})
+    else if (node.retry === 'procedures') void loadProcedures(node.owner, node.database)
   }
   function renderTitle(node: ExplorerNode) {
     const connectionFailure = node.retry === 'connection'
-    const generated = node.kind.startsWith('empty-') || ['tables', 'views', 'columns', 'indexes', 'foreign-keys', 'error', 'detail-error', 'foreign-keys-error'].includes(node.kind)
+    const generated = node.kind.startsWith('empty-') || ['tables', 'views', 'procedures', 'columns', 'indexes', 'foreign-keys', 'error', 'detail-error', 'foreign-keys-error'].includes(node.kind)
     const title = node.retry && !connectionFailure ? t('加载失败') : node.kind === 'group' ? connectionGroupLabel(node.title, t) : generated ? t(node.title) : node.title
     // 折叠动画仍持有旧节点，此时当前 byKey 已裁剪子项；展示使用节点自身数据。
     return (
@@ -479,6 +506,10 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
                   const node = data.byKey.get(String(value.key))
                   if (node?.kind === 'redis-database') {
                     model.openRedisQuery(node.owner, node.database)
+                    return
+                  }
+                  if (node?.kind === 'procedure') {
+                    model.openProcedure(node.owner, node.database, node.table)
                     return
                   }
                   // 连接、数据库和分类节点由树本身处理展开与收起。

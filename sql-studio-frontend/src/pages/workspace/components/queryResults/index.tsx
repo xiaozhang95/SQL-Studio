@@ -235,12 +235,11 @@ export default function QueryResults({ model, themeMode }: Props) {
   const { viewport, bodyHeight } = useTableViewportLayout(`${run?.id}:${activeKey}:${hasTable}:${activeRunning}`)
   const table = useResultTableScroll({ result, runId: run?.id, view, search: resultSearch, sortKey: sort ? `${sort.column}:${sort.order}` : '', added: editing.newRows.length })
   const deferredSearch = useDeferredValue(resultSearch)
-  const matches = useMemo(() => (showingResult ? matchResultRows(editing.rows, deferredSearch) : null), [editing.rows, deferredSearch, showingResult])
+  // Match and order persisted rows so typing a draft cannot unmount or move the edited cell.
+  const sourceRows = result?.rows
+  const matches = useMemo(() => (showingResult && sourceRows ? matchResultRows(sourceRows, deferredSearch) : null), [sourceRows, deferredSearch, showingResult])
   const sortType = sort ? result?.columns[sort.column]?.type : undefined
-  const orderedMatches = useMemo(
-    () => (showingResult ? sortResultRows(result?.rows ?? editing.rows, matches, sort, sortType) : null),
-    [result?.rows, editing.rows, matches, sort, sortType, showingResult]
-  )
+  const orderedMatches = useMemo(() => (showingResult && sourceRows ? sortResultRows(sourceRows, matches, sort, sortType) : null), [sourceRows, matches, sort, sortType, showingResult])
   const rowCount = editing.newRows.length + (matches?.length ?? editing.rows.length)
   const rows = useMemo(() => (showingResult ? resultTableRows(editing.rows, editing.newRows, orderedMatches) : []), [editing.rows, editing.newRows, orderedMatches, showingResult])
   const columns = [

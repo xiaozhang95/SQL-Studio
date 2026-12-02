@@ -4,6 +4,8 @@
 
 统一封装连接列表/保存/删除/测试、库表/字段/DDL 与 SQL 请求。请求走 /api，元数据和查询接受 AbortSignal。具体路径与结果见根目录 docs/API.md。
 
+`getProcedures` 和 `getProcedure` 接收显式连接、数据库和可选取消信号。定义读取还需过程名称，返回有序参数与可能因权限为空的 DDL。
+
 getConnectionGroups(signal?) 返回含默认和空分组的 string[]；createConnectionGroup(name) 返回最新列表；renameConnectionGroup(name,newName) 返回 groups 和脱敏 connections；moveConnectionGroup(id,group) PATCH 指定连接归属并返回脱敏连接。这些操作仅保存本地元数据，不请求数据库。
 
 导入使用 `@/services/database`，不追加 /index 或扩展名；改契约时同步调用方及本说明。

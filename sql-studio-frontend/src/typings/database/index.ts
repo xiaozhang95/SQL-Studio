@@ -95,3 +95,6 @@ export type MonitorSnapshot = {
     keyspaces: { database: string; keys: string; expires: string; averageTtlMillis: string }[] | null
   }
 }
+export type DBProcedure = { name: string; comment: string }
+export type DBProcedureParameter = { position: number; name: string; mode: string; type: string }
+export type DBProcedureDefinition = DBProcedure & { parameters: DBProcedureParameter[]; ddl: string }

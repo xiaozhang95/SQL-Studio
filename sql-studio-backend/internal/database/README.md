@@ -8,6 +8,8 @@ Client 透传 connection ID、库表、请求限制、context 与返回值。执
 
 Engine/Client.Schemas 透传显式连接和数据库到所属引擎；不推断 schema、不改写对象名称。
 
+`Procedures` 和 `Procedure` 分派可选的只读存储过程元数据能力，由 MySQL 和 MariaDB 实现。
+
 StreamTableData 按连接类型分派可选流式引擎能力，缺少实现时拒绝，不跨引擎回退。
 
 ExecuteBatch 按引擎实现分派 MySQL、MariaDB、PostgreSQL 和 Oracle 的同会话批次能力，传递逐条期限和结果回调。其他 SQL 引擎继续使用 Execute。

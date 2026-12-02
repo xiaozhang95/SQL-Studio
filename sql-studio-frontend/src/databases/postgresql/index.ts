@@ -10,6 +10,7 @@ import { postgresqlProfile } from './profile'
 import { explorerTableIdentity, exportDDL, schemaListResult, tableDataSQL, tableInSchema, tableLabel, tableListResult } from './query'
 import { cleanPostgreSQLHistory, splitPostgreSQLStatements } from './statements'
 import { tableDesign } from './tableDesign'
+import { viewEditor } from './viewEditor'
 
 const postgresql = {
   sessionBatch: true,
@@ -33,6 +34,7 @@ const postgresql = {
   dataDump,
   simpleObjects,
   tableDesign,
+  viewEditor,
   dataEditing: { canInsertColumn, deleteRowSQL, insertRowSQL, updateRowSQL },
   isSQLColumn: (name: string) => /^(?:DDL|SQL|Statement|Query|pg_get_viewdef|pg_get_indexdef)$/i.test(name.trim()),
   splitStatements: splitPostgreSQLStatements,
