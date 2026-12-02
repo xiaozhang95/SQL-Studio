@@ -841,7 +841,7 @@ export const useWorkspace = (active = true) => {
     const title = t('{value1}{value2} · 结构', { value1: db, value2: schema ? ' / ' + schema : '' })
     const tabId = reuseTabId || createPage('structure', scope, title, '', discard)
     const source = `${connections.find((item) => item.id === id)?.name || ''} / ${db}${schema ? ' / ' + schema : ''}`
-    const controller = startRun(tabId, { kind: 'structure', title, source })
+    const controller = startRun(tabId, { kind: 'structure', title, source }, Boolean(reuseTabId))
     try {
       const tables = await (refresh ? objects.refreshTables(db, id, true) : objects.loadTables(db, id))
       const adapter = getDatabaseAdapter(connections.find((connection) => connection.id === id)?.type)
@@ -937,11 +937,11 @@ export const useWorkspace = (active = true) => {
     const title = `${adapter.tableLabel(table)} · ${t(action === 'data' ? '数据' : action === 'ddl' ? 'DDL' : '结构')}`
     const tabId = reuseTabId || createPage(action, scope, title, '', discard)
     if (action === 'data') {
-      void executeSQL(adapter.tableDataSQL(db, table), scope, tabId, 'data')
+      void executeSQL(adapter.tableDataSQL(db, table), scope, tabId, 'data', { preserveSearch: Boolean(reuseTabId) })
       return
     }
     const source = `${target.name} / ${db} / ${adapter.tableLabel(table)}`
-    const controller = startRun(tabId, { kind: action, title, source })
+    const controller = startRun(tabId, { kind: action, title, source }, Boolean(reuseTabId))
     try {
       let columns: Column[] = []
       let ddl = ''
@@ -993,9 +993,9 @@ export const useWorkspace = (active = true) => {
         else setOperationError(reason)
       }
     },
-    startRun: (tabId, run) => {
+    startRun: (tabId, run, preserveSearch) => {
       setQueryPreparationError((error) => (error?.tabId === tabId ? undefined : error))
-      return startRun(tabId, run)
+      return startRun(tabId, run, preserveSearch)
     },
     finishRun,
     publishResult,
@@ -1014,17 +1014,14 @@ export const useWorkspace = (active = true) => {
     if (running || !canRefreshResult || !refreshScope) return
     if (tab.kind === 'query') {
       if (statementRun?.sql)
-        void executeSQL(
-          statementRun.sql,
-          { ...refreshScope, database: statementRun.database ?? refreshScope.database, schema: statementRun.schema ?? refreshScope.schema },
-          tab.id,
-          'query',
-          statementRun.singleStatement
-        )
+        void executeSQL(statementRun.sql, { ...refreshScope, database: statementRun.database ?? refreshScope.database, schema: statementRun.schema ?? refreshScope.schema }, tab.id, 'query', {
+          singleStatement: statementRun.singleStatement,
+          preserveSearch: true
+        })
       return
     }
     if (tab.kind === 'data') {
-      void executeSQL(getDatabaseAdapter(connection?.type).tableDataSQL(tab.database, tab.table), tab, tab.id, 'data')
+      void executeSQL(getDatabaseAdapter(connection?.type).tableDataSQL(tab.database, tab.table), tab, tab.id, 'data', { preserveSearch: true })
       return
     }
     if (tab.kind === 'ddl' || (tab.kind === 'structure' && tab.table)) void tableAction(tab.kind, tab.connectionId, tab.database, tab.table, tab.id)
@@ -1037,7 +1034,7 @@ export const useWorkspace = (active = true) => {
       return
     }
     if (running || request.current) return
-    void executeSQL(statement, { connectionId, database: redisDatabase ?? database, schema: selectedSchema, table: selectedTable }, tab.id, 'query', singleStatement)
+    void executeSQL(statement, { connectionId, database: redisDatabase ?? database, schema: selectedSchema, table: selectedTable }, tab.id, 'query', { singleStatement })
   }
   function getSelectedSQL() {
     const state = editor.current?.state

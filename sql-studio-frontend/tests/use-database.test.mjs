@@ -12,7 +12,7 @@ import { RequestError } from '../src/utils/request/index.ts'
 const source = readFileSync(new URL('../src/pages/workspace/hooks/useWorkspace/index.tsx', import.meta.url), 'utf8')
 const executionSource = readFileSync(new URL('../src/pages/workspace/hooks/useQueryExecution/index.ts', import.meta.url), 'utf8')
 const implementation = executionSource.slice(executionSource.indexOf('  async function executeSQL('), executionSource.indexOf('  return executeSQL'))
-async function run(script, failSQL, cancelSQL, schema, kind = 'query', sessionBatch = false, singleStatement = false, failure = new Error('denied')) {
+async function run(script, failSQL, cancelSQL, schema, kind = 'query', sessionBatch = false, singleStatement = false, failure = new Error('denied'), preserveSearch = false) {
   const controller = new AbortController()
   const calls = [],
     histories = [],
@@ -22,6 +22,7 @@ async function run(script, failSQL, cancelSQL, schema, kind = 'query', sessionBa
     { id: 'page', kind: 'query', connectionId: 'a', database: '', table: '' },
     { id: 'other', kind: 'query', connectionId: 'a', database: 'kept', table: 't' }
   ]
+  let resultViews = { page: { search: 'Hangzhou', resultIndex: 2 }, other: { search: 'Shanghai', resultIndex: 0 } }
   const dependencies = {
     DatabaseEngine,
     RequestError,
@@ -31,7 +32,10 @@ async function run(script, failSQL, cancelSQL, schema, kind = 'query', sessionBa
     request: { current: null },
     getDatabaseAdapter: () => ({ sessionBatch, splitStatements: splitSQLStatements, useDatabase: useDatabaseSQL, tableLabel: (table) => table }),
     message: { error() {}, info() {}, success() {} },
-    startRun: () => controller,
+    startRun: (_, __, keepSearch) => {
+      resultViews.page = { search: keepSearch ? resultViews.page.search : '', resultIndex: 0 }
+      return controller
+    },
     finishRun() {},
     executeQuery: async (id, input) => {
       calls.push({ id, ...input })
@@ -56,11 +60,13 @@ async function run(script, failSQL, cancelSQL, schema, kind = 'query', sessionBa
     },
     appendHistory: (item) => histories.push(item),
     publishResult: (_, result) => results.push(result),
-    setResultViews() {}
+    setResultViews: (update) => {
+      resultViews = update(resultViews)
+    }
   }
   const execute = new Function(...Object.keys(dependencies), stripTypeScriptTypes(implementation) + '; return executeSQL')(...Object.values(dependencies))
-  await execute(script, { connectionId: 'a', database: '', schema, table: '' }, 'page', kind, singleStatement)
-  return { calls, histories, results, pages, verifiedConnections }
+  await execute(script, { connectionId: 'a', database: '', schema, table: '' }, 'page', kind, { singleStatement, preserveSearch })
+  return { calls, histories, results, pages, verifiedConnections, resultViews }
 }
 
 test('statement errors stay in the output; request failures stay in the top banner', async () => {
@@ -194,6 +200,7 @@ test('refresh reuses the executed statement schema instead of the current select
   await refresh()
   assert.equal(calls[0][1].database, 'executed-db')
   assert.equal(calls[0][1].schema, 'executed-schema')
+  assert.equal(calls[0][4].preserveSearch, true)
 })
 
 test('both SQL windows explicitly enable writes and skip the result row cap', async () => {
@@ -210,4 +217,15 @@ test('table data previews retain the default read request', async () => {
   assert.equal(output.calls[0].allowWrite, undefined)
   assert.equal(output.calls[0].unlimitedRows, undefined)
   assert.equal(output.histories.length, 0)
+})
+
+test('refresh retains the current result filter while new execution clears it', async () => {
+  for (const kind of ['data', 'query']) {
+    const sql = 'SELECT * FROM sample;'
+    const refreshed = await run(sql, undefined, undefined, undefined, kind, false, false, undefined, true)
+    assert.deepEqual(refreshed.resultViews.page, { search: 'Hangzhou', resultIndex: 0 })
+    assert.equal(refreshed.resultViews.other.search, 'Shanghai')
+    const fresh = await run(sql, undefined, undefined, undefined, kind)
+    assert.deepEqual(fresh.resultViews.page, { search: '', resultIndex: 0 })
+  }
 })

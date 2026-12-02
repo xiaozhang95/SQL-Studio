@@ -39,12 +39,12 @@ export function useQuerySession() {
       }
     })
   }
-  function startRun(id: string, value: RunState) {
+  function startRun(id: string, value: RunState, preserveSearch = false) {
     const controller = new AbortController()
     request.current = controller
     setRunningTabId(id)
     publishResult(id, value)
-    setResultViews((previous) => ({ ...previous, [id]: { search: '', page: 1, resultIndex: 0 } }))
+    setResultViews((previous) => ({ ...previous, [id]: { search: preserveSearch ? (previous[id]?.search ?? '') : '', resultIndex: 0 } }))
     return controller
   }
   function finishRun(controller: AbortController) {

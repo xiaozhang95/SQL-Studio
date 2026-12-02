@@ -20,7 +20,7 @@ type Options = {
   running: boolean
   request: { current: AbortController | null }
   message: Pick<MessageInstance, 'info'> & { error: (reason: string, tabId?: string) => unknown }
-  startRun: (id: string, run: RunState) => AbortController
+  startRun: (id: string, run: RunState, preserveSearch: boolean) => AbortController
   finishRun: (controller: AbortController) => void
   publishResult: (id: string, run: RunState) => void
   setTabs: Dispatch<SetStateAction<WorkspaceTab[]>>
@@ -28,8 +28,10 @@ type Options = {
   appendHistory: (item: HistoryItem) => void
 }
 
+type ExecutionOptions = { singleStatement?: boolean; preserveSearch?: boolean }
+
 export function createQueryExecutor({ connections, objects, running, request, message, startRun, finishRun, publishResult, setTabs, setResultViews, appendHistory }: Options) {
-  async function executeSQL(statement: string, scope: QueryScope, tabId: string, kind: WorkspacePageKind = 'query', singleStatement = false) {
+  async function executeSQL(statement: string, scope: QueryScope, tabId: string, kind: WorkspacePageKind = 'query', { singleStatement = false, preserveSearch = false }: ExecutionOptions = {}) {
     const target = connections.find((item) => item.id === scope.connectionId)
     if (!target || objects.snapshots[target.id]?.status !== 'connected' || running || request.current) return
     const redis = target.type === DatabaseEngine.Redis
@@ -51,9 +53,12 @@ export function createQueryExecutor({ connections, objects, running, request, me
     const title = kind === 'data' ? `${adapter?.tableLabel(scope.table)} · 数据` : redis ? 'Redis 执行结果' : 'SQL 结果'
     const startedAt = new Date().toISOString()
     const batchStart = performance.now()
-    const controller = startRun(tabId, { scope: { ...scope }, source, kind, title, statementCount: statements.length, startedAt, durationMs: 0 })
+    const controller = startRun(tabId, { scope: { ...scope }, source, kind, title, statementCount: statements.length, startedAt, durationMs: 0 }, preserveSearch)
     const completed: StatementRun[] = []
     let executionDatabase = scope.database
+    const selectOutput = (resultIndex: number) => {
+      setResultViews((previous) => ({ ...previous, [tabId]: { search: preserveSearch ? (previous[tabId]?.search ?? '') : '', resultIndex } }))
+    }
     const record = (index: number, outcome: Pick<StatementRun, 'result' | 'error' | 'statementError' | 'cancelled' | 'durationMs'>, selectedDatabase?: string) => {
       const sql = statements[index]
       const entry: StatementRun = { ...outcome, sql, database: executionDatabase, schema: scope.schema, ...(mysqlCompatible ? { singleStatement: true } : {}) }
@@ -99,7 +104,7 @@ export function createQueryExecutor({ connections, objects, running, request, me
         endedAt: entry.error || entry.cancelled || index === statements.length - 1 ? new Date().toISOString() : undefined,
         durationMs: Math.round(performance.now() - batchStart)
       })
-      setResultViews((previous) => ({ ...previous, [tabId]: { search: '', resultIndex: index } }))
+      selectOutput(index)
     }
     let statementStart = batchStart
     try {
@@ -190,7 +195,7 @@ export function createQueryExecutor({ connections, objects, running, request, me
           endedAt: new Date().toISOString(),
           durationMs
         })
-        setResultViews((previous) => ({ ...previous, [tabId]: { search: '', resultIndex: completed.length } }))
+        selectOutput(completed.length)
       } else if (!cancelled) {
         message.error(reason)
       }
@@ -207,5 +212,5 @@ export function useQueryExecution(options: Options) {
   useLayoutEffect(() => {
     latest.current = options
   })
-  return (sql: string, scope: QueryScope, id: string, kind: WorkspacePageKind = 'query', singleStatement = false) => createQueryExecutor(latest.current)(sql, scope, id, kind, singleStatement)
+  return (...args: Parameters<ReturnType<typeof createQueryExecutor>>) => createQueryExecutor(latest.current)(...args)
 }
