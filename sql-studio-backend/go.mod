@@ -2,6 +2,9 @@ module sql-studio-backend
 
 go 1.26.0
 
+// Oracle long-password negotiation fix pending an upstream v2 release (sijms/go-ora#775).
+replace github.com/sijms/go-ora/v2 v2.9.0 => github.com/tool7831/go-ora/v2 v2.9.1-0.20261027054556-1ac575392eb5
+
 require (
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-sql-driver/mysql v1.9.3

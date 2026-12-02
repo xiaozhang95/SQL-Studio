@@ -11,6 +11,7 @@ import { clearRedisDatabaseSession, rememberRedisDatabases, restoreRedisDatabase
 type Content = { id: string; sql: string; run?: RunState; expectedSQL: string; expectedRun?: RunState }
 type Options = {
   busy: boolean
+  completedRun?: { tabId: string }
   redisConnections?: ReadonlySet<string>
   hydrate: (content: Content) => void
   evict: (ids: string[], expected: WorkspaceSnapshot) => string[]
@@ -41,9 +42,13 @@ export function useWorkspacePersistence(snapshot: WorkspaceSnapshot, restore: (s
   const [epoch, setEpoch] = useState(0)
   const [retry, setRetry] = useState(0)
   const [saving, setSaving] = useState(false)
+  const [savingResultFor, setSavingResultFor] = useState('')
+  const [resultSaveFailure, setResultSaveFailure] = useState<{ tabId: string; reason: string }>()
   const [reload, setReload] = useState(false)
   const version = useRef(0)
   const dirtySince = useRef<number | null>(null)
+  const processedRun = useRef<Options['completedRun']>(undefined)
+  const immediateSnapshots = useRef(new WeakSet<WorkspaceSnapshot>())
   const queue = useRef<((value: WorkspaceSnapshot) => Promise<void>) | null>(null)
   const save = useCallback(
     (value: WorkspaceSnapshot) => {
@@ -66,6 +71,7 @@ export function useWorkspacePersistence(snapshot: WorkspaceSnapshot, restore: (s
           inFlight.current = null
           syncSession()
         }
+        setResultSaveFailure((failure) => (failure && repository.savedResults.get(failure.tabId) === value.runs[failure.tabId] ? undefined : failure))
         const latest = current.current.snapshot
         const ids = repository.evictable(latest)
         const evicted = current.current.options.evict(ids, latest)
@@ -136,15 +142,35 @@ export function useWorkspacePersistence(snapshot: WorkspaceSnapshot, restore: (s
     return () => controller.abort()
   }, [active, ready, retry, epoch, repository])
 
+  useLayoutEffect(() => {
+    const completed = options.completedRun
+    if (!completed || processedRun.current === completed) return
+    processedRun.current = completed
+    const finishedTab = completed.tabId
+    if (!snapshot.runs[finishedTab] || autoSavePaused.current) return
+    immediateSnapshots.current.add(snapshot)
+    dirtySince.current = null
+    setResultSaveFailure(undefined)
+    if (!available.current) {
+      setResultSaveFailure({ tabId: finishedTab, reason: '工作区尚未就绪，请稍后重试。' })
+      return
+    }
+    // Publish a completed run to the workspace before showing its final state.
+    setSavingResultFor(finishedTab)
+    void save(snapshot)
+      .catch((error: unknown) => setResultSaveFailure({ tabId: finishedTab, reason: error instanceof Error ? error.message : '工作区保存失败' }))
+      .finally(() => setSavingResultFor(''))
+  }, [options.completedRun, save, snapshot])
+
   useEffect(() => {
-    if (savePaused || !ready || !available.current) return
+    if (savePaused || !ready || !available.current || immediateSnapshots.current.has(snapshot)) return
     const token = ++version.current
     const repository = store.current
     if (!pageReady) return
     dirtySince.current ??= Date.now()
     const delay = Math.min(500, Math.max(0, 3000 - (Date.now() - dirtySince.current)))
     const timer = window.setTimeout(() => {
-      if (autoSavePaused.current || !available.current || store.current !== repository) return
+      if (autoSavePaused.current || !available.current || store.current !== repository || current.current.snapshot !== snapshot) return
       dirtySince.current = null
       setSaving(true)
       void save(snapshot)
@@ -188,6 +214,8 @@ export function useWorkspacePersistence(snapshot: WorkspaceSnapshot, restore: (s
       setRetry((value) => value + 1)
     },
     draftsFor,
+    savingResultFor,
+    resultSaveFailure,
     saving: ready && pageReady && !reload && saving
   }
 }

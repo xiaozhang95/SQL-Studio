@@ -6,7 +6,7 @@
 
 [组件索引](../README.md) · [源码](index.tsx)
 
-QueryResults 接收 model（当前页 run/result、连接信息、运行状态、筛选、结果索引与高度及其回调）和 themeMode:ThemeMode。没有 run 返回 null。query 页输出与编辑器上下共存且可拖动高度，data/structure/ddl 页输出铺满可用区域。结果页签右侧依次显示状态图标及名称、毫秒耗时和结果条数，统一继承界面字号。成功状态用 `colorSuccess`，失败状态用 `colorError`。执行中显示 Spinner 和「执行中」。失败耗时优先读取对应语句，批次级错误使用批次耗时。缺少耗时字段时省略耗时文本。
+QueryResults 接收 model（当前页 run/result、连接信息、运行状态、筛选、结果索引与高度及其回调）和 themeMode:ThemeMode。没有 run 返回 null。query 页输出与编辑器上下共存且可拖动高度，data/structure/ddl 页输出铺满可用区域。结果页签右侧依次显示状态图标及名称、毫秒耗时和结果条数，统一继承界面字号。成功状态用 `colorSuccess`，失败状态用 `colorError`。执行中显示 Spinner 和「执行中」。执行完成后，发起页显示「正在保存查询结果…」，待工作区提交后显示最终状态。提交失败会在结果区显示原因。失败耗时优先读取对应语句，批次级错误使用批次耗时。缺少耗时字段时省略耗时文本。
 
 结果工具栏的新增行、删除行、保存、放弃修改、刷新/重新执行、取消和导出统一使用 [ToolbarButton](../toolbarButton/README.md) 仅图标按钮，功能名称通过 `aria-label` 提供，保留键盘、禁用、加载及危险语义。普通按钮、未选中页签和筛选输入框共用 Dock 的主题细边和主题色交互阴影。
 

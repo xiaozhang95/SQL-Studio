@@ -64,7 +64,8 @@ func openConnection(connection model.Connection, selected string) (*requestDB, e
 		connection.Port < 1 || connection.Port > 65535 || (!hostName.MatchString(host) && (ipErr != nil || ip.Zone() != "")) {
 		return nil, errors.New("Oracle 主机、端口或服务名无效")
 	}
-	options := url.Values{"CONNECTION TIMEOUT": {"5"}, "LOB FETCH": {"POST"}, "PREFETCH_ROWS": {"10"}}
+	// Inline LOBs preserve the server's character encoding on the patched driver.
+	options := url.Values{"CONNECTION TIMEOUT": {"5"}, "LOB FETCH": {"INLINE"}, "PREFETCH_ROWS": {"10"}}
 	if connection.TLS {
 		options.Set("SSL", "enable")
 		options.Set("SSL VERIFY", "true")

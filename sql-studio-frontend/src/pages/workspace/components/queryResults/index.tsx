@@ -74,6 +74,8 @@ type Props = {
     | 'run'
     | 'runs'
     | 'activeRunning'
+    | 'savingResult'
+    | 'resultSaveError'
     | 'tab'
     | 'cancelQuery'
     | 'resultSearch'
@@ -119,7 +121,7 @@ export default function QueryResults({ model, themeMode }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
 
-  const { result, run, activeRunning, tab, cancelQuery, resultSearch, setResultSearch, resultIndex, resultSetIndex, selectResult } = model
+  const { result, run, activeRunning, savingResult, resultSaveError, tab, cancelQuery, resultSearch, setResultSearch, resultIndex, resultSetIndex, selectResult } = model
   const batch = model.runs[tab.id] ?? run
   const batchKey = batch?.startedAt ?? batch?.id
   usePageError(pageExecutionError(batch), batch?.id ?? batch?.startedAt)
@@ -350,23 +352,24 @@ export default function QueryResults({ model, themeMode }: Props) {
   const durationMs = failed
     ? ((statement?.error === shownOutput?.error ? statement?.durationMs : undefined) ?? shownOutput?.durationMs)
     : (result?.durationMs ?? statement?.durationMs ?? shownOutput?.durationMs)
-  const status = activeRunning
-    ? { icon: <LoadingOutlined spin />, label: t('执行中'), color: token.colorTextSecondary }
-    : stopped
-      ? { icon: <StopOutlined />, label: t(shownOutput?.interrupted ? '执行已中断' : '执行已取消'), color: token.colorTextSecondary }
-      : failed
-        ? { icon: <CloseCircleOutlined />, label: t('失败'), color: resultErrorTextStyle(token).color }
-        : result
-          ? { icon: <CheckCircleOutlined />, label: t('成功'), color: token.colorSuccessText }
-          : undefined
+  const status =
+    activeRunning || savingResult
+      ? { icon: <LoadingOutlined spin />, label: t(savingResult ? '正在保存查询结果…' : '执行中'), color: token.colorTextSecondary }
+      : stopped
+        ? { icon: <StopOutlined />, label: t(shownOutput?.interrupted ? '执行已中断' : '执行已取消'), color: token.colorTextSecondary }
+        : failed
+          ? { icon: <CloseCircleOutlined />, label: t('失败'), color: resultErrorTextStyle(token).color }
+          : result
+            ? { icon: <CheckCircleOutlined />, label: t('成功'), color: token.colorSuccessText }
+            : undefined
   const resultStatus = status && (
     <Flex align="center" gap={token.marginXS} wrap justify="end" style={{ fontVariantNumeric: 'tabular-nums' }}>
       <Flex align="center" gap={token.marginXXS} style={{ color: status.color }}>
         {status.icon}
         <span>{status.label}</span>
       </Flex>
-      {!activeRunning && !stopped && durationMs !== undefined && <span>{durationMs} ms</span>}
-      {showingResult && !activeRunning && result && hasTable && result.truncatedBy !== 'oversized-row' && <span>{t('共 {count} 条', { count: rowCount })}</span>}
+      {!activeRunning && !savingResult && !stopped && durationMs !== undefined && <span>{durationMs} ms</span>}
+      {showingResult && !activeRunning && !savingResult && result && hasTable && result.truncatedBy !== 'oversized-row' && <span>{t('共 {count} 条', { count: rowCount })}</span>}
     </Flex>
   )
   if (!run) return null
@@ -374,6 +377,7 @@ export default function QueryResults({ model, themeMode }: Props) {
   const retryOracleMetadata = databaseType === DatabaseEngine.Oracle && (tab.kind === 'ddl' || tab.kind === 'structure') && model.canRefreshResult && Boolean(pageExecutionError(output))
   return (
     <ResultsDock resizable={tab.kind === 'query'} height={model.resultHeight} onHeightChange={model.setResultHeight}>
+      {resultSaveError && <Alert type="warning" banner title={t('查询结果未能保存，刷新页面可能丢失本次结果。')} description={t(resultSaveError)} />}
       {run.interrupted && <Alert type="warning" banner title={t('上次执行因页面刷新中断，已完成结果保留；未自动继续执行。')} />}
       <div className="result-bars" style={{ flex: 'none' }}>
         <ResultTabs
@@ -534,8 +538,8 @@ export default function QueryResults({ model, themeMode }: Props) {
           <QueryMessages key={`${tab.id}:${batchKey}`} run={output} running={activeRunning} themeMode={themeMode} databaseType={databaseType} />
         ) : activeKey === 'summary' ? (
           <QuerySummary key={`${tab.id}:${batchKey}`} run={output} running={activeRunning} themeMode={themeMode} databaseType={databaseType} />
-        ) : activeRunning ? (
-          <ContentLoading label={t('正在加载结果…')} />
+        ) : activeRunning || savingResult ? (
+          <ContentLoading label={t(savingResult ? '正在保存查询结果…' : '正在加载结果…')} />
         ) : result?.rowPreview?.length ? (
           <div style={{ padding: workspaceInset, overflow: 'auto', maxHeight: '100%' }}>
             {result.rowPreview.map(({ value, shortened }, index) => (

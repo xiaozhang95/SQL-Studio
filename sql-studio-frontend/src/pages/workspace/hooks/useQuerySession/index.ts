@@ -10,7 +10,7 @@ export function useQuerySession() {
   const [runs, setRuns] = useState<Record<string, RunState>>({})
   const [resultViews, setResultViews] = useState<Record<string, ResultView>>({})
   const [editorLayouts, setEditorLayouts] = useState<Record<string, EditorLayout>>({})
-  const [runningTabId, setRunningTabId] = useState('')
+  const [{ runningTabId, completedRun }, setExecution] = useState<{ runningTabId: string; completedRun?: { tabId: string } }>({ runningTabId: '' })
   const activeTabRef = useRef('')
   const closedPages = useRef(new Set<string>())
   const pendingDrafts = useRef(new Map<string, string>())
@@ -42,7 +42,7 @@ export function useQuerySession() {
   function startRun(id: string, value: RunState, preserveSearch = false) {
     const controller = new AbortController()
     request.current = controller
-    setRunningTabId(id)
+    setExecution({ runningTabId: id })
     publishResult(id, value)
     setResultViews((previous) => ({ ...previous, [id]: { search: preserveSearch ? (previous[id]?.search ?? '') : '', resultIndex: 0 } }))
     return controller
@@ -50,7 +50,7 @@ export function useQuerySession() {
   function finishRun(controller: AbortController) {
     if (request.current !== controller) return
     request.current = null
-    setRunningTabId('')
+    setExecution(({ runningTabId }) => ({ runningTabId: '', completedRun: { tabId: runningTabId } }))
   }
   const cancelQuery = () => request.current?.abort()
   useEffect(() => () => request.current?.abort(), [])
@@ -67,7 +67,7 @@ export function useQuerySession() {
     editorLayouts,
     setEditorLayouts,
     runningTabId,
-    setRunningTabId,
+    completedRun,
     activeRunning,
     closedPages,
     pendingDrafts,

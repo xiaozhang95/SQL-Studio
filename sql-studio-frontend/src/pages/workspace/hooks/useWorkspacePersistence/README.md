@@ -1,6 +1,6 @@
 # 按需工作区恢复与保存
 
-useWorkspacePersistence(snapshot,restore,{busy,hydrate,evict}) 读取v2轻量索引，恢复标签、范围、布局，然后仅加载活动页草稿和结果。返回 ready/pageReady/pageLoadFailed/retryPage/draftsFor/flush/setAutoSavePaused/saving。flush(snapshot?) 默认使用最新快照，通过现有串行队列严格等待提交；尚未就绪、保存失败或冲突时拒绝，供 Electron 退出阻止过早关闭。setAutoSavePaused(boolean) 默认 false；确认退出时设 true，同步阻止旧定时任务并清除防抖计时，仍允许显式 flush，以保证空工作区提交后不会被旧标签自动保存覆盖；退出失败时恢复 false 并重新安排保存。活动页未加载时显示等待或重试，编辑器和执行快捷键受保护；切换页面取消旧读取，异步回调核对预期SQL/结果和已关闭标记。
+useWorkspacePersistence(snapshot,restore,{busy,completedRun,hydrate,evict}) 读取v2轻量索引，恢复标签、范围、布局，然后仅加载活动页草稿和结果。返回 ready/pageReady/pageLoadFailed/retryPage/draftsFor/flush/setAutoSavePaused/saving。flush(snapshot?) 默认使用最新快照，通过现有串行队列严格等待提交；尚未就绪、保存失败或冲突时拒绝，供 Electron 退出阻止过早关闭。setAutoSavePaused(boolean) 默认 false；确认退出时设 true，同步阻止旧定时任务并清除防抖计时，仍允许显式 flush，以保证空工作区提交后不会被旧标签自动保存覆盖；退出失败时恢复 false 并重新安排保存。活动页未加载时显示等待或重试，编辑器和执行快捷键受保护；切换页面取消旧读取，异步回调核对预期SQL/结果和已关闭标记。
 
 保存500ms防抖、持续变化最多等待3秒入队，单在途及最新等待。服务按页面基线只发送变化部分，保留未加载页引用；成功落盘后仅释放非活动、非运行、与已保存版本一致的内容，未保存/失败状态保留在内存。索引及基线不保存全部页面全文。遇到 409 丢弃排队的旧快照，等当前操作结束后读取最新索引并重新加载活动页。初始化或冲突后读取失败时暂时停止写入，窗口重新聚焦后再次读取。故障页可重试，其他页仍可切换。
 
@@ -14,6 +14,6 @@ draftsFor(pages) 用于关闭数据库/连接前只加载相关草稿，最多4�
 
 工作区只读写当前 v2 索引与内容分片，首次缺失初始化当前空索引，不提供旧快照转换。
 
-正在执行页面的累计结果暂留内存，索引继续记录 runningTabId；完成/失败/取消后保存最终结果，避免逐条上传全批结果。浏览器崩溃可能丢失本批尚未持久化输出，已执行的数据库操作不会因此回滚。过期运行标记由 WorkspaceStore.open/hydrate 统一处理，首次自动保存会持久化其清除。
+正在执行页面的累计结果暂留内存，索引继续记录 runningTabId；完成、失败或取消时，`completedRun` 触发立即提交草稿和最终结果，沿用同一修订队列。返回 `savingResultFor` 供发起页显示保存状态，直到提交回应后再呈现最终结果。提交失败以 `resultSaveFailure` 标明页面和原因。浏览器崩溃可能丢失本批尚未持久化输出，已执行的数据库操作不会因此回滚。过期运行标记由 WorkspaceStore.open/hydrate 统一处理，首次自动保存会持久化其清除。
 
 draftsFor(pages,signal?) 读取指定页面的草稿，供关闭范围时检查未保存内容。信号传到草稿请求，取消时拒绝返回部分结果。

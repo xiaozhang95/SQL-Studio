@@ -73,6 +73,7 @@ export const useWorkspace = (active = true) => {
     editorLayouts,
     setEditorLayouts,
     runningTabId,
+    completedRun,
     activeRunning,
     closedPages,
     pendingDrafts,
@@ -273,6 +274,7 @@ export const useWorkspace = (active = true) => {
     },
     {
       busy: queryRunning || uiBlocked || Object.values(designerDirty).some(Boolean),
+      completedRun,
       redisConnections,
       hydrate: ({ id, sql, run, expectedSQL, expectedRun }) => {
         setTabs((previous) => previous.map((page) => (page.id === id && page.sql === expectedSQL ? { ...page, sql } : page)))
@@ -330,7 +332,7 @@ export const useWorkspace = (active = true) => {
     }
   })
   const tabsBlocked = uiBlocked || connectionGroups.saving || Boolean(connectionGroups.dialog)
-  const tabBusy = queryRunning || tabsBlocked
+  const tabBusy = queryRunning || Boolean(storage.savingResultFor) || tabsBlocked
   const running = tabBusy || !storage.pageReady
   const workspaceReady = storage.ready && historyStore.ready
   const saving = storage.saving || editorSession.pending || historyStore.saving
@@ -1248,6 +1250,8 @@ export const useWorkspace = (active = true) => {
     tabBusy,
     runningTabId,
     activeRunning,
+    savingResult: storage.savingResultFor === tab.id && Boolean(tab.id),
+    resultSaveError: storage.resultSaveFailure?.tabId === tab.id ? storage.resultSaveFailure.reason : undefined,
     selectTab,
     addTab,
     closeTab,

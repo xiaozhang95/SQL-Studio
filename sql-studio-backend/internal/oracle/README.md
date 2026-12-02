@@ -2,7 +2,7 @@
 
 [后端包索引](../README.md) · [连接与功能说明](../../../docs/DATABASES.md#oracle)
 
-`NewClient()` 通过纯 Go 的 go-ora 实现 `database.Engine`。连接使用主机、端口及服务名，默认服务为 `FREEPDB1`。TLS 使用系统信任库并校验服务端主机名。连接测试返回 Oracle 完整版本，凭据沿用连接仓库。每个操作拥有独立物理会话，请求结束释放。关闭连接或服务会取消对应在途请求并等待释放。取消也关闭该请求的 TCP 连接，以便中断未响应协议取消的网络路径。
+`NewClient()` 通过纯 Go 的 go-ora 实现 `database.Engine`。连接使用主机、端口及服务名，默认服务为 `FREEPDB1`。TLS 使用系统信任库并校验服务端主机名。连接测试返回 Oracle 完整版本，凭据沿用连接仓库。当前 Go 模块固定到 [go-ora v2 长密码协商补丁](https://github.com/sijms/go-ora/pull/775) 的已校验提交，以支持服务器允许的超过 30 字节的密码。LOB 随结果读取，以保留 CLOB 和 DDL 的字符编码。每个操作拥有独立物理会话，请求结束释放。关闭连接或服务会取消对应在途请求并等待释放。取消也关闭该请求的 TCP 连接，以便中断未响应协议取消的网络路径。
 
 `Databases` 返回连接配置的服务名。`Schemas` 返回登录用户的 Schema 及具有可见表或视图的用户 Schema。`Tables`、`Columns`、`Indexes`、`ForeignKeys` 和 `DDL` 通过 Oracle 目录视图读取，表和视图使用 `"OWNER"."OBJECT"` 身份。DDL 来自 `DBMS_METADATA`，附独立索引和注释。工作台 DDL 接口提供 30 秒期限，以容纳首次加载目录。数据库根据登录用户的目录权限决定可见和可导出的对象。
 

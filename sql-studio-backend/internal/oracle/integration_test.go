@@ -74,6 +74,13 @@ func TestOracleIntegration(t *testing.T) {
 			t.Errorf("column %d got %#v (%s), want %#v", i, rows.Rows[0][i], rows.Columns[i].Type, value)
 		}
 	}
+	lob, err := query("SELECT TO_CLOB(UNISTR('\\4E2D\\6587\\D83D\\DE00')) || TO_CLOB(RPAD('a', 3900, 'a')) || TO_CLOB(RPAD('b', 3900, 'b')) FROM DUAL", false)
+	if err != nil || len(lob.Rows) != 1 {
+		t.Fatalf("select large Unicode CLOB: %v", err)
+	}
+	if got, ok := lob.Rows[0][0].(string); !ok || got != "中文😀"+strings.Repeat("a", 3900)+strings.Repeat("b", 3900) {
+		t.Errorf("large Unicode CLOB differs: type %T, %d bytes", lob.Rows[0][0], len(got))
+	}
 	if _, err := query("SELECT 1 FROM DUAL", false); err != nil {
 		t.Fatalf("read-only transaction: %v", err)
 	}

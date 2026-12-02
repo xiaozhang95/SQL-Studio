@@ -157,6 +157,7 @@ test('workbench silently restores the latest index after a conflict and saves ne
   await external.commit({ ...external.snapshot(), activeTab: '' })
   let snapshot = external.snapshot()
   let busy = false
+  let completedRun
   let restored = 0
   const render = () => {
     cursor = 0
@@ -166,7 +167,7 @@ test('workbench silently restores the latest index after a conflict and saves ne
         restored++
         snapshot = latest
       },
-      { busy, hydrate() {}, evict: () => [] }
+      { busy, completedRun, hydrate() {}, evict: () => [] }
     )
   }
   const tick = async () => {
@@ -204,6 +205,42 @@ test('workbench silently restores the latest index after a conflict and saves ne
   const latest = render()
   await latest.flush()
   assert.equal(f.doc().index.resultHeight, 889, 'explicit exit flush waits for a real commit without running the debounce timer')
+  const page = { ...snapshot.tabs[0], id: 'new-query', sql: 'SELECT 42;' }
+  const run = { source: 'connection/database', result: { columns: [{ name: 'answer', type: 'INTEGER' }], rows: [[42]], isQuery: true } }
+  let completeWrite
+  globalThis.fetch = async (url, options) => {
+    if (url === '/api/workspace' && options?.method === 'PUT') await new Promise((resolve) => (completeWrite = resolve))
+    return f.fetch(url, options)
+  }
+  completedRun = { tabId: page.id }
+  snapshot = { ...snapshot, tabs: [...snapshot.tabs, page], runs: { [page.id]: run } }
+  render()
+  assert.equal(render().savingResultFor, page.id, 'the result remains in saving state until the commit responds')
+  assert.equal(
+    f.doc().index.tabs.some(({ id }) => id === page.id),
+    false
+  )
+  assert.equal(typeof completeWrite, 'function', 'a completed execution saves without waiting for the debounce timer')
+  completeWrite()
+  await settle()
+  assert.equal(render().savingResultFor, '')
+  assert.equal(render().resultSaveFailure, undefined)
+  assert.deepEqual(await (await WorkspaceStore.open()).hydrate(page.id), { sql: page.sql, run }, 'an immediate reload sees both draft and result after completion')
+
+  const nextRun = { ...run, result: { ...run.result, rows: [[43]] } }
+  completedRun = { tabId: page.id }
+  snapshot = { ...snapshot, runs: { [page.id]: nextRun } }
+  globalThis.fetch = (url, options) =>
+    url === '/api/workspace' && options?.method === 'PUT' ? Promise.resolve(new Response(JSON.stringify({ error: 'write failed' }), { status: 500 })) : f.fetch(url, options)
+  render()
+  await settle()
+  assert.equal(render().savingResultFor, '')
+  assert.deepEqual(render().resultSaveFailure, { tabId: page.id, reason: 'write failed' })
+  assert.deepEqual((await (await WorkspaceStore.open()).hydrate(page.id)).run, run)
+  globalThis.fetch = f.fetch
+  await render().flush()
+  assert.equal(render().resultSaveFailure, undefined)
+  assert.deepEqual((await (await WorkspaceStore.open()).hydrate(page.id)).run, nextRun)
   latest.setAutoSavePaused(true)
   const expandedGroups = [JSON.stringify(['group', '默认分组']), JSON.stringify(['group', '开发环境'])]
   snapshot = { ...snapshot, resultHeight: 890, explorer: { ...snapshot.explorer, expanded: expandedGroups } }
