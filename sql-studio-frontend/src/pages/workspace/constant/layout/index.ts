@@ -40,15 +40,16 @@ export function resultErrorTextStyle(token: Parameters<typeof cardDockStyles>[0]
   } satisfies CSSProperties
 }
 
-/** 查询工作区的内嵌区域透出外层卡片下的画布。 */
-export function workspaceContentInsetStyle(token: Parameters<typeof cardDockStyles>[0]) {
+/** 亮色内嵌区默认使用浅灰底，暗色内嵌区透出外层卡片下的画布。 */
+export function workspaceContentInsetStyle(token: Parameters<typeof cardDockStyles>[0], lightBackground = `color-mix(in srgb, ${token.colorBgLayout} 66%, ${token.colorBgContainer})`) {
   const { inset } = cardDockStyles(token)
-  return { ...inset, background: `color-mix(in srgb, ${inset.background} 24%, transparent)` } satisfies CSSProperties
+  const dark = `color-mix(in srgb, ${inset.background} 24%, transparent)`
+  return { ...inset, background: `light-dark(${lightBackground}, ${dark})` } satisfies CSSProperties
 }
 
 /** 数据结果和摘要表共用内嵌底板及水平留白。 */
 export function resultTableViewportStyle(token: Parameters<typeof cardDockStyles>[0]) {
-  return { ...workspaceContentInsetStyle(token), marginInline: token.paddingSM } satisfies CSSProperties
+  return { ...workspaceContentInsetStyle(token, token.colorBgContainer), marginInline: token.paddingSM } satisfies CSSProperties
 }
 
 /** 主页面签栏的高度包含 Ant Design 绘制在栏内的分隔线。 */

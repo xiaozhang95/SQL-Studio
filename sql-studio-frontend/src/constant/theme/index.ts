@@ -22,13 +22,13 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
   const mix = (color: string, opacity: number) => `color-mix(in srgb, ${color} ${opacity}%, transparent)`
   const byScheme = (light: string, dark: string) => `light-dark(${light}, ${dark})`
   const border = `${token.lineWidth}px solid ${token.colorBorderSecondary}`
-  const cornerTint = mix(token.colorPrimary, 17)
-  const centerTint = mix(token.colorPrimary, 10)
+  const cornerTint = byScheme(mix(token.colorPrimary, 7), mix(token.colorPrimary, 17))
+  const centerTint = byScheme(mix(token.colorPrimary, 4), mix(token.colorPrimary, 10))
   const surface = {
     border,
     boxSizing: 'border-box',
     minWidth: 0,
-    background: mix(token.colorBgElevated, 58),
+    background: byScheme(token.colorBgElevated, mix(token.colorBgElevated, 58)),
     borderRadius: panelBorderRadius,
     backdropFilter: 'blur(24px) saturate(1.35)'
   } satisfies CSSProperties
@@ -46,7 +46,7 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
       background: [
         ...['top left', 'top right', 'bottom left', 'bottom right'].map((corner) => `radial-gradient(ellipse 60% 80% at ${corner}, ${cornerTint}, transparent 64%)`),
         `radial-gradient(ellipse 50% 60% at center, ${centerTint}, transparent 75%)`,
-        `linear-gradient(132deg, ${token.colorBgLayout}, ${byScheme(`color-mix(in srgb, ${token.colorBgLayout} 96%, ${token.colorTextBase})`, token.colorBgLayout)} 56%, ${token.colorBgContainer})`
+        `linear-gradient(132deg, ${token.colorBgLayout} 56%, ${byScheme(token.colorBgLayout, token.colorBgContainer)})`
       ].join(', ')
     } satisfies CSSProperties,
     surface,
@@ -58,6 +58,7 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
     detail,
     optionDetail: {
       ...detail,
+      background: byScheme(token.colorBgLayout, detail.background),
       boxShadow: 'var(--option-card-shadow, none)'
     } satisfies CSSProperties,
     selectedDetail: {
@@ -98,9 +99,9 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
       colorBorderSecondary: borderColor,
       colorBorderDisabled: borderColor,
       colorSplit: borderColor,
-      colorBgElevated: dark ? '#181818' : '#f5f5f5',
-      colorBgLayout: dark ? '#000000' : '#eeeeee',
-      colorBgContainer: dark ? '#141414' : '#f2f2f2',
+      colorBgElevated: dark ? '#181818' : '#ffffff',
+      colorBgLayout: dark ? '#000000' : '#e8ecf0',
+      colorBgContainer: dark ? '#141414' : '#fafbfc',
       colorBgTextHover: hoverBackground,
       colorBgTextActive: pressedBackground,
       controlItemBgHover: hoverBackground,

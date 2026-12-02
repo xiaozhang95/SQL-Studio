@@ -27,10 +27,11 @@ html[data-theme='dark'] {
   --primary: var(--ant-color-primary);
   --selection: color-mix(in srgb, var(--primary) 14%, transparent);
   --border: var(--ant-color-border-secondary);
-  --dock-control-fill: var(--ant-color-fill-quaternary);
+  --dock-control-fill: light-dark(color-mix(in srgb, var(--ant-color-bg-layout) 78%, var(--surface)), var(--ant-color-fill-quaternary));
   --dock-control-border: var(--border);
-  --dock-control-interaction-shadow-color: color-mix(in srgb, var(--primary) 18%, transparent);
-  --dock-control-interaction-shadow: 0 0 10px var(--dock-control-interaction-shadow-color);
+  --dock-control-interaction-shadow-color: light-dark(color-mix(in srgb, var(--primary) 14%, transparent), color-mix(in srgb, var(--primary) 18%, transparent));
+  --dock-control-interaction-shadow: 0 0 var(--dock-control-interaction-shadow-radius) var(--dock-control-interaction-shadow-color);
+  --dock-control-interaction-shadow-radius: 8px;
   --dock-control-primary-active-shadow: none;
   --layout-divider: var(--border);
   --engine-icon-background: var(--ant-color-text-light-solid);
@@ -44,6 +45,7 @@ html[data-theme='dark'] {
 
 html[data-theme='dark'] .sql-studio-theme {
   --selection: color-mix(in srgb, var(--primary) 20%, transparent);
+  --dock-control-interaction-shadow-radius: 10px;
 }
 
 @mixin dock-primary-active-shadow {
@@ -436,6 +438,10 @@ body,
 // 结果表体使用外部的内嵌底板，表头和固定列用组件底色遮住滚动内容。
 .workspace-result-table.ant-table-wrapper .ant-table {
   background: transparent;
+}
+// 亮色结果表头沿用普通控件的浅灰底，固定表头依然能遮住滚动的行。
+html[data-theme='light'] .workspace-result-table.ant-table-wrapper {
+  --ant-table-header-bg: var(--dock-control-fill);
 }
 // 字段表格的底边由内嵌卡片外框绘制。
 .table-designer-fields .ant-table-tbody > tr:last-child > .ant-table-cell {

@@ -35,7 +35,7 @@ export const compactCardStyles = {
 /** 浮层复用二级卡片材质，尺寸继续由组件及锚点决定。 */
 function floatingPanelStyle(token: Parameters<typeof cardDockStyles>[0]) {
   const { background, border, borderRadius, backdropFilter } = cardDockStyles(token).detail
-  const shadowColor = `light-dark(color-mix(in srgb, ${token.colorPrimary} 22%, transparent), color-mix(in srgb, ${token.colorPrimary} 32%, transparent))`
+  const shadowColor = `light-dark(color-mix(in srgb, ${token.colorPrimary} 14%, transparent), color-mix(in srgb, ${token.colorPrimary} 32%, transparent))`
   return { background, border, borderRadius, backdropFilter, boxShadow: `0 6px 22px ${shadowColor}` } satisfies CSSProperties
 }
 

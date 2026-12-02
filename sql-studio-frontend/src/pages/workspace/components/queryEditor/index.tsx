@@ -127,7 +127,7 @@ export default function QueryEditor({ model, themeMode }: Props) {
     [updateCompletion]
   )
   return (
-    <section className="editor-panel" style={{ ...body, flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+    <section className="editor-panel" style={{ ...body, rowGap: token.paddingSM, flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       <QueryToolbar
         model={model}
         disabled={running}

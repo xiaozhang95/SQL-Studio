@@ -50,6 +50,7 @@ type Props = {
   model: Pick<
     WorkspaceModel,
     | 'savedConnections'
+    | 'connections'
     | 'connectionGroups'
     | 'connectionAction'
     | 'openConnection'
@@ -78,27 +79,26 @@ function ExplorerError({ error }: { error: string }) {
 export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props) {
   const { t } = useTranslation()
 
-  const { savedConnections: connections, connectionGroups, objects, running, explorer, updateExplorer } = model
+  const { savedConnections: connections, connections: sqlConnections, connectionGroups, objects, running, explorer, updateExplorer } = model
   const { expanded, selected, search } = explorer
   // Keep menu content mounted while closing; the trigger alone owns its visibility.
   const [contextMenu, setContextMenu] = useState<MenuProps>({ items: [] })
   const [menuOpen, setMenuOpen] = useState(false)
-  const data = useMemo(
-    () =>
-      buildExplorerTree(
-        connections,
-        objects.snapshots,
-        expanded,
-        search,
-        Object.fromEntries(connections.filter((connection) => connection.type !== DatabaseEngine.Redis).map((connection) => [connection.id, getDatabaseAdapter(connection.type).explorer])),
-        connectionGroups.groups,
-        objects.closedDatabases,
-        (group) => connectionGroupLabel(group, t),
-        t,
-        Object.fromEntries(connections.map(({ id, type }) => [id, getDatabaseAdapter(type).storedFunctions?.scope]))
-      ),
-    [connections, objects.snapshots, objects.closedDatabases, expanded, search, connectionGroups.groups, t]
-  )
+  const data = useMemo(() => {
+    const adapters = sqlConnections.map(({ id, type }) => [id, getDatabaseAdapter(type)] as const)
+    return buildExplorerTree(
+      connections,
+      objects.snapshots,
+      expanded,
+      search,
+      Object.fromEntries(adapters.map(([id, adapter]) => [id, adapter.explorer])),
+      connectionGroups.groups,
+      objects.closedDatabases,
+      (group) => connectionGroupLabel(group, t),
+      t,
+      Object.fromEntries(adapters.map(([id, adapter]) => [id, adapter.storedFunctions?.scope]))
+    )
+  }, [connections, sqlConnections, objects.snapshots, objects.closedDatabases, expanded, search, connectionGroups.groups, t])
   const failures = useMemo(() => Array.from(data.byKey.values()).filter((node) => node.retry && node.retry !== 'connection'), [data])
   const { container: treeContainerRef, tree: treeRef, height: treeHeight, onScroll: onTreeScroll } = useTreeViewport<ExplorerNode>(explorer.top, (top) => updateExplorer({ top }), data.ready)
   const selectedKeys = selected.filter((key) => data.byKey.has(key))

@@ -16,13 +16,13 @@ resultTabLayout.maximumVisibleTabs 为 8。超过 8 个数据结果集时使用 
 
 `resultExportLayout` 提供查询结果导出弹框的 460px 宽度、格式按钮组的 220px 最大宽度，以及中文 88px 和英文 120px 的固定单行标签列宽。
 
-`resultErrorTextStyle(token)` 提供结果状态、摘要和消息共用的 `colorErrorText`，详情支持换行。`resultTableViewportStyle(token)` 为数据结果和摘要表提供相同的内嵌边框、圆角及 12px 左右留白。它复用 `workspaceContentInsetStyle(token)` 的半透明内框，该底色也用于 SQL 编辑器和执行消息。
+`resultErrorTextStyle(token)` 提供结果状态、摘要和消息共用的 `colorErrorText`，详情支持换行。`resultTableViewportStyle(token)` 为数据结果和摘要表提供相同的内嵌边框、圆角及 12px 左右留白。它复用 `workspaceContentInsetStyle(token)` 的边框和圆角。亮色下数据区使用近白表身，SQL 编辑器和执行消息使用浅灰底板。暗色下这些区域共用半透明底板。
 
 resultToolbarIconInset 由默认按钮尺寸与图标字号计算，提供结果页签的水平内边距。执行状态图标按 `controlHeight` 居中，与操作按钮采用相同宽度。
 
 workspaceTabLayout.width=200：顶部工作区主标签固定等宽，长标题省略并保留悬停完整说明，关闭按钮位置保持一致；不改变下方消息、摘要和结果导航的宽度。
 
-主页面签导航高度为标准控件高度加两倍 `workspaceToolbarGap`（当前为 46px）。`workspaceCardSections(token)` 让 SQL、Redis 和表设计的页签、工具栏和正文共享连续边缘。外沿分别读取主题边框，页签栏接缝独立保留透明底边占位，正文接缝无顶边，切换主题时各边独立更新。页签到工具栏与工具栏到正文都使用 `workspaceToolbarGap`（主题 `paddingXS`，8px），左右对齐使用 `paddingSM`（12px）。选择器和工具按钮的交互阴影可越过接缝。`workspaceTabLayout` 统一设置页签宽度和更多面板尺寸。`workspaceInset` 供消息、摘要、结果状态和工具栏使用。结果表和编辑器使用主题内嵌边框。
+主页面签导航高度为标准控件高度加两倍 `workspaceToolbarGap`（当前为 46px）。`workspaceCardSections(token)` 让 SQL、Redis 和表设计的页签、工具栏和正文共享连续边缘。外沿分别读取主题边框，页签栏接缝独立保留透明底边占位，正文接缝无顶边，切换主题时各边独立更新。页签到工具栏使用 `workspaceToolbarGap`（主题 `paddingXS`，8px），SQL 工具栏到编辑器留出 `paddingSM`（12px），其他页面的工具栏到正文使用 `workspaceToolbarGap`，左右对齐使用 `paddingSM`（12px）。选择器和工具按钮的交互阴影可越过接缝。`workspaceTabLayout` 统一设置页签宽度和更多面板尺寸。`workspaceInset` 供消息、摘要、结果状态和工具栏使用。结果表和编辑器使用主题内嵌边框。
 
 scopeCloseDialogLayout.width=560：关闭数据库或连接前的保存确认弹窗宽度。
 
