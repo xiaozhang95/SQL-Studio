@@ -46,20 +46,26 @@ export default function ViewDesigner({ themeMode, ...options }: ViewDesignerOpti
           <SQLPreview sql={model.unsupportedDDL} themeMode={themeMode} databaseType={engine} />
         </>
       ) : (
-        <Form layout="horizontal" labelCol={{ flex: '112px' }} wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }}>
+        <Form
+          layout="horizontal"
+          labelAlign="right"
+          labelCol={{ flex: '0 0 112px', style: { textAlign: 'end', paddingInlineEnd: token.paddingXS } }}
+          wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }}
+        >
           {model.creating && (
             <Form.Item label={t('视图名称')} required htmlFor={'view-name-' + page.id}>
               <Input id={'view-name-' + page.id} placeholder={t('请输入视图名称')} value={model.name} disabled={model.readOnly} onChange={(event) => model.updateName(event.target.value)} />
             </Form.Item>
           )}
           <Form.Item label={label} required>
-            <div className="sql-editor" style={workspaceContentInsetStyle(token)}>
+            <div className="sql-editor" style={{ ...workspaceContentInsetStyle(token), height: 260 }}>
               <CodeMirror
                 value={model.query}
                 onChange={model.updateQuery}
                 theme={themeMode}
                 extensions={extensions}
-                height="260px"
+                height="100%"
+                style={{ height: '100%' }}
                 editable={!model.readOnly}
                 readOnly={model.readOnly}
                 aria-label={label}

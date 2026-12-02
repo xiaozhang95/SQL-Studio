@@ -39,13 +39,13 @@ Electron 的 `pnpm build` 将前端网页与 Go 程序一起打包，运行时�
 | GET    | `/connections/{id}/schemas`          | 数据库内可访问的 schema（含空 schema）                                 |
 | GET    | `/connections/{id}/tables`           | 表和视图列表，PostgreSQL 和 Oracle 视图附可选依赖                      |
 | GET    | `/connections/{id}/procedures`       | MySQL/MariaDB 指定库中的可见存储过程                                    |
-| GET    | `/connections/{id}/functions`        | MySQL、MariaDB、PostgreSQL 指定范围内的可见函数 |
-| GET    | `/connections/{id}/function`         | 函数参数、返回类型与定义 |
 | GET    | `/connections/{id}/procedure`        | MySQL/MariaDB 指定过程的参数与定义                                      |
+| GET    | `/connections/{id}/functions`        | MySQL、MariaDB、PostgreSQL 指定范围内的可见函数                         |
+| GET    | `/connections/{id}/function`         | 函数参数、返回类型与定义                                                |
 | GET    | `/connections/{id}/columns`          | 字段列表，MySQL 协议文本列附可选字符集和排序规则                       |
 | GET    | `/connections/{id}/indexes`          | 索引列表，含唯一性、类型及按顺序排列的字段                             |
 | GET    | `/connections/{id}/foreign-keys`     | 外键列表，含引用对象、字段映射和更新、删除规则                         |
-| GET    | `/connections/{id}/ddl`              | 对象建表语句                                                           |
+| GET    | `/connections/{id}/ddl`              | 对象创建语句，包含可用的表和视图定义                                   |
 | GET    | `/connections/{id}/export-data`      | `database`、`table` 必填，SSE 分批只读表数据 rows/done/error，支持取消 |
 | POST   | `/database-sync/databases`           | 读取受支持同步引擎连接的可见用户库                                     |
 | POST   | `/database-sync/check`               | 同引擎同步的只读检查                                                   |
