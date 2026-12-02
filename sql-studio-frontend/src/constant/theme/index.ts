@@ -17,13 +17,32 @@ const darkAlgorithm: typeof antdTheme.darkAlgorithm = (seed, map) => ({
 
 export const uiFontSizes = { small: 12, standard: 14, large: 16 } as const satisfies Record<FontSizePreference, number>
 
+// 在面板和画布上使用同一个窗口中心坐标。
+export const studioCanvasCenterLayer = 'var(--studio-canvas-center, none) fixed'
+
+/** 工作台与主题预览共用画布，亮色渐变在局部更早淡出。 */
+export function studioCanvasStyle(token: ReturnType<typeof antdTheme.useToken>['token'], mode: ThemeMode) {
+  const dark = mode === 'dark'
+  const cornerTint = `color-mix(in srgb, ${token.colorPrimary} ${dark ? 17 : 8}%, transparent)`
+  const centerTint = `color-mix(in srgb, ${token.colorPrimary} ${dark ? 10 : 5}%, transparent)`
+  const cornerFade = dark ? '64%' : '38%'
+  const centerFade = dark ? '75%' : '42%'
+  const centerGradient = `radial-gradient(ellipse 50% 60% at center, ${centerTint}, transparent ${centerFade})`
+  return {
+    '--studio-canvas-center': dark ? 'none' : centerGradient,
+    background: [
+      ...['top left', 'top right', 'bottom left', 'bottom right'].map((corner) => `radial-gradient(ellipse 60% 80% at ${corner}, ${cornerTint}, transparent ${cornerFade})`),
+      centerGradient,
+      `linear-gradient(132deg, ${token.colorBgLayout} 56%, ${dark ? token.colorBgContainer : token.colorBgLayout})`
+    ].join(', ')
+  } satisfies CSSProperties & { '--studio-canvas-center': string }
+}
+
 /** Dock、内容面板和控件的层次共用 Ant Design 主题色与中性色。 */
 export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['token']) {
   const mix = (color: string, opacity: number) => `color-mix(in srgb, ${color} ${opacity}%, transparent)`
   const byScheme = (light: string, dark: string) => `light-dark(${light}, ${dark})`
   const border = `${token.lineWidth}px solid ${token.colorBorderSecondary}`
-  const cornerTint = byScheme(mix(token.colorPrimary, 7), mix(token.colorPrimary, 17))
-  const centerTint = byScheme(mix(token.colorPrimary, 4), mix(token.colorPrimary, 10))
   const surface = {
     border,
     boxSizing: 'border-box',
@@ -42,14 +61,7 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
   } satisfies CSSProperties
   return {
     gap: token.marginSM,
-    canvas: {
-      background: [
-        ...['top left', 'top right', 'bottom left', 'bottom right'].map((corner) => `radial-gradient(ellipse 60% 80% at ${corner}, ${cornerTint}, transparent 64%)`),
-        `radial-gradient(ellipse 50% 60% at center, ${centerTint}, transparent 75%)`,
-        `linear-gradient(132deg, ${token.colorBgLayout} 56%, ${byScheme(token.colorBgLayout, token.colorBgContainer)})`
-      ].join(', ')
-    } satisfies CSSProperties,
-    surface,
+    surface: { ...surface, background: `${studioCanvasCenterLayer}, ${surface.background}` } satisfies CSSProperties,
     modal: {
       ...surface,
       background: token.colorBgElevated,

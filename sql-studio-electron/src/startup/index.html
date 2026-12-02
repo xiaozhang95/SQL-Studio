@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'sha256-edgyUVMu8tS3IpmGHsH8p2ytTXqlrwdovuoJVtWEsZo='; img-src data:; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'sha256-xBY6jmK7DJvUlWMa/MCe8rcqL4YGMcNehIfnRL2yhsc='; img-src data:; base-uri 'none'; form-action 'none'"
     />
     <title>SQL Studio</title>
     <style>
@@ -14,8 +14,10 @@
         --brand: #2569df;
         --background: #e8ecf0;
         --background-end: var(--background);
-        --background-accent: color-mix(in srgb, var(--brand) 7%, transparent);
-        --background-center-accent: color-mix(in srgb, var(--brand) 4%, transparent);
+        --background-accent: color-mix(in srgb, var(--brand) 8%, transparent);
+        --background-center-accent: color-mix(in srgb, var(--brand) 5%, transparent);
+        --background-corner-fade: 38%;
+        --background-center-fade: 42%;
         --text: #172033;
         --muted: #617087;
         --glow: color-mix(in srgb, var(--brand) 12%, transparent);
@@ -27,6 +29,8 @@
         --background-end: #141414;
         --background-accent: color-mix(in srgb, var(--brand) 17%, transparent);
         --background-center-accent: color-mix(in srgb, var(--brand) 10%, transparent);
+        --background-corner-fade: 64%;
+        --background-center-fade: 75%;
         --text: #eef3fc;
         --muted: #a1aec3;
         --glow: color-mix(in srgb, var(--brand) 20%, transparent);
@@ -45,11 +49,11 @@
       body {
         font: message-box;
         background:
-          radial-gradient(ellipse 60% 80% at top left, var(--background-accent), transparent 64%),
-          radial-gradient(ellipse 60% 80% at top right, var(--background-accent), transparent 64%),
-          radial-gradient(ellipse 60% 80% at bottom left, var(--background-accent), transparent 64%),
-          radial-gradient(ellipse 60% 80% at bottom right, var(--background-accent), transparent 64%),
-          radial-gradient(ellipse 50% 60% at center, var(--background-center-accent), transparent 75%),
+          radial-gradient(ellipse 60% 80% at top left, var(--background-accent), transparent var(--background-corner-fade)),
+          radial-gradient(ellipse 60% 80% at top right, var(--background-accent), transparent var(--background-corner-fade)),
+          radial-gradient(ellipse 60% 80% at bottom left, var(--background-accent), transparent var(--background-corner-fade)),
+          radial-gradient(ellipse 60% 80% at bottom right, var(--background-accent), transparent var(--background-corner-fade)),
+          radial-gradient(ellipse 50% 60% at center, var(--background-center-accent), transparent var(--background-center-fade)),
           linear-gradient(132deg, var(--background) 56%, var(--background-end));
         color: var(--text);
         transition: opacity 220ms ease;

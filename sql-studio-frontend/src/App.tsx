@@ -15,7 +15,7 @@ import NavigationLockProvider from '@/components/navigationLockProvider'
 import { PageErrorsProvider } from '@/components/pageErrors'
 import SidebarWidthProvider from '@/components/sidebarWidthProvider'
 import { appearance, choiceControlDefaults, overlayDefaults, tagDefaults } from '@/constant/appearance'
-import { cardDockStyles, createThemeConfig } from '@/constant/theme'
+import { cardDockStyles, createThemeConfig, studioCanvasStyle } from '@/constant/theme'
 import { LanguageContext } from '@/contexts/language'
 import { useNavigationLock } from '@/contexts/navigationLock'
 import { DatabaseEngine } from '@/databases/typings'
@@ -40,7 +40,8 @@ const shellTopInset = desktopPlatform ? `max(4px, calc(${shellInset} - ${desktop
 function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMode: ThemeMode }) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
-  const { canvas, gap } = cardDockStyles(token)
+  const { gap } = cardDockStyles(token)
+  const canvas = studioCanvasStyle(token, themeMode)
   const navigation = useAppSection()
   const { section, connectionId, database } = navigation
   const active = section === 'workspace'

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 
 import { appearance } from '@/constant/appearance'
-import { cardDockStyles } from '@/constant/theme'
+import { cardDockStyles, studioCanvasCenterLayer } from '@/constant/theme'
 
 /** 工作区专属尺寸；两页共用的侧栏尺寸位于 constant/sidebarLayout。 */
 export const resultPanelLayout = { defaultHeight: 260, minimumHeight: 260, editorReservedHeight: 280, keyboardStep: 24 } as const
@@ -44,7 +44,7 @@ export function resultErrorTextStyle(token: Parameters<typeof cardDockStyles>[0]
 export function workspaceContentInsetStyle(token: Parameters<typeof cardDockStyles>[0], lightBackground = `color-mix(in srgb, ${token.colorBgLayout} 66%, ${token.colorBgContainer})`) {
   const { inset } = cardDockStyles(token)
   const dark = `color-mix(in srgb, ${inset.background} 24%, transparent)`
-  return { ...inset, background: `light-dark(${lightBackground}, ${dark})` } satisfies CSSProperties
+  return { ...inset, background: `${studioCanvasCenterLayer}, light-dark(${lightBackground}, ${dark})` } satisfies CSSProperties
 }
 
 /** 数据结果和摘要表共用内嵌底板及水平留白。 */

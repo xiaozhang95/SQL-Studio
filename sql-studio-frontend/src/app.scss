@@ -35,6 +35,7 @@ html[data-theme='dark'] {
   --dock-control-primary-active-shadow: none;
   --layout-divider: var(--border);
   --engine-icon-background: var(--ant-color-text-light-solid);
+  --engine-icon-shadow: 0 1px 5px light-dark(color-mix(in srgb, var(--ant-color-text-base) 15%, transparent), transparent);
   --inactive-icon: var(--ant-color-text-tertiary);
 
   ::selection {
@@ -460,18 +461,10 @@ html[data-theme='light'] .workspace-result-table.ant-table-wrapper {
   margin-bottom: 0;
 }
 
-// 选中节点与表格行共用主题底板，悬停阴影仅用于普通节点。
-.object-tree .ant-tree .ant-tree-treenode:not(.ant-tree-treenode-disabled) {
-  > .ant-tree-node-content-wrapper {
-    &.ant-tree-node-selected {
-      background: var(--row-selected-bg);
-    }
-
-    @media (hover: hover) {
-      &:not(.ant-tree-node-selected):hover {
-        box-shadow: var(--dock-control-interaction-shadow);
-      }
-    }
+// 选中底色由 Tree 令牌提供，对象树和 Redis 键树只补充普通节点的悬停阴影。
+@media (hover: hover) {
+  .object-tree .ant-tree .ant-tree-treenode:not(.ant-tree-treenode-disabled) > .ant-tree-node-content-wrapper:not(.ant-tree-node-selected):hover {
+    box-shadow: var(--dock-control-interaction-shadow);
   }
 }
 

@@ -1,6 +1,6 @@
 import { theme } from 'antd'
 
-import { cardDockStyles, createThemeConfig } from '@/constant/theme'
+import { cardDockStyles, createThemeConfig, studioCanvasStyle } from '@/constant/theme'
 import type { ThemeMode, ThemePreference } from '@/typings/theme'
 
 import { settingsLayout } from '../../constant/settings'
@@ -8,7 +8,8 @@ import { settingsLayout } from '../../constant/settings'
 /** 用独立主题 token 绘制 Dock 与工作台的卡片比例。 */
 function WorkspacePreview({ mode }: { mode: ThemeMode }) {
   const token = theme.getDesignToken(createThemeConfig(mode))
-  const { canvas, surface } = cardDockStyles(token)
+  const { surface } = cardDockStyles(token)
+  const { background } = studioCanvasStyle(token, mode)
   const miniaturePanel = { ...surface, borderRadius: token.borderRadiusXS }
   const line = (key: string, width: string, color = token.colorTextQuaternary) => <span key={key} style={{ width, height: 2, borderRadius: 1, background: color }} />
   return (
@@ -18,7 +19,7 @@ function WorkspacePreview({ mode }: { mode: ThemeMode }) {
         height: '100%',
         minWidth: 0,
         overflow: 'hidden',
-        ...canvas,
+        background,
         colorScheme: mode,
         gap: 3,
         padding: 3,

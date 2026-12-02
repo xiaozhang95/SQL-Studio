@@ -4,4 +4,4 @@ ThemePreview({preference: ThemePreference}) 为主题卡片绘制 SQL 工作区�
 
 组件无状态和回调，仅用于 [appearanceCards](../appearanceCards/README.md) 的装饰预览，固定高度来自 [settings](../../constant/settings/README.md)。普通界面文字与字体不受预览影响。
 
-缩略图通过 `createThemeConfig` 与 `cardDockStyles` 绘制四角与中心带主题蓝渐变的画布、浮动 Dock 和工作台卡片，当前页签使用主色底板，Dock 与卡片共用缩略尺寸下的圆角令牌。缩略图的外框、内部卡片、控件和分隔线共用对应主题的 `colorBorderSecondary`，亮暗预览各自取色。
+缩略图使用 `createThemeConfig` 取得对应模式的令牌，使用 `studioCanvasStyle` 和 `cardDockStyles` 绘制画布、浮动 Dock 和工作台卡片，当前页签使用主色底板，Dock 与卡片共用缩略尺寸下的圆角令牌。缩略图的外框、内部卡片、控件和分隔线共用对应主题的 `colorBorderSecondary`，亮暗预览各自取色。
