@@ -1,41 +1,22 @@
 import { PlusOutlined } from '@ant-design/icons'
 import { Button, theme } from 'antd'
+import type { ComponentProps } from 'react'
 
 import ContentLoading from '@/components/contentLoading'
 import { SidebarHeader } from '@/components/sidebarControls'
 import { cardDockStyles } from '@/constant/theme'
-import type { DatabaseSection, DatabaseSectionScope } from '@/hooks/useAppSection'
 import type { useSidebarResize } from '@/hooks/useSidebarResize'
 import { useTranslation } from '@/hooks/useTranslation'
 
 import type { WorkspaceModel } from '../../hooks/useWorkspace'
 import DatabaseExplorer from '../databaseExplorer'
 
+type ExplorerProps = ComponentProps<typeof DatabaseExplorer>
 type Props = {
   layout: ReturnType<typeof useSidebarResize>
   onNewConnection: () => void
-  onOpenDatabaseSection: (section: DatabaseSection, scope: DatabaseSectionScope) => void
-  model: Pick<
-    WorkspaceModel,
-    | 'savedConnections'
-    | 'connectionGroups'
-    | 'connectionLoading'
-    | 'connectionAction'
-    | 'openConnection'
-    | 'openRedisQuery'
-    | 'databaseAction'
-    | 'tableAction'
-    | 'openExplorerPage'
-    | 'openViewDesigner'
-    | 'openProcedure'
-    | 'prepareProcedureCall'
-    | 'openFunction'
-    | 'prepareFunctionCall'
-    | 'objects'
-    | 'running'
-    | 'explorer'
-    | 'updateExplorer'
-  >
+  onOpenDatabaseSection: ExplorerProps['onOpenDatabaseSection']
+  model: ExplorerProps['model'] & Pick<WorkspaceModel, 'connectionLoading'>
 }
 /** 侧栏承载完整连接树，范围选择与结构缓存由工作区管理。 */
 export default function ConnectionSidebar({ model, layout, onNewConnection, onOpenDatabaseSection }: Props) {
