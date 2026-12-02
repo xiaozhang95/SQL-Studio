@@ -2291,6 +2291,180 @@
         }
       }
     },
+    "/connections/{id}/functions": {
+      "get": {
+        "operationId": "functions",
+        "summary": "可见存储函数列表",
+        "tags": [
+          "元数据"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "database",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "schema",
+            "in": "query",
+            "required": false,
+            "description": "PostgreSQL 必填。MySQL 和 MariaDB 应省略。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StoredFunction"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入、JSON、数据库或上游服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "非本机 Host 或跨站请求被拒绝",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "连接不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/connections/{id}/function": {
+      "get": {
+        "operationId": "function",
+        "summary": "存储函数的签名、参数、返回类型和定义",
+        "tags": [
+          "元数据"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "database",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "schema",
+            "in": "query",
+            "required": false,
+            "description": "PostgreSQL 必填。MySQL 和 MariaDB 应省略。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "functionId",
+            "in": "query",
+            "required": true,
+            "description": "函数目录返回的当前范围内的 ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredFunctionDefinition"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入、JSON、数据库或上游服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "非本机 Host 或跨站请求被拒绝",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "连接不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/connections/{id}/tables": {
       "get": {
         "operationId": "tables",
@@ -4548,6 +4722,96 @@
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/ProcedureParameter"
+                }
+              },
+              "ddl": {
+                "type": "string",
+                "description": "当前账号无法查看定义时为空字符串"
+              }
+            }
+          }
+        ]
+      },
+      "StoredFunction": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "signature"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "MySQL/MariaDB 为函数名，PostgreSQL 为 OID 字符串"
+          },
+          "name": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string",
+            "description": "PostgreSQL 参数签名。MySQL/MariaDB 列表返回空串。"
+          }
+        }
+      },
+      "StoredFunctionParameter": {
+        "type": "object",
+        "required": [
+          "position",
+          "name",
+          "mode",
+          "type"
+        ],
+        "properties": {
+          "position": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "IN",
+              "OUT",
+              "INOUT",
+              "VARIADIC",
+              "TABLE"
+            ]
+          },
+          "type": {
+            "type": "string"
+          },
+          "castType": {
+            "type": "string",
+            "description": "PostgreSQL 调用草稿使用的可转换输入类型"
+          }
+        }
+      },
+      "StoredFunctionDefinition": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/StoredFunction"
+          },
+          {
+            "type": "object",
+            "required": [
+              "returnType",
+              "comment",
+              "parameters",
+              "ddl"
+            ],
+            "properties": {
+              "returnType": {
+                "type": "string"
+              },
+              "comment": {
+                "type": "string"
+              },
+              "parameters": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/StoredFunctionParameter"
                 }
               },
               "ddl": {

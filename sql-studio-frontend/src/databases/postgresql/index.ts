@@ -9,6 +9,7 @@ import { simpleObjects } from './objectManagement'
 import { postgresqlProfile } from './profile'
 import { explorerTableIdentity, exportDDL, schemaListResult, tableDataSQL, tableInSchema, tableLabel, tableListResult } from './query'
 import { cleanPostgreSQLHistory, splitPostgreSQLStatements } from './statements'
+import { functionCall } from './storedFunctions'
 import { tableDesign } from './tableDesign'
 import { viewEditor } from './viewEditor'
 
@@ -35,6 +36,7 @@ const postgresql = {
   simpleObjects,
   tableDesign,
   viewEditor,
+  storedFunctions: { scope: 'schema', call: functionCall },
   dataEditing: { canInsertColumn, deleteRowSQL, insertRowSQL, updateRowSQL },
   isSQLColumn: (name: string) => /^(?:DDL|SQL|Statement|Query|pg_get_viewdef|pg_get_indexdef)$/i.test(name.trim()),
   splitStatements: splitPostgreSQLStatements,

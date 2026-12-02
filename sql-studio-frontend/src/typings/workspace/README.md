@@ -10,7 +10,7 @@ WorkspaceSnapshot.sidebarWidth 为工作台连接栏与Agent历史栏共用的�
 
 StatementRun.durationMs 为可选语句请求耗时（失败时仍记录）；RunState.startedAt/endedAt 为可选 ISO 时间，durationMs 为前端批次运行耗时。成功语句显示后端 QueryResult.durationMs，失败显示语句请求耗时；旧快照没有字段时显示未记录。只记录实际执行，不为未执行语句创建输出，刷新中断不伪造结束时间。
 
-`workspacePageKinds` 包含表设计、视图设计及存储过程定义页。设计页复用连接、库、Schema、对象范围，草稿由各页组件持有。过程定义页以 `table` 字段存放过程名称，由独立页面类型解释。快照保存这些页面的描述与范围，恢复时仅加载定义。
+`workspacePageKinds` 包含表设计、视图设计、函数及存储过程定义页。设计页复用连接、库、Schema、对象范围，草稿由各页组件持有。过程定义页以 `table` 字段存放过程名称，函数定义页以该字段存放目录返回的函数 ID。各自页面类型解释对应身份。快照保存这些页面的描述与范围，恢复时仅加载定义。
 
 RunState.scope 可选记录实际执行范围，用于刷新。旧快照缺少该字段时 SQL 刷新禁用。
 

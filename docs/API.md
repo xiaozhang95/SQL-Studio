@@ -39,6 +39,8 @@ Electron 的 `pnpm build` 将前端网页与 Go 程序一起打包，运行时�
 | GET    | `/connections/{id}/schemas`          | 数据库内可访问的 schema（含空 schema）                                 |
 | GET    | `/connections/{id}/tables`           | 表和视图列表，PostgreSQL 和 Oracle 视图附可选依赖                      |
 | GET    | `/connections/{id}/procedures`       | MySQL/MariaDB 指定库中的可见存储过程                                    |
+| GET    | `/connections/{id}/functions`        | MySQL、MariaDB、PostgreSQL 指定范围内的可见函数 |
+| GET    | `/connections/{id}/function`         | 函数参数、返回类型与定义 |
 | GET    | `/connections/{id}/procedure`        | MySQL/MariaDB 指定过程的参数与定义                                      |
 | GET    | `/connections/{id}/columns`          | 字段列表，MySQL 协议文本列附可选字符集和排序规则                       |
 | GET    | `/connections/{id}/indexes`          | 索引列表，含唯一性、类型及按顺序排列的字段                             |
@@ -100,11 +102,13 @@ MySQL 和 MariaDB 在显式写入路径读取 `CALL` 和 `EXECUTE` 的结果集�
 
 MySQL 和 MariaDB 默认只读请求仅接受查询类语句及 USE，并在数据库访问前拒绝 DDL、事务控制、SET、CALL 等非查询语句和可执行版本注释（含 MariaDB 的 `/*M!`），避免 DDL 隐式提交绕过只读事务。字符串内的注释文本、普通注释及优化器提示保持可查询。显式 allowWrite=true 的对象/数据操作不受此只读入口限制。
 
-## 视图与存储过程
+## 视图、函数与存储过程
 
 视图设计复用 `GET /connections/{id}/ddl` 和显式允许写入的单语句查询接口。PostgreSQL 返回普通视图的已保存选项，供编辑器保留。MySQL 和 MariaDB 返回服务器原始视图定义。
 
 两个过程接口均要求 `database`，定义接口另需 `name`。列表返回 `[{name,comment}]`，定义返回 `{name,comment,parameters,ddl}`，参数顺序以 `position` 为准，另含 `name`、`mode`、`type`。账号能发现过程却无法读取定义时，`ddl` 为空字符串。接口读取目录和定义，调用由 SQL 工作台处理。
+
+`GET /connections/{id}/functions` 和 `GET /connections/{id}/function` 分别读取函数列表和定义，均要求 `database`。PostgreSQL 还要求 `schema`。详情请求传入列表项的 `id` 作为 `functionId`。列表项为 `{id,name,signature}`，MySQL 和 MariaDB 以函数名作为 ID，PostgreSQL 以当前库中的 OID 字符串标识重载。详情另含 `comment`、`returnType`、有序 `parameters` 和 `ddl`。参数可带 `castType`，供调用草稿将具体类型的输入值显式转换。可见范围由数据库权限决定，MySQL 和 MariaDB 无权读定义时 `ddl` 为空。请求继承目录读取的超时和取消。
 
 ## 流式转储
 

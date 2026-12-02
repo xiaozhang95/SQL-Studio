@@ -56,7 +56,7 @@ func (s *Service) Commit(ctx context.Context, input model.WorkspaceCommit) (mode
 		}
 		ids[page.ID] = true
 		switch page.Kind {
-		case "query", "data", "structure", "ddl", "table-create", "table-design", "view-create", "view-design", "procedure":
+		case "query", "data", "structure", "ddl", "table-create", "table-design", "view-create", "view-design", "procedure", "function":
 		default:
 			return model.WorkspaceDocument{}, errors.New("工作区页面类型无效")
 		}

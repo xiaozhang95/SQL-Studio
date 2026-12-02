@@ -53,7 +53,7 @@ export function pagesForObjectDrop(tabs: readonly WorkspaceTab[], action: Object
   const scoped = pagesForScope(tabs, target.connectionId, target.database)
   if (action === ObjectAction.DropDatabase) return scoped
   if (!target.table) return []
-  return scoped.filter((page) => page.kind !== 'procedure' && page.table === target.table && (!target.schema || !page.schema || page.schema === target.schema))
+  return scoped.filter((page) => page.kind !== 'procedure' && page.kind !== 'function' && page.table === target.table && (!target.schema || !page.schema || page.schema === target.schema))
 }
 
 /** SQL 文本及结果快照保留；更新重命名后的页面范围，删除时只清空查询范围。 */
@@ -62,7 +62,7 @@ export function pagesAfterSchemaChange(tabs: WorkspaceTab[], { action, target, n
   return tabs.map((page) => {
     if (page.connectionId !== target.connectionId || page.database !== target.database || page.schema !== target.schema) return page
     if (action === ObjectAction.DropSchema) return page.kind === 'query' ? { ...page, schema: '', table: '' } : page
-    return { ...page, schema: name, table: page.table ? layout.tableInSchema(page.table, name) : '' }
+    return { ...page, schema: name, table: page.table && page.kind !== 'function' ? layout.tableInSchema(page.table, name) : page.table }
   })
 }
 
@@ -75,7 +75,8 @@ export function explorerAfterChange(layout: ExplorerLayout, { action, target, na
       if (parts[0] === 'group' || parts[1] !== target.connectionId || parts[2] !== target.database) return [key]
       if (action === ObjectAction.DropDatabase) return []
       if (action === ObjectAction.DropSchema || action === ObjectAction.RenameSchema) {
-        if (['schema', 'tables', 'views', 'empty-tables'].includes(parts[0]) && parts[3] === target.schema) return []
+        if (['schema', 'tables', 'views', 'empty-tables', 'functions', 'empty-functions', 'empty-loading-functions', 'functions-error'].includes(parts[0]) && parts[3] === target.schema) return []
+        if (parts[0] === 'function' && parts[4] === target.schema) return []
         if (
           engine &&
           ['table', 'columns', 'column', 'indexes', 'index', 'foreign-keys', 'foreign-key', 'foreign-keys-error', 'detail-error'].includes(parts[0]) &&
@@ -85,6 +86,7 @@ export function explorerAfterChange(layout: ExplorerLayout, { action, target, na
           return []
         return [key]
       }
+      if (parts[0] === 'function' || parts[0] === 'procedure') return [key]
       if (parts[3] !== target.table) return [key]
       if (action === ObjectAction.DropTable) return []
       parts[3] = name

@@ -14,7 +14,7 @@
 - [运行按钮](runButton/README.md)：SQL 窗口与 Redis 编辑器共用的播放图标按钮，快捷键通过可访问属性提供。
 - [主区域页面标签](workspaceTabs/README.md)统一切换查询、对象和设计页，右侧「更多」可搜索和管理全部已打开的页面。
 - [结果、字段与 DDL](queryResults/README.md)
-- [视图设计](viewDesigner/README.md)与[存储过程定义](procedureDefinition/README.md)
+- [视图设计](viewDesigner/README.md)、[函数定义](functionDefinition/README.md)与[存储过程定义](procedureDefinition/README.md)，函数与过程共用[例程定义面板](routineDefinition/README.md)。
 - [查询结果导出弹框](resultExport/README.md)
 - [结果视图标签](resultTabs/README.md)使用线形 Tabs 切换消息、摘要和数据结果。
 - [执行历史抽屉](queryHistory/README.md)在标题中标明当前连接，列表按连接展示历史。

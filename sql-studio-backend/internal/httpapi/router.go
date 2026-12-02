@@ -84,6 +84,8 @@ func New(services Services) *gin.Engine {
 	api.GET("/connections/:id/tables", h.tables)
 	api.GET("/connections/:id/procedures", h.procedures)
 	api.GET("/connections/:id/procedure", h.procedure)
+	api.GET("/connections/:id/functions", h.functions)
+	api.GET("/connections/:id/function", h.function)
 	api.GET("/connections/:id/columns", h.columns)
 	api.GET("/connections/:id/indexes", h.indexes)
 	api.GET("/connections/:id/foreign-keys", h.foreignKeys)

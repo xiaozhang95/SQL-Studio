@@ -4,6 +4,7 @@ import {
   CodeOutlined,
   EditOutlined,
   FileTextOutlined,
+  FunctionOutlined,
   LoadingOutlined,
   NodeIndexOutlined,
   PlusOutlined,
@@ -54,10 +55,11 @@ type Props = {
   renderDesigner: (page: WorkspaceTab) => ReactNode
   renderViewDesigner: (page: WorkspaceTab) => ReactNode
   renderProcedure: (page: WorkspaceTab) => ReactNode
+  renderFunction: (page: WorkspaceTab) => ReactNode
   renderRedis: (page: WorkspaceTab, connection: Connection) => ReactNode
 }
 /** 主区域只保留这一层页面标签；各页内容、执行状态和关闭目标独立。 */
-export default function WorkspaceTabs({ model, children, renderDesigner, renderViewDesigner, renderProcedure, renderRedis }: Props) {
+export default function WorkspaceTabs({ model, children, renderDesigner, renderViewDesigner, renderProcedure, renderFunction, renderRedis }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const { surface, glassControl, gap } = cardDockStyles(token)
@@ -78,6 +80,8 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderV
         <EditOutlined />
       ) : item.kind === 'procedure' ? (
         <NodeIndexOutlined />
+      ) : item.kind === 'function' ? (
+        <FunctionOutlined />
       ) : item.kind === 'query' ? (
         <CodeOutlined />
       ) : item.kind === 'data' ? (
@@ -90,7 +94,7 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderV
     return { item, connection, designer, viewDesigner, icon }
   })
   const currentPage = pages.find(({ item }) => item.id === activeTab)
-  const joinToolbar = currentPage?.item.kind === 'query' || currentPage?.item.kind === 'procedure' || currentPage?.designer === true
+  const joinToolbar = currentPage?.item.kind === 'query' || currentPage?.item.kind === 'procedure' || currentPage?.item.kind === 'function' || currentPage?.designer === true
 
   return (
     <Tabs
@@ -245,9 +249,11 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderV
                       ? renderRedis(item, connection)
                       : isCurrent && item.kind === 'procedure'
                         ? renderProcedure(item)
-                        : isCurrent
-                          ? children
-                          : undefined}
+                        : isCurrent && item.kind === 'function'
+                          ? renderFunction(item)
+                          : isCurrent
+                            ? children
+                            : undefined}
               </div>
               {contentPending && (
                 <Flex align="center" justify="center" style={{ ...(joinToolbar ? body : surface), height: '100%', minHeight: 0 }}>

@@ -4,7 +4,7 @@ import type { QueryResult } from '../database'
 
 /** 每个查询窗口独立保存范围，避免切换标签时串库。 */
 export type QueryScope = { connectionId: string; database: string; schema?: string; table: string }
-export const workspacePageKinds = ['query', 'data', 'structure', 'ddl', 'table-create', 'table-design', 'view-create', 'view-design', 'procedure'] as const
+export const workspacePageKinds = ['query', 'data', 'structure', 'ddl', 'table-create', 'table-design', 'view-create', 'view-design', 'procedure', 'function'] as const
 export type WorkspacePageKind = (typeof workspacePageKinds)[number]
 export type WorkspaceTab = QueryScope & { id: string; title: string; kind: WorkspacePageKind; sql: string; resultStatus?: 'success' | 'error'; resultSource?: string }
 export type StatementRun = {

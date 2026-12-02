@@ -9,6 +9,7 @@ DatabaseProfile 约束只读类型、标签、说明、样式类、端口、图�
 所有方法均不发起数据库请求。参数和返回值见各数据库功能 README；前后端请求响应仍由 typings/database 维护。
 
 - [对象管理契约](objectManagement/README.md)：库表表单、目标范围与引擎能力。
+- `storedFunctions` 是可选能力，`scope` 决定对象树展示于数据库或 Schema 下，`call` 使用详情生成该范围的查询草稿。
 
 databaseEditor? 独立声明 metadataSQL/definition/sql/Form：只读加载、运行时解码、基于原值生成单语句修改及引擎所属表单。dataDump? 声明 querySQL、可选 metadataSQL 和 dump；外层只负责显式目标读取、取消和下载，菜单按这两项能力展示编辑数据库/结构和数据，不再把它们绑定到 objects。
 

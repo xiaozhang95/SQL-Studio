@@ -66,12 +66,12 @@ func (c *Client) Procedure(ctx context.Context, connection model.Connection, dat
 	if err := rows.Close(); err != nil {
 		return result, err
 	}
-	result.DDL, err = procedureDDL(ctx, db, database, result.Name)
+	result.DDL, err = routineDDL(ctx, db, database, result.Name, "PROCEDURE", "Create Procedure", "数据库返回的存储过程定义不完整")
 	return result, err
 }
 
-func procedureDDL(ctx context.Context, db *sql.DB, database, name string) (string, error) {
-	rows, err := db.QueryContext(ctx, "SHOW CREATE PROCEDURE "+quoteIdentifier(database)+"."+quoteIdentifier(name))
+func routineDDL(ctx context.Context, db *sql.DB, database, name, kind, definitionColumn, incomplete string) (string, error) {
+	rows, err := db.QueryContext(ctx, "SHOW CREATE "+kind+" "+quoteIdentifier(database)+"."+quoteIdentifier(name))
 	if err != nil {
 		var serverError *driver.MySQLError
 		if errors.As(err, &serverError) {
@@ -93,12 +93,12 @@ func procedureDDL(ctx context.Context, db *sql.DB, database, name string) (strin
 	ddlColumn := -1
 	for i, column := range columns {
 		targets[i] = &values[i]
-		if column == "Create Procedure" {
+		if column == definitionColumn {
 			ddlColumn = i
 		}
 	}
 	if ddlColumn < 0 {
-		return "", errors.New("数据库返回的存储过程定义不完整")
+		return "", errors.New(incomplete)
 	}
 	if !rows.Next() {
 		return "", rows.Err()

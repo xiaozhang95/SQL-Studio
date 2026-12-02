@@ -8,6 +8,7 @@
 
 - [对象管理](objectManagement/README.md)：MySQL 库表元数据、差异 DDL 和结构转储。
 - [视图编辑](viewEditor/README.md)和[存储过程调用草稿](procedures/README.md)也供 MariaDB 适配器使用。
+- [存储函数调用草稿](storedFunctions/README.md)由 MySQL 和 MariaDB 共用。
 
 - [数据编辑](dataEditing/README.md)支持新增，以及按主键或原始整行更新和删除。
 

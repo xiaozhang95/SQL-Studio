@@ -10,6 +10,7 @@ import {
   EyeOutlined,
   FileTextOutlined,
   FolderOutlined,
+  FunctionOutlined,
   KeyOutlined,
   LinkOutlined,
   NodeIndexOutlined,
@@ -59,6 +60,8 @@ type Props = {
     | 'openViewDesigner'
     | 'openProcedure'
     | 'prepareProcedureCall'
+    | 'openFunction'
+    | 'prepareFunctionCall'
     | 'objects'
     | 'running'
     | 'explorer'
@@ -91,22 +94,30 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
         connectionGroups.groups,
         objects.closedDatabases,
         (group) => connectionGroupLabel(group, t),
-        t
+        t,
+        Object.fromEntries(connections.map(({ id, type }) => [id, getDatabaseAdapter(type).storedFunctions?.scope]))
       ),
     [connections, objects.snapshots, objects.closedDatabases, expanded, search, connectionGroups.groups, t]
   )
   const failures = useMemo(() => Array.from(data.byKey.values()).filter((node) => node.retry && node.retry !== 'connection'), [data])
   const { container: treeContainerRef, tree: treeRef, height: treeHeight, onScroll: onTreeScroll } = useTreeViewport<ExplorerNode>(explorer.top, (top) => updateExplorer({ top }), data.ready)
   const selectedKeys = selected.filter((key) => data.byKey.has(key))
-  const { loadTables, loadTableDetails, loadProcedures } = objects
+  const { loadTables, loadTableDetails, loadProcedures, loadFunctions } = objects
   useEffect(() => {
     if (running) return
     // 已展开的节点可能不在虚拟列表视口内，恢复布局时仍需加载其子项。
-    for (const { kind, owner, database, table } of data.pendingLoads) {
-      const load = kind === 'database' ? loadTables(database, owner) : kind === 'procedures' ? loadProcedures(owner, database) : loadTableDetails(database, table, owner)
+    for (const { kind, owner, database, table, schema } of data.pendingLoads) {
+      const load =
+        kind === 'database'
+          ? loadTables(database, owner)
+          : kind === 'procedures'
+            ? loadProcedures(owner, database)
+            : kind === 'functions'
+              ? loadFunctions(owner, database, schema)
+              : loadTableDetails(database, table, owner)
       void load.catch(() => {})
     }
-  }, [data.pendingLoads, running, loadTables, loadTableDetails, loadProcedures])
+  }, [data.pendingLoads, running, loadTables, loadTableDetails, loadProcedures, loadFunctions])
 
   // 菜单在右键时生成，不为几千张表预建按钮、图标和闭包。
   function menuFor(node: ExplorerNode): MenuProps | undefined {
@@ -255,6 +266,13 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
         { key: 'procedure-definition', label: t('查看定义'), icon: <NodeIndexOutlined /> },
         { key: 'procedure-call', label: t('生成调用 SQL'), icon: <CodeOutlined /> }
       ]
+    } else if (node.kind === 'functions') {
+      items = [{ key: 'refresh-functions', label: t('刷新'), icon: <ReloadOutlined /> }]
+    } else if (node.kind === 'function') {
+      items = [
+        { key: 'function-definition', label: t('查看定义'), icon: <FunctionOutlined /> },
+        { key: 'function-call', label: t('生成调用 SQL'), icon: <CodeOutlined /> }
+      ]
     } else if (node.kind === 'table') {
       items = [
         { key: 'new', label: t('新建查询'), icon: <CodeOutlined /> },
@@ -336,6 +354,9 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
         else if (key === 'refresh-procedures') void loadProcedures(id, db)
         else if (key === 'procedure-definition') model.openProcedure(id, db, table)
         else if (key === 'procedure-call') void model.prepareProcedureCall(id, db, table)
+        else if (key === 'refresh-functions') void loadFunctions(id, db, node.schema)
+        else if (key === 'function-definition') model.openFunction({ connectionId: id, database: db, schema: node.schema, table }, node.title)
+        else if (key === 'function-call') void model.prepareFunctionCall({ connectionId: id, database: db, schema: node.schema, table })
         else if (node.kind === 'connection' && key.startsWith('move-group:') && node.connection) void connectionGroups.move(node.connection, key.slice('move-group:'.length))
         else if (node.kind === 'connection' && (key === 'monitor' || key === 'sync')) onOpenDatabaseSection(key, { connectionId: id })
         else if (node.kind === 'connection') model.connectionAction(key, id)
@@ -371,6 +392,9 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
       case 'procedures':
       case 'procedure':
         return <NodeIndexOutlined />
+      case 'functions':
+      case 'function':
+        return <FunctionOutlined />
       case 'table':
         return node.view ? <EyeOutlined /> : <TableOutlined />
       case 'columns':
@@ -391,10 +415,12 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
     else if (node.retry === 'database') void objects.loadTables(node.database, node.owner).catch(() => {})
     else if (node.retry === 'table') void objects.loadTableDetails(node.database, node.table, node.owner).catch(() => {})
     else if (node.retry === 'procedures') void loadProcedures(node.owner, node.database)
+    else if (node.retry === 'functions') void loadFunctions(node.owner, node.database, node.schema)
   }
   function renderTitle(node: ExplorerNode) {
     const connectionFailure = node.retry === 'connection'
-    const generated = node.kind.startsWith('empty-') || ['tables', 'views', 'procedures', 'columns', 'indexes', 'foreign-keys', 'error', 'detail-error', 'foreign-keys-error'].includes(node.kind)
+    const generated =
+      node.kind.startsWith('empty-') || ['tables', 'views', 'procedures', 'functions', 'columns', 'indexes', 'foreign-keys', 'error', 'detail-error', 'foreign-keys-error'].includes(node.kind)
     const title = node.retry && !connectionFailure ? t('加载失败') : node.kind === 'group' ? connectionGroupLabel(node.title, t) : generated ? t(node.title) : node.title
     // 折叠动画仍持有旧节点，此时当前 byKey 已裁剪子项；展示使用节点自身数据。
     return (
@@ -510,6 +536,10 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
                   }
                   if (node?.kind === 'procedure') {
                     model.openProcedure(node.owner, node.database, node.table)
+                    return
+                  }
+                  if (node?.kind === 'function') {
+                    model.openFunction({ connectionId: node.owner, database: node.database, schema: node.schema, table: node.table }, node.title)
                     return
                   }
                   // 连接、数据库和分类节点由树本身处理展开与收起。

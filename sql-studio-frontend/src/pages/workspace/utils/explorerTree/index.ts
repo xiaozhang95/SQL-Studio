@@ -25,7 +25,7 @@ export type ExplorerNode = Omit<DataNode, 'key' | 'title' | 'children'> & {
   connection?: Connection
   status?: 'is-connected' | 'is-error' | 'is-closed'
   databaseState?: DatabaseOpenState
-  retry?: 'connection' | 'database' | 'table' | 'procedures'
+  retry?: 'connection' | 'database' | 'table' | 'procedures' | 'functions'
   children?: ExplorerNode[]
 }
 type Snapshots = ReturnType<typeof useDatabaseObjects>['snapshots']
@@ -48,7 +48,24 @@ export function explorerQueryScope(node: ExplorerNode | undefined, connected: bo
   if (node.kind === 'connection') return { connectionId: node.owner, database: '', table: '' }
   if (
     !node.database ||
-    !['database', 'redis-database', 'schema', 'tables', 'views', 'procedures', 'procedure', 'table', 'columns', 'column', 'indexes', 'index', 'foreign-keys', 'foreign-key'].includes(node.kind)
+    ![
+      'database',
+      'redis-database',
+      'schema',
+      'tables',
+      'views',
+      'procedures',
+      'procedure',
+      'functions',
+      'function',
+      'table',
+      'columns',
+      'column',
+      'indexes',
+      'index',
+      'foreign-keys',
+      'foreign-key'
+    ].includes(node.kind)
   )
     return undefined
   const schema = node.schema || (node.table && layout ? layout.tableIdentity(node.table).schema : undefined)
@@ -63,7 +80,8 @@ export function buildExplorerTree(
   groupNames: readonly string[] = [],
   closedDatabases: Readonly<Record<string, readonly string[]>> = {},
   groupLabel: (group: string) => string = (group) => group,
-  t: (text: string) => string = (text) => text
+  t: (text: string) => string = (text) => text,
+  functionScopes: Readonly<Record<string, 'database' | 'schema' | undefined>> = {}
 ) {
   const open = new Set(expanded),
     loadedKeys: string[] = [],
@@ -71,6 +89,7 @@ export function buildExplorerTree(
     byKey = new Map<string, ExplorerNode>()
   const term = search.trim().toLowerCase(),
     matches = (value: string) => value.toLowerCase().includes(term)
+  const matchesFunction = ({ name, signature }: { name: string; signature: string }) => matches(name) || matches(name + '(' + signature + ')')
   const make = (kind: string, title: string, owner = '', database = '', table = '', name?: string): ExplorerNode => {
     const parts = [kind, owner]
     if (database) parts.push(database)
@@ -120,7 +139,13 @@ export function buildExplorerTree(
       const databases = state.databases.filter((db) => {
         if (connectionMatch || matches(db)) return true
         if (connection.type === DatabaseEngine.Redis) return false
-        return !state.tables[db] || state.tables[db].some((table) => matches(table.name)) || state.schemas?.[db]?.some(matches) || state.procedures?.[db]?.items.some((item) => matches(item.name))
+        return (
+          !state.tables[db] ||
+          state.tables[db].some((table) => matches(table.name)) ||
+          state.schemas?.[db]?.some(matches) ||
+          state.procedures?.[db]?.items.some((item) => matches(item.name)) ||
+          Object.values(state.functions?.[db] ?? {}).some((list) => list.items.some(matchesFunction))
+        )
       })
       // 折叠分支保留原始元数据，不创建后代节点、React 元素或右键菜单。
       if ((open.has(key('group', groupName)) || term) && (open.has(root.key) || term))
@@ -147,6 +172,39 @@ export function buildExplorerTree(
           const values = tables.filter((table) => connectionMatch || matches(db) || matches(table.name))
           const layout = layouts[id]
           const names = new Map<string, string>()
+          const functionMatches = (item: { name: string; signature: string }, schema?: string) => connectionMatch || matches(db) || (schema && matches(schema)) || matchesFunction(item)
+          const functionList = (schema: string) => {
+            const lists = state.functions?.[db]
+            return lists && Object.hasOwn(lists, schema) ? lists[schema] : undefined
+          }
+          const addFunctions = (parent: ExplorerNode, schema?: string) => {
+            if (functionScopes[id] !== (schema === undefined ? 'database' : 'schema')) return
+            const category = make('functions', '函数', id, db, '', schema)
+            category.schema = schema
+            category.isLeaf = false
+            loadedKeys.push(category.key)
+            parent.children!.push(category)
+            if (!open.has(category.key)) return
+            const list = functionList(schema ?? '')
+            if (!list) pendingLoads.push(category)
+            if (!list || list.loading) {
+              category.children = [placeholder('empty-loading-functions', '正在加载函数…', id, db, '', schema)]
+            } else if (list.error) {
+              const error = placeholder('functions-error', list.error, id, db, '', schema)
+              error.schema = schema
+              error.retry = 'functions'
+              category.children = [error]
+            } else {
+              category.children = list.items
+                .filter((item) => functionMatches(item, schema))
+                .map(({ id: functionId, name, signature }) => {
+                  const item = make('function', schema === undefined ? name : `${name}(${signature})`, id, db, functionId, schema)
+                  item.schema = schema
+                  return item
+                })
+              if (!category.children.length) category.children = [placeholder('empty-functions', '暂无函数', id, db, '', schema)]
+            }
+          }
           const addCategories = (parent: ExplorerNode, entries: typeof values, schema?: string) => {
             parent.children = []
             for (const [kind, title, view] of [
@@ -236,6 +294,7 @@ export function buildExplorerTree(
                 category.children = [placeholder(`empty-${kind}`, view ? '暂无视图' : '暂无表', id, db, '', schema)]
               }
             }
+            addFunctions(parent, schema)
           }
           if (!layout) {
             addCategories(databaseNode, values)
@@ -274,7 +333,7 @@ export function buildExplorerTree(
             }
             databaseNode.children = []
             for (const [schema, entries] of [...schemas].sort(([left], [right]) => left.localeCompare(right))) {
-              if (term && !connectionMatch && !matches(db) && !matches(schema) && !entries.length) continue
+              if (term && !connectionMatch && !matches(db) && !matches(schema) && !entries.length && !functionList(schema)?.items.some(matchesFunction)) continue
               const node = make('schema', schema, id, db, '', schema)
               node.schema = schema
               node.isLeaf = false

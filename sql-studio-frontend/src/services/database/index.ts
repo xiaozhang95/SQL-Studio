@@ -1,4 +1,18 @@
-import type { Column, Connection, ConnectionInput, DBForeignKey, DBIndex, DBProcedure, DBProcedureDefinition, DBTable, MonitorSnapshot, QueryRequest, QueryResult } from '@/typings/database'
+import type {
+  Column,
+  Connection,
+  ConnectionInput,
+  DBForeignKey,
+  DBFunction,
+  DBFunctionDefinition,
+  DBIndex,
+  DBProcedure,
+  DBProcedureDefinition,
+  DBTable,
+  MonitorSnapshot,
+  QueryRequest,
+  QueryResult
+} from '@/typings/database'
 import { post, postWithinLimit, request } from '@/utils/request'
 
 const connectionPath = (id: string) => `/connections/${encodeURIComponent(id)}`
@@ -21,6 +35,10 @@ export const getTables = (id: string, database: string, signal?: AbortSignal) =>
 export const getProcedures = (id: string, database: string, signal?: AbortSignal) => request<DBProcedure[]>(`${connectionPath(id)}/procedures?${new URLSearchParams({ database })}`, { signal })
 export const getProcedure = (id: string, database: string, name: string, signal?: AbortSignal) =>
   request<DBProcedureDefinition>(`${connectionPath(id)}/procedure?${new URLSearchParams({ database, name })}`, { signal })
+export const getFunctions = (id: string, database: string, schema: string, signal?: AbortSignal) =>
+  request<DBFunction[]>(`${connectionPath(id)}/functions?${new URLSearchParams({ database, schema })}`, { signal })
+export const getFunction = (id: string, database: string, schema: string, functionId: string, signal?: AbortSignal) =>
+  request<DBFunctionDefinition>(`${connectionPath(id)}/function?${new URLSearchParams({ database, schema, functionId })}`, { signal })
 export const getColumns = (id: string, database: string, table: string, signal?: AbortSignal) => request<Column[]>(`${connectionPath(id)}/columns?${tableQuery(database, table)}`, { signal })
 export const getDDL = (id: string, database: string, table: string, signal?: AbortSignal) => request<{ ddl: string }>(`${connectionPath(id)}/ddl?${tableQuery(database, table)}`, { signal })
 export const getIndexes = (id: string, database: string, table: string, signal?: AbortSignal) => request<DBIndex[]>(`${connectionPath(id)}/indexes?${tableQuery(database, table)}`, { signal })

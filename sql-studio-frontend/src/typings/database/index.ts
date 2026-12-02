@@ -98,3 +98,6 @@ export type MonitorSnapshot = {
 export type DBProcedure = { name: string; comment: string }
 export type DBProcedureParameter = { position: number; name: string; mode: string; type: string }
 export type DBProcedureDefinition = DBProcedure & { parameters: DBProcedureParameter[]; ddl: string }
+export type DBFunction = { id: string; name: string; signature: string }
+export type DBFunctionParameter = DBProcedureParameter & { castType?: string }
+export type DBFunctionDefinition = DBFunction & { returnType: string; comment: string; parameters: DBFunctionParameter[]; ddl: string }

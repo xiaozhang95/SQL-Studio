@@ -29,6 +29,8 @@ type Props = {
     | 'openViewDesigner'
     | 'openProcedure'
     | 'prepareProcedureCall'
+    | 'openFunction'
+    | 'prepareFunctionCall'
     | 'objects'
     | 'running'
     | 'explorer'

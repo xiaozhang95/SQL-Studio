@@ -6,6 +6,8 @@ NewClient() 返回 PostgreSQL 实现；公开方法 Test/SetSession/Databases/Ta
 
 connection.go 管连接配置/测试，lifecycle.go 管请求租约、按连接和库关闭并等待物理释放；每次请求独立 sql.DB，无跨请求缓存或会话。元数据枚举有 CONNECT 权限的数据库及可读用户表/视图。Tables.Name 始终为双引号 schema/table 对，点号/引号保留，Columns/Indexes/DDL 接收同一身份；普通单名 API 参数按 public schema 解释，禁止猜测拆点。
 
+`Functions` 和 `Function` 按 Schema 读取账号可以执行的普通自定义函数，以 OID 区分重载。系统 Schema 和扩展管理的函数不进入列表。详情在只读事务中使用 `pg_catalog` 搜索路径，生成完整的自定义参数类型名，同时返回签名、参数方向、返回类型和数据库原始定义。
+
 metadata.go 从 pg_catalog 读取字段、主键、identity/generated、备注及索引顺序/表达式。索引保留真实名称和表达式定义，prefixLength=null；主键字段使用 key=PRI。视图列表含通过重写规则记录的直接视图依赖，仍使用完整 schema/table 身份，供转储排序。DDL 是目录重建的结构参考，含字段、约束、非约束索引和分区键；分区子表及外部表拒绝输出不完整定义。结构参考不含完整依赖、授权、序列状态或存储配置，完整备份请使用 pg_dump。
 
 Tables 通过 pg_depend 标记扩展拥有的表和视图，使用可选 extension 返回扩展名称。对象仍可浏览，库级和 Schema 级转储用该字段排除扩展自身管理的对象。

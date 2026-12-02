@@ -16,6 +16,7 @@ import ConnectionGroupModal from './components/connectionGroupModal'
 import ConnectionModal from './components/connectionModal'
 import ConnectionSidebar from './components/connectionSidebar'
 import DataExport from './components/dataExport'
+import FunctionDefinition from './components/functionDefinition'
 import ObjectManagementModal from './components/objectManagementModal'
 import ProcedureDefinition from './components/procedureDefinition'
 import QueryEditor from './components/queryEditor'
@@ -113,6 +114,18 @@ export default function Workspace({ model, active, onOpenDatabaseSection, themeM
                       blocked={model.running}
                       load={model.objects.loadProcedure}
                       openCall={model.openProcedureCall}
+                    />
+                  )}
+                  renderFunction={(page) => (
+                    <FunctionDefinition
+                      key={page.id}
+                      page={page}
+                      engine={model.connections.find((connection) => connection.id === page.connectionId)?.type}
+                      themeMode={themeMode}
+                      available={model.objects.snapshots[page.connectionId]?.status === 'connected'}
+                      blocked={model.running}
+                      load={model.objects.loadFunction}
+                      openCall={model.openFunctionCall}
                     />
                   )}
                   renderDesigner={(page) => (

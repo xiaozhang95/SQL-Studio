@@ -15,3 +15,5 @@
 索引节点接受 primary? 主键标志，不以 PostgreSQL 实际索引名推断主键；schema/table 完整身份由元数据原样传递。外键只在返回该元数据的表下显示，叶节点悬停展示引用对象、列映射及更新删除规则。
 
 第五参数 layouts 按 connectionId 提供可选 DatabaseExplorerAdapter。带布局的连接使用 snapshots.schemas 的真实 schema 列表与已加载表分组，空 schema 仍保留；schema 与类别 key 包含 schema，表 key 保留原完整身份。仅展开 schema/类别创建下级节点，搜索支持空 schema 名称。无布局引擎保持原层次。
+
+第十参数 `functionScopes` 按连接提供可选的 `database` 或 `schema` 函数范围。函数分类随父节点展开，函数叶节点 key 包含连接、库、函数 ID 及可选 Schema。列表尚未请求时加入 `pendingLoads`，空列表和读取失败各自显示空态或重试。搜索匹配已经加载的函数名和签名。

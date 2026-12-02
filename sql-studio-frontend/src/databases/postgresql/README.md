@@ -7,6 +7,7 @@
 - [配置](profile/README.md)：type、默认端口、维护库及图标。
 - [脚本与历史](statements/README.md)：美元引号、E 字符串和嵌套注释。
 - [查询](query/README.md)：schema/table 身份与结构导出。
+- [存储函数调用草稿](storedFunctions/README.md)：Schema 范围、参数类型与重载。
 - [补全](completion/README.md)：当前数据库的 schema 范围。
 - [数据编辑](dataEditing/README.md)支持新增，以及按主键或原始整行更新和删除。
 - [数据库属性](databaseProperties/README.md)：读取并编辑所有者、连接数上限和注释。

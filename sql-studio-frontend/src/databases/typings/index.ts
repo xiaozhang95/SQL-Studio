@@ -1,7 +1,7 @@
 import type { sql } from '@codemirror/lang-sql'
 import type { ComponentType } from 'react'
 
-import type { Column, DBProcedureParameter, DBTable, MonitorSnapshot, QueryResult } from '@/typings/database'
+import type { Column, DBFunctionDefinition, DBProcedureParameter, DBTable, MonitorSnapshot, QueryResult } from '@/typings/database'
 
 import type { DatabaseDefinition, DatabaseObjectAdapter, ObjectAction, ObjectFormValues, ObjectTarget, TableDesignAdapter } from './objectManagement'
 
@@ -88,6 +88,10 @@ export interface DatabaseAdapter {
   readonly tableDesign?: TableDesignAdapter
   readonly viewEditor?: ViewEditorAdapter
   readonly procedureCall?: (database: string, name: string, parameters: readonly DBProcedureParameter[]) => string | undefined
+  readonly storedFunctions?: {
+    readonly scope: 'database' | 'schema'
+    readonly call: (database: string, schema: string, definition: DBFunctionDefinition) => string | undefined
+  }
   readonly databaseEditor?: {
     metadataSQL: (database: string) => string
     definition: (result: QueryResult) => DatabaseDefinition

@@ -9,6 +9,7 @@ import { mysqlProfile } from './profile'
 import { tableDataSQL, tableLabel, tableListResult } from './query'
 import { isSQLColumn } from './resultSQL'
 import { splitSQLStatements, useDatabaseSQL } from './statements'
+import { functionCall } from './storedFunctions'
 import { viewEditor } from './viewEditor'
 
 /** MySQL 的实际实现归属本目录；外层只依赖统一数据库契约。 */
@@ -42,6 +43,7 @@ const mysql = {
   objects: mysqlObjects,
   viewEditor,
   procedureCall,
+  storedFunctions: { scope: 'database', call: functionCall },
   dataDump: { querySQL: mysqlObjects.dumpQuerySQL, dump: mysqlObjects.dumpWithData },
   exportDDL: mysqlObjects.dump,
   dataEditing: { canInsertColumn, deleteRowSQL, insertRowSQL, updateRowSQL },

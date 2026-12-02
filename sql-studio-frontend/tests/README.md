@@ -1,5 +1,7 @@
 # 前端回归
 
+`node --test tests/stored-functions.test.mjs` 覆盖函数节点按库或 Schema 放置、懒加载、签名搜索、重载身份、与同名表的隔离，以及带类型转换的调用草稿。
+
 `node --test tests/desktop-updates.test.mjs` 执行真实桌面更新 hook 与替身桥接，覆盖下载进度同步、迟到初始快照隔离、注销与重开恢复、后台失败原因及普通浏览器边界。不下载真实安装包，不启动安装器。
 
 monitor-lifecycle.test.mjs 使用真实 useDatabaseMonitor 与替身请求、React 状态及可控计时器，覆盖进入即采样、1 秒补齐速率基线、后续默认 5 秒刷新、慢请求不重叠、连接列表延迟到达、相同连接对象重建、首次失败重试、切换范围取消及迟到响应隔离、关闭自动刷新和手动刷新。不访问业务数据库，不代表浏览器或 Electron 实测。

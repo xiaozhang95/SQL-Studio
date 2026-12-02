@@ -11,7 +11,7 @@ import type { ObjectChange, ObjectTarget } from '@/databases/typings/objectManag
 import { useSidebarWidth } from '@/hooks/useSidebarWidth'
 import { useTranslation } from '@/hooks/useTranslation'
 import { getColumns, getDDL, deleteConnection as removeConnection } from '@/services/database'
-import type { Column, Connection, DBProcedureDefinition } from '@/typings/database'
+import type { Column, Connection, DBFunctionDefinition, DBProcedureDefinition } from '@/typings/database'
 import type { EditorLayout, ExplorerLayout, HistoryItem, QueryScope, WorkspacePageKind, WorkspaceSnapshot, WorkspaceTab } from '@/typings/workspace'
 import { exportSQL } from '@/utils/sqlExport'
 import { saveSQL } from '@/utils/sqlSave'
@@ -545,6 +545,31 @@ export const useWorkspace = (active = true) => {
       openProcedureCall(id, database, definition)
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) setOperationError(error instanceof Error ? error.message : t('存储过程加载失败'))
+    }
+  }
+  function openFunction(scope: QueryScope, title: string) {
+    if (running || request.current) return
+    const existing = tabs.find(
+      (page) => page.kind === 'function' && page.connectionId === scope.connectionId && page.database === scope.database && (page.schema || '') === (scope.schema || '') && page.table === scope.table
+    )
+    if (existing) selectTab(existing.id)
+    else createPage('function', scope, title + t(' · 函数'))
+  }
+  function openFunctionCall(scope: QueryScope, definition: DBFunctionDefinition) {
+    const adapter = getDatabaseAdapter(connections.find((item) => item.id === scope.connectionId)?.type)
+    const statement = adapter.storedFunctions?.call(scope.database, scope.schema ?? '', definition)
+    if (!statement) throw new Error(t('无法确认函数的参数'))
+    const needsArguments = definition.parameters.some(({ mode }) => mode !== 'OUT' && mode !== 'TABLE')
+    const draft = needsArguments ? '-- ' + t('运行前请将 ? 替换为实际参数值。') + '\n' + statement : statement
+    addTab(draft, { ...scope, table: '' }, t('调用 {value1}', { value1: definition.name }))
+  }
+  async function prepareFunctionCall(scope: QueryScope) {
+    if (running || request.current) return
+    try {
+      const definition = await objects.loadFunction(scope.connectionId, scope.database, scope.schema ?? '', scope.table)
+      openFunctionCall(scope, definition)
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setOperationError(error instanceof Error ? error.message : t('函数加载失败'))
     }
   }
   function selectConnection(id: string) {
@@ -1241,6 +1266,9 @@ export const useWorkspace = (active = true) => {
     openProcedure,
     openProcedureCall,
     prepareProcedureCall,
+    openFunction,
+    openFunctionCall,
+    prepareFunctionCall,
     isTableDesignerBlocked,
     onObjectChanged,
     objectManagement,

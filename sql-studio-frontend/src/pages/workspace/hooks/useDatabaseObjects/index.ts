@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { getColumns, getDatabases, getDDL, getForeignKeys, getIndexes, getProcedure, getProcedures, getSchemas, getTables, setConnectionSession } from '@/services/database'
-import type { Column, DBProcedure, DBTable, TableDetails } from '@/typings/database'
+import { getColumns, getDatabases, getDDL, getForeignKeys, getFunction, getFunctions, getIndexes, getProcedure, getProcedures, getSchemas, getTables, setConnectionSession } from '@/services/database'
+import type { Column, DBFunction, DBProcedure, DBTable, TableDetails } from '@/typings/database'
 
 import { DatabaseLifecycle } from '../../utils/databaseLifecycle'
 
 type TableStructure = { columns: Column[]; ddl: string }
 type ProcedureList = { items: DBProcedure[]; loading: boolean; error?: string }
+type FunctionList = { items: DBFunction[]; loading: boolean; error?: string }
 
 type Snapshot = {
   schemas?: Record<string, string[]>
@@ -19,6 +20,7 @@ type Snapshot = {
   structures: Record<string, TableStructure>
   details: Record<string, TableDetails>
   procedures?: Record<string, ProcedureList>
+  functions?: Record<string, Record<string, FunctionList>>
   detailErrors: Record<string, string>
 }
 const emptySnapshot = {
@@ -47,6 +49,7 @@ type Session = {
   details: Record<string, TableDetails>
   pendingDetails: Map<string, Promise<TableDetails>>
   pendingProcedures: Map<string, Promise<void>>
+  pendingFunctions: Map<string, Promise<void>>
 }
 
 /** 各连接分别维护结构缓存；关闭或刷新时取消旧代请求，避免迟到响应重新点亮节点。 */
@@ -166,7 +169,8 @@ export function useDatabaseObjects(
         pendingStructures: new Map(),
         details: {},
         pendingDetails: new Map(),
-        pendingProcedures: new Map()
+        pendingProcedures: new Map(),
+        pendingFunctions: new Map()
       }
       sessions.current.set(id, session)
       const valid = () => sessions.current.get(id) === session && !session.controller.signal.aborted
@@ -220,15 +224,17 @@ export function useDatabaseObjects(
     session.pendingProcedures.delete(name)
     session.structures = without(session.structures)
     session.details = without(session.details)
-    for (const pending of [session.pendingStructures, session.pendingDetails]) for (const key of pending.keys()) if (JSON.parse(key)[0] === name) pending.delete(key)
+    for (const pending of [session.pendingStructures, session.pendingDetails, session.pendingFunctions]) for (const key of pending.keys()) if (JSON.parse(key)[0] === name) pending.delete(key)
     setSnapshots((previous) => {
       const state = previous[id]
       if (!state || sessions.current.get(id) !== session) return previous
       const tables = { ...state.tables },
         schemas = { ...state.schemas },
         tableErrors = { ...state.tableErrors },
-        procedures = { ...state.procedures }
+        procedures = { ...state.procedures },
+        functions = { ...state.functions }
       delete procedures[name]
+      delete functions[name]
       if (!keepVisibleTables) {
         delete tables[name]
         delete schemas[name]
@@ -242,6 +248,7 @@ export function useDatabaseObjects(
           schemas,
           tableErrors,
           procedures,
+          functions,
           loadingTables: state.loadingTables.filter((item) => item !== name),
           structures: without(state.structures),
           details: without(state.details),
@@ -335,6 +342,41 @@ export function useDatabaseObjects(
     const result = await getProcedure(id, database, name, combined)
     combined.throwIfAborted()
     return result
+  }, [])
+
+  const loadFunctions = useCallback((id: string, database: string, schema = '') => {
+    const session = sessions.current.get(id)
+    if (!session?.tables[database] || session.controller.signal.aborted) return Promise.resolve()
+    const key = JSON.stringify([database, schema])
+    const pending = session.pendingFunctions.get(key)
+    if (pending) return pending
+    const scope = session.lifecycle.scope(database)
+    const update = (value: FunctionList) =>
+      setSnapshots((previous) => {
+        const state = previous[id]
+        if (!state || sessions.current.get(id) !== session || !scope.valid()) return previous
+        const functions = { ...state.functions, [database]: { ...state.functions?.[database], [schema]: value } }
+        return { ...previous, [id]: { ...state, functions } }
+      })
+    update({ items: [], loading: true })
+    const task = getFunctions(id, database, schema, scope.signal)
+      .then((items) => update({ items, loading: false }))
+      .catch((error: unknown) => update({ items: [], loading: false, error: error instanceof Error ? error.message : '函数列表加载失败' }))
+      .finally(() => {
+        if (session.pendingFunctions.get(key) === task) session.pendingFunctions.delete(key)
+      })
+    session.pendingFunctions.set(key, task)
+    return task
+  }, [])
+
+  const loadFunction = useCallback(async (id: string, database: string, schema: string, functionId: string, signal?: AbortSignal) => {
+    const session = sessions.current.get(id)
+    if (!session?.databases || session.controller.signal.aborted) throw new Error('连接未打开')
+    const scope = session.lifecycle.scope(database)
+    const combined = signal ? AbortSignal.any([signal, scope.signal]) : scope.signal
+    const definition = await getFunction(id, database, schema, functionId, combined)
+    combined.throwIfAborted()
+    return definition
   }, [])
 
   const loadStructure = useCallback(
@@ -480,6 +522,8 @@ export function useDatabaseObjects(
     loadSchemas,
     loadProcedures,
     loadProcedure,
+    loadFunctions,
+    loadFunction,
     loadStructure,
     loadTableDetails,
     connected: current?.status === 'connected',
