@@ -75,7 +75,7 @@ Windows 打包完成可执行文件编辑后，将生成的应用目录及文件
 
 图标唯一来源是 [studio.svg](../sql-studio-frontend/public/studio.svg)。开发时直接在内存渲染。`pnpm build` 通过 `scripts/icons.mjs` 生成 1024px 透明 PNG，electron-builder 据此生成平台图标。网页 favicon 和开屏使用原始构图。
 
-Windows 的快捷方式、可执行文件和运行窗口使用 `windows-icon.png` 的紧凑构图，通过收紧 SVG 视口提高小尺寸图标的辨识度。macOS 用原始透明 PNG 生成应用包的 ICNS，并在运行时将同一张透明 PNG 设置为 Dock 图标。Finder 和应用退出后的 Dock 图标由 macOS 渲染。
+Windows 的快捷方式、可执行文件和运行窗口使用 `windows-icon.png` 的紧凑构图，通过收紧 SVG 视口提高小尺寸图标的辨识度。macOS 用原始透明 PNG 生成应用包的 ICNS。发行版在 Finder 及运行和退出后的 Dock 中统一由 macOS 渲染应用包图标。开发版用内存渲染的 Logo 替换 Electron 默认 Dock 图标。
 
 ## Electron 镜像
 

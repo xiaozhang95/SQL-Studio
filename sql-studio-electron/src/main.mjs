@@ -144,8 +144,8 @@ function createWindow(dark, appIcon, updates, messages) {
   const themeReady = new Promise((resolve) => {
     reportThemeReady = resolve
   })
-  // Dock 在运行时直接显示带透明通道的 Logo，避免系统为旧式包图标合成底板。
-  if (process.platform === 'darwin' && !appIcon.isEmpty()) app.dock?.setIcon(appIcon)
+  // 发行版使用应用包图标，让 Dock 在启动和退出前后都由 macOS 渲染。
+  if (process.platform === 'darwin' && !app.isPackaged && !appIcon.isEmpty()) app.dock?.setIcon(appIcon)
   const contents = mainWindow.webContents
   const isWorkbench = (event) => event.sender === contents && event.senderFrame && event.senderFrame === contents.mainFrame && isAppURL(event.senderFrame.url, origin)
   quitGuard = createQuitGuard({
