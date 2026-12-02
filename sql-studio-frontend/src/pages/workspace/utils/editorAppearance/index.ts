@@ -17,7 +17,8 @@ export const sqlEditorAppearance = EditorView.theme({
   '.cm-content': { paddingBlock: 'var(--ant-padding-xxs) 28px', paddingInline: 0 },
   '.cm-line': { padding: '0 20px 0 8px' },
   '&.cm-editor .cm-gutters': {
-    background: 'var(--ant-color-fill-quaternary)',
+    // 固定行号覆盖横向滚动的代码，底色需要完全遮住下方文字。
+    backgroundColor: 'color-mix(in srgb, var(--surface) 96%, var(--ant-color-text-base))',
     color: 'var(--text)',
     borderRight: '1px solid var(--border)'
   },

@@ -67,7 +67,10 @@ export function useViewDesigner({ page, engine, available, blocked, onBusyChange
     const editor = adapter.viewEditor
     const viewName = name.trim()
     if (!editor || (!creating && !definition)) throw new Error(t('当前视图定义仅支持查看'))
-    if (creating && (!viewName || Array.from(viewName).length > 64 || /[\u0000-\u001f\u007f]/.test(viewName))) throw new Error(t('请输入有效的视图名称'))
+    const nameCharacters = Array.from(viewName)
+    if (creating && (!nameCharacters.length || nameCharacters.length > 64 || nameCharacters.some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127))) {
+      throw new Error(t('请输入有效的视图名称'))
+    }
     const statements = adapter.splitStatements(query)
     const first = statements[0]?.replace(/^(?:\s|--[^\n]*(?:\n|$)|#[^\n]*(?:\n|$)|\/\*(?![!+]|M!)[\s\S]*?\*\/|\()*/i, '')
     if (statements.length !== 1 || !/^(SELECT|WITH|VALUES)\b/i.test(first ?? '')) throw new Error(t('视图定义需要一条查询语句'))

@@ -27,9 +27,7 @@ export const resultOutputKey = (index: number, resultSetIndex = 0) => (resultSet
 
 export const resultOutputs = (run: RunState) =>
   statementOutputs(run).flatMap((item, index) =>
-    item.result?.columns.length
-      ? [item.result, ...(item.result.additionalResults ?? [])].map((_, resultSetIndex) => ({ item, index, key: resultOutputKey(index, resultSetIndex) }))
-      : []
+    item.result?.columns.length ? [item.result, ...(item.result.additionalResults ?? [])].map((_, resultSetIndex) => ({ item, index, key: resultOutputKey(index, resultSetIndex) })) : []
   )
 
 export const defaultOutputView = (run: RunState, index: number, running: boolean, resultSetIndex = 0): string => {

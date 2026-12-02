@@ -40,15 +40,7 @@ function ResizableHeaderCell({ className, children, ...cellProps }: ThHTMLAttrib
 }
 
 /** Ant Design Table 的统一列宽拖拽入口；固定列保持原宽，其余列可调整。 */
-export function ResizableTable<RecordType extends object>({
-  columns = [],
-  resizeKey,
-  className,
-  scroll,
-  components,
-  tableLayout,
-  ...props
-}: ResizableTableProps<RecordType>) {
+export function ResizableTable<RecordType extends object>({ columns = [], resizeKey, className, scroll, components, tableLayout, ...props }: ResizableTableProps<RecordType>) {
   const container = useRef<HTMLDivElement>(null)
   const columnSignature = columns.map((column, index) => `${index}:${String(column.key ?? '')}`).join('|')
   const sizingKey = `${resizeKey ?? ''}:${columnSignature}`

@@ -165,9 +165,10 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
               form={form}
               layout="horizontal"
               colon={false}
+              labelAlign="right"
               labelWrap
               variant="filled"
-              labelCol={{ flex: `0 0 ${connectionFormLabelWidth[language]}` }}
+              labelCol={{ flex: `0 0 ${connectionFormLabelWidth[language]}`, style: { textAlign: 'end', paddingInlineEnd: token.paddingXS } }}
               wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }}
               disabled={busy}
               onValuesChange={() => setStatus(undefined)}

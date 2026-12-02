@@ -7,7 +7,7 @@
 1. 查看 `git status --short`，保留用户已有改动；读取当前测试和README，确认真实测试默认跳过。
 2. 检查Node/pnpm/Go；项目使用pnpm，不为回归更换包管理器或重装健康依赖。
 3. Docker CLI可用时可查 `docker ps` 的端口映射；CLI不存在不等于数据库没启动，已知端口时直接用授权的集成测试验证。
-4. 前端真实窗口测试使用 `127.0.0.1`。MySQL 默认 `3306/root`，PostgreSQL 默认 `5432/postgres`，维护库为 `postgres`。容器映射端口分别设 `SQLDESK_MYSQL_PORT` 和 `SQLDESK_PG_PORT`，`SQLDESK_TEST_API` 指向隔离后端。Go 的 MySQL 基础集成还支持 `SQLDESK_MYSQL_HOST`，Go 的 PostgreSQL 基础集成目前使用固定端口 `5432`。
+4. 前端真实窗口测试使用 `127.0.0.1`。MySQL 默认 `3306/root`，PostgreSQL 默认 `5432/postgres`，维护库为 `postgres`。容器映射端口分别设 `SQLDESK_MYSQL_PORT` 和 `SQLDESK_PG_PORT`，`SQLDESK_TEST_API` 指向隔离后端。Go 的 MySQL 基础集成还支持 `SQLDESK_MYSQL_HOST`，Go 的 PostgreSQL 基础集成也读取 `SQLDESK_PG_PORT`，默认端口为 `5432`。
 5. 后端默认地址为 `127.0.0.1:18080`。通过 `SQLDESK_ADDR` 指定已核对空闲的本机端口。复用环境前核对实例归属与测试范围，独立服务无法建立时记录具体阻塞。
 
 ## 隔离后端

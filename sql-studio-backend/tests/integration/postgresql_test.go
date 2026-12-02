@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -18,6 +19,13 @@ func TestPostgreSQLIntegration(t *testing.T) {
 		t.Skip("set SQLDESK_PG_INTEGRATION=1 and SQLDESK_PG_PASSWORD to run")
 	}
 	c := model.Connection{ID: "integration", Type: model.TypePostgreSQL, Host: "127.0.0.1", Port: 5432, Username: "postgres", Password: os.Getenv("SQLDESK_PG_PASSWORD"), Database: "postgres"}
+	if value := os.Getenv("SQLDESK_PG_PORT"); value != "" {
+		port, err := strconv.Atoi(value)
+		if err != nil || port < 1 || port > 65535 {
+			t.Fatalf("invalid SQLDESK_PG_PORT: %q", value)
+		}
+		c.Port = port
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	db, err := postgresql.Open(c, "postgres")

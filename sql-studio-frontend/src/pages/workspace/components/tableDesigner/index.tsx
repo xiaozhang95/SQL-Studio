@@ -25,11 +25,7 @@ export default function TableDesigner({ themeMode, available, active, ...options
   usePageError(active ? manager.error : undefined)
   usePageError(active ? manager.refreshError : undefined)
   return (
-    <section
-      className="workspace-page"
-      aria-label={t('表设计工作区')}
-      style={{ ...body, flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0, paddingBlockEnd: 0 }}
-    >
+    <section className="workspace-page" aria-label={t('表设计工作区')} style={{ ...body, flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0, paddingBlockEnd: 0 }}>
       <div
         className="editor-toolbar"
         style={{

@@ -9,7 +9,6 @@ import type { Entry } from '../../../../typings/chat'
 import { answerTables } from '../../../../utils/answerTables'
 import { chatErrors } from '../../../../utils/chatEvents'
 import { CHAT } from '../../constant/chat'
-import { ExportExcel } from '../exportExcel'
 
 interface Props {
   entries: Entry[]
@@ -31,9 +30,7 @@ export function RoundFooter({ entries, ongoing, waiting }: Props) {
   const stopped = entries.some((entry) => entry.stopped)
   const parts = answer ? answerTables(answer) : []
   const sqlPart = parts.find((part) => part.kind === 'code' && /(sql|mysql|postgres)/i.test(part.language))
-  const tablePart = [...parts].reverse().find((part) => part.kind === 'table')
   const sql = sqlPart?.kind === 'code' ? sqlPart.text : undefined
-  const table = tablePart?.kind === 'table' ? tablePart.value : undefined
   return (
     <Flex vertical gap={CHAT.spacing.detail} style={{ minWidth: 0 }}>
       {errors.length > 0 && (
@@ -51,19 +48,14 @@ export function RoundFooter({ entries, ongoing, waiting }: Props) {
           ]}
         />
       )}
-      {(sql || table) && (
+      {sql && (
         <Flex align="center" gap={CHAT.spacing.detail} wrap>
-          {sql && (
-            <Typography.Text {...CHAT.copyControl} copyable={{ text: sql, tooltips: false }} type="secondary">
-              {t('复制 SQL')}
-            </Typography.Text>
-          )}
-          {sql && (
-            <Button variant="filled" icon={<ExportOutlined />} disabled={locked} onClick={() => requestOpenQuery(sql)}>
-              {t('在查询页打开')}
-            </Button>
-          )}
-          {table && <ExportExcel value={table} title={t('查询结果')} />}
+          <Typography.Text {...CHAT.copyControl} copyable={{ text: sql, tooltips: false }} type="secondary">
+            {t('复制 SQL')}
+          </Typography.Text>
+          <Button variant="filled" icon={<ExportOutlined />} disabled={locked} onClick={() => requestOpenQuery(sql)}>
+            {t('在查询页打开')}
+          </Button>
         </Flex>
       )}
       <Flex align="center" gap={CHAT.spacing.detail} wrap>

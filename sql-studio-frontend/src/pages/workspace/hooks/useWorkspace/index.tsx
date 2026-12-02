@@ -190,11 +190,12 @@ export const useWorkspace = (active = true) => {
     },
     [setTabs, t]
   )
+  const { refreshTables } = objects
   const refreshViewList = useCallback(
     async (id: string, database: string) => {
-      await objects.refreshTables(database, id, true)
+      await refreshTables(database, id, true)
     },
-    [objects.refreshTables]
+    [refreshTables]
   )
   function isTableDesignerBlocked(page: WorkspaceTab) {
     return (

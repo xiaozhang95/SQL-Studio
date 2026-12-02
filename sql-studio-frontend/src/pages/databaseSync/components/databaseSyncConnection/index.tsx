@@ -26,14 +26,7 @@ export default function DatabaseSyncConnection({ side, profile, options, value, 
         </Form.Item>
       ) : (
         <Form.Item label={t(side === 'source' ? '源连接' : '目标连接')} htmlFor={field}>
-          <Select
-            id={field}
-            value={value || undefined}
-            options={options}
-            showSearch={{ optionFilterProp: 'label' }}
-            placeholder={t('选择已保存连接')}
-            onChange={onChange}
-          />
+          <Select id={field} value={value || undefined} options={options} showSearch={{ optionFilterProp: 'label' }} placeholder={t('选择已保存连接')} onChange={onChange} />
         </Form.Item>
       )}
       {value === externalID && (
