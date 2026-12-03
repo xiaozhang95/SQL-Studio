@@ -631,6 +631,7 @@ export const englishMessages: Readonly<Record<string, string>> = {
   连接: 'Connection',
   连接名称: 'Name',
   连接模式: 'Connection mode',
+  连接协议: 'Connection protocol',
   单机: 'Standalone',
   哨兵: 'Sentinel',
   集群: 'Cluster',

@@ -35,7 +35,7 @@ export function useDatabaseSync(connections: readonly Connection[], initialConne
   const loadingDatabases = useRef<AbortController | null>(null)
   const profile = getDatabaseAdapter(engine).profile
   const schemaSync = profile.syncScope === 'schema'
-  const eligibleConnections = connections.filter(({ type }) => (type || DatabaseEngine.MySQL) === engine)
+  const eligibleConnections = connections.filter(({ type, greptimeProtocol }) => (type || DatabaseEngine.MySQL) === engine && greptimeProtocol !== 'postgresql')
   const sourceId = eligibleConnections.find(({ id }) => id === choices.source)?.id
   const sourceKey = choices.source === externalID ? externalID : sourceId
   const sourceList = sourceDatabases?.source === sourceKey ? sourceDatabases : undefined

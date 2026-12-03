@@ -192,7 +192,7 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
           ? [
               { type: 'divider' as const },
               { key: 'monitor', label: t('监控指标'), icon: <StudioIcon name={databaseSectionIconNames.monitor} /> },
-              { key: 'sync', label: t('同步数据库'), icon: <StudioIcon name={databaseSectionIconNames.sync} /> }
+              ...(node.connection?.greptimeProtocol === 'postgresql' ? [] : [{ key: 'sync', label: t('同步数据库'), icon: <StudioIcon name={databaseSectionIconNames.sync} /> }])
             ]
           : []),
         { type: 'divider' },

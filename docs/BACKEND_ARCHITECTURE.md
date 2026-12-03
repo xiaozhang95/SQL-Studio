@@ -19,7 +19,7 @@
 | model                 | 跨层命名结构、错误与只读定义                                       |
 | mysql                 | MySQL 驱动、TLS、SQL 识别、元数据和结果编码                        |
 | mariadb               | 独立连接生命周期，组合 MySQL 线协议与 MariaDB 元数据适配           |
-| greptimedb            | 组合 MySQL 线协议，处理 GreptimeDB 语句、表结构和会话 |
+| greptimedb            | 使用 MySQL 或 PostgreSQL 线协议，处理 GreptimeDB 语句、表结构和会话 |
 | postgresql            | PostgreSQL 驱动、schema 元数据和结果编码                           |
 | oracle                | Oracle 服务名、Schema 元数据、SQL/PLSQL、监控和同步                |
 | sqlserver             | SQL Server 登录、目录元数据、T-SQL 查询和同会话批次 |
@@ -50,7 +50,7 @@ rowstream 是引擎共用的导出游标扫描基础设施，只依赖 model 和
 
 modules/workspace 只依赖model和仓库消费接口；statefile 只实现当前分片、CAS索引提交及未引用内容回收。布局/范围是轻量索引，草稿与结果按SHA256独立保存，GET索引不解析返回所有结果，PUT响应也不回传结果。原子性边界为最后的索引替换，崩溃可能留下孤立内容但不会让索引指向尚未写完的内容；只使用当前 workspace-index 与内容分片。未引用内容异步回收，删除前重新核对最新引用。
 
-MariaDB 与 GreptimeDB 组合共享的 MySQL 线协议客户端，app 分别注册独立类型和生命周期。业务模块继续只消费 model 与自身接口。
+MariaDB 与 GreptimeDB 复用 MySQL 客户端的连接生命周期。GreptimeDB 根据连接协议选择 MySQL 驱动或 pgx，仍以 GreptimeDB 类型注册。业务模块继续只消费 model 与自身接口。
 
 ## 数据库Agent
 

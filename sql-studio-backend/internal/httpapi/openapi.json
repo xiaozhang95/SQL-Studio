@@ -4592,6 +4592,12 @@
             "default": "password",
             "description": "仅用于 SQL Server。windows 使用运行 SQL Studio 后端的 Windows 账户，忽略用户名及密码。"
           },
+          "greptimeProtocol": {
+            "type": "string",
+            "enum": ["mysql", "postgresql"],
+            "default": "mysql",
+            "description": "仅用于 GreptimeDB。mysql 默认端口 4002，postgresql 默认端口 4003。两种协议都通过 database 选择命名空间。"
+          },
           "password": {
             "type": "string",
             "writeOnly": true,

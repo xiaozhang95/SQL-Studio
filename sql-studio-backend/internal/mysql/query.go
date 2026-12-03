@@ -260,7 +260,7 @@ func scanResultSet(rows *sql.Rows, types []*sql.ColumnType, budget *resultBudget
 			switch v := value.(type) {
 			case []byte:
 				switch types[i].DatabaseTypeName() {
-				case "BINARY", "VARBINARY", "BLOB", "MEDIUMBLOB", "LONGBLOB", "TINYBLOB", "BIT", "GEOMETRY":
+				case "BINARY", "VARBINARY", "BLOB", "MEDIUMBLOB", "LONGBLOB", "TINYBLOB", "BIT", "GEOMETRY", "BYTEA":
 					values[i] = "0x" + hex.EncodeToString(v)
 					size += len(v)*2 + 2
 				default:

@@ -16,7 +16,8 @@ export type SQLCompletionObjectKind = 'database' | 'schema' | 'table' | 'view' |
 
 /** 元数据组织属于工作区，方言与扩展构造交给目标数据库模块。 */
 export function useSQLCompletion({ scope, connections, objects, columns }: Props) {
-  const adapter = getDatabaseAdapter(connections.find((connection) => connection.id === scope.connectionId)?.type)
+  const connection = connections.find(({ id }) => id === scope.connectionId)
+  const adapter = getDatabaseAdapter(connection?.type, connection?.greptimeProtocol)
   const snapshot = objects.snapshots[scope.connectionId]
   const connected = snapshot?.status === 'connected'
   const databases = snapshot?.databases

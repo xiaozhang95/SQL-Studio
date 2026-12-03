@@ -22,6 +22,8 @@ engine 读取 getDatabaseProfile，类型、标签和端口的唯一来源为所
 
 SQL Server 的 `sqlServerAuth` 默认 `password`。选择 `windows` 时隐藏用户名和密码，测试与保存请求仅提交身份验证方式及通用连接参数。
 
+GreptimeDB 的 `greptimeProtocol` 缺省为 `mysql`，可切换为 `postgresql`。切换时端口字段为空或仍是原协议默认值，才填写新协议的默认端口。测试和保存均传递已选协议。
+
 group 可自由输入或选择已有值，提交前去除首尾空白；清空后保存仍归入默认分组。不因仅输入或取消表单而创建分组。
 
 selectEngine(type:DatabaseType) 仅允许新建且非 busy 时切换，忽略重复选择。切换先重置字段生命周期，清除旧引擎的校验错误、触碰状态及在途校验，再恢复共用输入；引擎 profile 提供默认端口及维护库，名称、分组、主机、用户名、密码与 TLS 输入继续保留。初始化不依赖当前所选 engine。PostgreSQL 维护库默认 postgres，保存与测试传给后端。

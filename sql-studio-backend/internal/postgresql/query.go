@@ -93,10 +93,11 @@ type queryConnection interface {
 
 func execute(ctx context.Context, db queryConnection, statement string, limit int, allowWrite bool) (model.QueryResult, error) {
 	result, err := executeQuery(ctx, db, statement, limit, allowWrite, false)
-	return result, markStatementError(err)
+	return result, MarkStatementError(err)
 }
 
-func markStatementError(err error) error {
+// MarkStatementError distinguishes statement failures from PostgreSQL wire connection errors.
+func MarkStatementError(err error) error {
 	var serverError *pgconn.PgError
 	if !errors.As(err, &serverError) || len(serverError.Code) < 2 {
 		return err

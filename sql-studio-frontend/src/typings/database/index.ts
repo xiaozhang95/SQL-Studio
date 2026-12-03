@@ -2,6 +2,7 @@ import type { DatabaseType } from '@/databases/typings'
 
 export type RedisConnectionMode = 'standalone' | 'sentinel' | 'cluster'
 export type SQLServerAuthentication = 'password' | 'windows'
+export type GreptimeProtocol = 'mysql' | 'postgresql'
 
 export type Connection = {
   database?: string
@@ -15,6 +16,7 @@ export type Connection = {
   username: string
   hasPassword: boolean
   sqlServerAuth?: SQLServerAuthentication
+  greptimeProtocol?: GreptimeProtocol
   password?: string
   redisMode?: RedisConnectionMode
   redisNodes?: string[]

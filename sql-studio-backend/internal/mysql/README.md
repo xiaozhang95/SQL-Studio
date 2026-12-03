@@ -6,7 +6,7 @@
 
 MySQL 的连接测试、结构读取、DDL 与 SQL 执行。存储过程读取可见目录、顺序参数与服务器原始定义，MariaDB 复用此协议能力。`Functions` 和 `Function` 按库从例程目录读取存储函数，详情包含返回类型、按位置排序的参数和 `SHOW CREATE FUNCTION` 定义。函数按名称定位，无权查看定义时返回空 DDL。
 
-GreptimeDB 通过 `NewClientWithDefaultDatabase` 指定维护库，沿用连接租约和元数据读取。`ExecuteStatement` 接收调用引擎已校验和分类的单条 SQL，使用共享的自动提交、结果读取、取消和大小限制。
+GreptimeDB 通过 `NewClientWithOpener` 指定连接工厂及目录查询的参数绑定，复用连接租约和元数据读取。`ExecuteStatement` 接收调用引擎已校验和分类的单条 SQL，使用共享的自动提交、结果读取、取消和大小限制。
 
 `ExecuteBatch` 为 MySQL 和 MariaDB 工作台提供独立物理连接，在连接内依次执行已切分的 SQL。SQL 模式、用户变量和显式事务持续至批次结束。成功 USE 更新租约的数据库范围，关闭目标数据库可取消请求。结果超出限制时在语句期限内关闭并排空游标，以复用同一连接。驱动仍关闭协议级多语句。
 

@@ -9,10 +9,10 @@
 | PostgreSQL | postgresql | 5432 | postgres，可改为账号有权连接的库 |
 | Oracle | oracle | 1521 | 服务名 FREEPDB1，可改为监听器注册的服务 |
 | SQL Server | sqlserver | 1433 | master，可改为账号有权连接的库 |
-| GreptimeDB | greptimedb | 4002 | public，可改为账号有权连接的库 |
+| GreptimeDB | greptimedb | 4002（MySQL）或 4003（PostgreSQL） | public，可改为账号有权连接的命名空间 |
 | Redis | redis | 6379 | 默认逻辑库 0，集群固定为 0 |
 
-各引擎在前端 `src/databases` 和后端 `internal` 下独立注册，统一入口负责分派。MariaDB 和 GreptimeDB 复用 MySQL 线协议，并各自维护 SQL 与对象能力。
+各引擎在前端 `src/databases` 和后端 `internal` 下独立注册，统一入口负责分派。MariaDB 使用 MySQL 线协议，GreptimeDB 支持 MySQL 和 PostgreSQL 线协议。两者各自维护 SQL 与对象能力。
 
 连接表单可选引擎，切换新建类型更新默认端口和维护库并保留其他已填信息；编辑已有连接不更换引擎。名称、主机、用户名不预填。密码仅后端 AES-GCM 保存，编辑留空保留旧密码；连接分组默认“默认分组”，只影响树布局。SSL 启用后校验证书链和主机名。SQL Server 始终加密，证书校验方式见下文。暂不支持自定义 CA、客户端证书、SSH 隧道。
 
@@ -95,9 +95,9 @@ Docker 使用 -p 3307:3306 时，新建连接选择 MariaDB，主机填 127.0.0.
 
 ## GreptimeDB
 
-新建连接选择 GreptimeDB。Docker 使用 `-p 127.0.0.1:4002:4002` 映射时，主机填 `127.0.0.1`，端口填 `4002`，维护库默认 `public`。采用其他端口映射时填宿主机端口。未启用鉴权时用户名和密码可留空，启用后填写配置的账号。容器的 MySQL 监听地址须允许容器外访问。见 [GreptimeDB Docker 文档](https://docs.greptime.com/getting-started/installation/greptimedb-standalone/)。
+新建连接选择 GreptimeDB，再选连接协议。MySQL 默认端口为 `4002`，PostgreSQL 默认端口为 `4003`，已有连接缺少协议字段时继续使用 MySQL。Docker 连接填写宿主机映射到所选协议的端口，并确认容器监听地址允许容器外访问。维护库默认 `public`。未启用鉴权时用户名和密码可留空，启用后填写配置的账号。见 [GreptimeDB Docker 文档](https://docs.greptime.com/getting-started/installation/greptimedb-standalone/)及 [PostgreSQL 协议说明](https://docs.greptime.com/user-guide/protocols/postgresql/)。
 
-支持数据库、表、视图、字段和索引浏览，保留 `TIME INDEX`，提供数据预览、CSV／Excel／JSON 结果导出、原始 DDL、SQL 和 TQL 执行。查询结构可显示视图列名和类型。工作台可用 `USE "库名"` 切换数据库，后续语句使用切换后的库。建表与写入通过 SQL 编辑器完成。图形化表设计、网格行编辑、SQL 转储和 Agent 数据库工具暂未接入。同步支持普通 Mito 表，可选复制数据，跳过视图。Metric 表需要另行处理。
+两种协议都用工作台顶部的数据库下拉框选择命名空间，对象树在所选命名空间下直接展示表和视图。支持字段和索引浏览，保留 `TIME INDEX`，提供数据预览、CSV／Excel／JSON 结果导出、原始 DDL、SQL 和 TQL 执行。查询结构可显示视图列名和类型。工作台可用 `USE "库名"` 切换命名空间，后续语句使用切换后的范围。建表与写入通过 SQL 编辑器完成。图形化表设计、网格行编辑、SQL 转储和 Agent 数据库工具暂未接入。同步通过 MySQL 协议支持普通 Mito 表，可选复制数据，跳过视图。Metric 表需要另行处理。
 
 ## 视图设计、函数与存储过程
 

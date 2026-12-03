@@ -16,4 +16,4 @@ StreamTableData 按连接类型分派可选流式引擎能力，缺少实现时�
 
 ExecuteBatch 按引擎实现分派 MySQL、MariaDB、PostgreSQL、Oracle 和 SQL Server 的同会话批次能力，传递逐条期限和结果回调。其他 SQL 引擎继续使用 Execute。
 
-MariaDB 和 GreptimeDB 由 app 分别按 `mariadb` 和 `greptimedb` 注册，各自管理生命周期。两者共用 MySQL 线协议。GreptimeDB 提供 SQL、TQL 和对象元数据，流式转储能力由支持的引擎单独实现。
+MariaDB 和 GreptimeDB 由 app 分别按 `mariadb` 和 `greptimedb` 注册，各自管理生命周期。MariaDB 使用 MySQL 线协议，GreptimeDB 可选择 MySQL 或 PostgreSQL 线协议，提供 SQL、TQL 和对象元数据。流式转储能力由支持的引擎单独实现。

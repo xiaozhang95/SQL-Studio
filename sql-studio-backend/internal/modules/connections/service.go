@@ -87,6 +87,15 @@ func validateConnection(c *model.Connection) error {
 	} else {
 		c.SQLServerAuth = ""
 	}
+	if c.Type == model.TypeGreptimeDB {
+		switch c.GreptimeProtocol {
+		case "", model.GreptimeProtocolMySQL, model.GreptimeProtocolPostgreSQL:
+		default:
+			return errors.New("GreptimeDB 连接协议无效")
+		}
+	} else {
+		c.GreptimeProtocol = ""
+	}
 	if c.Type == model.TypeGreptimeDB || c.Type == model.TypeRedis || c.UsesWindowsAuthentication() {
 		if strings.TrimSpace(c.Name) == "" || strings.TrimSpace(c.Host) == "" {
 			return errors.New("请填写连接名称和主机")

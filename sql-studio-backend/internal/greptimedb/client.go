@@ -8,6 +8,7 @@ import (
 
 	"sql-studio-backend/internal/model"
 	"sql-studio-backend/internal/mysql"
+	"sql-studio-backend/internal/postgresql"
 )
 
 type Client struct {
@@ -15,7 +16,7 @@ type Client struct {
 }
 
 func NewClient() *Client {
-	return &Client{wire: mysql.NewClientWithDefaultDatabase(defaultDatabase)}
+	return &Client{wire: mysql.NewClientWithOpener(open, bindMetadata)}
 }
 
 func defaultDatabase(connection model.Connection) string {
@@ -60,7 +61,7 @@ func (c *Client) Columns(ctx context.Context, connection model.Connection, ref m
 	// GreptimeDB can omit view columns from the catalog. The wire result
 	// exposes their names and types without returning any data rows.
 	result, err := c.wire.ExecuteStatement(ctx, connection, model.QueryRequest{
-		Database: ref.Database, SQL: "SELECT * FROM " + quoteIdentifier(ref.Name) + " LIMIT 0", Limit: 1,
+		Database: ref.Database, SQL: "SELECT * FROM " + quoteObject(connection, ref.Name) + " LIMIT 0", Limit: 1,
 	}, true)
 	if err != nil {
 		return nil, err
@@ -88,11 +89,15 @@ func (c *Client) DDL(ctx context.Context, connection model.Connection, ref model
 		if table.Name != ref.Name {
 			continue
 		}
-		if table.Type != "VIEW" {
+		if table.Type != "VIEW" && connection.GreptimeProtocol != model.GreptimeProtocolPostgreSQL {
 			return c.wire.DDL(ctx, connection, ref)
 		}
+		kind := "TABLE"
+		if table.Type == "VIEW" {
+			kind = "VIEW"
+		}
 		result, err := c.wire.ExecuteStatement(ctx, connection, model.QueryRequest{
-			Database: ref.Database, SQL: "SHOW CREATE VIEW " + quoteIdentifier(ref.Name), Limit: 1,
+			Database: ref.Database, SQL: "SHOW CREATE " + kind + " " + quoteObject(connection, ref.Name), Limit: 1,
 		}, true)
 		if err != nil {
 			return "", err
@@ -121,10 +126,20 @@ func (c *Client) Execute(ctx context.Context, connection model.Connection, input
 	if input.Database == "" {
 		input.Database = defaultDatabase(connection)
 	}
-	input.SQL = normalizeUse(input.SQL)
-	return c.wire.ExecuteStatement(ctx, connection, input, returnsRows)
+	if connection.GreptimeProtocol != model.GreptimeProtocolPostgreSQL {
+		input.SQL = normalizeUse(input.SQL)
+	}
+	result, err := c.wire.ExecuteStatement(ctx, connection, input, returnsRows)
+	return result, postgresql.MarkStatementError(err)
 }
 
 func quoteIdentifier(value string) string {
 	return "`" + strings.ReplaceAll(value, "`", "``") + "`"
+}
+
+func quoteObject(connection model.Connection, name string) string {
+	if connection.GreptimeProtocol == model.GreptimeProtocolPostgreSQL {
+		return `"` + strings.ReplaceAll(name, `"`, `""`) + `"`
+	}
+	return quoteIdentifier(name)
 }

@@ -21,6 +21,7 @@ type Connection struct {
 	Password                 string   `json:"password,omitempty"`
 	HasPassword              bool     `json:"hasPassword"`
 	SQLServerAuth            string   `json:"sqlServerAuth,omitempty"`
+	GreptimeProtocol         string   `json:"greptimeProtocol,omitempty"`
 	RedisMode                string   `json:"redisMode,omitempty"`
 	RedisNodes               []string `json:"redisNodes,omitempty"`
 	RedisMasterName          string   `json:"redisMasterName,omitempty"`
@@ -38,6 +39,8 @@ const SQLServerAuthPassword = "password"
 const SQLServerAuthWindows = "windows"
 const DefaultOracleService = "FREEPDB1"
 const TypeGreptimeDB = "greptimedb"
+const GreptimeProtocolMySQL = "mysql"
+const GreptimeProtocolPostgreSQL = "postgresql"
 const TypeRedis = "redis"
 const RedisStandalone = "standalone"
 const RedisSentinel = "sentinel"
@@ -94,7 +97,7 @@ func SupportedDatabaseType(value string) bool {
 
 func IsMySQL(value string) bool { return NormalizeDatabaseType(value) == TypeMySQL }
 
-// IsMySQLProtocol 只描述协议复用，不改变连接保存的引擎身份。
+// IsMySQLProtocol identifies engines that can use the MySQL driver.
 func IsMySQLProtocol(value string) bool {
 	return IsMySQL(value) || value == TypeMariaDB || value == TypeGreptimeDB
 }

@@ -40,7 +40,7 @@ StatementError 为特定 SQL 或 Redis 命令的失败保留错误归属与原�
 
 workspace.go 定义v2 WorkspacePage/WorkspaceIndex/WorkspaceDocument/WorkspaceCommit：标签元数据与草稿/结果散列引用、布局、修订号及仅变化部分的提交。结果为不执行的JSON对象，草稿为文本；不包含连接密码。
 
-TypeMariaDB=mariadb，TypeGreptimeDB=greptimedb，各自保留独立连接身份。IsMySQLProtocol 描述三个引擎的线协议复用。GreptimeDB 的 Connection.Database 是维护库，缺省为 public。
+TypeMariaDB=mariadb，TypeGreptimeDB=greptimedb，各自保留独立连接身份。IsMySQLProtocol 描述可使用 MySQL 驱动的引擎类型。GreptimeDB 的 Connection.GreptimeProtocol 可为 mysql 或 postgresql，省略使用 mysql。Connection.Database 是维护库，缺省为 public。
 
 - [agent](agent/README.md)：Agent工具、模型流与会话契约；独立子包避免与SQL结果/配置同名类型冲突。
 

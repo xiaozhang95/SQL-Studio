@@ -956,7 +956,7 @@ export const useWorkspace = (active = true) => {
       }
       return
     }
-    const adapter = getDatabaseAdapter(target.type)
+    const adapter = getDatabaseAdapter(target.type, target.greptimeProtocol)
     if (action === 'new') {
       addTab(adapter.tableDataSQL(db, table, { preview: false }), scope)
       return
@@ -1049,7 +1049,7 @@ export const useWorkspace = (active = true) => {
       return
     }
     if (tab.kind === 'data') {
-      void executeSQL(getDatabaseAdapter(connection?.type).tableDataSQL(tab.database, tab.table), tab, tab.id, 'data', { preserveSearch: true })
+      void executeSQL(getDatabaseAdapter(connection?.type, connection?.greptimeProtocol).tableDataSQL(tab.database, tab.table), tab, tab.id, 'data', { preserveSearch: true })
       return
     }
     if (tab.kind === 'ddl' || (tab.kind === 'structure' && tab.table)) void tableAction(tab.kind, tab.connectionId, tab.database, tab.table, tab.id)

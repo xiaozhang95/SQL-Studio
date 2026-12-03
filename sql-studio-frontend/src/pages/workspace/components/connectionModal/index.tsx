@@ -9,10 +9,11 @@ import { appearance, formModalRootClassName, formModalStyles, layoutDividerBorde
 import { connectionGroupLabel, connectionGroupName } from '@/constant/connectionGroup'
 import { cardDockStyles } from '@/constant/theme'
 import { databaseProfiles } from '@/databases'
+import { greptimeProtocols } from '@/databases/greptimedb'
 import { redisModeLabels } from '@/databases/redis'
 import { DatabaseEngine } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
-import type { Connection, SQLServerAuthentication } from '@/typings/database'
+import type { Connection, GreptimeProtocol, SQLServerAuthentication } from '@/typings/database'
 
 import { connectionFormLabelWidth, connectionModalLayout } from '../../constant/layout'
 import { useConnectionForm } from '../../hooks/useConnectionForm'
@@ -30,16 +31,19 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
   const { token } = theme.useToken()
   const { glassControl } = cardDockStyles(token)
 
-  const { form, selectEngine, selectRedisMode, redisMode, sqlServerAuth, saving, testing, status, section, engine, busy, setStatus, setSection, test, save } = useConnectionForm({
-    open,
-    connection,
-    groups,
-    onSaved
-  })
+  const { form, selectEngine, selectRedisMode, redisMode, sqlServerAuth, selectGreptimeProtocol, greptimeProtocol, saving, testing, status, section, engine, busy, setStatus, setSection, test, save } =
+    useConnectionForm({
+      open,
+      connection,
+      groups,
+      onSaved
+    })
   const redis = engine.value === DatabaseEngine.Redis
   const sentinel = redis && redisMode === 'sentinel'
   const sqlServer = engine.value === DatabaseEngine.SQLServer
   const windowsAuth = sqlServer && sqlServerAuth === 'windows'
+  const greptime = engine.value === DatabaseEngine.GreptimeDB
+  const defaultPort = greptime ? greptimeProtocols[greptimeProtocol].port : sentinel ? 26379 : engine.port
   const formViewport = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (open) formViewport.current?.scrollTo({ top: 0 })
@@ -160,7 +164,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
             <div style={{ marginInlineStart: 'auto', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: token.marginXS }}>
               <Tag variant="filled" style={{ marginInlineEnd: 0 }}>
                 {t('默认端口 ')}
-                {sentinel ? 26379 : engine.port}
+                {defaultPort}
               </Tag>
               <Tag variant="outlined" color="success" icon={<SafetyCertificateOutlined />} aria-description={t('连接凭据仅加密保存在当前电脑')} style={{ marginInlineEnd: 0 }}>
                 {t('本地加密')}
@@ -219,6 +223,11 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                         {redis && (
                           <Form.Item name="redisMode" label={t('连接模式')}>
                             <Select options={Object.entries(redisModeLabels).map(([value, label]) => ({ value, label: t(label) }))} onChange={selectRedisMode} />
+                          </Form.Item>
+                        )}
+                        {greptime && (
+                          <Form.Item name="greptimeProtocol" label={t('连接协议')}>
+                            <Select<GreptimeProtocol> options={Object.entries(greptimeProtocols).map(([value, { label }]) => ({ value, label }))} onChange={selectGreptimeProtocol} />
                           </Form.Item>
                         )}
                         <Form.Item name="host" label={t(sentinel ? '哨兵主机' : '主机地址')} rules={[{ required: true, whitespace: true, message: t('主机地址不能为空，请输入 IP 或域名') }]}>

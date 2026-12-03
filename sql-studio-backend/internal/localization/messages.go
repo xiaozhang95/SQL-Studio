@@ -380,4 +380,7 @@ var messages = map[string]string{
 	"无效的 Host": "Invalid Host",
 	"拒绝跨源请求":   "Cross-origin request rejected",
 	"拒绝跨站请求":   "Cross-site request rejected",
+
+	"GreptimeDB 连接协议无效":             "Invalid GreptimeDB connection protocol",
+	"GreptimeDB 数据库同步需要使用 MySQL 协议": "GreptimeDB database sync requires the MySQL protocol",
 }

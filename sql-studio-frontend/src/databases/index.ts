@@ -1,6 +1,8 @@
 import type { ComponentType } from 'react'
 
-import greptimedb from './greptimedb'
+import type { GreptimeProtocol } from '@/typings/database'
+
+import greptimedb, { greptimePostgreSQL } from './greptimedb'
 import GreptimeMonitor from './greptimedb/monitor'
 import mariadb from './mariadb'
 import MariaDBMonitor from './mariadb/monitor'
@@ -26,8 +28,9 @@ const adapters = {
 } satisfies Record<SQLDatabaseType, DatabaseAdapter>
 
 /** 统一入口仅分派数据库实现，不存放具体方言或品牌定义。 */
-export const getDatabaseAdapter = (type: DatabaseType = DatabaseEngine.MySQL): DatabaseAdapter => {
+export const getDatabaseAdapter = (type: DatabaseType = DatabaseEngine.MySQL, greptimeProtocol?: GreptimeProtocol): DatabaseAdapter => {
   if (type === DatabaseEngine.Redis) throw new Error('Redis 不支持 SQL')
+  if (type === DatabaseEngine.GreptimeDB && greptimeProtocol === 'postgresql') return greptimePostgreSQL
   return adapters[type]
 }
 

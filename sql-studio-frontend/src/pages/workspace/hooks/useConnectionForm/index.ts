@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react'
 
 import { connectionGroupName, defaultConnectionGroup } from '@/constant/connectionGroup'
 import { getDatabaseProfile } from '@/databases'
+import { greptimeProtocols } from '@/databases/greptimedb'
 import { DatabaseEngine } from '@/databases/typings'
 import type { DatabaseType } from '@/databases/typings'
 import { saveConnection, testConnection } from '@/services/database'
-import type { Connection, ConnectionInput, RedisConnectionMode, SQLServerAuthentication } from '@/typings/database'
+import type { Connection, ConnectionInput, GreptimeProtocol, RedisConnectionMode, SQLServerAuthentication } from '@/typings/database'
 
 type Props = { open: boolean; connection?: Connection; groups: string[]; onSaved: (connection: Connection) => void }
 type TestStatus = { type: 'success' | 'error'; message: string }
@@ -22,6 +23,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
   const engine = getDatabaseProfile(Form.useWatch('type', form) || connection?.type)
   const redisMode: RedisConnectionMode = Form.useWatch('redisMode', form) || 'standalone'
   const sqlServerAuth: SQLServerAuthentication = Form.useWatch('sqlServerAuth', form) || 'password'
+  const greptimeProtocol: GreptimeProtocol = Form.useWatch('greptimeProtocol', form) || 'mysql'
   const busy = saving || testing
   useEffect(() => {
     if (open) {
@@ -36,6 +38,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
               database: connection.database || initialEngine.database,
               tls: connection.tls || false,
               sqlServerAuth: connection.sqlServerAuth || 'password',
+              greptimeProtocol: connection.greptimeProtocol || 'mysql',
               password: '',
               redisMode: connection.redisMode || 'standalone',
               redisNodesText: connection.redisNodes?.join('\n'),
@@ -61,7 +64,16 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
     const current = form.getFieldsValue(true)
     // 重置字段生命周期以取消旧引擎校验，再恢复共用输入和新引擎默认值。
     form.resetFields()
-    form.setFieldsValue({ ...current, type, port: profile.port, database: profile.database, tls: profile.verifyTLSByDefault ?? current.tls, redisMode: 'standalone', sqlServerAuth: 'password' })
+    form.setFieldsValue({
+      ...current,
+      type,
+      port: profile.port,
+      database: profile.database,
+      tls: profile.verifyTLSByDefault ?? current.tls,
+      redisMode: 'standalone',
+      sqlServerAuth: 'password',
+      greptimeProtocol: 'mysql'
+    })
     setStatus(undefined)
   }
   function selectRedisMode(next: RedisConnectionMode) {
@@ -70,9 +82,22 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
     if (redisMode === 'sentinel' && next !== 'sentinel' && port === 26379) form.setFieldValue('port', 6379)
     setStatus(undefined)
   }
+  function selectGreptimeProtocol(next: GreptimeProtocol) {
+    const port = form.getFieldValue('port')
+    if (port == null || port === greptimeProtocols[greptimeProtocol].port) form.setFieldValue('port', greptimeProtocols[next].port)
+  }
   async function values(): Promise<ConnectionInput> {
     try {
-      const { redisMode = 'standalone', redisNodesText, redisMasterName, redisSentinelUsername, redisSentinelPassword, sqlServerAuth = 'password', ...value } = await form.validateFields()
+      const {
+        redisMode = 'standalone',
+        redisNodesText,
+        redisMasterName,
+        redisSentinelUsername,
+        redisSentinelPassword,
+        sqlServerAuth = 'password',
+        greptimeProtocol = 'mysql',
+        ...value
+      } = await form.validateFields()
       const redis = value.type === DatabaseEngine.Redis
       const sqlServer = value.type === DatabaseEngine.SQLServer
       const nodes = redisNodesText
@@ -83,6 +108,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
         ...value,
         ...(sqlServer ? { sqlServerAuth } : {}),
         ...(sqlServer && sqlServerAuth === 'windows' ? { username: '', password: undefined } : {}),
+        ...(value.type === DatabaseEngine.GreptimeDB ? { greptimeProtocol } : {}),
         ...(redis ? { redisMode, database: redisMode === 'cluster' ? '0' : connection?.database || engine.database } : {}),
         ...(redis && redisMode !== 'standalone' ? { redisNodes: nodes } : {}),
         ...(redis && redisMode === 'sentinel' ? { redisMasterName, redisSentinelUsername, redisSentinelPassword } : {}),
@@ -121,5 +147,24 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
     }
   }
 
-  return { form, selectEngine, selectRedisMode, redisMode, sqlServerAuth, groups, saving, testing, status, section, engine, busy, setStatus, setSection, test, save }
+  return {
+    form,
+    selectEngine,
+    selectRedisMode,
+    redisMode,
+    sqlServerAuth,
+    selectGreptimeProtocol,
+    greptimeProtocol,
+    groups,
+    saving,
+    testing,
+    status,
+    section,
+    engine,
+    busy,
+    setStatus,
+    setSection,
+    test,
+    save
+  }
 }

@@ -19,6 +19,9 @@ type syncPlan struct {
 }
 
 func (c *Client) SyncDatabases(ctx context.Context, connection model.Connection) ([]string, error) {
+	if connection.GreptimeProtocol == model.GreptimeProtocolPostgreSQL {
+		return nil, errors.New("GreptimeDB 数据库同步需要使用 MySQL 协议")
+	}
 	return c.wire.SyncDatabases(ctx, connection)
 }
 

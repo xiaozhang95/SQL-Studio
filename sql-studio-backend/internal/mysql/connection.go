@@ -16,29 +16,26 @@ import (
 
 // Client 每次请求使用独立连接，避免不同查询之间共享会话状态。
 type Client struct {
-	mu          sync.Mutex
-	control     chan struct{}
-	active      map[*requestLease]bool
-	closed      map[string]bool
-	closing     map[string]bool
-	open        func(model.Connection, string) (*sql.DB, error)
-	openMatched func(model.Connection, string) (*sql.DB, error)
+	mu           sync.Mutex
+	control      chan struct{}
+	active       map[*requestLease]bool
+	closed       map[string]bool
+	closing      map[string]bool
+	open         func(model.Connection, string) (*sql.DB, error)
+	openMatched  func(model.Connection, string) (*sql.DB, error)
+	bindMetadata func(model.Connection, string, []any) (string, []any)
 }
 
 func NewClient() *Client {
 	return &Client{control: make(chan struct{}, 1), active: make(map[*requestLease]bool), closed: make(map[string]bool), closing: make(map[string]bool), open: Open, openMatched: func(c model.Connection, database string) (*sql.DB, error) { return openConfigured(c, database, true) }}
 }
 
-// NewClientWithDefaultDatabase uses the supplied database when a wire request
-// opens without an explicit scope.
-func NewClientWithDefaultDatabase(defaultDatabase func(model.Connection) string) *Client {
+// NewClientWithOpener shares request leases and MySQL-compatible metadata SQL
+// with an engine that supplies its own connection and parameter binding.
+func NewClientWithOpener(open func(model.Connection, string) (*sql.DB, error), bindMetadata func(model.Connection, string, []any) (string, []any)) *Client {
 	client := NewClient()
-	client.open = func(connection model.Connection, database string) (*sql.DB, error) {
-		if database == "" {
-			database = defaultDatabase(connection)
-		}
-		return Open(connection, database)
-	}
+	client.open = open
+	client.bindMetadata = bindMetadata
 	return client
 }
 

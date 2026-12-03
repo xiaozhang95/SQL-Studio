@@ -72,6 +72,7 @@ JSON 与 SSE 请求可发送 `Accept-Language: zh-CN` 或 `en-US`，支持语言
 
 - **连接**支持 `mysql`、`mariadb`、`postgresql`、`oracle`、`sqlserver`、`greptimedb` 和 `redis`。`name`、`host`、`port`（1–65535）必填，GreptimeDB 未启用鉴权时 `username` 和密码可留空，Redis 用户名可留空以使用 default 用户，初始逻辑库为空时为 0。SQL Server 的 `sqlServerAuth` 默认 `password`，传 `windows` 时使用后端进程的 Windows 账户，并忽略 `username` 和 `password`。其他连接需要用户名。`type` 省略或为空按 `mysql`，`group` 留空归入默认分组。PostgreSQL、SQL Server 和 GreptimeDB 的维护库分别默认 `postgres`、`master` 和 `public`。Oracle 的 `database` 是服务名，默认 `FREEPDB1`。更新传 `id`，密码留空保留原值，切换为 Windows 身份验证时清除原密码，响应以 `hasPassword` 表示是否有密码。测试最长 7 秒。SQL Server 始终加密，`tls` 控制证书验证。
 - **分组**：名称去首尾空白，拒绝空名称、控制字符、重名；默认分组为固定回退项，不可重命名。空分组独立保存，连接表单输入新分组后保存也会登记。重命名更新全部成员。删除接收 `{name}`，将成员移回默认分组并返回 `{groups,connections}`。删除默认分组返回 400，写入失败保留原状态。移动只修改归属，不打开/关闭数据库会话、不修改凭据；不存在连接/原分组返回 404，不存在移动目标返回 400。
+- **GreptimeDB 协议**支持 `greptimeProtocol: "mysql" | "postgresql"`，省略时使用 MySQL。两种协议的默认端口分别为 4002、4003，查询范围都通过 `database` 指定。
 - **元数据**：按显式 id/database/table 取对象，最长 10 秒，不以当前前端页面推断目标。
 - **索引**返回 `name`、`unique`、`type`、可选的 `primary` 及 `columns`。列项为 `{name,position,prefixLength,order}`，位置从 1 开始，顺序为 `A`、`D` 或空字符串。MySQL 和 MariaDB 的主键索引名为 `PRIMARY`，表达式字段的 `name` 为空。PostgreSQL 保留实际索引名，以 `primary` 标记主键，`name` 保存索引列定义（含表达式），`prefixLength` 为 `null`。无索引返回空数组。
 - **外键**按显式 `database`、`table` 读取，返回 `name`、`referencedSchema`、`referencedTable`、`onUpdate`、`onDelete` 和按定义顺序排列的 `columns`（`{name,referencedName}`）。MySQL、MariaDB、PostgreSQL 和 Oracle 支持外键读取；无外键及 GreptimeDB 返回空数组。
@@ -88,7 +89,7 @@ Redis 的逻辑库列表、监控和发布订阅使用实例范围，关闭整�
 
 `GET /connections/{id}/ddl` 按显式数据库和对象身份读取定义。Oracle DDL 的期限为 30 秒，其他引擎为 10 秒。请求取消会传递至驱动。
 
-PostgreSQL 表名使用完整的 `"schema"."table"`。DDL 提供目录结构参考，分区子表和外部表返回错误。查询和 AI 辅助请求可携带 `schema`，PostgreSQL 查询验证 USAGE 后设置本次连接的搜索路径。MySQL、MariaDB 和 GreptimeDB 查询使用数据库范围，拒绝非空的独立 `schema`。GreptimeDB 接受单条 SQL 或 TQL，执行双引号 `USE` 时转换为线协议的反引号写法。返回原始表或视图 DDL。目录缺少视图字段时，字段接口返回协议中的列名和类型，未知的可空性及其他目录属性留空。
+PostgreSQL 表名使用完整的 `"schema"."table"`。DDL 提供目录结构参考，分区子表和外部表返回错误。查询和 AI 辅助请求可携带 `schema`，PostgreSQL 查询验证 USAGE 后设置本次连接的搜索路径。MySQL、MariaDB 和 GreptimeDB 查询使用数据库范围，拒绝非空的独立 `schema`。GreptimeDB 接受单条 SQL 或 TQL。MySQL 协议执行双引号 `USE` 时转换为反引号写法，PostgreSQL 协议使用原语句。返回原始表或视图 DDL。目录缺少视图字段时，字段接口返回协议中的列名和类型，未知的可空性及其他目录属性留空。
 
 Oracle 使用配置的服务名作为 `database`。对象标识为完整的 `"OWNER"."OBJECT"`，查询的可选 `schema` 设置该次 Oracle 会话的 CURRENT_SCHEMA。默认只读接受 SELECT 和查询型 WITH，在 Oracle 只读事务中执行。显式写入允许单条 DML、DDL、完整 PL/SQL 块，或带 `WITH FUNCTION`／`WITH PROCEDURE` 声明的查询。表预览使用 Oracle 的 `FETCH FIRST 1000 ROWS ONLY`。查询编码保留 NUMBER 精确文本及 RAW/BLOB 十六进制。
 
@@ -139,7 +140,7 @@ MySQL 和 MariaDB 默认只读请求仅接受查询类语句及 USE，并在数�
 
 同步支持 MySQL、MariaDB、PostgreSQL、Oracle 和 GreptimeDB。源和目标必须是同一类型。`databases` 接收 `{connectionId}` 或 `{external}`。check 和 run 接收 `sourceDatabase`、`targetDatabase`、`structure`、`data` 和 `createDatabase`，两端各自从已保存连接 ID 和外部连接二选一。外部连接接受 `{type?,host,port,username?,password?,tls?,database?}`，省略 type 为 MySQL。只有 GreptimeDB 允许空用户名。PostgreSQL 和 GreptimeDB 可指定维护库，默认分别为 postgres 和 public。Oracle 连接字段 `database` 是服务名。凭据仅用于当前请求，TLS 沿用连接的证书验证。
 
-MySQL、MariaDB、PostgreSQL 和 GreptimeDB 需要尚未存在的目标库，`structure` 和 `createDatabase` 均为 true，run 重新检查后排他创建目标库。Oracle 的 `sourceDatabase` 和 `targetDatabase` 是 Schema 名称，目标须由目标账号拥有且为空，`createDatabase` 为 false。全部引擎的 check 仅读取，返回 `{tables,skippedViews}`，Oracle 另返回 `existingTarget: true`。run 的 Oracle 进度同样带 `existingTarget: true`，`created` 为 false。各引擎复制可访问的普通表，视图计入跳过数量。复杂对象和依赖见[数据库说明](DATABASES.md)。
+MySQL、MariaDB、PostgreSQL 和 GreptimeDB 需要尚未存在的目标库，`structure` 和 `createDatabase` 均为 true，run 重新检查后排他创建目标库。GreptimeDB 通过 MySQL 协议同步。Oracle 的 `sourceDatabase` 和 `targetDatabase` 是 Schema 名称，目标须由目标账号拥有且为空，`createDatabase` 为 false。全部引擎的 check 仅读取，返回 `{tables,skippedViews}`，Oracle 另返回 `existingTarget: true`。run 的 Oracle 进度同样带 `existingTarget: true`，`created` 为 false。各引擎复制可访问的普通表，视图计入跳过数量。复杂对象和依赖见[数据库说明](DATABASES.md)。
 
 run 按 NDJSON 返回 heartbeat、progress、done 或 error。progress 中的 phase 为 checking、created、structure、data 或 table_done，并提供可选 table、created、completed、tables、skippedViews 和 rows。只有 done 表示成功。断开或取消会停止后续传输，已经写入的目标库、结构和批次保留。最后一个在途批次可能已经落库，界面计数表示已收到回执的记录数。单进程同时执行一个任务，最长 30 分钟。
 
