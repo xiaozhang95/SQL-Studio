@@ -24,6 +24,29 @@ type querier interface {
 
 var openTransaction = errors.New("SQL Server 事务未结束，未提交的更改已回滚")
 
+type sessionState struct {
+	database     string
+	transactions int
+}
+
+func (state *sessionState) update(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, "SELECT DB_NAME() AS sql_studio_database, @@TRANCOUNT AS sql_studio_transactions")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	columns, err := rows.Columns()
+	if err != nil {
+		return err
+	}
+	// NOEXEC and FMTONLY can suppress the row; SHOWPLAN can replace the
+	// result with a plan. Keep the last actual state until a probe can run.
+	if len(columns) != 2 || columns[0] != "sql_studio_database" || columns[1] != "sql_studio_transactions" || !rows.Next() {
+		return rows.Err()
+	}
+	return rows.Scan(&state.database, &state.transactions)
+}
+
 func statementError(err error) error {
 	var server mssql.Error
 	if errors.As(err, &server) && server.Class < 20 {
@@ -51,11 +74,11 @@ func (*Client) Execute(ctx context.Context, connection model.Connection, input m
 		if err != nil {
 			return result, err
 		}
-		var transactionCount int
-		if err := conn.QueryRowContext(ctx, "SELECT @@TRANCOUNT").Scan(&transactionCount); err != nil {
+		var state sessionState
+		if err := state.update(ctx, conn); err != nil {
 			return result, err
 		}
-		if transactionCount > 0 {
+		if state.transactions > 0 {
 			return result, &model.StatementError{Cause: openTransaction}
 		}
 		return result, nil
@@ -87,14 +110,13 @@ func (*Client) ExecuteBatch(ctx context.Context, connection model.Connection, in
 		return err
 	}
 	defer conn.Close()
-	var current string
-	err = conn.QueryRowContext(setup, "SELECT DB_NAME()").Scan(&current)
+	var state sessionState
+	err = state.update(setup, conn)
 	err = model.QueryContextError(setup, err)
 	cancel()
 	if err != nil {
 		return err
 	}
-	var transactionCount int
 	for index, sqlText := range input.Statements {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -103,10 +125,10 @@ func (*Client) ExecuteBatch(ctx context.Context, connection model.Connection, in
 		result, err := run(stepCtx, conn, sqlText, input.Limit)
 		step := model.QueryBatchStep{Index: index}
 		if err == nil {
-			var database string
-			err = conn.QueryRowContext(stepCtx, "SELECT DB_NAME(), @@TRANCOUNT").Scan(&database, &transactionCount)
-			if err == nil && database != current {
-				current = database
+			previous := state.database
+			err = state.update(stepCtx, conn)
+			if err == nil && state.database != previous {
+				database := state.database
 				step.Database = &database
 			}
 		}
@@ -124,7 +146,7 @@ func (*Client) ExecuteBatch(ctx context.Context, connection model.Connection, in
 			return nil
 		}
 	}
-	if transactionCount > 0 {
+	if state.transactions > 0 {
 		return &model.StatementError{Cause: openTransaction}
 	}
 	return nil

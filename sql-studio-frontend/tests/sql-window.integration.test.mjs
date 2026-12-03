@@ -6,6 +6,7 @@ import test from 'node:test'
 
 import { splitSQLStatements, useDatabaseSQL } from '../src/databases/mysql/statements/index.ts'
 import { splitPostgreSQLStatements } from '../src/databases/postgresql/statements/index.ts'
+import { splitBatches, useDatabase } from '../src/databases/sqlserver/statements/index.ts'
 import { DatabaseEngine } from '../src/databases/typings/index.ts'
 import { executeQueryBatch } from '../src/services/queryBatch/index.ts'
 import { RequestError } from '../src/utils/request/index.ts'
@@ -26,10 +27,11 @@ async function api(path, body, signal, method = body === undefined ? 'GET' : 'PO
 }
 
 function windowRunner(connection, scope) {
-  const adapter =
-    connection.type === 'mysql'
-      ? { sessionBatch: true, splitStatements: splitSQLStatements, useDatabase: useDatabaseSQL }
-      : { sessionBatch: true, splitStatements: splitPostgreSQLStatements, useDatabase: () => undefined }
+  const adapter = {
+    mysql: { sessionBatch: true, splitStatements: splitSQLStatements, useDatabase: useDatabaseSQL },
+    postgresql: { sessionBatch: true, splitStatements: splitPostgreSQLStatements, useDatabase: () => undefined },
+    sqlserver: { sessionBatch: true, splitStatements: splitBatches, useDatabase }
+  }[connection.type]
   return async (script, cancelAfter) => {
     const calls = [],
       histories = [],
@@ -98,6 +100,175 @@ function windowRunner(connection, scope) {
     return { calls, histories, results, messages, pages, verifiedConnections, batch: results.at(-1) }
   }
 }
+
+test('sqlserver: real SQL window orchestration and HTTP execution', { skip: !enabled || enabledEngine !== 'sqlserver', timeout: 120000 }, async (t) => {
+  const password = process.env.SQLDESK_MSSQL_PASSWORD
+  assert.ok(password, 'provide SQLDESK_MSSQL_PASSWORD for the isolated server')
+  const database = 'sqldesk_window_' + randomUUID().replaceAll('-', '')
+  const connection = await api('/connections', {
+    name: database,
+    type: 'sqlserver',
+    host: '127.0.0.1',
+    port: Number(process.env.SQLDESK_MSSQL_PORT || 1433),
+    username: process.env.SQLDESK_MSSQL_USER || 'sa',
+    password,
+    database: 'master'
+  })
+  const path = `/connections/${connection.id}/query`
+  const query = (sql, extra = {}) => api(path, { database, sql, ...extra })
+  const admin = (sql) => api(path, { database: 'master', sql, allowWrite: true })
+  const run = windowRunner(connection, { connectionId: connection.id, database, schema: 'dbo', table: '' })
+  const success = async (script, count = 1) => {
+    const output = await run(script)
+    assert.equal(output.batch?.error, undefined)
+    assert.equal(output.histories.length, count)
+    assert.ok(output.histories.every(({ ok }) => ok))
+    return output.batch.statements.map(({ result }) => result)
+  }
+  let created = false
+  try {
+    await admin(`CREATE DATABASE [${database}]`)
+    created = true
+    const {
+      rows: [[version, defaultLevel]]
+    } = await query("SELECT CONVERT(varchar(32), SERVERPROPERTY('ProductVersion')), compatibility_level FROM sys.databases WHERE name = DB_NAME()")
+    const level = Number(process.env.SQLDESK_MSSQL_COMPATIBILITY || defaultLevel)
+    assert.ok([130, 140, 150, 160, 170].includes(level))
+    if (level !== Number(defaultLevel)) await admin(`ALTER DATABASE [${database}] SET COMPATIBILITY_LEVEL = ${level}`)
+    t.diagnostic(`SQL Server ${version}, compatibility ${level}`)
+    const major = Number(version.split('.')[0])
+    if (process.env.SQLDESK_MSSQL_MAJOR) assert.equal(major, Number(process.env.SQLDESK_MSSQL_MAJOR))
+
+    await step(t, 'complex CTE, JOIN, window function, JSON and exact types', async () => {
+      const [r] = await success(`CREATE TABLE dbo.sample (id bigint PRIMARY KEY, label nvarchar(100), amount decimal(28,8), payload varbinary(8));
+INSERT INTO dbo.sample VALUES (1,N'中文😀;GO',12.34,0x00FF),(2,N'',NULL,NULL),(9007199254740993,NULL,12345678901234567890.12345678,0xAB);
+;WITH chosen AS (SELECT id,label,amount,payload FROM dbo.sample)
+SELECT a.id, b.label, a.amount, a.payload, ROW_NUMBER() OVER (ORDER BY a.id) AS n,
+       JSON_VALUE(N'{"status":"ok"}','$.status') AS status
+FROM chosen a JOIN chosen b ON a.id=b.id ORDER BY a.id;
+SELECT id, id FROM dbo.sample WHERE 1=0;`)
+      assert.deepEqual(r.rows, [
+        ['1', '中文😀;GO', '12.34000000', '0x00ff', '1', 'ok'],
+        ['2', '', null, null, '2', 'ok'],
+        ['9007199254740993', null, '12345678901234567890.12345678', '0xab', '3', 'ok']
+      ])
+      assert.deepEqual(
+        r.additionalResults[0].columns.map(({ name }) => name),
+        ['id', 'id']
+      )
+      assert.deepEqual(r.additionalResults[0].rows, [])
+    })
+
+    await step(t, 'long single command and GO script reuse local session', async () => {
+      const comment = '/* ' + 'regression padding '.repeat(112000) + '\nGO\n */'
+      const [large] = await success(`${comment}\nDECLARE @name nvarchar(30)=N'it''s;sql'; SELECT @name;`)
+      assert.deepEqual(large.rows, [["it's;sql"]])
+      const blocks = Array.from({ length: 128 }, (_, n) => `INSERT INTO #script_rows VALUES (${n + 1});`)
+      const results = await success(['CREATE TABLE #script_rows (n int PRIMARY KEY);', ...blocks, 'SELECT COUNT(*) AS count, SUM(n) AS total FROM #script_rows;'].join('\r\nGO -- next\r\n'), 130)
+      assert.deepEqual(
+        results.at(-1).rows.map((row) => row.map(String)),
+        [['128', '8256']]
+      )
+      assert.deepEqual((await success("SELECT OBJECT_ID('tempdb..#script_rows');"))[0].rows, [[null]])
+      const changed = await run('USE [master];\nGO\nSELECT DB_NAME() AS current_database;')
+      assert.equal(changed.pages[0].database, 'master')
+      assert.equal(changed.histories[1].schema, '')
+      assert.deepEqual(changed.batch.statements[1].result.rows, [['master']])
+    })
+
+    await step(t, 'stored procedure, multiple results, version-specific SQL', async () => {
+      const results = await success(
+        `CREATE OR ALTER PROCEDURE dbo.fixture_proc AS
+BEGIN
+  SET NOCOUNT ON;
+  SELECT COUNT_BIG(*) FROM dbo.sample;
+  SELECT 'second' AS marker;
+END;
+GO
+EXEC dbo.fixture_proc;`,
+        2
+      )
+      assert.deepEqual(results[1].rows, [['3']])
+      assert.deepEqual(results[1].additionalResults[0].rows, [['second']])
+      const [common] = await success("SELECT STRING_AGG(label,N'|') WITHIN GROUP (ORDER BY id) FROM dbo.sample WHERE id < 3;")
+      assert.deepEqual(common.rows, [['中文😀;GO|']])
+      if (major >= 16 && level >= 160) {
+        const [modern] = await success("SELECT STRING_AGG(CONVERT(varchar(10),value),',') WITHIN GROUP (ORDER BY value) FROM GENERATE_SERIES(1,4);")
+        assert.deepEqual(modern.rows, [['1,2,3,4']])
+      } else {
+        const unavailable = await run('SELECT value FROM GENERATE_SERIES(1,4);\nGO\nSELECT 999;')
+        assert.equal(unavailable.batch.statements.length, 1)
+        assert.equal(unavailable.batch.statements[0].statementError, true)
+      }
+      if (major >= 17 && level >= 170) {
+        const [latest] = await success(`SELECT REGEXP_SUBSTR('item-456','[0-9]+') AS matched,
+          VECTOR_DISTANCE('euclidean', CAST('[1,0]' AS VECTOR(2)), CAST('[4,4]' AS VECTOR(2))) AS distance,
+          CAST(N'{"status":"native"}' AS JSON) AS payload, CAST('[1,2,3]' AS VECTOR(3)) AS coordinates;`)
+        const [[matched, distance, payload, coordinates]] = latest.rows
+        assert.equal(matched, '456')
+        assert.equal(Number(distance), 5)
+        assert.deepEqual(JSON.parse(payload), { status: 'native' })
+        assert.deepEqual(JSON.parse(coordinates), [1, 2, 3])
+      }
+    })
+
+    await step(t, 'row and byte limits, result-set cap, read-only boundary', async () => {
+      const partial = await query('SELECT id FROM dbo.sample ORDER BY id', { limit: 2 })
+      assert.equal(partial.rowCount, 2)
+      assert.equal(partial.truncatedBy, 'row-limit')
+      const [oversized] = await success("SELECT REPLICATE(CAST('x' AS varchar(max)), 9000000) AS huge;")
+      assert.equal(oversized.truncatedBy, 'oversized-row')
+      assert.equal(oversized.rowPreview[0].shortened, true)
+      const [many] = await success(Array.from({ length: 35 }, (_, n) => `SELECT ${n} AS n;`).join('\n'))
+      assert.equal(many.additionalResults.length, 31)
+      assert.equal(many.resultSetsTruncated, true)
+      await assert.rejects(query('SELECT * INTO dbo.rejected FROM dbo.sample;'), (error) => error.statementError === true)
+    })
+
+    await step(t, 'commit, uncommitted rollback, error and cancellation stop later batches', async () => {
+      const rejected = await run('BEGIN TRANSACTION; INSERT dbo.sample (id) VALUES (17);\nGO\nSELECT 1;')
+      assert.match(rejected.batch.error, /未提交.*回滚/)
+      assert.deepEqual((await success('SELECT id FROM dbo.sample WHERE id=17;'))[0].rows, [])
+      const [committed] = await success('BEGIN TRANSACTION; INSERT dbo.sample (id) VALUES (18); COMMIT; SELECT id FROM dbo.sample WHERE id=18;')
+      assert.deepEqual(committed.rows, [['18']])
+      const failure = await run("SELECT 41;\nGO\nTHROW 50000, 'fixture failure', 1;\nGO\nINSERT dbo.sample (id) VALUES (19);")
+      assert.equal(failure.batch.statements.length, 2)
+      assert.ok(failure.batch.statements[1].statementError)
+      assert.ok(failure.batch.statements[0].result)
+      const cancelled = await run("SELECT 1;\nGO\nWAITFOR DELAY '00:00:08';\nGO\nINSERT dbo.sample (id) VALUES (19);", 1500)
+      assert.equal(cancelled.batch.cancelled, true)
+      assert.equal(cancelled.batch.statements.length, 2)
+      assert.ok(cancelled.batch.statements[0].result)
+      assert.deepEqual((await success('SELECT id FROM dbo.sample WHERE id=19;'))[0].rows, [])
+    })
+
+    await step(t, 'compile-only batch settings preserve the session without executing statements', async () => {
+      await success('SET NOEXEC ON;')
+      const batches = await success(
+        `SET NOEXEC ON;
+GO
+INSERT dbo.sample (id) VALUES (20);
+GO
+SET NOEXEC OFF;
+GO
+SELECT id FROM dbo.sample WHERE id=20;`,
+        4
+      )
+      assert.deepEqual(batches[3].rows, [])
+      const plan = await success('SET SHOWPLAN_TEXT ON;\nGO\nSELECT id FROM dbo.sample;\nGO\nSET SHOWPLAN_TEXT OFF;', 3)
+      assert.match(plan[1].rows[0][0], /select/i)
+    })
+  } finally {
+    try {
+      if (created) {
+        await admin(`DROP DATABASE [${database}]`)
+        assert.deepEqual((await admin(`SELECT name FROM sys.databases WHERE name = '${database}'`)).rows, [])
+      }
+    } finally {
+      await api(`/connections/${connection.id}`, undefined, undefined, 'DELETE')
+    }
+  }
+})
 
 for (const type of ['mysql', 'postgresql']) {
   test(`${type}: real SQL window orchestration and HTTP execution`, { skip: !enabled || (enabledEngine && enabledEngine !== type), timeout: 90000 }, async (t) => {
