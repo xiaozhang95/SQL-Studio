@@ -21,7 +21,15 @@ module.exports = {
     { from: 'build/icons/icon.png', to: 'icon.png' }
   ],
   electronDownload: { mirror: process.env.ELECTRON_MIRROR || 'https://npmmirror.com/mirrors/electron/' },
-  mac: { target: ['dmg'], icon: macIcon, category: 'public.app-category.developer-tools', identity: null },
+  mac: {
+    target: ['dmg'],
+    icon: macIcon,
+    category: 'public.app-category.developer-tools',
+    identity: '-',
+    forceCodeSigning: true,
+    notarize: false,
+    timestamp: 'none'
+  },
   dmg: { icon: macIcon },
   win: {
     target: ['nsis'],
@@ -48,7 +56,12 @@ module.exports = {
     await rename(executable, path.join(appOutDir, 'sql-studio-runtime.exe'))
     await copyFile(path.join(__dirname, 'build', 'launcher.exe'), executable)
   },
-  afterSign({ appOutDir, electronPlatformName }) {
+  afterSign({ appOutDir, electronPlatformName, packager }) {
+    if (electronPlatformName === 'darwin') {
+      const app = path.join(appOutDir, `${packager.appInfo.productFilename}.app`)
+      execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', app], { stdio: 'inherit' })
+      return
+    }
     if (electronPlatformName !== 'win32') return
     // 工作区可能带 Low 完整性标签，发行程序需要以普通用户的 Medium 级别运行。
     const icacls = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'icacls.exe')

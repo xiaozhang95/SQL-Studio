@@ -73,7 +73,7 @@ pnpm install --frozen-lockfile
 pnpm build
 ```
 
-`pnpm build` 一次完成前后端构建和桌面打包，将后端程序和网页资源一起分发。产物位于 `sql-studio-electron/release/`；Windows 为绿色版目录和全局 NSIS 安装包，macOS 为 DMG，Linux 为 AppImage。请在目标平台构建。发行版管理自己的 Go 服务和空闲端口，默认配置路径为 `~/.sql-studio/state/`。绿色版须保留整个目录后运行其中的 `SQL Studio.exe`。
+`pnpm build` 一次完成前后端构建和桌面打包，将后端程序和网页资源一起分发。产物位于 `sql-studio-electron/release/`。Windows 为绿色版目录和全局 NSIS 安装包，macOS 为使用临时签名的 [DMG 测试包](sql-studio-electron/README.md#macos-测试包)，Linux 为 AppImage。请在目标平台构建。发行版管理自己的 Go 服务和空闲端口，默认配置路径为 `~/.sql-studio/state/`。绿色版须保留整个目录后运行其中的 `SQL Studio.exe`。
 
 「系统设置 → 关于软件」显示当前版本，网页和桌面打包共用 [前端 package.json](sql-studio-frontend/package.json) 的 `version`。桌面端可检查 GitHub 正式版，Windows NSIS 安装版可在应用内下载更新。左侧主题分隔线上方持续显示下载进度，校验完成后可点击图标重启安装。发版步骤见 [GitHub Release 与更新](sql-studio-electron/README.md#github-release-与更新)。
 

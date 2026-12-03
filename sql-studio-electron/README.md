@@ -30,7 +30,13 @@ pnpm install --frozen-lockfile
 
 SQLite 连接表单通过受限的 `pickSQLiteFile` 桥接打开系统文件选择器。主进程校验工作台来源，只返回用户选中的文件路径。
 
-当前命令按宿主平台和架构成套构建，不支持附加 electron-builder 跨平台/跨架构参数；请在目标平台构建，避免 Go 与 Electron 架构不匹配。macOS 产物未签名、未公证，Windows 产物未签名；正式分发需另行配置签名。
+当前命令按宿主平台和架构成套构建，请在目标平台构建，确保 Go 与 Electron 架构一致。macOS 应用采用临时签名（ad hoc），打包先严格校验应用和嵌套组件的签名，再制作 DMG。Windows 产物未签名。
+
+### macOS 测试包
+
+macOS DMG 可以上传到 GitHub Releases 供测试。将应用拖入「应用程序」后打开。macOS 仍会将临时签名视为未公证。如果系统阻止打开，且你确认文件来自本项目 Release 并核对了 SHA-256，可在「系统设置 → 隐私与安全性」中查看是否提供「仍要打开」。系统是否提供该选项由当前 macOS 和设备策略决定。通过 Gatekeeper 的公开发行需要 Developer ID Application 签名和 Apple 公证。见 [Apple 的打开应用说明](https://support.apple.com/102445)。
+
+### Windows 安装包
 
 Windows 在 `release/` 下生成两份分发产物。
 
@@ -53,7 +59,7 @@ Windows 在 `release/` 下生成两份分发产物。
 2. 按版本号创建 GitHub Release，例如 `1.0.0`。把 `release/` 下同一次构建的 `SQL-Studio-Setup-1.0.0-x64.exe` 和 `latest.yml` 一起上传，保持生成的文件名，发布为正式版本。一个 Windows 自动更新清单对应同一次构建的安装包；其他架构的包可供手动下载。
 3. 已安装 `0.1.1` 的用户先下载新版安装包覆盖安装一次。从带更新功能的版本开始，可在应用内安装后续版本。Windows 安装版升级时可能出现管理员授权提示。
 
-`pnpm build` 生成产物和更新清单，上传在 GitHub Release 页面完成。公开下载无需 GitHub Token。
+`pnpm build` 生成产物和更新清单，上传在 GitHub Release 页面完成。macOS DMG 可在同一 Release 作为测试包附上，并注明架构及未公证状态。公开下载无需 GitHub Token。
 
 ### Windows 构建与启动排查
 
