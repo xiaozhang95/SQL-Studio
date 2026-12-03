@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
 import test from 'node:test'
 
-import { splitSQLStatements, useDatabaseSQL } from '../src/databases/mysql/statements/index.ts'
+import { splitSQLStatements, useDatabaseSQL as parseDatabaseSwitch } from '../src/databases/mysql/statements/index.ts'
 import { DatabaseEngine } from '../src/databases/typings/index.ts'
 import { pageExecutionError, statementErrorDetail } from '../src/pages/workspace/utils/queryOutput/index.ts'
 import { RequestError } from '../src/utils/request/index.ts'
@@ -30,7 +30,7 @@ async function run(script, failSQL, cancelSQL, schema, kind = 'query', sessionBa
     objects: { snapshots: { a: { status: 'connected' } }, verifyConnection: (id) => verifiedConnections.push(id) },
     running: false,
     request: { current: null },
-    getDatabaseAdapter: () => ({ sessionBatch, splitStatements: splitSQLStatements, useDatabase: useDatabaseSQL, tableLabel: (table) => table }),
+    getDatabaseAdapter: () => ({ sessionBatch, splitStatements: splitSQLStatements, useDatabase: parseDatabaseSwitch, tableLabel: (table) => table }),
     message: { error() {}, info() {}, success() {} },
     startRun: (_, __, keepSearch) => {
       resultViews.page = { search: keepSearch ? resultViews.page.search : '', resultIndex: 0 }
@@ -52,7 +52,7 @@ async function run(script, failSQL, cancelSQL, schema, kind = 'query', sessionBa
           onStep({ index, error: failure.message, statementError: failure.statementError })
           break
         }
-        onStep({ index, database: useDatabaseSQL(sql), result: { columns: [{ name: 'n' }], rows: [['1']], durationMs: 1 } })
+        onStep({ index, database: parseDatabaseSwitch(sql), result: { columns: [{ name: 'n' }], rows: [['1']], durationMs: 1 } })
       }
     },
     setTabs: (update) => {

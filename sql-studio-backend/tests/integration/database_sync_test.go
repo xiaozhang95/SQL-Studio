@@ -14,6 +14,8 @@ import (
 	"testing"
 	"time"
 
+	driver "github.com/go-sql-driver/mysql"
+
 	"sql-studio-backend/internal/connection"
 	"sql-studio-backend/internal/httpapi"
 	"sql-studio-backend/internal/model"
@@ -41,7 +43,9 @@ func TestMySQLDatabaseSync(t *testing.T) {
 	}
 	source, from := open("SQLDESK_MYSQL_PORT")
 	target, to := open("SQLDESK_SYNC_TARGET_PORT")
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	// The full suite creates and copies multiple on-disk databases. Individual
+	// lock assertions below keep their own shorter timeouts.
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	var random [8]byte
 	if _, err := rand.Read(random[:]); err != nil {
@@ -218,19 +222,32 @@ func TestMySQLDatabaseSync(t *testing.T) {
 		config := input
 		config.TargetDatabase = stem + "_source_lock"
 		cleanup(to, config.TargetDatabase)
+		ddl, err := from.Conn(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer ddl.Close()
+		if _, err := ddl.ExecContext(ctx, "SET SESSION lock_wait_timeout=1"); err != nil {
+			t.Fatal(err)
+		}
+		defer func() {
+			if _, err := ddl.ExecContext(context.Background(), "SET SESSION lock_wait_timeout=DEFAULT"); err != nil {
+				t.Error(err)
+			}
+		}()
 		var attempted bool
-		err := svc.Run(ctx, config, func(p model.DatabaseSyncProgress) error {
+		err = svc.Run(ctx, config, func(p model.DatabaseSyncProgress) error {
 			if p.Phase != "created" {
 				return nil
 			}
 			attempted = true
-			lockCtx, cancel := context.WithTimeout(ctx, 250*time.Millisecond)
-			defer cancel()
-			_, err := from.ExecContext(lockCtx, "ALTER TABLE "+sourceName+".auto_id ADD COLUMN in_flight INT")
+			_, err := ddl.ExecContext(ctx, "ALTER TABLE "+sourceName+".auto_id ADD COLUMN in_flight INT")
 			if err == nil {
-				_, _ = from.ExecContext(ctx, "ALTER TABLE "+sourceName+".auto_id DROP COLUMN in_flight")
 				t.Error("source DDL changed after the plan was checked")
-			} else if lockCtx.Err() != context.DeadlineExceeded {
+				return errors.New("source metadata lock was not held")
+			}
+			var lockErr *driver.MySQLError
+			if !errors.As(err, &lockErr) || lockErr.Number != 1205 {
 				t.Errorf("unexpected error: %v", err)
 			}
 			return nil
@@ -238,12 +255,12 @@ func TestMySQLDatabaseSync(t *testing.T) {
 		if err != nil || !attempted {
 			t.Fatalf("copy failed: %v", err)
 		}
-		lockCtx, release := context.WithTimeout(ctx, time.Second)
-		defer release()
-		if _, err := from.ExecContext(lockCtx, "ALTER TABLE "+sourceName+".auto_id ADD COLUMN after_sync INT"); err != nil {
+		if _, err := ddl.ExecContext(ctx, "ALTER TABLE "+sourceName+".auto_id ADD COLUMN after_sync INT"); err != nil {
 			t.Fatal(err)
 		}
-		exec(from, "ALTER TABLE "+sourceName+".auto_id DROP COLUMN after_sync")
+		if _, err := ddl.ExecContext(ctx, "ALTER TABLE "+sourceName+".auto_id DROP COLUMN after_sync"); err != nil {
+			t.Fatal(err)
+		}
 	})
 
 	t.Run("overlapping jobs and mid-copy cancellation", func(t *testing.T) {
@@ -373,10 +390,14 @@ func TestMySQLDatabaseSync(t *testing.T) {
 		cleanup(from, external)
 		exec(from, "CREATE TABLE "+external+".parents (id INT PRIMARY KEY)")
 		exec(from, "CREATE TABLE "+sourceName+".external_child (id INT PRIMARY KEY, parent INT, FOREIGN KEY (parent) REFERENCES "+external+".parents(id))")
+		t.Cleanup(func() {
+			if _, err := from.Exec("DROP TABLE IF EXISTS " + sourceName + ".external_child"); err != nil {
+				t.Error(err)
+			}
+		})
 		if res := request("check", config); !strings.Contains(res.Body.String(), "跨库外键") || exists(config.TargetDatabase) != 0 {
 			t.Fatalf("cross database not rejected: %s", res.Body)
 		}
-		exec(from, "DROP TABLE "+sourceName+".external_child")
 		config.SourceDatabase = stem + "_absent"
 		if res := request("run", config); !strings.Contains(res.Body.String(), `"type":"error"`) || exists(config.TargetDatabase) != 0 {
 			t.Fatalf("missing source not rejected: %s", res.Body)
@@ -385,7 +406,11 @@ func TestMySQLDatabaseSync(t *testing.T) {
 
 	t.Run("super read only target rejected before start", func(t *testing.T) {
 		exec(to, "SET GLOBAL super_read_only=1")
-		defer exec(to, "SET GLOBAL read_only=0")
+		t.Cleanup(func() {
+			if _, err := to.Exec("SET GLOBAL read_only=0"); err != nil {
+				t.Error(err)
+			}
+		})
 		config := input
 		config.TargetDatabase = stem + "_read_only"
 		cleanup(to, config.TargetDatabase)
