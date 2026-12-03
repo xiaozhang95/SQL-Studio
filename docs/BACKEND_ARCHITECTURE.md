@@ -22,6 +22,7 @@
 | greptimedb            | 组合 MySQL 线协议，处理 GreptimeDB 语句、表结构和会话 |
 | postgresql            | PostgreSQL 驱动、schema 元数据和结果编码                           |
 | oracle                | Oracle 服务名、Schema 元数据、SQL/PLSQL、监控和同步                |
+| sqlserver             | SQL Server 登录、目录元数据、T-SQL 查询和同会话批次 |
 | redis                 | Redis 单机、哨兵、集群连接及键、命令、发布订阅                       |
 | database              | 只按连接类型分派，具体实现由 app 注入                              |
 | connection            | AES-GCM 密码与原子落盘                                             |

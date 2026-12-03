@@ -11,6 +11,7 @@ import (
 	"sql-studio-backend/internal/oracle"
 	"sql-studio-backend/internal/postgresql"
 	"sql-studio-backend/internal/redis"
+	"sql-studio-backend/internal/sqlserver"
 )
 
 type workspaceDatabase struct {
@@ -54,6 +55,7 @@ func newDatabaseClient() *database.Client {
 		model.TypeMariaDB:    mariadb.NewClient(),
 		model.TypePostgreSQL: postgresql.NewClient(),
 		model.TypeOracle:     oracle.NewClient(),
+		model.TypeSQLServer:  sqlserver.NewClient(),
 		model.TypeGreptimeDB: greptimedb.NewClient(),
 	})
 }

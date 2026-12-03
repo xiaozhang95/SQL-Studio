@@ -1,6 +1,6 @@
 # SQL Studio
 
-本地数据库工作台，支持 MySQL、MariaDB、PostgreSQL、Oracle、GreptimeDB 和 Redis。各引擎的连接、查询、对象管理和导出能力见 [数据库说明](docs/DATABASES.md)。
+本地数据库工作台，支持 MySQL、MariaDB、PostgreSQL、Oracle、SQL Server、GreptimeDB 和 Redis。各引擎的连接、查询、对象管理和导出能力见 [数据库说明](docs/DATABASES.md)。
 
 项目显示名称统一为 **SQL Studio**，仓库目录为 `SQL-Studio`。各模块目录、项目标识和 skill 使用相同名称：
 
@@ -93,7 +93,7 @@ pnpm build
 4. “放弃修改”清空尚未提交的更改；已有暂存修改时，需先保存或放弃再刷新。
 5. 在消息、摘要及结果标签之间切换查看执行情况。可从执行历史载入 SQL 到当前查询。
 
-SQL 窗口按所选引擎执行查询、DDL 和 DML。点击运行或使用快捷键直接执行。MySQL、MariaDB、PostgreSQL 和 Oracle 的多语句在同一会话顺序执行。失败或取消会停止后续语句，已提交写入保留。MySQL 和 MariaDB 支持 `DELIMITER`，Oracle 支持用单独一行的 `/` 分隔 PL/SQL。GreptimeDB 默认使用 MySQL 线协议端口 4002 和维护库 `public`。
+SQL 窗口按所选引擎执行查询、DDL 和 DML。点击运行或使用快捷键直接执行。MySQL、MariaDB、PostgreSQL、Oracle 和 SQL Server 的多语句或批次在同一会话顺序执行。失败或取消会停止后续语句，已提交写入保留。MySQL 和 MariaDB 支持 `DELIMITER`，Oracle 支持用单独一行的 `/` 分隔 PL/SQL，SQL Server 支持用单独一行的 `GO` 分隔 T-SQL 批次。GreptimeDB 默认使用 MySQL 线协议端口 4002 和维护库 `public`。
 
 ## 本机配置
 

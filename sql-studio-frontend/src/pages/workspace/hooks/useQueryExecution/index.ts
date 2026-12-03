@@ -56,14 +56,16 @@ export function createQueryExecutor({ connections, objects, running, request, me
     const controller = startRun(tabId, { scope: { ...scope }, source, kind, title, statementCount: statements.length, startedAt, durationMs: 0 }, preserveSearch)
     const completed: StatementRun[] = []
     let executionDatabase = scope.database
+    let executionSchema = scope.schema
     const selectOutput = (resultIndex: number) => {
       setResultViews((previous) => ({ ...previous, [tabId]: { search: preserveSearch ? (previous[tabId]?.search ?? '') : '', resultIndex } }))
     }
     const record = (index: number, outcome: Pick<StatementRun, 'result' | 'error' | 'statementError' | 'cancelled' | 'durationMs'>, selectedDatabase?: string) => {
       const sql = statements[index]
-      const entry: StatementRun = { ...outcome, sql, database: executionDatabase, schema: scope.schema, ...(mysqlCompatible ? { singleStatement: true } : {}) }
+      const entry: StatementRun = { ...outcome, sql, database: executionDatabase, schema: executionSchema, ...(mysqlCompatible ? { singleStatement: true } : {}) }
       if (selectedDatabase !== undefined) {
         executionDatabase = selectedDatabase
+        executionSchema = ''
         setTabs((previous) =>
           previous.map((page) => (page.id === tabId && page.kind === 'query' && page.connectionId === target.id ? { ...page, database: selectedDatabase, schema: '', table: '' } : page))
         )
@@ -76,7 +78,7 @@ export function createQueryExecutor({ connections, objects, running, request, me
           connectionId: target.id,
           connectionName: target.name,
           databaseType: target.type,
-          schema: scope.schema,
+          schema: entry.schema,
           time: new Date().toISOString(),
           durationMs: entry.durationMs ?? 0,
           ok: !entry.error && !entry.cancelled,
@@ -155,7 +157,7 @@ export function createQueryExecutor({ connections, objects, running, request, me
             }
             const result = await executeQuery(
               target.id,
-              { database: executionDatabase, ...(scope.schema ? { schema: scope.schema } : {}), sql, ...(kind === 'query' ? { allowWrite: true, unlimitedRows: true } : {}) },
+              { database: executionDatabase, ...(executionSchema ? { schema: executionSchema } : {}), sql, ...(kind === 'query' ? { allowWrite: true, unlimitedRows: true } : {}) },
               controller.signal
             )
             controller.signal.throwIfAborted()

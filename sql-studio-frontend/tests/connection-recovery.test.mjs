@@ -67,7 +67,7 @@ function harness(sessionRequest) {
   }
 }
 
-function connectionMenu(status, running = false) {
+function connectionMenu(status, running = false, workspaceOnly = false) {
   const component = read('components/databaseExplorer/index.tsx')
   const code = component.slice(component.indexOf('  function menuFor('), component.indexOf('  function icon('))
   const implementation = ts.transpileModule(code, { compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2022 } }).outputText
@@ -81,7 +81,7 @@ function connectionMenu(status, running = false) {
     ...Object.fromEntries(['PlusOutlined', 'CloseOutlined', 'LinkOutlined', 'EditOutlined', 'FolderOutlined', 'DeleteOutlined', 'ReloadOutlined'].map((name) => [name, name])),
     connections: [{ id: 'offline' }],
     objects: { snapshots: status ? { offline: { status } } : {}, closedDatabases: {} },
-    getDatabaseAdapter: () => ({ objects: {} }),
+    getDatabaseAdapter: () => ({ profile: { workspaceOnly }, objects: {} }),
     canExportDatabase: () => false,
     connectionGroups: { groups: [], blocked: false },
     running,
@@ -189,6 +189,12 @@ test('connection shortcuts use the right-clicked connection even when it is clos
     ['monitor', { connectionId: 'offline' }],
     ['sync', { connectionId: 'offline' }]
   ])
+})
+
+test('workspace-only connections omit monitor and sync shortcuts', () => {
+  const { menu } = connectionMenu('connected', false, true)
+  assert.ok(menu.items.some((item) => item.key === 'edit'))
+  assert.ok(menu.items.every((item) => item.key !== 'monitor' && item.key !== 'sync'))
 })
 
 test('expanded failure nodes finish Tree loading and retain an explicit retry without becoming connected', async () => {

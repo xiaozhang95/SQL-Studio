@@ -192,6 +192,18 @@ func TestRedisRejectsAIAssistance(t *testing.T) {
 	}
 }
 
+func TestSQLServerAssistanceUsesTSQL(t *testing.T) {
+	g := &generator{content: `{"completion":" TOP (10) * FROM [reporting].[customers]"}`}
+	s := New(repository{}, dialectConnection(model.TypeSQLServer), g)
+	result, err := s.Assist(context.Background(), model.AIRequest{Action: "complete", ConnectionID: "target", Schema: "reporting", Prefix: "SELECT"})
+	if err != nil || result.Completion != " TOP (10) * FROM [reporting].[customers]" {
+		t.Fatal(result, err)
+	}
+	if !strings.Contains(g.messages[0].Content, "SQL Server T-SQL") || !strings.Contains(g.messages[1].Content, `"type":"sqlserver"`) {
+		t.Fatal("missing SQL Server dialect or connection context")
+	}
+}
+
 func TestMariaDBReturningOptimizationUsesDistinctDialect(t *testing.T) {
 	for _, engine := range []string{model.TypeMySQL, model.TypeMariaDB, model.TypePostgreSQL} {
 		t.Run(engine, func(t *testing.T) {

@@ -12,6 +12,7 @@ import postgresql from './postgresql'
 import PostgreSQLMonitor from './postgresql/monitor'
 import { redisProfile } from './redis'
 import RedisMonitor from './redis/monitor'
+import sqlserver from './sqlserver'
 import { DatabaseEngine } from './typings'
 import type { DatabaseAdapter, DatabaseMonitorPanelProps, DatabaseProfile, DatabaseType, SQLDatabaseType } from './typings'
 
@@ -20,6 +21,7 @@ const adapters = {
   [DatabaseEngine.MariaDB]: mariadb,
   [DatabaseEngine.PostgreSQL]: postgresql,
   [DatabaseEngine.Oracle]: oracle,
+  [DatabaseEngine.SQLServer]: sqlserver,
   [DatabaseEngine.GreptimeDB]: greptimedb
 } satisfies Record<SQLDatabaseType, DatabaseAdapter>
 
@@ -30,7 +32,8 @@ export const getDatabaseAdapter = (type: DatabaseType = DatabaseEngine.MySQL): D
 }
 
 export const getDatabaseProfile = (type?: DatabaseType): DatabaseProfile => (type === DatabaseEngine.Redis ? redisProfile : getDatabaseAdapter(type).profile)
-export const sqlDatabaseProfiles = Object.values(adapters).map((adapter) => adapter.profile)
+const sqlDatabaseProfiles: DatabaseProfile[] = Object.values(adapters).map((adapter) => adapter.profile)
+export const syncDatabaseProfiles = sqlDatabaseProfiles.filter((profile) => !profile.workspaceOnly)
 export const databaseProfiles: readonly DatabaseProfile[] = [...sqlDatabaseProfiles, redisProfile]
 
 const monitorPanels = {
@@ -38,9 +41,10 @@ const monitorPanels = {
   [DatabaseEngine.MariaDB]: MariaDBMonitor,
   [DatabaseEngine.PostgreSQL]: PostgreSQLMonitor,
   [DatabaseEngine.Oracle]: OracleMonitor,
+  [DatabaseEngine.SQLServer]: null,
   [DatabaseEngine.GreptimeDB]: GreptimeMonitor,
   [DatabaseEngine.Redis]: RedisMonitor
-} satisfies Record<DatabaseType, ComponentType<DatabaseMonitorPanelProps>>
+} satisfies Record<DatabaseType, ComponentType<DatabaseMonitorPanelProps> | null>
 
 /** 监控与 SQL 适配器独立分派；各引擎保留自己的指标语义。 */
-export const getDatabaseMonitorPanel = (type: DatabaseType = DatabaseEngine.MySQL): ComponentType<DatabaseMonitorPanelProps> => monitorPanels[type]
+export const getDatabaseMonitorPanel = (type: DatabaseType = DatabaseEngine.MySQL) => monitorPanels[type]

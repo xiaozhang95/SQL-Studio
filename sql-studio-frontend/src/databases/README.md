@@ -4,7 +4,7 @@
 
 getDatabaseAdapter(type?) 接收 DatabaseType，省略时使用 MySQL，返回 DatabaseAdapter。入口仅按类型分派实际实现，注册表通过 satisfies Record<SQLDatabaseType, DatabaseAdapter> 做穷尽校验。
 
-页面、组件和 hooks 通过适配器获取 profile、completion、splitStatements、cleanHistory 和 tableDataSQL。MySQL、MariaDB、PostgreSQL、Oracle 和 GreptimeDB 各自在本目录维护品牌、端口、方言及专属 SQL。
+页面、组件和 hooks 通过适配器获取 profile、completion、splitStatements、cleanHistory 和 tableDataSQL。MySQL、MariaDB、PostgreSQL、Oracle、SQL Server 和 GreptimeDB 各自在本目录维护品牌、端口、方言及专属 SQL。
 
 SQL 方言通过 [SQL 关键字补全](sqlCompletion/README.md) 共用关键字接受行为，原生候选继续按各引擎的方言和元数据生成。
 
@@ -14,6 +14,7 @@ HTTP 仍统一通过 services/database 请求后端，数据库模块不保管�
 
 - [PostgreSQL](postgresql/README.md)：独立配置、脚本、补全、schema 查询与数据编辑。
 - [Oracle](oracle/README.md)提供服务名、Schema、PL/SQL、对象、数据编辑、转储和监控。
+- [SQL Server](sqlserver/README.md)提供 Schema 浏览、T-SQL 补全、`GO` 批次和数据预览。
 
 databaseProfiles 导出已实现引擎 profile 列表。objects 可为 undefined 表示没有可视化库表管理能力，exportDDL 独立提供结构参考导出；不得用其他引擎实现补齐缺失能力。
 

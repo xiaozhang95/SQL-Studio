@@ -11,7 +11,7 @@ import { appearance, compactCardStyles, layoutDividerBorder } from '@/constant/a
 import { databaseSectionIconNames } from '@/constant/databaseSectionIcons'
 import { cardDockStyles } from '@/constant/theme'
 import { useNavigationLockEffect } from '@/contexts/navigationLock'
-import { sqlDatabaseProfiles } from '@/databases'
+import { syncDatabaseProfiles } from '@/databases'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { Connection } from '@/typings/database'
 
@@ -70,7 +70,7 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
             value={model.profile.value}
             style={{ ...glassControl, width: appearance.selectWidth, flex: `0 1 ${appearance.selectWidth}px`, minWidth: 0, marginInlineStart: 'auto' }}
             disabled={busy}
-            options={sqlDatabaseProfiles.map(({ value, label }) => ({
+            options={syncDatabaseProfiles.map(({ value, label }) => ({
               value,
               label: (
                 <Flex align="center" gap="small">

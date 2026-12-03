@@ -52,7 +52,7 @@ async function run(script, failSQL, cancelSQL, schema, kind = 'query', sessionBa
           onStep({ index, error: failure.message, statementError: failure.statementError })
           break
         }
-        onStep({ index, result: { columns: [{ name: 'n' }], rows: [['1']], durationMs: 1 } })
+        onStep({ index, database: useDatabaseSQL(sql), result: { columns: [{ name: 'n' }], rows: [['1']], durationMs: 1 } })
       }
     },
     setTabs: (update) => {
@@ -154,6 +154,19 @@ test('schema follows the originating batch into requests, histories and refresh 
   assert.ok(output.calls.every((call) => call.schema === 'cron'))
   assert.ok(output.histories.every((item) => item.schema === 'cron'))
   assert.ok(output.results.at(-1).statements.every((item) => item.schema === 'cron'))
+})
+
+test('a server-reported database switch clears the old schema from subsequent receipts', async () => {
+  const output = await run('USE first; SELECT 1;', undefined, undefined, 'reporting', 'query', true)
+  assert.deepEqual(
+    output.histories.map(({ database, schema }) => [database, schema]),
+    [
+      ['', 'reporting'],
+      ['first', '']
+    ]
+  )
+  assert.equal(output.results.at(-1).statements[1].schema, '')
+  assert.equal(output.pages[0].schema, '')
 })
 
 test('result refresh requires the original PostgreSQL batch session, including older saved results', () => {

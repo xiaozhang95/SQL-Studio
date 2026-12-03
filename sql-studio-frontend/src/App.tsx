@@ -18,6 +18,7 @@ import { appearance, choiceControlDefaults, overlayDefaults, tagDefaults } from 
 import { cardDockStyles, createThemeConfig, studioCanvasStyle } from '@/constant/theme'
 import { LanguageContext } from '@/contexts/language'
 import { useNavigationLock } from '@/contexts/navigationLock'
+import { getDatabaseProfile } from '@/databases'
 import { DatabaseEngine } from '@/databases/typings'
 import { useAppSection } from '@/hooks/useAppSection'
 import { useThemePreference } from '@/hooks/useThemePreference'
@@ -60,6 +61,7 @@ function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMod
     retryConnections: () => void model.loadConnections()
   }
   const initialConnection = model.savedConnections.find((item) => item.id === connectionId)
+  const sectionConnection = initialConnection && !getDatabaseProfile(initialConnection.type).workspaceOnly ? initialConnection : undefined
   const databasePage = section === 'monitor' || section === 'sync'
   const databasePageTitle = t(section === 'monitor' ? '监控指标' : '同步数据库')
   const monitorScope =
@@ -113,16 +115,16 @@ function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMod
               ) : section === 'monitor' ? (
                 <MonitorPage
                   key={JSON.stringify([connectionId, database])}
-                  connections={model.savedConnections}
-                  initialConnection={initialConnection}
+                  connections={model.savedConnections.filter(({ type }) => !getDatabaseProfile(type).workspaceOnly)}
+                  initialConnection={sectionConnection}
                   initialDatabase={database}
                   {...databasePageProps}
                 />
               ) : (
                 <SyncPage
                   key={connectionId}
-                  connections={model.connections}
-                  initialConnection={initialConnection?.type === DatabaseEngine.Redis ? undefined : initialConnection}
+                  connections={model.connections.filter(({ type }) => !getDatabaseProfile(type).workspaceOnly)}
+                  initialConnection={sectionConnection?.type === DatabaseEngine.Redis ? undefined : sectionConnection}
                   onCreated={(id) => void model.objects.refreshDatabases(id).catch(() => {})}
                   onOpenTarget={(targetConnectionId, database) => {
                     if (!model.workspaceReady || !model.addTab('', { connectionId: targetConnectionId, database, schema: '', table: '' })) return

@@ -20,6 +20,7 @@ type Connection struct {
 	Username                 string   `json:"username"`
 	Password                 string   `json:"password,omitempty"`
 	HasPassword              bool     `json:"hasPassword"`
+	SQLServerAuth            string   `json:"sqlServerAuth,omitempty"`
 	RedisMode                string   `json:"redisMode,omitempty"`
 	RedisNodes               []string `json:"redisNodes,omitempty"`
 	RedisMasterName          string   `json:"redisMasterName,omitempty"`
@@ -32,6 +33,9 @@ const TypeMySQL = "mysql"
 const TypeMariaDB = "mariadb"
 const TypePostgreSQL = "postgresql"
 const TypeOracle = "oracle"
+const TypeSQLServer = "sqlserver"
+const SQLServerAuthPassword = "password"
+const SQLServerAuthWindows = "windows"
 const DefaultOracleService = "FREEPDB1"
 const TypeGreptimeDB = "greptimedb"
 const TypeRedis = "redis"
@@ -44,6 +48,10 @@ var oracleServiceName = regexp.MustCompile(`^[A-Za-z0-9_$#-]+(?:\.[A-Za-z0-9_$#-
 
 func ValidOracleService(name string) bool {
 	return len(name) <= 255 && oracleServiceName.MatchString(name)
+}
+
+func (c Connection) UsesWindowsAuthentication() bool {
+	return c.Type == TypeSQLServer && c.SQLServerAuth == SQLServerAuthWindows
 }
 
 func (c Connection) RedisModeValue() string {
@@ -81,7 +89,7 @@ func NormalizeDatabaseType(value string) string {
 	return value
 }
 func SupportedDatabaseType(value string) bool {
-	return IsMySQLProtocol(value) || value == TypePostgreSQL || value == TypeOracle || value == TypeRedis
+	return IsMySQLProtocol(value) || value == TypePostgreSQL || value == TypeOracle || value == TypeSQLServer || value == TypeRedis
 }
 
 func IsMySQL(value string) bool { return NormalizeDatabaseType(value) == TypeMySQL }

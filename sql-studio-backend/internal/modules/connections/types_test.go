@@ -14,7 +14,7 @@ func TestConnectionTypesPersistAndRejectUnknown(t *testing.T) {
 		t.Fatal(err)
 	}
 	svc := connections.New(repo, &stubDatabase{})
-	for _, kind := range []string{"", model.TypeMySQL, model.TypeMariaDB, model.TypePostgreSQL} {
+	for _, kind := range []string{"", model.TypeMySQL, model.TypeMariaDB, model.TypePostgreSQL, model.TypeSQLServer} {
 		saved, err := svc.SaveConnection(model.Connection{Type: kind, Database: "maintenance", TLS: true, Name: "test", Host: "localhost", Port: 3306, Username: "root", Password: "secret"})
 		if err != nil {
 			t.Fatal(err)
@@ -30,7 +30,7 @@ func TestConnectionTypesPersistAndRejectUnknown(t *testing.T) {
 			t.Fatal("stored connection lost type/TLS/password")
 		}
 	}
-	for _, kind := range []string{"unknown-mysql", "unknown-postgresql", "unknown-oracle", "sqlserver"} {
+	for _, kind := range []string{"unknown-mysql", "unknown-postgresql", "unknown-oracle", "unknown-sqlserver"} {
 		c := model.Connection{Type: kind, Name: "test", Host: "localhost", Port: 3306, Username: "user"}
 		if _, err := svc.SaveConnection(c); err == nil {
 			t.Fatalf("unknown type accepted: %s", kind)
@@ -38,6 +38,40 @@ func TestConnectionTypesPersistAndRejectUnknown(t *testing.T) {
 		if _, err := svc.TestConnection(context.Background(), c); err == nil {
 			t.Fatalf("unknown type tested: %s", kind)
 		}
+	}
+}
+
+func TestSQLServerWindowsAuthenticationDoesNotReusePassword(t *testing.T) {
+	repo, err := connection.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	driver := &stubDatabase{test: func(_ context.Context, c model.Connection) (string, error) {
+		if !c.UsesWindowsAuthentication() || c.Username != "" || c.Password != "" {
+			t.Fatal("Windows authentication received SQL credentials")
+		}
+		return "test", nil
+	}}
+	service := connections.New(repo, driver)
+	saved, err := service.SaveConnection(model.Connection{Type: model.TypeSQLServer, Name: "test", Host: "localhost", Port: 1433, Username: "sa", Password: "test-password"})
+	if err != nil || !saved.HasPassword {
+		t.Fatalf("save SQL login: %v", err)
+	}
+	saved.SQLServerAuth = model.SQLServerAuthWindows
+	if _, err := service.TestConnection(context.Background(), saved); err != nil {
+		t.Fatal(err)
+	}
+	saved, err = service.SaveConnection(saved)
+	if err != nil || !saved.UsesWindowsAuthentication() || saved.HasPassword || saved.Username != "" {
+		t.Fatalf("save Windows login: %v", err)
+	}
+	fromDisk, err := repo.Get(saved.ID)
+	if err != nil || fromDisk.Password != "" || !fromDisk.UsesWindowsAuthentication() {
+		t.Fatalf("load Windows login: %v", err)
+	}
+	fromDisk.SQLServerAuth = "unknown"
+	if _, err := service.SaveConnection(fromDisk); err == nil {
+		t.Fatal("accepted an unknown SQL Server authentication mode")
 	}
 }
 

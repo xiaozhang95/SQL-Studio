@@ -4550,6 +4550,7 @@
               "mariadb",
               "postgresql",
               "oracle",
+              "sqlserver",
               "greptimedb",
               "redis",
               ""
@@ -4559,10 +4560,11 @@
           },
           "database": {
             "type": "string",
-            "description": "PostgreSQL 与 GreptimeDB 的维护库缺省分别为 postgres 和 public。Oracle 填写服务名，默认 FREEPDB1。Redis 填写逻辑库编号，默认 0。"
+            "description": "PostgreSQL、SQL Server 与 GreptimeDB 的维护库缺省分别为 postgres、master 和 public。Oracle 填写服务名，默认 FREEPDB1。Redis 填写逻辑库编号，默认 0。"
           },
           "tls": {
             "type": "boolean",
+            "description": "SQL Server 始终加密，tls 控制服务器证书和主机名验证。",
             "default": false
           },
           "name": {
@@ -4582,7 +4584,13 @@
           },
           "username": {
             "type": "string",
-            "description": "Redis 及未启用鉴权的 GreptimeDB 可留空。"
+            "description": "Redis、未启用鉴权的 GreptimeDB 以及 SQL Server Windows 身份验证可留空。"
+          },
+          "sqlServerAuth": {
+            "type": "string",
+            "enum": ["password", "windows"],
+            "default": "password",
+            "description": "仅用于 SQL Server。windows 使用运行 SQL Studio 后端的 Windows 账户，忽略用户名及密码。"
           },
           "password": {
             "type": "string",

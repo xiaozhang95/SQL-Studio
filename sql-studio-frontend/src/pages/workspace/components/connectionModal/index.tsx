@@ -12,7 +12,7 @@ import { databaseProfiles } from '@/databases'
 import { redisModeLabels } from '@/databases/redis'
 import { DatabaseEngine } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
-import type { Connection } from '@/typings/database'
+import type { Connection, SQLServerAuthentication } from '@/typings/database'
 
 import { connectionFormLabelWidth, connectionModalLayout } from '../../constant/layout'
 import { useConnectionForm } from '../../hooks/useConnectionForm'
@@ -30,9 +30,16 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
   const { token } = theme.useToken()
   const { glassControl } = cardDockStyles(token)
 
-  const { form, selectEngine, selectRedisMode, redisMode, saving, testing, status, section, engine, busy, setStatus, setSection, test, save } = useConnectionForm({ open, connection, groups, onSaved })
+  const { form, selectEngine, selectRedisMode, redisMode, sqlServerAuth, saving, testing, status, section, engine, busy, setStatus, setSection, test, save } = useConnectionForm({
+    open,
+    connection,
+    groups,
+    onSaved
+  })
   const redis = engine.value === DatabaseEngine.Redis
   const sentinel = redis && redisMode === 'sentinel'
+  const sqlServer = engine.value === DatabaseEngine.SQLServer
+  const windowsAuth = sqlServer && sqlServerAuth === 'windows'
   const formViewport = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (open) formViewport.current?.scrollTo({ top: 0 })
@@ -248,16 +255,30 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                             <Input placeholder={engine.database} />
                           </Form.Item>
                         )}
-                        <Form.Item
-                          name="username"
-                          label={t(sentinel ? 'Redis 用户名' : '用户名')}
-                          rules={engine.optionalUsername ? [] : [{ required: true, whitespace: true, message: t('请输入用户名') }]}
-                        >
-                          <Input autoComplete="username" placeholder={t(engine.value === DatabaseEngine.Redis ? '可留空，使用 default 用户' : '请输入数据库用户名')} />
-                        </Form.Item>
-                        <Form.Item name="password" label={t(sentinel ? 'Redis 密码' : '密码')} extra={connection?.hasPassword ? t('留空保留原密码') : undefined}>
-                          <Input.Password autoComplete="new-password" placeholder={connection?.hasPassword ? t('已保存，留空不修改') : t('数据库密码')} />
-                        </Form.Item>
+                        {sqlServer && (
+                          <Form.Item name="sqlServerAuth" label={t('身份验证')} extra={windowsAuth ? t('使用运行 SQL Studio 后端的 Windows 账户。') : undefined}>
+                            <Select<SQLServerAuthentication>
+                              options={[
+                                { value: 'password', label: t('SQL Server 身份验证') },
+                                { value: 'windows', label: t('Windows 身份验证') }
+                              ]}
+                            />
+                          </Form.Item>
+                        )}
+                        {!windowsAuth && (
+                          <>
+                            <Form.Item
+                              name="username"
+                              label={t(sentinel ? 'Redis 用户名' : '用户名')}
+                              rules={engine.optionalUsername ? [] : [{ required: true, whitespace: true, message: t('请输入用户名') }]}
+                            >
+                              <Input autoComplete="username" placeholder={t(redis ? '可留空，使用 default 用户' : '请输入数据库用户名')} />
+                            </Form.Item>
+                            <Form.Item name="password" label={t(sentinel ? 'Redis 密码' : '密码')} extra={connection?.hasPassword ? t('留空保留原密码') : undefined}>
+                              <Input.Password autoComplete="new-password" placeholder={connection?.hasPassword ? t('已保存，留空不修改') : t('数据库密码')} />
+                            </Form.Item>
+                          </>
+                        )}
                       </div>
                     )
                   },
@@ -267,7 +288,12 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                     forceRender: true,
                     children: (
                       <div className="connection-fields">
-                        <Form.Item name="tls" label="SSL / TLS" valuePropName="checked" extra={t('验证服务器证书及主机名')}>
+                        <Form.Item
+                          name="tls"
+                          label={sqlServer ? t('验证服务器证书') : 'SSL / TLS'}
+                          valuePropName="checked"
+                          extra={t(sqlServer ? '始终使用加密连接。关闭校验仅适用于使用自签名证书的本地测试。' : '验证服务器证书及主机名')}
+                        >
                           <Switch />
                         </Form.Item>
                       </div>

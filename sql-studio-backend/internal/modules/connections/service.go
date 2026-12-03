@@ -52,7 +52,7 @@ func (s *Service) TestConnection(ctx context.Context, c model.Connection) (strin
 	if err := validateConnection(&c); err != nil {
 		return "", err
 	}
-	if c.ID != "" && (c.Password == "" || (c.RedisMode == model.RedisSentinel && c.RedisSentinelPassword == "")) {
+	if c.ID != "" && !c.UsesWindowsAuthentication() && (c.Password == "" || (c.RedisMode == model.RedisSentinel && c.RedisSentinelPassword == "")) {
 		old, err := s.connections.Get(c.ID)
 		if err != nil {
 			return "", err
@@ -76,7 +76,18 @@ func validateConnection(c *model.Connection) error {
 	if !model.SupportedDatabaseType(c.Type) {
 		return errors.New("不支持的数据库类型")
 	}
-	if c.Type == model.TypeGreptimeDB || c.Type == model.TypeRedis {
+	if c.Type == model.TypeSQLServer {
+		switch c.SQLServerAuth {
+		case "", model.SQLServerAuthPassword:
+		case model.SQLServerAuthWindows:
+			c.Username, c.Password = "", ""
+		default:
+			return errors.New("SQL Server 身份验证方式无效")
+		}
+	} else {
+		c.SQLServerAuth = ""
+	}
+	if c.Type == model.TypeGreptimeDB || c.Type == model.TypeRedis || c.UsesWindowsAuthentication() {
 		if strings.TrimSpace(c.Name) == "" || strings.TrimSpace(c.Host) == "" {
 			return errors.New("请填写连接名称和主机")
 		}

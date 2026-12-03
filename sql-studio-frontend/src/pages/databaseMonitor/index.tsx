@@ -25,6 +25,7 @@ export default function DatabaseMonitor({ connections, initialConnection, initia
   const { glassControl } = cardDockStyles(token)
   const monitor = useDatabaseMonitor(connections, initialConnection, initialDatabase)
   const { connection, result } = monitor
+  const MonitorPanel = getDatabaseMonitorPanel(connection?.type)
   const snapshot = result?.snapshot
   const sampleError = result?.error
   const defaultDatabase = connection?.database || getDatabaseProfile(connection?.type).database
@@ -104,7 +105,7 @@ export default function DatabaseMonitor({ connections, initialConnection, initia
             </Flex>
           </ContentCard>
           {snapshot ? (
-            createElement(getDatabaseMonitorPanel(connection?.type), { key: connection?.id, snapshot, history: result?.history ?? [] })
+            MonitorPanel && createElement(MonitorPanel, { key: connection?.id, snapshot, history: result?.history ?? [] })
           ) : connection && !sampleError ? (
             <ContentLoading label={t('正在读取数据库指标…')} style={{ minHeight: 120 }} />
           ) : null}

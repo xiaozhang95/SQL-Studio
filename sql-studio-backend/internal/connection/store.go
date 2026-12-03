@@ -179,6 +179,10 @@ func (s *Store) Save(c model.Connection) (model.Connection, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	c.Type = model.NormalizeDatabaseType(c.Type)
+	useWindowsAuth := c.UsesWindowsAuthentication()
+	if useWindowsAuth {
+		c.Username, c.Password = "", ""
+	}
 	group, err := groupName(model.NormalizeConnectionGroup(c.Group))
 	if err != nil {
 		return model.Connection{}, err
@@ -190,7 +194,7 @@ func (s *Store) Save(c model.Connection) (model.Connection, error) {
 		for i, old := range items {
 			if old.ID == c.ID {
 				idx = i
-				if c.Password == "" {
+				if c.Password == "" && !useWindowsAuth {
 					p, err := s.decrypt(old.Password)
 					if err != nil {
 						return c, err

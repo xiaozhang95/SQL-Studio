@@ -8,18 +8,19 @@
 | MariaDB | mariadb | 3306 | 不需要；Docker 端口映射按宿主机填写 |
 | PostgreSQL | postgresql | 5432 | postgres，可改为账号有权连接的库 |
 | Oracle | oracle | 1521 | 服务名 FREEPDB1，可改为监听器注册的服务 |
+| SQL Server | sqlserver | 1433 | master，可改为账号有权连接的库 |
 | GreptimeDB | greptimedb | 4002 | public，可改为账号有权连接的库 |
 | Redis | redis | 6379 | 默认逻辑库 0，集群固定为 0 |
 
 各引擎在前端 `src/databases` 和后端 `internal` 下独立注册，统一入口负责分派。MariaDB 和 GreptimeDB 复用 MySQL 线协议，并各自维护 SQL 与对象能力。
 
-连接表单可选引擎，切换新建类型更新默认端口和维护库并保留其他已填信息；编辑已有连接不更换引擎。名称、主机、用户名不预填。密码仅后端 AES-GCM 保存，编辑留空保留旧密码；连接分组默认“默认分组”，只影响树布局。SSL 启用后校验证书链和主机名，不提供跳过校验；暂不支持自定义 CA、客户端证书、SSH 隧道。
+连接表单可选引擎，切换新建类型更新默认端口和维护库并保留其他已填信息；编辑已有连接不更换引擎。名称、主机、用户名不预填。密码仅后端 AES-GCM 保存，编辑留空保留旧密码；连接分组默认“默认分组”，只影响树布局。SSL 启用后校验证书链和主机名。SQL Server 始终加密，证书校验方式见下文。暂不支持自定义 CA、客户端证书、SSH 隧道。
 
 连接和加密密码保存在本地 connections.json，密钥位于 master.key。当前连接文件必须明确保存 type/group；未支持类型留在磁盘但不返回可用列表，不自动转换类型。
 
 每个查询页独立保存连接、数据库、表和 SQL。编辑器执行与重新执行按原 SQL 读取结果，行数由 SQL 决定，仍受每条约 8 MiB 的结果大小预算和 30 秒执行期限约束。首行超出结果预算时改为单独的只读预览。双击表、右键「查询数据」或刷新表数据页使用最多 1000 行的只读预览。右键「新建查询」生成可编辑的普通 SELECT。编辑器显式允许查询、DDL 和 DML，API 默认只读。单语句和批次 JSON 请求最大 32 MiB。整数、DECIMAL 和 NUMERIC 保持文本，二进制转十六进制，保留 NULL 和重复列名。语句错误在发起页的消息和摘要中显示，执行请求和对象加载错误显示在顶部。打开已保存连接失败时，具体原因显示在左侧对应连接下方，可就地重试。主动取消在消息、摘要和历史中显示为「执行已取消」。失败或取消停止后续语句，保留已完成结果及已提交写入。
 
-MySQL、MariaDB、PostgreSQL 和 Oracle 的多语句批次使用独立会话，批次内共享会话设置、临时对象及事务。请将事务控制语句和事务内 SQL 放在同一次运行中。批次结果通过原脚本重跑。MySQL 和 MariaDB 支持含 `DELIMITER` 的脚本，选中完整存储程序也可右键「作为单条 SQL 运行」。这两个引擎的 `CALL` 和 `EXECUTE` 返回的数据集各自显示为结果页签，执行历史按语句记录。批量写入事务表时，选中两条以上以 `INSERT` 开头的语句，可右键「在事务中运行 INSERT」，由工作台在同批次加入 `START TRANSACTION` 和 `COMMIT`。
+MySQL、MariaDB、PostgreSQL、Oracle 和 SQL Server 的多语句批次使用独立会话，批次内共享会话设置、临时对象及事务。请将事务控制语句和事务内 SQL 放在同一次运行中。批次结果通过原脚本重跑。MySQL 和 MariaDB 支持含 `DELIMITER` 的脚本，选中完整存储程序也可右键「作为单条 SQL 运行」。这两个引擎的 `CALL` 和 `EXECUTE` 返回的数据集各自显示为结果页签，执行历史按语句记录。批量写入事务表时，选中两条以上以 `INSERT` 开头的语句，可右键「在事务中运行 INSERT」，由工作台在同批次加入 `START TRANSACTION` 和 `COMMIT`。
 
 MySQL 和 MariaDB 使用反引号和 SHOW CREATE TABLE。成功的 USE 更新发起查询页的库，批次内后续语句使用服务器当前库，独立请求则显式传入新库。同次运行中，独立的会话级字面量 `SET sql_mode = '…'` 可切换 `NO_BACKSLASH_ESCAPES`，工作台用新规则切分后续字符串。同一形式的 `SET` 设置 `ANSI_QUOTES` 或 `ANSI` 时，双引号内按标识符处理，反斜线保持原义。
 
@@ -58,6 +59,17 @@ docker compose -f sql/oracle/docker-compose.yml up -d
 - 支持表设计、重命名、清空、删除表或视图，以及数据网格编辑。复杂字段可通过 SQL 窗口处理。转储包含表和视图 DDL，也可流式导出表数据。恢复前需准备同名 Schema 和外部依赖；完整实例级备份使用 Oracle Data Pump。
 - 同步可以将一个源 Schema 的普通表复制到目标账号所属的已有空 Schema。支持常用字符、数字、日期、时间戳、RAW、CLOB 和 BLOB 数据，保留主键及延后建立的外键。视图跳过，依赖范围外的外键、外部表、分区表和需另行迁移的复杂类型会在检查时被拒绝。数据按表提交，DDL 和已经提交的表数据会保留。
 - 监控包括登录用户的表、视图、索引和无效对象。有 `V$SESSION` 读取权限时显示当前容器的用户会话。AI SQL 使用 Oracle 方言，Agent 支持发现连接、读取元数据和查询，写入沿用逐次确认。
+
+## SQL Server
+
+新建连接选择 **SQL Server**，输入主机和 TCP 端口。默认端口是 `1433`，维护库是 `master`。命名实例（如 SQLEXPRESS）填写其实际 TCP 端口。连接始终加密，默认验证服务器证书和主机名。本地实例使用自签名证书时，可在 SSL 页关闭证书验证。
+
+- **Windows 身份验证**使用运行 SQL Studio 后端的 Windows 账户。桌面版直接启动时通常就是当前登录账号，该账户需要在 SQL Server 上有登录权限。连接表单会隐藏用户名和密码。将原有连接切换为 Windows 身份验证并保存时，会清除之前保存的 SQL Server 密码。 [Microsoft 登录说明](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/logging-in-to-sql-server)
+- **SQL Server 身份验证**使用数据库登录名和密码。Docker 映射到本机时，主机填 `127.0.0.1`，端口填宿主机映射端口。 [Microsoft SQL Server Docker 快速入门](https://learn.microsoft.com/sql/linux/quickstart-install-connect-docker)
+
+- 对象树按数据库 → Schema → 表/视图展示，支持查看字段、主键和索引。对象身份使用 `[schema].[object]`，表数据使用 `TOP (1000)` 预览。视图 DDL 返回数据库保存的定义，表 DDL 页提供列结构参考。
+- SQL 编辑器使用 T-SQL。分号保留在服务器批次内，独占一行的 `GO` 分隔批次，批次共用会话。支持多结果、选区、取消、历史和查询结果导出。当前不接受 `GO n` 重复写法。显式事务请在同一次运行内提交或回滚。
+- Schema 选择器用于浏览和生成限定名称。手写的未限定名称由 SQL Server 按登录用户的默认 Schema 解析。初版在工作区支持通过 SQL 修改对象和数据，数据网格编辑、可视化设计、结构转储、监控、同步和 Agent 连接暂未接入。AI SQL 补全和优化按 T-SQL 处理。
 
 ## MariaDB 11.4
 

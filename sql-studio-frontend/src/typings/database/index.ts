@@ -1,6 +1,7 @@
 import type { DatabaseType } from '@/databases/typings'
 
 export type RedisConnectionMode = 'standalone' | 'sentinel' | 'cluster'
+export type SQLServerAuthentication = 'password' | 'windows'
 
 export type Connection = {
   database?: string
@@ -13,6 +14,7 @@ export type Connection = {
   port: number
   username: string
   hasPassword: boolean
+  sqlServerAuth?: SQLServerAuthentication
   password?: string
   redisMode?: RedisConnectionMode
   redisNodes?: string[]

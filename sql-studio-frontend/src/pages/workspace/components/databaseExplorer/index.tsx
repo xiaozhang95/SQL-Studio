@@ -188,9 +188,13 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
         { key: 'create-database', label: t('新建数据库'), icon: <PlusOutlined />, disabled: !connected },
         ...(!connected && status !== 'loading' ? [{ key: 'open', label: t('打开连接'), icon: <LinkOutlined /> }] : []),
         ...(status ? [{ key: 'close', label: t('关闭连接'), icon: <CloseOutlined /> }] : []),
-        { type: 'divider' },
-        { key: 'monitor', label: t('监控指标'), icon: <StudioIcon name={databaseSectionIconNames.monitor} /> },
-        { key: 'sync', label: t('同步数据库'), icon: <StudioIcon name={databaseSectionIconNames.sync} /> },
+        ...(!engine.profile.workspaceOnly
+          ? [
+              { type: 'divider' as const },
+              { key: 'monitor', label: t('监控指标'), icon: <StudioIcon name={databaseSectionIconNames.monitor} /> },
+              { key: 'sync', label: t('同步数据库'), icon: <StudioIcon name={databaseSectionIconNames.sync} /> }
+            ]
+          : []),
         { type: 'divider' },
         { key: 'edit', label: t('编辑连接'), icon: <EditOutlined /> },
         {
