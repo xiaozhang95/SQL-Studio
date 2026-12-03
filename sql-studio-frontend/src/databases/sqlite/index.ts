@@ -1,5 +1,6 @@
 import { SQLite } from '@codemirror/lang-sql'
 
+import closedIcon from '@/assets/databases/sqlite-white.svg'
 import icon from '@/assets/databases/sqlite.svg'
 
 import { tableLabel, tableListResult } from '../mysql/query'
@@ -63,7 +64,8 @@ export default {
     port: 0,
     localFile: true,
     workspaceOnly: true,
-    icon
+    icon,
+    closedIcon
   },
   objects: undefined,
   sessionBatch: true,

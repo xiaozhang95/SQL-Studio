@@ -12,6 +12,8 @@ ObjectManagementForm 接收 manager（对象管理 hook 的表单展示子集）
 
 可见库表名称、字符集、排序规则及字段名/类型/默认值类型/默认值/注释均提供用途明确的placeholder；隐藏originalName/extra不显示占位文字。
 
+字段类型使用共享 [AutoComplete](../../../../components/autoComplete/README.md)，支持选择候选或直接输入，浮层样式与普通 Select 一致。
+
 数据库名称的英文标签使用 Name，占位提示使用 Enter a name，保持横向表单与原标签宽度。
 
 库表管理表单统一不展示固定连接/库/表的只读范围下拉框，与重命名表保持一致；目标仍由 manager.dialog 绑定。新建/编辑数据库统一在首行显示名称，编辑时禁用；编辑表继续隐藏重复名称输入（仍注册于 Form 保留原始值及校验）。重命名和危险操作确认输入保留。

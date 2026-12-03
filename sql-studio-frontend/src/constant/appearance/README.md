@@ -24,7 +24,9 @@
 
 `floatingPanelStyle(token)` 供气泡、提示、下拉菜单、选项列表、页签溢出菜单及日期时间选择器使用。浮层复用二级卡片的半透明底色、圆角和细边框，外框共用向下的主题色阴影，亮色使用 14% 的主题主色，暗色使用 32%。气泡、确认气泡和提示使用无箭头外框，关闭根节点的原生投影滤镜。普通 Select 和补全候选通过 `selectPopupRootStyle(token)` 共用外框和 `paddingXXS`（4px）留白，选项沿用原生高度、圆角与内边距。可滚动列表首尾各预留一半 `paddingXXS`，水平裁切边界延伸至浮层已有的 4px 留白，供选项外阴影淡出。页签溢出菜单为选中项预留阴影空间。右键菜单和各级子菜单禁用文字选取。
 
-`layoutDividerBorder` 是设置、连接、Redis、同步和对话轮次使用的布局分隔线，线宽与颜色随主题令牌。`formModalStyles` 提供连接与系统设置共用的分栏弹窗布局，标题和底栏采用该分隔线。标题行最小 56px、底栏最小 58px。连接弹窗按视口设定外框高度，类型侧栏和表单独立滚动。系统设置按视口设定正文高度，左右区域独立滚动。水平内边距为 Ant Design `padding`。标题、正文、分栏和底栏共用 Modal 的 `colorBgElevated` 底色。查询结果导出等紧凑弹窗以标准 Modal 留白分隔标题、正文和底栏。业务表单使用左侧标签与右侧控件。
+表单的 [AutoComplete](../../components/autoComplete/README.md) 通过共享组件显式传入 `selectPopupRootStyle(token)`，补齐 Ant Design AutoComplete 自行传递语义样式时替换掉的全局 Select 浮层配置。
+
+`layoutDividerBorder` 是设置、连接、Redis、同步和 Agent 使用的布局分隔线，线宽与颜色随主题令牌。`formModalStyles` 提供连接与系统设置共用的分栏弹窗布局，标题和底栏采用该分隔线。标题行最小 56px、底栏最小 58px。连接弹窗按视口设定外框高度，类型侧栏和表单独立滚动。系统设置按视口设定正文高度，左右区域独立滚动。水平内边距为 Ant Design `padding`。标题、正文、分栏和底栏共用 Modal 的 `colorBgElevated` 底色。查询结果导出等紧凑弹窗以标准 Modal 留白分隔标题、正文和底栏。业务表单使用左侧标签与右侧控件。
 
 `scrollingModalBodyStyle` 供查询结果导出、转储与 SQL 优化预览共用。正文仅纵向滚动，正文高度上限为视口减 208px，最少留出 160px。
 

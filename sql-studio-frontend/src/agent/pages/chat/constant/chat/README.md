@@ -2,7 +2,7 @@
 
 只读页面配置包括消息长度、工具显示名称和布局尺寸。`CHAT.content` 使用 CSSProperties 约束正文和输入区的满宽布局与主题内边距。`modelSelectorWidth` 为底部模型按钮的宽度上限（192px）。模型图标由 [AIProviderIcon](../../../../../components/aiProviderIcon/README.md) 共用尺寸。
 
-modeConfirmationWidth（720px）为模式切换确认弹窗的桌面宽度，窄屏由Ant Design原生Modal适配。
+`modeMenuWidth`（312px）为底部权限说明区的宽度上限，窄窗口按视口收缩。`modeConfirmationWidth`（720px）为模式切换确认弹窗的桌面宽度，窄屏由 Ant Design Modal 适配。
 
 spacing统一Agent内容节奏：block=middle（原生16px）用于文字/表格/代码/卡片和独立区块，detail=small（原生8px）用于同组元数据、标签/参数和按钮。外层容器负责间距，子组件不重复追加外边距。
 

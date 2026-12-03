@@ -1,9 +1,10 @@
 import { ArrowUpOutlined, CheckOutlined, EditOutlined, LockOutlined, MenuOutlined } from '@ant-design/icons'
 import { Sender } from '@ant-design/x'
-import { Alert, Button, Dropdown, Flex, Form, theme, Typography } from 'antd'
+import { Alert, Button, Dropdown, Flex, Form, theme } from 'antd'
 import type { FormInstance } from 'antd'
 
 import DropdownChevron from '@/components/dropdownChevron'
+import { layoutDividerBorder } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 import { useTranslation } from '@/hooks/useTranslation'
 
@@ -114,15 +115,28 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
                     popupRender={(menu) => (
                       <>
                         {menu}
-                        <Typography.Paragraph type="secondary" style={{ maxWidth: token.controlHeight * 10, margin: 0, padding: token.paddingXS }}>
-                          {t('只读模式仅查询；完全访问模式可修改数据及结构，执行前逐次确认，操作可能不可撤销。删除和清空始终禁止执行。{value1}', {
-                            value1: usage ? t(' 1M上下文 · 输入 {tokens} token', { tokens: usage.promptTokens || '—' }) : ''
-                          })}
-                        </Typography.Paragraph>
+                        <Flex
+                          vertical
+                          gap={token.marginXXS}
+                          style={{
+                            width: `min(${CHAT.modeMenuWidth}px, calc(100vw - ${token.paddingLG * 2}px))`,
+                            boxSizing: 'border-box',
+                            borderBlockStart: layoutDividerBorder,
+                            marginBlockStart: token.marginXXS,
+                            padding: token.paddingSM,
+                            fontSize: token.fontSizeSM,
+                            color: token.colorTextSecondary
+                          }}
+                        >
+                          <div>{t('只读模式仅允许查询。')}</div>
+                          <div>{t('完全访问可修改数据和结构，每次执行前都需确认，操作可能无法撤销。删除和清空始终禁止。')}</div>
+                          {usage && <div style={{ marginBlockStart: token.marginXXS }}>{t('1M上下文 · 输入 {tokens} token', { tokens: usage.promptTokens })}</div>}
+                        </Flex>
                       </>
                     )}
                     menu={{
-                      selectable: false,
+                      selectable: true,
+                      selectedKeys: [mode],
                       items: [
                         {
                           key: 'readonly',

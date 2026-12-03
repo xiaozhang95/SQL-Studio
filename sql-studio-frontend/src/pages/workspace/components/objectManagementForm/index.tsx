@@ -1,8 +1,9 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
-import { Alert, AutoComplete, Checkbox, Form, Input, Select, theme } from 'antd'
+import { Alert, Checkbox, Form, Input, Select, theme } from 'antd'
 import type { TableColumnsType } from 'antd'
 import type { ReactNode } from 'react'
 
+import AutoComplete from '@/components/autoComplete'
 import DeleteConfirmation from '@/components/deleteConfirmation'
 import ErrorNotice from '@/components/errorNotice'
 import { ResizableTable } from '@/components/resizableTable'

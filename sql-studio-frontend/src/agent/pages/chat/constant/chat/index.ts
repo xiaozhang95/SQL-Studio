@@ -43,6 +43,7 @@ export const CHAT = {
   } as Readonly<Record<string, string>>,
   headerHeight: 56,
   modelSelectorWidth: 192,
+  modeMenuWidth: 312,
   modeConfirmationWidth: 720,
   spacing: { block: 'middle', detail: 'small' },
   composerRows: { minRows: 2, maxRows: 8 },

@@ -1030,8 +1030,9 @@ export const englishMessages: Readonly<Record<string, string>> = {
   只读模式: 'Read-only mode',
   完全访问模式: 'Full access mode',
   操作模式: 'Operation mode',
-  '只读模式仅查询；完全访问模式可修改数据及结构，执行前逐次确认，操作可能不可撤销。删除和清空始终禁止执行。{value1}':
-    'Read-only mode allows queries. Full access can change data and structure with confirmation before each operation; changes may be irreversible. Deletion and truncation are always prohibited.{value1}',
+  '只读模式仅允许查询。': 'Read-only mode allows queries only.',
+  '完全访问可修改数据和结构，每次执行前都需确认，操作可能无法撤销。删除和清空始终禁止。':
+    'Full access can change data and structure. Each operation requires confirmation and may be irreversible. Deletion and truncation are always blocked.',
   模式说明: 'About operation modes',
   终止生成: 'Stop generating',
   停止生成: 'Stop generating',

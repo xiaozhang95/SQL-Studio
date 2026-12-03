@@ -28,5 +28,6 @@
 - [resizableTable](resizableTable/README.md)：业务表格统一的可拖拽列宽入口，固定列保持原宽。
 - [emptyStateIcon](emptyStateIcon/README.md)：空态图标尺寸与主题色。
 - [dropdownChevron](dropdownChevron/README.md)：下拉箭头尺寸、颜色与禁用态。
+- [autoComplete](autoComplete/README.md)：复用普通 Select 浮层样式的自动补全入口。
 
 - [monitorPanel](monitorPanel/README.md) 与 [monitorTrendChart](monitorTrendChart/README.md)：跨数据库共享监控布局及真实采样趋势。
