@@ -92,7 +92,7 @@ export function cardDockStyles(token: ReturnType<typeof antdTheme.useToken>['tok
 
 export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePreference = 'standard'): ThemeConfig => {
   const dark = themeMode === 'dark'
-  const borderColor = dark ? '#292929' : '#eaeaea'
+  const borderColor = dark ? '#292929' : '#dedede'
   const pressedBackground = dark ? '#303030' : '#e6e6e6'
   const hoverForeground = dark ? 'var(--ant-color-text-light-solid)' : defaultTextColor
   const hoverBackground = `color-mix(in srgb, var(--ant-color-bg-container) ${dark ? 95 : 97}%, ${hoverForeground})`
