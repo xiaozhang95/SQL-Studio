@@ -4,7 +4,7 @@
   "singleQuote": true,
   "trailingComma": "none",
   "tabWidth": 2,
-  "endOfLine": "lf",
+  "endOfLine": "auto",
   "plugins": ["@ianvs/prettier-plugin-sort-imports"],
   "importOrder": ["<BUILTIN_MODULES>", "", "<THIRD_PARTY_MODULES>", "", "^@/", "", "^[./]"],
   "importOrderSafeSideEffects": ["\\.(css|scss)$"],

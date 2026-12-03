@@ -9,8 +9,11 @@ services:
       - standalone
       - start
       - --mysql-addr=0.0.0.0:4002
+      - --postgres-addr=0.0.0.0:4003
       - --user-provider=static_user_provider:file:/fixtures/users.txt
-    ports: ["127.0.0.1:${SQLSTUDIO_GREPTIMEDB_PORT:-14002}:4002"]
+    ports:
+      - "127.0.0.1:${SQLSTUDIO_GREPTIMEDB_PORT:-14002}:4002"
+      - "127.0.0.1:${SQLSTUDIO_GREPTIMEDB_PG_PORT:-14003}:4003"
     volumes:
       - greptimedb-data:/greptimedb_data
       - ./users.txt:/fixtures/users.txt:ro

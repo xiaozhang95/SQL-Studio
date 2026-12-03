@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
 import test from 'node:test'
 
-import { splitSQLStatements, useDatabaseSQL as parseDatabaseSwitch } from '../src/databases/mysql/statements/index.ts'
+import { useDatabaseSQL as parseDatabaseSwitch, splitSQLStatements } from '../src/databases/mysql/statements/index.ts'
 import { DatabaseEngine } from '../src/databases/typings/index.ts'
 import { pageExecutionError, statementErrorDetail } from '../src/pages/workspace/utils/queryOutput/index.ts'
 import { RequestError } from '../src/utils/request/index.ts'

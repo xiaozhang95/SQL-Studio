@@ -3,16 +3,12 @@ package greptimedb
 import (
 	"database/sql"
 	"errors"
-	"net"
-	"net/url"
 	"strconv"
 	"strings"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/stdlib"
-
 	"sql-studio-backend/internal/model"
 	"sql-studio-backend/internal/mysql"
+	"sql-studio-backend/internal/pgwire"
 )
 
 func open(connection model.Connection, database string) (*sql.DB, error) {
@@ -30,29 +26,12 @@ func open(connection model.Connection, database string) (*sql.DB, error) {
 }
 
 func openPostgreSQL(connection model.Connection, database string) (*sql.DB, error) {
-	sslMode := "disable"
-	if connection.TLS {
-		sslMode = "verify-full"
-	}
-	params := url.Values{"connect_timeout": {"5"}, "sslmode": {sslMode}}
-	address := url.URL{
-		Scheme: "postgresql", Host: net.JoinHostPort(connection.Host, strconv.Itoa(connection.Port)),
-		User: url.UserPassword(connection.Username, connection.Password), Path: "/" + database,
-		RawQuery: params.Encode(),
-	}
-	cfg, err := pgx.ParseConfig(address.String())
+	// GreptimeDB handles the extended protocol without PostgreSQL startup parameters.
+	cfg, err := pgwire.Config(connection, database, nil)
 	if err != nil {
-		return nil, errors.New("PostgreSQL 连接参数无效")
+		return nil, err
 	}
-	cfg.User, cfg.Password, cfg.Database = connection.Username, connection.Password, database
-	// GreptimeDB does not advertise all parameter statuses pgx needs for
-	// simple-protocol Query calls. Use the extended protocol without caching.
-	cfg.DefaultQueryExecMode = pgx.QueryExecModeExec
-	cfg.RuntimeParams = map[string]string{}
-	db := stdlib.OpenDB(*cfg)
-	db.SetMaxOpenConns(2)
-	db.SetMaxIdleConns(0)
-	return db, nil
+	return pgwire.Open(cfg), nil
 }
 
 // Only fixed internal metadata queries enter here.

@@ -4,15 +4,12 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"net"
-	"net/url"
-	"strconv"
 	"sync"
-	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/stdlib"
+
 	"sql-studio-backend/internal/model"
+	"sql-studio-backend/internal/pgwire"
 )
 
 // Client 每次请求使用独立连接，避免不同查询之间共享会话状态。
@@ -35,10 +32,7 @@ func Open(c model.Connection, schema string) (*sql.DB, error) {
 	if err != nil {
 		return nil, err
 	}
-	db := stdlib.OpenDB(*cfg)
-	db.SetMaxOpenConns(2)
-	db.SetMaxIdleConns(0)
-	return db, nil
+	return pgwire.Open(cfg), nil
 }
 
 func driverConfig(c model.Connection, database string) (*pgx.ConnConfig, error) {
@@ -51,24 +45,9 @@ func driverConfig(c model.Connection, database string) (*pgx.ConnConfig, error) 
 	if database == "" {
 		database = "postgres"
 	}
-	address := &url.URL{Scheme: "postgresql", Host: net.JoinHostPort(c.Host, strconv.Itoa(c.Port)), User: url.UserPassword(c.Username, c.Password), Path: "/" + database}
-	params := url.Values{"connect_timeout": {"5"}, "sslmode": {"disable"}}
-	if c.TLS {
-		params.Set("sslmode", "verify-full")
-	}
-	address.RawQuery = params.Encode()
-	cfg, err := pgx.ParseConfig(address.String())
-	if err != nil {
-		return nil, errors.New("PostgreSQL 连接参数无效")
-	}
-	cfg.Password = c.Password
-	cfg.User = c.Username
-	cfg.Database = database
-	cfg.ConnectTimeout = 5 * time.Second
-	// Reads use extended protocol; command execution additionally prepares its single statement.
-	cfg.DefaultQueryExecMode = pgx.QueryExecModeExec
-	cfg.RuntimeParams = map[string]string{"application_name": "SQL Studio", "standard_conforming_strings": "on", "client_encoding": "UTF8"}
-	return cfg, nil
+	return pgwire.Config(c, database, map[string]string{
+		"application_name": "SQL Studio", "standard_conforming_strings": "on", "client_encoding": "UTF8",
+	})
 }
 
 func (c *Client) Test(ctx context.Context, connection model.Connection) (string, error) {

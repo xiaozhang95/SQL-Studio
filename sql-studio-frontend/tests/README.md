@@ -61,7 +61,9 @@ PostgreSQL 属性与数据转储：`node --test tests/postgresql-management.test
 
 MySQL 真实窗口编排另覆盖连续 160 条写入回执，核对语句、历史、同会话变量与成功通知。浏览器大脚本回归同时核对控制台、页面可操作性及完成数量。MySQL/MariaDB/PostgreSQL 切分器测试覆盖同一脚本改变字符串转义再恢复。真实窗口编排对 MySQL 和 PostgreSQL 核对字面量值，并验证 PostgreSQL 的事务内局部设置和批次末未完成事务的连接复核。
 
-SQL Server 使用同一个真实窗口回归文件。设置 `SQLDESK_SQL_WINDOW_INTEGRATION=1`、`SQLDESK_SQL_WINDOW_ENGINE=sqlserver`、`SQLDESK_MSSQL_PASSWORD`，按需设置 `SQLDESK_TEST_API`、`SQLDESK_MSSQL_PORT`（默认 1433）和 `SQLDESK_MSSQL_USER`（默认 sa）。测试账号须能新建和删除随机临时库。可用 `SQLDESK_MSSQL_MAJOR` 断言服务器主版本，用 `SQLDESK_MSSQL_COMPATIBILITY` 覆盖临时库兼容级别。用例覆盖 2 MiB 单批、130 个 `GO` 批次、CTE 与窗口函数、存储过程多结果、版本限定语法、切库、结果上限、写入和取消，以及编译和执行计划模式。
+SQL Server 使用同一个真实窗口回归文件。设置 `SQLDESK_SQL_WINDOW_INTEGRATION=1`、`SQLDESK_SQL_WINDOW_ENGINE=sqlserver`、`SQLDESK_MSSQL_PASSWORD`，按需设置 `SQLDESK_TEST_API`、`SQLDESK_MSSQL_PORT`（默认 1433）和 `SQLDESK_MSSQL_USER`（默认 sa）。测试账号须能新建和删除随机临时库。可用 `SQLDESK_MSSQL_MAJOR` 断言服务器主版本，用 `SQLDESK_MSSQL_COMPATIBILITY` 覆盖临时库兼容级别。用例覆盖 2 MiB 单批、130 个 `GO` 批次、CTE 与窗口函数、系统版本化表与历史行、MERGE、APPLY、PIVOT、XML、存储过程多结果、版本限定语法、切库、结果上限、写入和取消，以及编译和执行计划模式。
+
+SQLite 文件回归使用 `SQLDESK_SQLITE_INTEGRATION=1` 和可选的 `SQLDESK_TEST_API`，在 Node.js 24 中执行 `node --test tests/sqlite.integration.test.mjs`。回环后端须能访问当前用户的临时目录。用例使用 Node.js 创建 WAL 文件，经 HTTP 验证 STRICT、生成列、触发器、FTS5、R-Tree、JSONB、精确类型、2 MiB 以上 SQL、130 个同会话语句、取消回滚和文件回读，最终删除临时连接和文件。
 
 explorer-tree.test.mjs 额外验证空连接分组、数据库/Schema 列表及表、视图、字段、索引、外键的文本提示与非交互边界，区分未加载、加载中、失败和空数据；覆盖 PostgreSQL 相邻空 Schema 的 key 隔离、同名表的短标题/完整操作目标和搜索，MySQL 万表按展开构建的行为保持不变。Redis 键树只从实际键生成分组，不会产生空文件夹；空扫描页的提示由 KeyBrowser 提供。
 

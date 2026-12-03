@@ -29,7 +29,9 @@ func TestInternalDependencyDirection(t *testing.T) {
 	allowed["modules/databasesync"] = map[string]bool{"model": true}
 	allowed["localization"] = map[string]bool{}
 	allowed["app"]["greptimedb"] = true
-	allowed["greptimedb"] = map[string]bool{"mysql": true, "model": true}
+	allowed["greptimedb"] = map[string]bool{"mysql": true, "model": true, "pgwire": true}
+	allowed["postgresql"]["pgwire"] = true
+	allowed["pgwire"] = map[string]bool{"model": true}
 	allowed["app"]["oracle"] = true
 	allowed["oracle"] = map[string]bool{"model": true, "rowstream": true}
 	allowed["app"]["sqlserver"] = true
@@ -80,7 +82,7 @@ func TestInternalDependencyDirection(t *testing.T) {
 			if dependency == "net/http" && layer != "httpapi" && layer != "app" && layer != "deepseek" && layer != "deepseek/agent" && layer != "webui" {
 				t.Errorf("%s 不得依赖 HTTP 传输层", relative)
 			}
-			if dependency == "database/sql" && layer != "mysql" && layer != "postgresql" && layer != "greptimedb" && layer != "oracle" && layer != "sqlserver" && layer != "rowstream" {
+			if dependency == "database/sql" && layer != "mysql" && layer != "postgresql" && layer != "pgwire" && layer != "greptimedb" && layer != "oracle" && layer != "sqlserver" && layer != "rowstream" {
 				t.Errorf("%s 不得直接依赖 SQL 驱动", relative)
 			}
 			if (dependency == "os" || strings.HasPrefix(dependency, "os/")) && (strings.HasPrefix(layer, "modules/") || layer == "httpapi") {
@@ -92,7 +94,7 @@ func TestInternalDependencyDirection(t *testing.T) {
 			if strings.HasPrefix(dependency, "github.com/go-sql-driver/") && layer != "mysql" {
 				t.Errorf("%s 不得跨引擎依赖 MySQL 驱动", relative)
 			}
-			if strings.HasPrefix(dependency, "github.com/jackc/") && layer != "postgresql" {
+			if strings.HasPrefix(dependency, "github.com/jackc/") && layer != "postgresql" && layer != "pgwire" {
 				t.Errorf("%s 不得跨引擎依赖 PostgreSQL 驱动", relative)
 			}
 			if strings.HasPrefix(dependency, "github.com/sijms/go-ora/") && layer != "oracle" {

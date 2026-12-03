@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5/stdlib"
 
 	"sql-studio-backend/internal/model"
+	"sql-studio-backend/internal/pgwire"
 )
 
 // ExecuteBatch keeps one physical connection for the script and drops the session when it ends.
@@ -47,7 +48,7 @@ func (c *Client) ExecuteBatch(ctx context.Context, connection model.Connection, 
 		step := model.QueryBatchStep{Index: index}
 		if err != nil {
 			step.Error = err.Error()
-			step.StatementError = model.IsStatementError(MarkStatementError(err))
+			step.StatementError = model.IsStatementError(pgwire.MarkStatementError(err))
 		} else {
 			step.Result = &result
 		}

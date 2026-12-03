@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 
 	"sql-studio-backend/internal/model"
+	"sql-studio-backend/internal/pgwire"
 )
 
 func TestClassifyPostgreSQLCheckError(t *testing.T) {
@@ -31,7 +32,7 @@ func TestStatementErrorScope(t *testing.T) {
 		{"42P01", true}, {"23505", true}, {"3D000", false}, {"08006", false}, {"57P01", false},
 	} {
 		err := &pgconn.PgError{Code: example.code, Message: "driver failure"}
-		result := MarkStatementError(err)
+		result := pgwire.MarkStatementError(err)
 		if !errors.Is(result, err) || model.IsStatementError(result) != example.statement {
 			t.Errorf("SQLSTATE %s classified incorrectly: %v", example.code, result)
 		}

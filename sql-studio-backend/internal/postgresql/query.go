@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 
 	"sql-studio-backend/internal/model"
+	"sql-studio-backend/internal/pgwire"
 )
 
 const maxResultBytes = 8 * 1024 * 1024
@@ -93,23 +94,7 @@ type queryConnection interface {
 
 func execute(ctx context.Context, db queryConnection, statement string, limit int, allowWrite bool) (model.QueryResult, error) {
 	result, err := executeQuery(ctx, db, statement, limit, allowWrite, false)
-	return result, MarkStatementError(err)
-}
-
-// MarkStatementError distinguishes statement failures from PostgreSQL wire connection errors.
-func MarkStatementError(err error) error {
-	var serverError *pgconn.PgError
-	if !errors.As(err, &serverError) || len(serverError.Code) < 2 {
-		return err
-	}
-	if serverError.Severity == "FATAL" || serverError.SeverityUnlocalized == "FATAL" || serverError.Code == "3D000" {
-		return err
-	}
-	switch serverError.Code[:2] {
-	case "08", "28", "53", "57", "58", "XX":
-		return err
-	}
-	return &model.StatementError{Cause: err}
+	return result, pgwire.MarkStatementError(err)
 }
 
 func executeQuery(ctx context.Context, db queryConnection, statement string, limit int, allowWrite, keepSession bool) (result model.QueryResult, err error) {

@@ -19,7 +19,7 @@ MySQL、MariaDB、PostgreSQL 和 Oracle 由各自镜像的初始化入口加载�
 | MariaDB | [mariadb/docker-compose.yml](mariadb/docker-compose.yml) | `mariadb:11.4` | 13307 | `root` | `sql_studio_demo` |
 | PostgreSQL | [postgresql/docker-compose.yml](postgresql/docker-compose.yml) | `postgres:17-alpine` | 15432 | `postgres` | `sql_studio_demo` |
 | Oracle Free | [oracle/docker-compose.yml](oracle/docker-compose.yml) | `gvenzl/oracle-free:23-slim` | 11521 | `SQL_STUDIO_DEMO` | 服务 `FREEPDB1`，Schema `SQL_STUDIO_DEMO` |
-| GreptimeDB | [greptimedb/docker-compose.yml](greptimedb/docker-compose.yml) | `greptime/greptimedb:v1.3.0` | 14002 | `sqlstudio` | `sql_studio_demo` |
+| GreptimeDB | [greptimedb/docker-compose.yml](greptimedb/docker-compose.yml) | `greptime/greptimedb:v1.3.0` | MySQL 14002，PostgreSQL 14003 | `sqlstudio` | `sql_studio_demo` |
 | Redis | [redis/docker-compose.yml](redis/docker-compose.yml) | `redis:7.4-alpine` | 16379 | 留空 | 逻辑库 0 和 1 |
 
 MySQL 和 MariaDB 在工作台打开连接后选择 `sql_studio_demo`。PostgreSQL 可填写 `postgres` 作为维护库，打开后再选择测试库。Oracle 的 `SYSTEM` 测试账号也使用 `00000000`，工作台日常使用上表中的 Schema 账号。
@@ -45,6 +45,8 @@ docker compose -f sql/oracle/docker-compose.yml up -d oracle-xe
 ```
 
 指定同一文件的 `--profile compat up -d` 可同时启动该数据库的默认版本和兼容版本。端口可通过文件中的 `SQLSTUDIO_*_PORT` 环境变量调整。
+
+测试结束后需要一并删除测试容器和数据卷时，使用相同 Compose 文件和 `down -v`。清理 Oracle XE 等兼容服务时带上 `--profile compat`，即使启动时通过服务名隐式启用了该 profile。
 
 ## 初始化脚本与数据
 

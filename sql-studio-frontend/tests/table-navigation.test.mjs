@@ -19,6 +19,7 @@ function harness(type, view) {
     targets = [],
     selected = []
   const table = type === 'postgresql' ? '"public"."fixture"' : 'fixture'
+  const connections = [{ id: 'target', name: 'fixture', type }]
   const adapter = {
     objects: {},
     explorer: type === 'postgresql' ? { tableIdentity: () => ({ schema: 'public', name: 'fixture' }) } : undefined,
@@ -30,7 +31,9 @@ function harness(type, view) {
     ObjectAction,
     findExplorerPage,
     t: (text) => text,
-    connections: [{ id: 'target', name: 'fixture', type }],
+    connections,
+    savedConnections: connections,
+    sqliteDatabase: 'main',
     objects: {
       snapshots: { target: { status: 'connected', tables: { db: [{ name: table, type: view ? 'VIEW' : 'BASE TABLE' }] } } },
       loadStructure: async () => ({ ddl: 'fixture DDL', columns: [] })
@@ -130,4 +133,10 @@ test('object management retains the view flag for table-versus-view operations',
       assert.equal(f.targets[0].target.view, view)
       assert.equal(f.tabs().length, 0)
     }
+})
+
+test('SQLite table query uses its fixed main database', async () => {
+  const f = harness('sqlite', false)
+  await f.model.tableAction('new', 'target', 'db', f.table)
+  assert.equal(f.tabs()[0].database, 'main')
 })

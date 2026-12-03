@@ -176,6 +176,49 @@ SELECT id, id FROM dbo.sample WHERE 1=0;`)
       assert.deepEqual(changed.batch.statements[1].result.rows, [['master']])
     })
 
+    await step(t, 'recursive data, temporal history, MERGE, APPLY, PIVOT and XML', async () => {
+      const results = await success(
+        `CREATE TABLE dbo.temporal_sales (
+  id int PRIMARY KEY, channel nvarchar(12) NOT NULL, amount decimal(12,2) NOT NULL,
+  valid_from datetime2 GENERATED ALWAYS AS ROW START HIDDEN NOT NULL,
+  valid_to datetime2 GENERATED ALWAYS AS ROW END HIDDEN NOT NULL,
+  PERIOD FOR SYSTEM_TIME (valid_from,valid_to)
+) WITH (SYSTEM_VERSIONING=ON (HISTORY_TABLE=dbo.temporal_sales_history));
+;WITH seq AS (SELECT 1 AS n UNION ALL SELECT n+1 FROM seq WHERE n<256)
+INSERT dbo.temporal_sales (id,channel,amount)
+SELECT n, CASE WHEN n%2=0 THEN N'web' ELSE N'store' END, n FROM seq OPTION (MAXRECURSION 0);
+GO
+MERGE dbo.temporal_sales AS target
+USING (VALUES(1,N'store',101.50),(2,N'web',103.25)) AS source(id,channel,amount)
+   ON target.id=source.id
+WHEN MATCHED THEN UPDATE SET amount=source.amount
+WHEN NOT MATCHED THEN INSERT(id,channel,amount) VALUES(source.id,source.channel,source.amount);
+GO
+;WITH extracted AS (
+  SELECT s.id, tags.channel, s.amount
+  FROM dbo.temporal_sales s
+  CROSS APPLY OPENJSON(CONCAT(N'{"channel":"', s.channel, N'"}')) WITH(channel nvarchar(12) '$.channel') tags
+), totals AS (
+  SELECT id, channel, amount FROM extracted WHERE id<=4
+), summary AS (
+  SELECT [web], [store] FROM (SELECT channel, amount FROM totals) x
+  PIVOT (SUM(amount) FOR channel IN ([web], [store])) p
+)
+SELECT [web], [store],
+  CONVERT(nvarchar(max), (SELECT id AS [@id] FROM totals ORDER BY id FOR XML PATH('row'), ROOT('sales'), TYPE)) AS details,
+  (SELECT COUNT_BIG(*) FROM dbo.temporal_sales FOR SYSTEM_TIME ALL WHERE id IN (1,2)) AS versions
+FROM summary;`,
+        3
+      )
+      const [[web, store, xml, versions]] = results[2].rows
+      assert.deepEqual([web, store, versions], ['107.25', '104.50', '4'])
+      assert.match(xml, /^<sales>.*<\/sales>$/)
+      assert.deepEqual(
+        [...xml.matchAll(/<row id="(\d+)"\s*\/>/g)].map(([, id]) => id),
+        ['1', '2', '3', '4']
+      )
+    })
+
     await step(t, 'stored procedure, multiple results, version-specific SQL', async () => {
       const results = await success(
         `CREATE OR ALTER PROCEDURE dbo.fixture_proc AS

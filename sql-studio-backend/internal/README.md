@@ -22,6 +22,7 @@ app 负责装配，httpapi → modules 的公开入口 → model；基础设施�
 
 - [数据库分派](database/README.md)：只按连接类型分派，不导入具体驱动。
 - [PostgreSQL 协议驱动](postgresql/README.md)：PostgreSQL 连接、schema 元数据与执行。
+- [pgwire](pgwire/README.md)：PostgreSQL 与 GreptimeDB 共用的底层协议连接和错误分类。
 - [Oracle 引擎](oracle/README.md)提供服务名连接、Schema 元数据、SQL/PLSQL、流式转储、监控和同步。
 - [SQL Server 引擎](sqlserver/README.md)提供 SQL Server 登录、Schema 元数据、T-SQL 查询和同会话批次。
 

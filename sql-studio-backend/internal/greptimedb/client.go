@@ -8,7 +8,7 @@ import (
 
 	"sql-studio-backend/internal/model"
 	"sql-studio-backend/internal/mysql"
-	"sql-studio-backend/internal/postgresql"
+	"sql-studio-backend/internal/pgwire"
 )
 
 type Client struct {
@@ -130,7 +130,7 @@ func (c *Client) Execute(ctx context.Context, connection model.Connection, input
 		input.SQL = normalizeUse(input.SQL)
 	}
 	result, err := c.wire.ExecuteStatement(ctx, connection, input, returnsRows)
-	return result, postgresql.MarkStatementError(err)
+	return result, pgwire.MarkStatementError(err)
 }
 
 func quoteIdentifier(value string) string {
