@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { connectionGroupLabel, connectionGroupName, defaultConnectionGroup } from '@/constant/connectionGroup'
 import { getDatabaseAdapter } from '@/databases'
 import { selectedRedisDatabase } from '@/databases/redis'
+import { sqliteDatabase } from '@/databases/sqlite'
 import { DatabaseEngine } from '@/databases/typings'
 import { ObjectAction } from '@/databases/typings/objectManagement'
 import type { ObjectChange, ObjectTarget } from '@/databases/typings/objectManagement'
@@ -484,7 +485,8 @@ export const useWorkspace = (active = true) => {
   }
   function addTab(statement = '', scope?: QueryScope, title?: string) {
     if (running || request.current) return
-    return createPage('query', scope || emptyScope, title || t('查询 {value1}', { value1: tabs.filter((item) => item.kind === 'query').length + 1 }), statement)
+    const queryScope = scope && savedConnections.find(({ id }) => id === scope.connectionId)?.type === DatabaseEngine.SQLite ? { ...scope, database: sqliteDatabase } : scope
+    return createPage('query', queryScope || emptyScope, title || t('查询 {value1}', { value1: tabs.filter((item) => item.kind === 'query').length + 1 }), statement)
   }
   function newQuery() {
     const layouts = Object.fromEntries(connections.map((item) => [item.id, getDatabaseAdapter(item.type).explorer]))
@@ -578,7 +580,7 @@ export const useWorkspace = (active = true) => {
     const target = savedConnections.find((item) => item.id === id)
     if (running || !storage.pageReady || !target || id === connectionId) return
     const snapshot = objects.snapshots[id]
-    const db = target.type === DatabaseEngine.Redis ? (selectedRedisDatabase(snapshot?.databases ?? [], undefined, target.database) ?? '') : ''
+    const db = target.type === DatabaseEngine.Redis ? (selectedRedisDatabase(snapshot?.databases ?? [], undefined, target.database) ?? '') : target.type === DatabaseEngine.SQLite ? sqliteDatabase : ''
     editorSession.flush()
     updateTab({ connectionId: id, database: db, schema: '', table: '', resultStatus: undefined, resultSource: undefined })
     const withoutActiveResult = <T,>(records: Record<string, T>) => {
@@ -1157,7 +1159,11 @@ export const useWorkspace = (active = true) => {
         return { ...previous, expanded: previous.expanded.filter(keep), selected: previous.selected.filter(keep) }
       })
       void objects.closeConnection(saved.id).catch((error) => setOperationError(error instanceof Error ? error.message : t('关闭旧连接失败')))
-      setTabs((previous) => previous.map((item) => (item.kind === 'query' && item.connectionId === saved.id ? { ...item, database: '', schema: '', table: '' } : item)))
+      setTabs((previous) =>
+        previous.map((item) =>
+          item.kind === 'query' && item.connectionId === saved.id ? { ...item, database: saved.type === DatabaseEngine.SQLite ? sqliteDatabase : '', schema: '', table: '' } : item
+        )
+      )
       if (connectionId === saved.id) resetStructure()
     }
     setEditing(undefined)

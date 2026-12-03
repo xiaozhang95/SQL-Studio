@@ -28,6 +28,8 @@ pnpm install --frozen-lockfile
 
 打包时只需执行 `pnpm build`。它将前端静态资源和 Go 可执行文件构建到 `build/runtime/`，再通过 `extraResources` 随应用打包。后端可执行文件位于 ASAR 外。
 
+SQLite 连接表单通过受限的 `pickSQLiteFile` 桥接打开系统文件选择器。主进程校验工作台来源，只返回用户选中的文件路径。
+
 当前命令按宿主平台和架构成套构建，不支持附加 electron-builder 跨平台/跨架构参数；请在目标平台构建，避免 Go 与 Electron 架构不匹配。macOS 产物未签名、未公证，Windows 产物未签名；正式分发需另行配置签名。
 
 Windows 在 `release/` 下生成两份分发产物。

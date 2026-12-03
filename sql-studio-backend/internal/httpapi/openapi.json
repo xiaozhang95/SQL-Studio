@@ -3524,7 +3524,7 @@
             }
           }
         },
-        "description": "按显式连接、数据库、表读取，最长 10 秒。支持 MySQL、MariaDB、PostgreSQL和 Oracle。无外键或 GreptimeDB 返回空数组。"
+        "description": "按显式连接、数据库、表读取，最长 10 秒。支持 MySQL、MariaDB、PostgreSQL、Oracle 和 SQLite。无外键或 GreptimeDB 返回空数组。"
       }
     },
     "/connections/{id}/session": {
@@ -4551,6 +4551,7 @@
               "postgresql",
               "oracle",
               "sqlserver",
+              "sqlite",
               "greptimedb",
               "redis",
               ""
@@ -4561,6 +4562,10 @@
           "database": {
             "type": "string",
             "description": "PostgreSQL、SQL Server 与 GreptimeDB 的维护库缺省分别为 postgres、master 和 public。Oracle 填写服务名，默认 FREEPDB1。Redis 填写逻辑库编号，默认 0。"
+          },
+          "filePath": {
+            "type": "string",
+            "description": "SQLite 专用，后端所在机器上已有数据库文件的本地绝对路径。固定查询范围为 main。"
           },
           "tls": {
             "type": "boolean",
@@ -4579,7 +4584,7 @@
           },
           "port": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "maximum": 65535
           },
           "username": {
@@ -4636,9 +4641,18 @@
           }
         },
         "required": [
-          "name",
-          "host",
-          "port"
+          "name"
+        ],
+        "oneOf": [
+          {
+            "required": ["type", "filePath"],
+            "properties": { "type": { "enum": ["sqlite"] } }
+          },
+          {
+            "required": ["host", "port"],
+            "not": { "required": ["type"], "properties": { "type": { "enum": ["sqlite"] } } },
+            "properties": { "port": { "minimum": 1 } }
+          }
         ],
         "additionalProperties": false
       },

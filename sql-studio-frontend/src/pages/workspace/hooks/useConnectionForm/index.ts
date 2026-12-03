@@ -18,13 +18,14 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
   const { message } = App.useApp()
   const [saving, setSaving] = useState(false)
   const [testing, setTesting] = useState(false)
+  const [pickingFile, setPickingFile] = useState(false)
   const [status, setStatus] = useState<TestStatus>()
   const [section, setSection] = useState('general')
   const engine = getDatabaseProfile(Form.useWatch('type', form) || connection?.type)
   const redisMode: RedisConnectionMode = Form.useWatch('redisMode', form) || 'standalone'
   const sqlServerAuth: SQLServerAuthentication = Form.useWatch('sqlServerAuth', form) || 'password'
   const greptimeProtocol: GreptimeProtocol = Form.useWatch('greptimeProtocol', form) || 'mysql'
-  const busy = saving || testing
+  const busy = saving || testing || pickingFile
   useEffect(() => {
     if (open) {
       const initialEngine = getDatabaseProfile(connection?.type)
@@ -74,6 +75,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
       sqlServerAuth: 'password',
       greptimeProtocol: 'mysql'
     })
+    if (profile.localFile) setSection('general')
     setStatus(undefined)
   }
   function selectRedisMode(next: RedisConnectionMode) {
@@ -86,6 +88,23 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
     const port = form.getFieldValue('port')
     if (port == null || port === greptimeProtocols[greptimeProtocol].port) form.setFieldValue('port', greptimeProtocols[next].port)
   }
+  async function pickSQLiteFile() {
+    const pick = window.sqlStudioDesktop?.pickSQLiteFile
+    if (!pick || busy) return
+    setPickingFile(true)
+    try {
+      const filePath = await pick()
+      if (filePath) {
+        form.setFieldValue('filePath', filePath)
+        if (!form.getFieldValue('name')?.trim()) form.setFieldValue('name', filePath.split(/[\\/]/).pop() || '')
+        setStatus(undefined)
+      }
+    } catch {
+      setStatus({ type: 'error', message: '无法打开 SQLite 文件选择器' })
+    } finally {
+      setPickingFile(false)
+    }
+  }
   async function values(): Promise<ConnectionInput> {
     try {
       const {
@@ -96,10 +115,14 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
         redisSentinelPassword,
         sqlServerAuth = 'password',
         greptimeProtocol = 'mysql',
+        filePath,
         ...value
       } = await form.validateFields()
       const redis = value.type === DatabaseEngine.Redis
       const sqlServer = value.type === DatabaseEngine.SQLServer
+      if (value.type === DatabaseEngine.SQLite) {
+        return { type: value.type, name: value.name, group: connectionGroupName(value.group), filePath, host: '', port: 0, username: '', id: connection?.id }
+      }
       const nodes = redisNodesText
         ?.split(/[\r\n,]+/)
         .map((address) => address.trim())
@@ -149,6 +172,8 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
 
   return {
     form,
+    pickSQLiteFile,
+    pickingFile,
     selectEngine,
     selectRedisMode,
     redisMode,

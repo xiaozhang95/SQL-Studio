@@ -52,7 +52,7 @@ func (s *Service) TestConnection(ctx context.Context, c model.Connection) (strin
 	if err := validateConnection(&c); err != nil {
 		return "", err
 	}
-	if c.ID != "" && !c.UsesWindowsAuthentication() && (c.Password == "" || (c.RedisMode == model.RedisSentinel && c.RedisSentinelPassword == "")) {
+	if c.ID != "" && c.Type != model.TypeSQLite && !c.UsesWindowsAuthentication() && (c.Password == "" || (c.RedisMode == model.RedisSentinel && c.RedisSentinelPassword == "")) {
 		old, err := s.connections.Get(c.ID)
 		if err != nil {
 			return "", err
@@ -76,6 +76,17 @@ func validateConnection(c *model.Connection) error {
 	if !model.SupportedDatabaseType(c.Type) {
 		return errors.New("不支持的数据库类型")
 	}
+	if c.Type == model.TypeSQLite {
+		if strings.TrimSpace(c.Name) == "" {
+			return errors.New("请输入连接名称")
+		}
+		if !model.ValidSQLiteFilePath(c.FilePath) {
+			return errors.New("请输入 SQLite 文件的本地绝对路径")
+		}
+		*c = model.Connection{ID: c.ID, Type: c.Type, Name: c.Name, Group: c.Group, FilePath: c.FilePath}
+		return nil
+	}
+	c.FilePath = ""
 	if c.Type == model.TypeSQLServer {
 		switch c.SQLServerAuth {
 		case "", model.SQLServerAuthPassword:

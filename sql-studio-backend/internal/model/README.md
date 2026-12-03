@@ -42,6 +42,8 @@ workspace.go 定义v2 WorkspacePage/WorkspaceIndex/WorkspaceDocument/WorkspaceCo
 
 TypeMariaDB=mariadb，TypeGreptimeDB=greptimedb，各自保留独立连接身份。IsMySQLProtocol 描述可使用 MySQL 驱动的引擎类型。GreptimeDB 的 Connection.GreptimeProtocol 可为 mysql 或 postgresql，省略使用 mysql。Connection.Database 是维护库，缺省为 public。
 
+TypeSQLite=sqlite 使用 Connection.FilePath 指定本地数据库文件。ValidSQLiteFilePath 校验绝对路径的形式，文件存在性及读取权限由 SQLite 引擎检查。
+
 - [agent](agent/README.md)：Agent工具、模型流与会话契约；独立子包避免与SQL结果/配置同名类型冲突。
 
 QueryRequest.MatchRows（JSON matchRows）默认为false；只供显式单元格UPDATE请求MySQL/MariaDB匹配行计数，不改变普通SQL语义或权限限制。

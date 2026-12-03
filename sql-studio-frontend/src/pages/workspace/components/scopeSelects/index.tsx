@@ -6,6 +6,7 @@ import EngineIcon from '@/components/engineIcon'
 import { cardDockStyles } from '@/constant/theme'
 import { getDatabaseAdapter } from '@/databases'
 import { selectedRedisDatabase } from '@/databases/redis'
+import { sqliteDatabase } from '@/databases/sqlite'
 import { DatabaseEngine } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { Connection } from '@/typings/database'
@@ -30,6 +31,7 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
 
   const current = connections.find((connection) => connection.id === scope.connectionId)
   const redis = current?.type === DatabaseEngine.Redis
+  const sqlite = current?.type === DatabaseEngine.SQLite
   const service = current?.type === DatabaseEngine.Oracle
   const hasSchema = !redis && Boolean(getDatabaseAdapter(current?.type).explorer)
   const { width: selectWidth, minWidth: minimumSelectWidth } = queryScopeLayout
@@ -47,7 +49,7 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
   const snapshot = objects.snapshots[scope.connectionId]
   const connected = snapshot?.status === 'connected'
   const databases = snapshot?.databases ?? []
-  const database = redis ? selectedRedisDatabase(databases, scope.database, current.database) : connected ? scope.database || undefined : undefined
+  const database = redis ? selectedRedisDatabase(databases, scope.database, current.database) : connected ? (sqlite ? sqliteDatabase : scope.database || undefined) : undefined
   return (
     // 以最小宽度参与换行判定，再用可用空间等宽展开选择器。
     <Flex align="center" gap={token.marginXS} wrap style={{ flex: `1 1 ${minimumScopeWidth}px`, minWidth: 0, maxWidth: scopeWidth }}>
@@ -80,11 +82,11 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
         aria-label={t(databaseLabel)}
         prefix={database ? undefined : <DatabaseOutlined />}
         showSearch={{ optionFilterProp: 'searchText' }}
-        allowClear={!redis}
+        allowClear={!redis && !sqlite}
         loading={snapshot?.status === 'loading'}
         placeholder={t(databaseLabel)}
         value={database}
-        disabled={disabled || !connected || (redis && current.redisMode === 'cluster')}
+        disabled={disabled || !connected || sqlite || (redis && current.redisMode === 'cluster')}
         onChange={(value) => onSelect(value || '')}
         options={databases.map((name) => ({
           value: name,

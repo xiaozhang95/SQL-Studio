@@ -11,6 +11,7 @@ export interface DesktopBridge {
   setTitleBarTheme: (value: DesktopTitleBarTheme) => void
   openConsole: () => Promise<void>
   writeClipboardText: (text: string) => Promise<boolean>
+  pickSQLiteFile?: () => Promise<string | null>
   onBeforeQuit: (handler: () => Promise<boolean>) => () => void
   saveFile: {
     begin: (filename: string, filterName: string) => Promise<{ canceled: true } | { canceled: false; id: string; filePath: string }>

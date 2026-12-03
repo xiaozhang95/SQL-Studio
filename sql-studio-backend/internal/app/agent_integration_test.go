@@ -89,7 +89,7 @@ func TestAgentRealDatabaseIntegration(t *testing.T) {
 					t.Errorf("cleanup disposable database: %v", err)
 				}
 			})
-			agentClient := newDatabaseClient()
+			agentClient := newDatabaseClient(false)
 			adapter := agentDatabase{cs, metadata.New(repo, agentClient), query.New(repo, client).WithExecutor(agentClient)}
 			target := agentmodel.Target{ConnectionID: c.ID, Database: targetDatabase}
 			run := func(sql string) model.QueryResult {

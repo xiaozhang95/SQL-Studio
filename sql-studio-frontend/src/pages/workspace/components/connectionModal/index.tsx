@@ -1,4 +1,4 @@
-import { LinkOutlined, LoadingOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
+import { FolderOpenOutlined, LinkOutlined, LoadingOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
 import { Alert, AutoComplete, Button, Form, Grid, Input, InputNumber, Modal, Select, Tabs, Tag, theme, Typography } from 'antd'
 import { useEffect, useRef } from 'react'
 
@@ -31,18 +31,38 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
   const { token } = theme.useToken()
   const { glassControl } = cardDockStyles(token)
 
-  const { form, selectEngine, selectRedisMode, redisMode, sqlServerAuth, selectGreptimeProtocol, greptimeProtocol, saving, testing, status, section, engine, busy, setStatus, setSection, test, save } =
-    useConnectionForm({
-      open,
-      connection,
-      groups,
-      onSaved
-    })
+  const {
+    form,
+    pickSQLiteFile,
+    pickingFile,
+    selectEngine,
+    selectRedisMode,
+    redisMode,
+    sqlServerAuth,
+    selectGreptimeProtocol,
+    greptimeProtocol,
+    saving,
+    testing,
+    status,
+    section,
+    engine,
+    busy,
+    setStatus,
+    setSection,
+    test,
+    save
+  } = useConnectionForm({
+    open,
+    connection,
+    groups,
+    onSaved
+  })
   const redis = engine.value === DatabaseEngine.Redis
   const sentinel = redis && redisMode === 'sentinel'
   const sqlServer = engine.value === DatabaseEngine.SQLServer
   const windowsAuth = sqlServer && sqlServerAuth === 'windows'
   const greptime = engine.value === DatabaseEngine.GreptimeDB
+  const localFile = engine.localFile
   const defaultPort = greptime ? greptimeProtocols[greptimeProtocol].port : sentinel ? 26379 : engine.port
   const formViewport = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -75,14 +95,14 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
       }}
       footer={
         <div className="modal-footer" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: token.marginXS, width: '100%', justifyContent: 'space-between' }}>
-          <Button style={glassControl} icon={<LinkOutlined />} onClick={test} loading={testing} disabled={saving}>
+          <Button style={glassControl} icon={<LinkOutlined />} onClick={test} loading={testing} disabled={saving || pickingFile}>
             {t('测试连接')}
           </Button>
           <div className="modal-actions" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: token.marginXS, marginInlineStart: 'auto' }}>
             <Button style={glassControl} onClick={onClose} disabled={busy}>
               {t('取消')}
             </Button>
-            <Button style={glassControl} type="primary" onClick={save} loading={saving} disabled={testing}>
+            <Button style={glassControl} type="primary" onClick={save} loading={saving} disabled={testing || pickingFile}>
               {t('保存连接')}
             </Button>
           </div>
@@ -162,13 +182,21 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
             <EngineIcon type={engine.value} size={40} />
             <Typography.Text strong>{engine.label}</Typography.Text>
             <div style={{ marginInlineStart: 'auto', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: token.marginXS }}>
-              <Tag variant="filled" style={{ marginInlineEnd: 0 }}>
-                {t('默认端口 ')}
-                {defaultPort}
-              </Tag>
-              <Tag variant="outlined" color="success" icon={<SafetyCertificateOutlined />} aria-description={t('连接凭据仅加密保存在当前电脑')} style={{ marginInlineEnd: 0 }}>
-                {t('本地加密')}
-              </Tag>
+              {localFile ? (
+                <Tag variant="filled" style={{ marginInlineEnd: 0 }}>
+                  {t('本地文件')}
+                </Tag>
+              ) : (
+                <>
+                  <Tag variant="filled" style={{ marginInlineEnd: 0 }}>
+                    {t('默认端口 ')}
+                    {defaultPort}
+                  </Tag>
+                  <Tag variant="outlined" color="success" icon={<SafetyCertificateOutlined />} aria-description={t('连接凭据仅加密保存在当前电脑')} style={{ marginInlineEnd: 0 }}>
+                    {t('本地加密')}
+                  </Tag>
+                </>
+              )}
             </div>
           </div>
           <div style={{ padding: compact ? token.paddingSM : token.paddingLG, paddingBlockStart: token.paddingXS }}>
@@ -230,12 +258,27 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                             <Select<GreptimeProtocol> options={Object.entries(greptimeProtocols).map(([value, { label }]) => ({ value, label }))} onChange={selectGreptimeProtocol} />
                           </Form.Item>
                         )}
-                        <Form.Item name="host" label={t(sentinel ? '哨兵主机' : '主机地址')} rules={[{ required: true, whitespace: true, message: t('主机地址不能为空，请输入 IP 或域名') }]}>
-                          <Input placeholder="127.0.0.1" />
-                        </Form.Item>
-                        <Form.Item name="port" label={t('端口')} rules={[{ required: true, message: t('请输入端口') }]}>
-                          <InputNumber placeholder={t('端口')} min={1} max={65535} style={{ width: '100%' }} />
-                        </Form.Item>
+                        {localFile ? (
+                          <Form.Item name="filePath" label={t('数据库文件')} rules={[{ required: true, whitespace: true, message: t('请输入 SQLite 文件的本地绝对路径') }]}>
+                            <Input
+                              placeholder={t('请输入 SQLite 文件的本地绝对路径')}
+                              suffix={
+                                window.sqlStudioDesktop?.pickSQLiteFile ? (
+                                  <Button type="text" aria-label={t('选择 SQLite 文件')} icon={<FolderOpenOutlined />} loading={pickingFile} onClick={pickSQLiteFile} />
+                                ) : undefined
+                              }
+                            />
+                          </Form.Item>
+                        ) : (
+                          <>
+                            <Form.Item name="host" label={t(sentinel ? '哨兵主机' : '主机地址')} rules={[{ required: true, whitespace: true, message: t('主机地址不能为空，请输入 IP 或域名') }]}>
+                              <Input placeholder="127.0.0.1" />
+                            </Form.Item>
+                            <Form.Item name="port" label={t('端口')} rules={[{ required: true, message: t('请输入端口') }]}>
+                              <InputNumber placeholder={t('端口')} min={1} max={65535} style={{ width: '100%' }} />
+                            </Form.Item>
+                          </>
+                        )}
                         {redis && redisMode !== 'standalone' && (
                           <Form.Item name="redisNodesText" label={t(sentinel ? '其他哨兵' : '其他集群节点')} extra={t('每行一个地址，格式为主机:端口')}>
                             <Input.TextArea rows={2} placeholder={sentinel ? '127.0.0.1:26380' : '127.0.0.1:6380'} />
@@ -274,7 +317,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                             />
                           </Form.Item>
                         )}
-                        {!windowsAuth && (
+                        {!localFile && !windowsAuth && (
                           <>
                             <Form.Item
                               name="username"
@@ -291,23 +334,27 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                       </div>
                     )
                   },
-                  {
-                    key: 'ssl',
-                    label: 'SSL',
-                    forceRender: true,
-                    children: (
-                      <div className="connection-fields">
-                        <Form.Item
-                          name="tls"
-                          label={sqlServer ? t('验证服务器证书') : 'SSL / TLS'}
-                          valuePropName="checked"
-                          extra={t(sqlServer ? '始终使用加密连接。关闭校验仅适用于使用自签名证书的本地测试。' : '验证服务器证书及主机名')}
-                        >
-                          <Switch />
-                        </Form.Item>
-                      </div>
-                    )
-                  }
+                  ...(localFile
+                    ? []
+                    : [
+                        {
+                          key: 'ssl',
+                          label: 'SSL',
+                          forceRender: true,
+                          children: (
+                            <div className="connection-fields">
+                              <Form.Item
+                                name="tls"
+                                label={sqlServer ? t('验证服务器证书') : 'SSL / TLS'}
+                                valuePropName="checked"
+                                extra={t(sqlServer ? '始终使用加密连接。关闭校验仅适用于使用自签名证书的本地测试。' : '验证服务器证书及主机名')}
+                              >
+                                <Switch />
+                              </Form.Item>
+                            </div>
+                          )
+                        }
+                      ])
                 ]}
               />
             </Form>

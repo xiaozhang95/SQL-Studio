@@ -6,6 +6,7 @@ export type GreptimeProtocol = 'mysql' | 'postgresql'
 
 export type Connection = {
   database?: string
+  filePath?: string
   type?: DatabaseType
   tls?: boolean
   id: string

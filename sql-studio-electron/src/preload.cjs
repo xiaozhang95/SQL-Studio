@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('sqlStudioDesktop', {
   setTitleBarTheme: (value) => ipcRenderer.send('sql-studio:titlebar-theme', value),
   openConsole: () => ipcRenderer.invoke('sql-studio:open-console'),
   writeClipboardText: (text) => ipcRenderer.invoke('sql-studio:write-clipboard-text', text),
+  pickSQLiteFile: () => ipcRenderer.invoke('sql-studio:pick-sqlite-file'),
   onBeforeQuit: (handler) => {
     const prepare = (_event, id) => {
       if (typeof id !== 'string') return

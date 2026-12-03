@@ -133,7 +133,7 @@ export function buildExplorerTree(
     root.isLeaf = false
     root.status = connected ? 'is-connected' : state?.status === 'error' ? 'is-error' : 'is-closed'
     root.className = `connection-tree-node ${root.status}`
-    root.tooltip = `${connection.host}:${connection.port}`
+    root.tooltip = connection.filePath || `${connection.host}:${connection.port}`
     if (connected) {
       loadedKeys.push(root.key)
       const databases = state.databases.filter((db) => {

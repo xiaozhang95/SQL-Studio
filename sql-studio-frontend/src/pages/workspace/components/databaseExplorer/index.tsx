@@ -185,7 +185,7 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
       const status = objects.snapshots[id]?.status
       const connected = status === 'connected'
       items = [
-        { key: 'create-database', label: t('新建数据库'), icon: <PlusOutlined />, disabled: !connected },
+        ...(engine.profile.localFile ? [] : [{ key: 'create-database', label: t('新建数据库'), icon: <PlusOutlined />, disabled: !connected }]),
         ...(!connected && status !== 'loading' ? [{ key: 'open', label: t('打开连接'), icon: <LinkOutlined /> }] : []),
         ...(status ? [{ key: 'close', label: t('关闭连接'), icon: <CloseOutlined /> }] : []),
         ...(!engine.profile.workspaceOnly

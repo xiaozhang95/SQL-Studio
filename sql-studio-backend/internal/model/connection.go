@@ -10,6 +10,7 @@ import (
 // Connection 表示数据库连接。Password 仅供保存和服务端连接使用，列表响应须移除密码。
 type Connection struct {
 	Database                 string   `json:"database,omitempty"`
+	FilePath                 string   `json:"filePath,omitempty"`
 	ID                       string   `json:"id"`
 	Type                     string   `json:"type"`
 	TLS                      bool     `json:"tls"`
@@ -35,6 +36,7 @@ const TypeMariaDB = "mariadb"
 const TypePostgreSQL = "postgresql"
 const TypeOracle = "oracle"
 const TypeSQLServer = "sqlserver"
+const TypeSQLite = "sqlite"
 const SQLServerAuthPassword = "password"
 const SQLServerAuthWindows = "windows"
 const DefaultOracleService = "FREEPDB1"
@@ -92,7 +94,7 @@ func NormalizeDatabaseType(value string) string {
 	return value
 }
 func SupportedDatabaseType(value string) bool {
-	return IsMySQLProtocol(value) || value == TypePostgreSQL || value == TypeOracle || value == TypeSQLServer || value == TypeRedis
+	return IsMySQLProtocol(value) || value == TypePostgreSQL || value == TypeOracle || value == TypeSQLServer || value == TypeSQLite || value == TypeRedis
 }
 
 func IsMySQL(value string) bool { return NormalizeDatabaseType(value) == TypeMySQL }

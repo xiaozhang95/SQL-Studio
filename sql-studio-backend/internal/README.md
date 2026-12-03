@@ -10,6 +10,7 @@
 - [跨层业务契约](model/README.md)
 - [MariaDB 引擎](mariadb/README.md)：独立类型、组合 MySQL 线协议及生命周期。
 - [GreptimeDB 引擎](greptimedb/README.md)：独立类型，使用 MySQL 或 PostgreSQL 线协议执行 SQL/TQL 并读取对象元数据。
+- [SQLite 引擎](sqlite/README.md)：读取本地数据库文件、目录元数据并执行 SQLite SQL。
 - [MySQL 协议驱动](mysql/README.md)
 - [独立业务模块](modules/README.md)：连接管理、对象结构、SQL 查询。
 

@@ -383,4 +383,15 @@ var messages = map[string]string{
 
 	"GreptimeDB 连接协议无效":             "Invalid GreptimeDB connection protocol",
 	"GreptimeDB 数据库同步需要使用 MySQL 协议": "GreptimeDB database sync requires the MySQL protocol",
+
+	"请输入连接名称":                       "Enter a connection name",
+	"请输入 SQLite 文件的本地绝对路径":          "Enter the absolute local path to a SQLite file",
+	"SQLite 路径必须指向普通文件":             "The SQLite path must refer to a regular file",
+	"未读取到 SQLite 版本":                "Could not read the SQLite version",
+	"SQLite 仅支持主数据库 main":           "SQLite only supports the main database",
+	"SQLite 不支持匹配行计数选项":             "SQLite does not support the matched row count option",
+	"SQLite 每次请求只支持一条完整 SQL":        "SQLite accepts one complete SQL statement per request",
+	"请在同一次运行中执行完整的 SQLite 事务":       "Run the entire SQLite transaction together",
+	"SQL 批次未结束 SQLite 事务，未提交的更改已回滚": "The SQLite transaction was left open; uncommitted changes were rolled back",
+	"SQL 不能包含空字符":                   "SQL cannot contain NUL characters",
 }

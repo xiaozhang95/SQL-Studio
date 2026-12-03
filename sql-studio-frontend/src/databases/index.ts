@@ -14,6 +14,7 @@ import postgresql from './postgresql'
 import PostgreSQLMonitor from './postgresql/monitor'
 import { redisProfile } from './redis'
 import RedisMonitor from './redis/monitor'
+import sqlite from './sqlite'
 import sqlserver from './sqlserver'
 import { DatabaseEngine } from './typings'
 import type { DatabaseAdapter, DatabaseMonitorPanelProps, DatabaseProfile, DatabaseType, SQLDatabaseType } from './typings'
@@ -24,6 +25,7 @@ const adapters = {
   [DatabaseEngine.PostgreSQL]: postgresql,
   [DatabaseEngine.Oracle]: oracle,
   [DatabaseEngine.SQLServer]: sqlserver,
+  [DatabaseEngine.SQLite]: sqlite,
   [DatabaseEngine.GreptimeDB]: greptimedb
 } satisfies Record<SQLDatabaseType, DatabaseAdapter>
 
@@ -45,6 +47,7 @@ const monitorPanels = {
   [DatabaseEngine.PostgreSQL]: PostgreSQLMonitor,
   [DatabaseEngine.Oracle]: OracleMonitor,
   [DatabaseEngine.SQLServer]: null,
+  [DatabaseEngine.SQLite]: null,
   [DatabaseEngine.GreptimeDB]: GreptimeMonitor,
   [DatabaseEngine.Redis]: RedisMonitor
 } satisfies Record<DatabaseType, ComponentType<DatabaseMonitorPanelProps> | null>

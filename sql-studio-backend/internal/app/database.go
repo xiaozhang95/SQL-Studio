@@ -11,6 +11,7 @@ import (
 	"sql-studio-backend/internal/oracle"
 	"sql-studio-backend/internal/postgresql"
 	"sql-studio-backend/internal/redis"
+	"sql-studio-backend/internal/sqlite"
 	"sql-studio-backend/internal/sqlserver"
 )
 
@@ -49,15 +50,19 @@ func (d workspaceDatabase) Monitor(ctx context.Context, c model.Connection, db s
 
 // Each caller owns its engine lifecycle state. Physical connections are scoped
 // to individual engine operations and never retained by this registry.
-func newDatabaseClient() *database.Client {
-	return database.New(map[string]database.Engine{
+func newDatabaseClient(localFiles bool) *database.Client {
+	engines := map[string]database.Engine{
 		model.TypeMySQL:      mysql.NewClient(),
 		model.TypeMariaDB:    mariadb.NewClient(),
 		model.TypePostgreSQL: postgresql.NewClient(),
 		model.TypeOracle:     oracle.NewClient(),
 		model.TypeSQLServer:  sqlserver.NewClient(),
 		model.TypeGreptimeDB: greptimedb.NewClient(),
-	})
+	}
+	if localFiles {
+		engines[model.TypeSQLite] = sqlite.NewClient()
+	}
+	return database.New(engines)
 }
 
 func syncDatabaseEngines() map[string]databasesync.Engine {

@@ -215,6 +215,17 @@ function createWindow(dark, appIcon, updates, messages) {
     if (!contents.isDestroyed() && isAppURL(contents.mainFrame?.url, origin)) contents.send('sql-studio:updates-changed', state)
   })
   const saves = createSQLSaves((options) => dialog.showSaveDialog(window, options))
+  ipcMain.handle('sql-studio:pick-sqlite-file', async (event) => {
+    if (!isWorkbench(event) || quitting) throw new Error('桌面操作不可用')
+    const result = await dialog.showOpenDialog(window, {
+      properties: ['openFile'],
+      filters: [
+        { name: 'SQLite', extensions: ['sqlite', 'sqlite3', 'db', 'db3'] },
+        { name: '*', extensions: ['*'] }
+      ]
+    })
+    return result.canceled ? null : result.filePaths[0] ?? null
+  })
   ipcMain.handle('sql-studio:write-clipboard-text', createClipboardWriter((text) => clipboard.writeText(text), (event) => isWorkbench(event) && !quitting))
   saveCleanup = () => saves.reset()
   const saveActions = {
@@ -254,6 +265,7 @@ function createWindow(dark, appIcon, updates, messages) {
     for (const channel of Object.keys(desktopActions)) ipcMain.removeHandler(channel)
     for (const channel of Object.keys(saveActions)) ipcMain.removeHandler(channel)
     ipcMain.removeHandler('sql-studio:write-clipboard-text')
+    ipcMain.removeHandler('sql-studio:pick-sqlite-file')
     unsubscribeUpdates()
     resetSaves()
   })

@@ -49,7 +49,8 @@ func New(cfg config.Config) (*App, error) {
 	if err != nil {
 		return nil, err
 	}
-	client := newDatabaseClient()
+	host, _, _ := net.SplitHostPort(cfg.Address)
+	client := newDatabaseClient(host == "localhost" || net.ParseIP(host).IsLoopback())
 	redisClient := redis.NewClient()
 	workspaceClient := workspaceDatabase{Client: client, redis: redisClient}
 	connectionService := connections.New(repository, workspaceClient)
@@ -66,7 +67,7 @@ func New(cfg config.Config) (*App, error) {
 	queryService := query.New(repository, client)
 	// Agent owns separate lifecycle state; each engine releases its physical
 	// connection before a database operation returns, including errors/cancellation.
-	agentClient := newDatabaseClient()
+	agentClient := newDatabaseClient(false)
 	agentService := agent.New(agentstream.New(agentCredentials{stateStore}), agentDatabase{
 		connections: connectionService,
 		metadata:    metadata.New(repository, agentClient),

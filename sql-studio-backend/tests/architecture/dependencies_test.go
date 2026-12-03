@@ -34,6 +34,8 @@ func TestInternalDependencyDirection(t *testing.T) {
 	allowed["oracle"] = map[string]bool{"model": true, "rowstream": true}
 	allowed["app"]["sqlserver"] = true
 	allowed["sqlserver"] = map[string]bool{"model": true}
+	allowed["app"]["sqlite"] = true
+	allowed["sqlite"] = map[string]bool{"model": true}
 	allowed["agentstate"] = map[string]bool{"model/agent": true}
 	allowed["deepseek/agent"] = map[string]bool{"model/agent": true}
 	allowed["modules/agent"] = map[string]bool{"model/agent": true}
