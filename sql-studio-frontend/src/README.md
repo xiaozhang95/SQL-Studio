@@ -66,4 +66,4 @@ Electron 标题栏、Dock 与主页面共用带四角与中心主题蓝渐变的
 
 Radio、Checkbox 与 Switch 沿用 Ant Design 的主题主色。侧栏标题、查询工具栏和表单弹窗复用 appearance 与组件令牌。每个操作面只使用一个 primary 主操作：工作台「运行」、AI「发送」、同步「同步检查/开始同步」、设置与连接「保存」；其余使用 default/text/icon。
 
-根 Provider 使用 [appearance](constant/appearance/README.md) 统一浮层卡片与 Modal、Drawer 的 14px 背景模糊遮罩。原生 Modal 和 AntApp 确认按钮默认为 default。桌面退出时的查询保存使用 primary，写入确认可使用 warning 按钮。主按钮颜色由主题算法派生。按钮沿用 Ant Design 的交互状态，并通过组件主题关闭焦点描边。亮色使用浅灰画布、白色卡片和浅灰控件形成层级。工作台的灰底编辑区与近白结果表身独立于各自的工具栏。亮暗主题的交互阴影用于悬停、焦点和保留投影的选中态，亮色强度更轻。蓝底激活项静止时无阴影。校验沿用 Ant Design 语义色。工具栏保留 text/link 类型及危险和禁用语义。
+根 Provider 使用 [appearance](constant/appearance/README.md) 统一浮层卡片与 Modal、Drawer 的 14px 背景模糊遮罩。原生 Modal 和 AntApp 确认按钮默认为 default。桌面退出时的查询保存使用 primary，写入确认可使用 warning 按钮。主按钮颜色由主题算法派生。按钮沿用 Ant Design 的交互状态，并通过组件主题关闭焦点描边。亮色使用浅灰画布、白色卡片和浅灰控件形成层级。工作台的灰底编辑区与近白结果表身独立于各自的工具栏。亮暗主题的交互阴影用于焦点、部分控件的按下状态和保留投影的选中态，亮色强度更轻。蓝底激活项静止时无阴影。校验沿用 Ant Design 语义色。工具栏保留 text/link 类型及危险和禁用语义。

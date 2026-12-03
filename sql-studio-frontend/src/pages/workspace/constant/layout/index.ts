@@ -92,14 +92,14 @@ export const connectionModalLayout = {
 } as const
 export const connectionFormLabelWidth = { 'zh-CN': '7.5em', 'en-US': 'clamp(7.5em, 36%, 10.5em)' } as const
 export const scopeCloseDialogLayout = { width: 560 } as const
-const objectTreeShadowInset = 8
+const objectTreeBlockInset = 8
 export const objectTreeLayout = {
   rowHeight: 30,
   switcherWidth: 20,
   scrollSaveDelay: 150,
   // 上下留白占用视口高度，虚拟行高保持与实际节点一致。
-  shadowInset: objectTreeShadowInset,
-  rootStyle: { background: 'transparent', '--object-tree-shadow-inset': `${objectTreeShadowInset}px` } satisfies CSSProperties & { '--object-tree-shadow-inset': string },
+  blockInset: objectTreeBlockInset,
+  rootStyle: { background: 'transparent', '--object-tree-block-inset': `${objectTreeBlockInset}px` } satisfies CSSProperties & { '--object-tree-block-inset': string },
   itemStyle: { paddingInlineEnd: 'var(--ant-padding-sm)' } satisfies CSSProperties
 } as const
 /** Redis 键浏览与发布订阅的双栏宽度。 */

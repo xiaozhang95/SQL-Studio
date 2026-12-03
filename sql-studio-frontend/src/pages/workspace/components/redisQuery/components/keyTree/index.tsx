@@ -120,7 +120,7 @@ export default function KeyTree({ keys, selected, expandedKeys, onExpand, onSele
           motion={{ motionAppear: false, motionEnter: false, motionLeave: false }}
           virtual
           itemHeight={objectTreeLayout.rowHeight}
-          height={Math.min(Math.max(1, height - 2 * objectTreeLayout.shadowInset), visibleCount(nodes, expanded) * objectTreeLayout.rowHeight)}
+          height={Math.min(Math.max(1, height - 2 * objectTreeLayout.blockInset), visibleCount(nodes, expanded) * objectTreeLayout.rowHeight)}
           styles={{
             root: objectTreeLayout.rootStyle,
             item: objectTreeLayout.itemStyle,

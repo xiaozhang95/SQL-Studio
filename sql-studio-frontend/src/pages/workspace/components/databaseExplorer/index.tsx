@@ -507,7 +507,7 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
                 virtual
                 // 折叠时数据会裁剪后代，禁用依赖旧节点层级的离场动画，避免缩进先归零。
                 motion={{ motionAppear: false, motionEnter: false, motionLeave: false }}
-                height={Math.max(1, treeHeight - 2 * objectTreeLayout.shadowInset)}
+                height={Math.max(1, treeHeight - 2 * objectTreeLayout.blockInset)}
                 itemHeight={objectTreeLayout.rowHeight}
                 onScroll={onTreeScroll}
                 treeData={data.nodes}
