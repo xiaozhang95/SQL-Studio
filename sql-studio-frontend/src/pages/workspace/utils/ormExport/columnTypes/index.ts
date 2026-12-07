@@ -1,7 +1,7 @@
 import type { SQLDatabaseType } from '@/databases/typings/index.ts'
 import type { Column } from '@/typings/database/index.ts'
 
-type Mapping = { java: string; csharp: string; go: string; queryOnly?: true }
+type Mapping = { java: string; csharp: string; go: string; queryOnly?: readonly ('java' | 'go')[] }
 
 const character = { java: 'String', csharp: 'string', go: 'string' } satisfies Mapping
 const integer = { java: 'Integer', csharp: 'int', go: 'int32' } satisfies Mapping
@@ -52,7 +52,7 @@ export function ormColumnType(column: Column, engine: SQLDatabaseType): Mapping 
   if (/^(time|time without time zone)$/.test(base)) return { java: 'LocalTime', csharp: 'TimeSpan', go: 'string' }
   if (/^(datetimeoffset|timestamp with time zone|timestamptz)$/.test(base)) return { java: 'OffsetDateTime', csharp: 'DateTimeOffset', go: 'time.Time' }
   if (/^(datetime|datetime2|smalldatetime|timestamp|timestamp without time zone)$/.test(base)) return dateTime
-  if (engine === 'postgresql' && base === 'uuid') return { java: 'UUID', csharp: 'Guid', go: 'string', queryOnly: true }
-  if (base === 'uniqueidentifier') return { java: 'String', csharp: 'Guid', go: 'string', queryOnly: true }
-  if (/^(enum|set|json|jsonb)$/.test(base)) return { ...character, queryOnly: true }
+  if (engine === 'postgresql' && base === 'uuid') return { java: 'UUID', csharp: 'Guid', go: 'string', queryOnly: ['go'] }
+  if (base === 'uniqueidentifier') return { java: 'String', csharp: 'Guid', go: 'string', queryOnly: ['go'] }
+  if (/^(enum|set|json|jsonb)$/.test(base)) return engine === 'mysql' || engine === 'mariadb' ? character : { ...character, queryOnly: ['java', 'go'] }
 }

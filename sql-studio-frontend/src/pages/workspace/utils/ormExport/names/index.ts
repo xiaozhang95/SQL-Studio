@@ -1,7 +1,7 @@
 const reserved = new Set(
   (
     'abstract as assert async await base bool boolean break byte case catch chan char checked class const continue decimal default defer delegate do double else enum event explicit export extends extern false final finally fixed float for foreach func goto if implements implicit import in instanceof int interface internal is lock long namespace native new nil null object operator out override package params private protected public range readonly record ref return sbyte sealed select short sizeof stackalloc static strictfp string struct super switch synchronized this throw throws transient true try type typeof uint ulong unchecked unsafe ushort using var virtual void volatile when while with yield ' +
-    'configure object string integer long boolean short byte float double uuid dateonly timeonly timespan datetime datetimeoffset bigdecimal biginteger localdate localtime localdatetime offsetdatetime list entitytypebuilder modelbuilder dbcontext dbcontextoptions sqlstudiodbcontext sqlstudiomodelconfiguration global system microsoft time tableinfo tablename tableid tablefield idtype fieldstrategy basemapper mapper results result ' +
+    'configure object string integer long boolean short byte float double uuid dateonly timeonly timespan datetime datetimeoffset bigdecimal biginteger localdate localtime localdatetime offsetdatetime list entitytypebuilder modelbuilder dbcontext dbcontextoptions sqlstudiodbcontext sqlstudiomodelconfiguration global system microsoft time tableinfo tablename tableid tablefield idtype fieldstrategy basemapper mapper results result insert update delete options param resultmap ' +
     'con prn aux nul com1 com2 com3 com4 com5 com6 com7 com8 com9 lpt1 lpt2 lpt3 lpt4 lpt5 lpt6 lpt7 lpt8 lpt9'
   ).split(' ')
 )
@@ -34,5 +34,5 @@ export function nameAllocator(excluded: readonly string[] = []) {
 }
 
 export function literal(value: string) {
-  return JSON.stringify(value).replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029')
+  return JSON.stringify(value).replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029').replaceAll('\ufeff', '\\ufeff')
 }

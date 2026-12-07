@@ -122,9 +122,11 @@ MySQL 和 MariaDB 的「存储过程」分类在首次展开时加载。双击�
 
 | 框架 | 文件 |
 | --- | --- |
-| MyBatis-Plus 3.x | Java 实体和 Mapper。单一可用主键生成 `BaseMapper`，复合主键和无主键表生成查询 Mapper。 |
-| EF Core 8+ | C# 实体、映射注册和 `SqlStudioDbContext`。支持可用的复合主键，无可用主键时生成 `HasNoKey` 映射。 |
-| GORM v2 | Go struct、列和主键标签及 `TableName()`。保留可用的复合主键，精确小数使用文本。 |
+| MyBatis-Plus 3.x | Java 实体和 Mapper。单主键使用 `BaseMapper` 的 CRUD。复合主键生成显式 CRUD，查询、更新和删除按完整主键定位。 |
+| EF Core 8+ | C# 实体、映射注册和 `SqlStudioDbContext`，沿用 `DbSet` 与 `SaveChanges`。保留复合主键，无可用主键时生成 `HasNoKey` 映射。 |
+| GORM v2 | Go struct、列和主键标签及 `TableName()`，沿用 GORM 的 CRUD。保留复合主键，精确小数使用文本。 |
+
+字段声明之间留出空行，数据库列注释使用目标语言注释格式。ZIP 的说明列出各表的主键顺序和可用操作。没有可用唯一行标识的表仅提供查询。部分引擎或类型受写入映射限制，仍会标为查询用模型。
 
 Schema 和数据库批量导出当前账号可访问的表，跳过视图和扩展管理的对象。无法无歧义映射的类型或名称会列出原因，剩余表可正常导出。生成的源码加入已有项目，由项目配置对应的数据库驱动和连接。导出使用现有字段与索引元数据，不包含业务行、凭据、迁移脚本或关联导航属性。
 
