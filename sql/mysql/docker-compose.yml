@@ -29,6 +29,16 @@ services:
       - mysql-80-data:/var/lib/mysql
       - ./init.sql:/docker-entrypoint-initdb.d/10-fixture.sql:ro
 
+  mysql-57:
+    <<: *mysql
+    image: mysql:5.7
+    profiles: [compat]
+    ports: ["127.0.0.1:${SQLSTUDIO_MYSQL_57_PORT:-33306}:3306"]
+    volumes:
+      - mysql-57-data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/10-fixture.sql:ro
+
 volumes:
   mysql-data:
   mysql-80-data:
+  mysql-57-data:

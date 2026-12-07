@@ -1,4 +1,4 @@
--- MySQL 8.0 / 8.4 完整 demo：创建 sql_studio_demo 库、4 张业务表、插入 21,100 行数据。
+-- MySQL 5.7 / 8.0 / 8.4 完整 demo：创建 sql_studio_demo 库、4 张业务表、插入 21,100 行数据。
 -- 执行（仓库根目录）：
 -- mysql --host=127.0.0.1 --port=13306 --user=root --password --default-character-set=utf8mb4 < sql/mysql/init.sql
 -- 需要建库权限；库已存在时停止，避免覆盖已有内容；不要使用客户端 --force 参数。
@@ -64,19 +64,30 @@ CREATE TABLE `sql_studio_demo`.`order_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 2. 生成临时数字表，客户端会话结束后自动释放。
-CREATE TEMPORARY TABLE `sql_studio_demo`.`demo_numbers` (`n` INT NOT NULL PRIMARY KEY) ENGINE=InnoDB;
-INSERT INTO `sql_studio_demo`.`demo_numbers` (`n`)
-WITH digits AS (
+CREATE TEMPORARY TABLE `sql_studio_demo`.`demo_digits` (`n` INT NOT NULL PRIMARY KEY) ENGINE=InnoDB;
+INSERT INTO `sql_studio_demo`.`demo_digits` (`n`) VALUES (0),(1),(2),(3),(4),(5),(6),(7),(8),(9);
+
+CREATE TEMPORARY TABLE `sql_studio_demo`.`demo_hundreds` (`n` INT NOT NULL PRIMARY KEY) ENGINE=InnoDB;
+INSERT INTO `sql_studio_demo`.`demo_hundreds` (`n`)
+SELECT a.`n` + 10*b.`n`
+FROM `sql_studio_demo`.`demo_digits` AS a
+CROSS JOIN (
   SELECT 0 AS n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
   UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9
-)
-SELECT 1 + a.`n` + 10*b.`n` + 100*c.`n` + 1000*d.`n` + 10000*e.`n`
-FROM digits AS a
-CROSS JOIN digits AS b
-CROSS JOIN digits AS c
-CROSS JOIN digits AS d
-CROSS JOIN digits AS e
-WHERE a.`n` + 10*b.`n` + 100*c.`n` + 1000*d.`n` + 10000*e.`n` < 15000;
+) AS b;
+
+CREATE TEMPORARY TABLE `sql_studio_demo`.`demo_offsets` (`n` INT NOT NULL PRIMARY KEY) ENGINE=InnoDB;
+INSERT INTO `sql_studio_demo`.`demo_offsets` (`n`)
+SELECT 100*a.`n` + 10000*b.`n`
+FROM `sql_studio_demo`.`demo_hundreds` AS a
+CROSS JOIN (SELECT 0 AS n UNION ALL SELECT 1) AS b
+WHERE 100*a.`n` + 10000*b.`n` < 15000;
+
+CREATE TEMPORARY TABLE `sql_studio_demo`.`demo_numbers` (`n` INT NOT NULL PRIMARY KEY) ENGINE=InnoDB;
+INSERT INTO `sql_studio_demo`.`demo_numbers` (`n`)
+SELECT 1 + a.`n` + b.`n`
+FROM `sql_studio_demo`.`demo_hundreds` AS a
+CROSS JOIN `sql_studio_demo`.`demo_offsets` AS b;
 
 -- 3. 多行 VALUES 示例，再批量补足 1,000 个客户。
 INSERT INTO `sql_studio_demo`.`customers`

@@ -1,0 +1,50 @@
+name: sql-studio-test-sqlserver
+
+x-sqlserver: &sqlserver
+  environment:
+    ACCEPT_EULA: "${SQLSTUDIO_MSSQL_ACCEPT_EULA:-N}"
+    MSSQL_PID: Developer
+    MSSQL_SA_PASSWORD: "${SQLSTUDIO_MSSQL_PASSWORD:-SqlStudioDemo!2026}"
+  healthcheck:
+    test: ["CMD", "/bin/sh", "/fixtures/initialize.sh", "--check"]
+    interval: 5s
+    timeout: 5s
+    retries: 30
+    start_period: 60s
+  post_start:
+    - command: ["/bin/sh", "/fixtures/initialize.sh"]
+
+services:
+  sqlserver:
+    <<: *sqlserver
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    ports: ["127.0.0.1:${SQLSTUDIO_MSSQL_PORT:-11433}:1433"]
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+      - &sql-fixture ./init.sql:/fixtures/init.sql:ro
+      - &init-script ./initialize.sh:/fixtures/initialize.sh:ro
+
+  sqlserver-2022:
+    <<: *sqlserver
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    profiles: [compat]
+    ports: ["127.0.0.1:${SQLSTUDIO_MSSQL_2022_PORT:-21433}:1433"]
+    volumes:
+      - sqlserver-2022-data:/var/opt/mssql
+      - *sql-fixture
+      - *init-script
+
+  sqlserver-2019:
+    <<: *sqlserver
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    profiles: [compat]
+    ports: ["127.0.0.1:${SQLSTUDIO_MSSQL_2019_PORT:-31433}:1433"]
+    volumes:
+      - sqlserver-2019-data:/var/opt/mssql
+      - *sql-fixture
+      - *init-script
+
+volumes:
+  sqlserver-data:
+  sqlserver-2022-data:
+  sqlserver-2019-data:

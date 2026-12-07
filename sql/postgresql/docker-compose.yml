@@ -29,6 +29,16 @@ services:
       - postgresql-16-data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/10-fixture.sql:ro
 
+  postgresql-13:
+    <<: *postgresql
+    image: postgres:13-alpine
+    profiles: [compat]
+    ports: ["127.0.0.1:${SQLSTUDIO_POSTGRESQL_13_PORT:-35432}:5432"]
+    volumes:
+      - postgresql-13-data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/10-fixture.sql:ro
+
 volumes:
   postgresql-data:
   postgresql-16-data:
+  postgresql-13-data:

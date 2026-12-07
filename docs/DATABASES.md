@@ -63,6 +63,8 @@ docker compose -f sql/oracle/docker-compose.yml up -d
 
 ## SQL Server
 
+本地可用仓库的测试配置启动 SQL Server 2019、2022 或 2025，并自动加载 `sql_studio_demo`。 [启动与清理说明](../sql/README.md#sql-server)
+
 新建连接选择 **SQL Server**，输入主机和 TCP 端口。默认端口是 `1433`，维护库是 `master`。命名实例（如 SQLEXPRESS）填写其实际 TCP 端口。连接始终加密，默认验证服务器证书和主机名。本地实例使用自签名证书时，可在 SSL 页关闭证书验证。
 
 - **Windows 身份验证**使用运行 SQL Studio 后端的 Windows 账户。桌面版直接启动时通常就是当前登录账号，该账户需要在 SQL Server 上有登录权限。连接表单会隐藏用户名和密码。将原有连接切换为 Windows 身份验证并保存时，会清除之前保存的 SQL Server 密码。 [Microsoft 登录说明](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/logging-in-to-sql-server)
@@ -95,6 +97,8 @@ Docker 使用 -p 3307:3306 时，新建连接选择 MariaDB，主机填 127.0.0.
 键列表提供「扫描下一批」或「连续扫描」。连续扫描可随时停止，已读的键和当前游标会保留，可以继续扫描。集群主节点变化导致游标失效时，键列表会保留已读的键，并提供「重新扫描」从头扫描。常用命令和键读取复用连接；终端的连接或请求错误可从对应的失败回执中展开查看。
 
 ## SQLite
+
+仓库提供可生成本地数据库文件的 SQLite 样例。 [样例库生成命令](../sql/README.md#sqlite)
 
 新建连接选择 **SQLite**。桌面版可通过文件选择器打开已有文件，网页版填写运行后端的电脑上的本地绝对路径。文件不需要特定扩展名。SQLite 只在后端监听回环地址时可用，无需 Docker、端口、账号或 SSL。测试、预览及连接管理不会创建数据库文件。
 
