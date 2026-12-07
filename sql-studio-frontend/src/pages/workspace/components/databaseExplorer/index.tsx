@@ -38,6 +38,7 @@ import type { DatabaseSection, DatabaseSectionScope } from '@/hooks/useAppSectio
 import { useTranslation } from '@/hooks/useTranslation'
 
 import { objectTreeLayout } from '../../constant/layout'
+import { useConnectionDrag } from '../../hooks/useConnectionDrag'
 import { useTreeViewport } from '../../hooks/useTreeViewport'
 import type { WorkspaceModel } from '../../hooks/useWorkspace'
 import { buildExplorerTree } from '../../utils/explorerTree'
@@ -84,6 +85,11 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
   // Keep menu content mounted while closing; the trigger alone owns its visibility.
   const [contextMenu, setContextMenu] = useState<MenuProps>({ items: [] })
   const [menuOpen, setMenuOpen] = useState(false)
+  const connectionDrag = useConnectionDrag(
+    running || connectionGroups.blocked,
+    (id, target) => void connectionGroups.setPosition(id, target),
+    () => setMenuOpen(false)
+  )
   const data = useMemo(() => {
     const adapters = sqlConnections.map(({ id, type }) => [id, getDatabaseAdapter(type)] as const)
     return buildExplorerTree(
@@ -347,6 +353,11 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
         )
     }
     if (!engine.dumpFile) items = items.filter((item) => item && (!('key' in item) || item.key !== 'export'))
+    if (node.kind === 'database' || node.kind === 'schema' || (node.kind === 'table' && !node.view)) {
+      const ormItem = { key: 'export-orm', label: t('导出 ORM 代码'), icon: <CodeOutlined />, disabled: exportDisabled }
+      const beforeRefresh = items.findIndex((item) => item && 'key' in item && item.key === 'refresh')
+      items.splice(beforeRefresh < 0 ? items.length : beforeRefresh, 0, ormItem)
+    }
     if (running) items = items.filter((item) => item && 'key' in item && item.key === 'close')
     if (!items.length) return undefined
     return {
@@ -429,6 +440,7 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
     // 折叠动画仍持有旧节点，此时当前 byKey 已裁剪子项；展示使用节点自身数据。
     return (
       <span
+        {...connectionDrag(node)}
         className={node.connection ? `connection-tree-label object-context-target ${node.status}` : 'object-context-target'}
         title={connectionFailure ? undefined : node.kind === 'group' ? title : generated && node.tooltip ? t(node.tooltip) : node.tooltip}
         style={{

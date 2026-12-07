@@ -2,6 +2,7 @@ import type {
   Column,
   Connection,
   ConnectionInput,
+  ConnectionPosition,
   DBForeignKey,
   DBFunction,
   DBFunctionDefinition,
@@ -24,6 +25,7 @@ export const createConnectionGroup = (name: string) => request<string[]>('/conne
 export const renameConnectionGroup = (name: string, newName: string) => request<{ groups: string[]; connections: Connection[] }>('/connection-groups/rename', post({ name, newName }))
 export const deleteConnectionGroup = (name: string) => request<{ groups: string[]; connections: Connection[] }>('/connection-groups', { ...post({ name }), method: 'DELETE' })
 export const moveConnectionGroup = (id: string, group: string) => request<Connection>(`${connectionPath(id)}/group`, { ...post({ group }), method: 'PATCH' })
+export const setConnectionPosition = (id: string, position: ConnectionPosition) => request<Connection[]>(`${connectionPath(id)}/position`, { ...post(position), method: 'PATCH' })
 export const saveConnection = (connection: ConnectionInput) => request<Connection>('/connections', post(connection))
 export const deleteConnection = (id: string) => request<{ ok: boolean }>(connectionPath(id), { method: 'DELETE' })
 export const testConnection = (connection: ConnectionInput) => request<{ version: string }>('/connections/test', post(connection))

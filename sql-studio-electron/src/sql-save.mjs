@@ -13,12 +13,14 @@ export function createSQLSaves(pickFile) {
   let generation = 0
 
   async function begin(filename, filterName) {
-    if (typeof filename !== 'string' || !/^[^<>:"/\\|?*\x00-\x1f]{1,180}\.sql$/i.test(filename)) throw new Error('无效的 SQL 文件名')
+    if (typeof filename !== 'string' || !/^[^<>:"/\\|?*\x00-\x1f]{1,180}\.(sql|zip)$/i.test(filename)) throw new Error('无效的导出文件名')
     if (picking || saves.size >= maxOpenSaves) throw new Error('已有文件正在保存')
     picking = true
     const owner = generation
     try {
-      const result = await pickFile({ defaultPath: filename, filters: [{ name: filterName === 'SQL file' ? filterName : 'SQL 文件', extensions: ['sql'] }] })
+      const extension = path.extname(filename).slice(1).toLowerCase()
+      const name = extension === 'zip' ? (filterName === 'ZIP archive' ? filterName : 'ZIP 压缩包') : (filterName === 'SQL file' ? filterName : 'SQL 文件')
+      const result = await pickFile({ defaultPath: filename, filters: [{ name, extensions: [extension] }] })
       if (result.canceled || !result.filePath || generation !== owner) return { canceled: true }
       const filePath = result.filePath
       if ([...saves.values()].some((save) => save.filePath === filePath)) throw new Error('该文件已有保存任务')
@@ -55,7 +57,7 @@ export function createSQLSaves(pickFile) {
   async function append(id, bytes) {
     const save = getOpen(id)
     if (save.writing) throw new Error('请等待当前文件分块写入完成')
-    if (!(bytes instanceof Uint8Array) || bytes.byteLength > maxChunkBytes) throw new Error('无效的 SQL 文件分块')
+    if (!(bytes instanceof Uint8Array) || bytes.byteLength > maxChunkBytes) throw new Error('无效的导出文件分块')
     save.writing = true
     save.pending = save.file.writeFile(bytes)
     try {
@@ -96,7 +98,7 @@ export function createSQLSaves(pickFile) {
         await save.file.close()
       }
       if (publish) {
-        if (save.state === 'discarded') throw new Error('SQL 文件保存已取消')
+        if (save.state === 'discarded') throw new Error('文件保存已取消')
         save.state = 'published'
         await rename(save.temporary, save.filePath)
       }

@@ -12,8 +12,12 @@ import (
 
 // 未支持的连接保留在本地文件中，不作为可用连接返回。
 func (s *Service) ListConnections() []model.Connection {
-	items := []model.Connection{}
-	for _, c := range s.connections.List() {
+	return visibleConnections(s.connections.List())
+}
+
+func visibleConnections(connections []model.Connection) []model.Connection {
+	items := make([]model.Connection, 0, len(connections))
+	for _, c := range connections {
 		if model.SupportedDatabaseType(c.Type) {
 			c.Group = model.NormalizeConnectionGroup(c.Group)
 			items = append(items, c)

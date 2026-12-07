@@ -359,6 +359,45 @@ body,
   display: none;
 }
 
+.connection-explorer .connection-tree-label[draggable='true'] {
+  cursor: grab;
+
+  img {
+    -webkit-user-drag: none;
+  }
+}
+
+.connection-explorer [data-connection-drop] {
+  position: relative;
+
+  &::after {
+    position: absolute;
+    inset-inline: 0;
+    content: '';
+    pointer-events: none;
+    border-radius: var(--ant-border-radius-sm);
+  }
+
+  &[data-connection-drop='before']::after,
+  &[data-connection-drop='after']::after {
+    height: 2px;
+    background: var(--primary);
+  }
+
+  &[data-connection-drop='before']::after {
+    inset-block-start: 0;
+  }
+
+  &[data-connection-drop='after']::after {
+    inset-block-end: 0;
+  }
+
+  &[data-connection-drop='inside']::after {
+    inset-block: 0;
+    border: var(--ant-line-width) solid var(--primary);
+  }
+}
+
 .workspace-tabs > .ant-tabs-nav .ant-tabs-tab-btn {
   display: flex;
   align-items: center;

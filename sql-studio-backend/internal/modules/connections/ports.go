@@ -18,6 +18,7 @@ type Repository interface {
 	RenameGroup(string, string) ([]string, error)
 	DeleteGroup(string) ([]string, error)
 	MoveGroup(string, string) (model.Connection, error)
+	SetPosition(string, model.ConnectionPosition) ([]model.Connection, error)
 }
 
 // Database 只暴露连接管理所需的连通性测试和会话控制。

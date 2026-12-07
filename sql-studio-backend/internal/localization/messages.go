@@ -157,6 +157,8 @@ var messages = map[string]string{
 	"分组名称已存在":                              "This group name already exists",
 	"默认分组不能重命名":                            "The default group cannot be renamed",
 	"目标分组不存在":                              "The target group does not exist",
+	"无效的连接放置位置":                            "Invalid connection placement",
+	"目标连接已变更，请重试":                          "The target connection changed. Please retry.",
 	"默认分组不能删除":                             "The default group cannot be deleted",
 	"不支持的数据库类型":                            "Unsupported database type",
 	"该引擎不支持流式导出":                           "This engine does not support streaming export",

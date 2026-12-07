@@ -128,7 +128,7 @@ $env:SQL_STUDIO_DATA_DIR="D:\sql-studio-data"; pnpm start
 
 Windows 调试遇到 `STATUS_BREAKPOINT`（`0x80000003`）或访问冲突（`0xC0000005`）时，会从系统临时目录的 Electron 副本重试，继续连接同一套开发服务。Windows 绿色版和安装版始终从发行目录启动，遇到这两个退出码时带 `--no-sandbox` 重试一次。其他失败由启动器显示原因和日志路径。
 
-窗口配置关闭 Node 集成并启用 contextIsolation、sandbox 和 webSecurity。传入 `--no-sandbox` 时关闭 Chromium 沙箱。preload 提供只读平台标识和标题栏高度、主题同步、纯文本复制和受限的更新方法。主进程校验调用窗口和来源，更新只访问配置的公开 GitHub 仓库；工作台拒绝外部导航、新窗口、webview 和页面权限请求。SQL 预览通过 `writeClipboardText(text)` 桥接调用原生 clipboard.writeText，仅允许当前工作台主 frame 的同源请求，退出中或复制失败时返回 false，不提供剪贴板读取能力。SQL 转储、编辑器导出及关闭前保存均通过原生保存对话框选路径，主进程分块写入同目录临时文件，写完后替换目标。取消、写入错误、页面重载及窗口退出清理未完成文件。API 仍是后端原有的本机单用户 HTTP 服务。
+窗口配置关闭 Node 集成并启用 contextIsolation、sandbox 和 webSecurity。传入 `--no-sandbox` 时关闭 Chromium 沙箱。preload 提供只读平台标识和标题栏高度、主题同步、纯文本复制和受限的更新方法。主进程校验调用窗口和来源，更新只访问配置的公开 GitHub 仓库；工作台拒绝外部导航、新窗口、webview 和页面权限请求。SQL 预览通过 `writeClipboardText(text)` 桥接调用原生 clipboard.writeText，仅允许当前工作台主 frame 的同源请求，退出中或复制失败时返回 false，不提供剪贴板读取能力。SQL 转储、ORM ZIP 导出、编辑器导出及关闭前保存均通过原生保存对话框选路径，主进程分块写入同目录临时文件，写完后替换目标。取消、写入错误、页面重载及窗口退出清理未完成文件。API 仍是后端原有的本机单用户 HTTP 服务。
 
 ## 代码与检查
 

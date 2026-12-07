@@ -10,6 +10,8 @@ Groups/CreateGroup/RenameGroup/MoveGroup 管理独立分组及成员归属。con
 
 重命名在一次文件原子替换中更新分组及全部成员；移动只更新 Group，保留其他字段及密码密文。名称去首尾空白，拒绝空名、控制字符和重复名称；默认分组不可重命名，移动目标必须已存在。不存在返回 os.ErrNotExist；写入失败不更新内存。所有操作由同一把锁串行化，不操作数据库会话。
 
+`SetPosition(id, model.ConnectionPosition)` 更新连接的分组及在有序连接数组中的位置，并返回同一次写入的脱敏快照。可在目标分组某连接之前或之后插入，也可移到组尾。连接不存在时返回 os.ErrNotExist。无效分组、过期锚点或失败的保存保留原配置。沿用现有连接文件格式和原子替换。
+
 ## 约束与调用
 
 公开连接删除密码字段，hasPassword 与 hasRedisSentinelPassword 分别标识 Redis 数据节点密钥和哨兵密钥是否已保存。两项独立 AES-GCM 加密。编辑留空保留适用的原值，密钥丢失时拒绝覆盖已有配置。

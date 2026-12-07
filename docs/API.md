@@ -23,6 +23,7 @@ Electron 的 `pnpm build` 将前端网页与 Go 程序一起打包，运行时�
 | POST   | `/connection-groups/rename`          | `{name,newName}` 原子重命名及更新成员，返回 `{groups,connections}`     |
 | DELETE | `/connection-groups`                 | 删除分组，成员移入默认分组                                             |
 | PATCH  | `/connections/{id}/group`            | `{group}` 移动连接，返回脱敏 Connection                                |
+| PATCH  | `/connections/{id}/position`         | `{group, relativeTo?, position?}` 移动并排序连接，返回新的脱敏 Connection 列表 |
 | POST   | `/connections`                       | 新增或更新连接                                                         |
 | DELETE | `/connections/{id}`                  | 删除本地连接                                                           |
 | POST   | `/connections/{id}/session`          | 打开/关闭连接或数据库，关闭等待底层连接释放                            |

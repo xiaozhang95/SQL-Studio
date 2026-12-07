@@ -4,10 +4,75 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"testing"
 
 	"sql-studio-backend/internal/model"
 )
+
+func TestConnectionPositionPersistsOrderAndMembership(t *testing.T) {
+	dir := t.TempDir()
+	store, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	save := func(name, group string) string {
+		t.Helper()
+		item, err := store.Save(model.Connection{Name: name, Group: group, Type: model.TypeMySQL, Password: "position-test-secret"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return item.ID
+	}
+	a, b := save("A", "开发"), save("B", "开发")
+	c, d := save("C", "测试"), save("D", "测试")
+	ciphertext := store.items[0].Password
+	if _, err := store.CreateGroup("空分组"); err != nil {
+		t.Fatal(err)
+	}
+	expect := func(items []model.Connection, ids ...string) {
+		t.Helper()
+		got := make([]string, 0, len(items))
+		for _, item := range items {
+			got = append(got, item.ID)
+			if item.Password != "" || !item.HasPassword {
+				t.Fatal("invalid credential metadata")
+			}
+		}
+		if !slices.Equal(got, ids) {
+			t.Fatalf("ordered IDs = %v, want %v", got, ids)
+		}
+	}
+	place := func(id string, position model.ConnectionPosition, ids ...string) {
+		t.Helper()
+		items, err := store.SetPosition(id, position)
+		if err != nil {
+			t.Fatal(err)
+		}
+		expect(items, ids...)
+	}
+	place(b, model.ConnectionPosition{Group: "开发", RelativeTo: a, Position: "before"}, b, a, c, d)
+	place(a, model.ConnectionPosition{Group: "测试", RelativeTo: c, Position: "after"}, b, c, a, d)
+	place(b, model.ConnectionPosition{Group: "测试"}, c, a, d, b)
+	place(a, model.ConnectionPosition{Group: "空分组"}, c, d, b, a)
+	for _, invalid := range []model.ConnectionPosition{
+		{Group: "测试", RelativeTo: a, Position: "before"},
+		{Group: "测试", Position: "before"},
+		{Group: "测试", RelativeTo: d, Position: "after"},
+	} {
+		if _, err := store.SetPosition(d, invalid); err == nil {
+			t.Fatalf("accepted invalid position: %+v", invalid)
+		}
+	}
+	store, err = Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(store.List(), c, d, b, a)
+	if store.items[3].Group != "空分组" || store.items[3].Password != ciphertext || !containsGroup(store.Groups(), "开发") {
+		t.Fatal("move changed ciphertext or lost group membership")
+	}
+}
 
 func TestGroupsPersistRenameAndMoveWithoutTouchingCredentials(t *testing.T) {
 	dir := t.TempDir()

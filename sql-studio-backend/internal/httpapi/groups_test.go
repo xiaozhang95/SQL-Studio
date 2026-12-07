@@ -43,12 +43,23 @@ func TestGroupRoutesSharePersistedListWithoutDatabaseSession(t *testing.T) {
 	call("PATCH", "/connections/"+saved.ID+"/group", `{"group":"不存在"}`, 400)
 	call("PATCH", "/connections/"+saved.ID+"/group", `{"group":"空分组"}`, 200)
 	call("PATCH", "/connections/missing/group", `{"group":"空分组"}`, 404)
+	peer, err := store.Save(model.Connection{Name: "peer", Group: "空分组"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	call("PATCH", "/connections/missing/position", `{"group":"空分组"}`, 404)
+	call("PATCH", "/connections/"+saved.ID+"/position", `{"group":"空分组","position":"after"}`, 400)
+	var ordered []model.Connection
+	body := `{"group":"空分组","relativeTo":"` + peer.ID + `","position":"after"}`
+	if err = json.Unmarshal(call("PATCH", "/connections/"+saved.ID+"/position", body, 200), &ordered); err != nil || len(ordered) != 2 || ordered[0].ID != peer.ID || ordered[1].ID != saved.ID {
+		t.Fatal("position did not return the persisted order")
+	}
 	var groups []string
 	if err = json.Unmarshal(call("GET", "/connection-groups", "", 200), &groups); err != nil || len(groups) != 3 {
 		t.Fatal("shared group list invalid")
 	}
 	var listed []model.Connection
-	if err = json.Unmarshal(call("GET", "/connections", "", 200), &listed); err != nil || len(listed) != 1 || listed[0].Group != "空分组" {
+	if err = json.Unmarshal(call("GET", "/connections", "", 200), &listed); err != nil || len(listed) != 2 || listed[0].ID != peer.ID || listed[1].Group != "空分组" {
 		t.Fatal("move/rename not reflected in connection list")
 	}
 }

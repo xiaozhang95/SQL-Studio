@@ -2,8 +2,8 @@ import { Form } from 'antd'
 import { useRef, useState } from 'react'
 
 import { connectionGroupName, defaultConnectionGroup } from '@/constant/connectionGroup'
-import { createConnectionGroup, deleteConnectionGroup, moveConnectionGroup, renameConnectionGroup } from '@/services/database'
-import type { Connection } from '@/typings/database'
+import { createConnectionGroup, deleteConnectionGroup, moveConnectionGroup, renameConnectionGroup, setConnectionPosition } from '@/services/database'
+import type { Connection, ConnectionPosition } from '@/typings/database'
 
 type Options = {
   groups: string[]
@@ -12,10 +12,11 @@ type Options = {
   onRenamed: (name: string, newName: string) => void
   onDeleted: (name: string) => void
   onMoved: (connection: Connection) => void
+  onPositioned: (connections: Connection[], position: ConnectionPosition) => void
 }
 
 /** 只保存分组元数据；不打开、关闭或重建数据库会话。 */
-export function useConnectionGroups({ groups, blocked, onGroupsChanged, onRenamed, onDeleted, onMoved }: Options) {
+export function useConnectionGroups({ groups, blocked, onGroupsChanged, onRenamed, onDeleted, onMoved, onPositioned }: Options) {
   const [form] = Form.useForm<{ name: string }>()
   const [dialog, setDialog] = useState<{ original?: string; deleting?: boolean }>()
   const [visible, setVisible] = useState(false)
@@ -59,15 +60,15 @@ export function useConnectionGroups({ groups, blocked, onGroupsChanged, onRename
       setSaving(false)
     }
   }
-  async function move(connection: Connection, group: string) {
-    if (blocked || pending.current || dialog || connectionGroupName(connection.group) === group) return
+  async function updatePosition(operation: () => Promise<void>, fallback: string) {
+    if (blocked || pending.current || dialog) return
     pending.current = true
     setSaving(true)
     setMoveError('')
     try {
-      onMoved(await moveConnectionGroup(connection.id, group))
+      await operation()
     } catch (cause) {
-      setMoveError(cause instanceof Error ? cause.message : '移动分组失败，请重试')
+      setMoveError(cause instanceof Error ? cause.message : fallback)
     } finally {
       pending.current = false
       setSaving(false)
@@ -89,6 +90,9 @@ export function useConnectionGroups({ groups, blocked, onGroupsChanged, onRename
     remove: (name: string) => open(name, true),
     close,
     save,
-    move
+    move: (connection: Connection, group: string) => {
+      if (connectionGroupName(connection.group) !== group) return updatePosition(async () => onMoved(await moveConnectionGroup(connection.id, group)), '移动分组失败，请重试')
+    },
+    setPosition: (id: string, position: ConnectionPosition) => updatePosition(async () => onPositioned(await setConnectionPosition(id, position), position), '保存连接顺序失败，请重试')
   }
 }

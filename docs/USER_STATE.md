@@ -9,7 +9,7 @@
 | history.json | 各连接最近50条执行历史 |
 | appearance.json | theme/fontSize/language 界面偏好 |
 | ai-models.json | 模型配置列表、使用处选择的记录和补全偏好 |
-| connections.json | connections/groups 对象，连接必须明确保存 type/group，密码为 AES-GCM 密文 |
+| connections.json | connections/groups 对象，数组顺序决定同组连接顺序，连接明确保存 type/group，密码为 AES-GCM 密文 |
 | master.key | 连接加密密钥，不能缺失后覆盖已有连接 |
 | agent/layout.json | 当前 mode/activeId/draft/expanded 布局 |
 | agent/conversations/ | 当前 v2 manifest、轻量索引与消息/事件内容块 |

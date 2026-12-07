@@ -5,14 +5,17 @@ import { translate } from '../translate/index.ts'
 
 type Writer = { write(data: Blob): Promise<void>; close(): Promise<void>; abort(): Promise<void> }
 type SavePicker = (options: { suggestedName: string; types: { description: string; accept: Record<string, string[]> }[] }) => Promise<{ createWritable(): Promise<Writer> }>
+type ExportFormat = 'sql' | 'zip'
 
 /** Start from a user gesture. Native writes remain uncommitted until successful close. */
-export async function createExportWriter(title: string, language: Language = getLanguage(), signal?: AbortSignal) {
+export async function createExportWriter(title: string, language: Language = getLanguage(), signal?: AbortSignal, format: ExportFormat = 'sql') {
   const t = (message: string) => translate(message, language)
-  const filename = sqlFilename(title)
+  const filename = format === 'sql' ? sqlFilename(title) : sqlFilename(title).replace(/\.sql$/, '.zip')
+  const fileType = format === 'sql' ? t('SQL 文件') : t('ZIP 压缩包')
+  const mimeType = format === 'sql' ? 'text/plain' : 'application/zip'
   const desktop = window.sqlStudioDesktop
   if (desktop?.saveFile?.append) {
-    const begun = await desktop.saveFile.begin(filename, t('SQL 文件'))
+    const begun = await desktop.saveFile.begin(filename, fileType)
     if (begun.canceled) throw new DOMException('save canceled', 'AbortError')
     const id = begun.id
     let discarding: Promise<void> | undefined
@@ -30,14 +33,17 @@ export async function createExportWriter(title: string, language: Language = get
       filename,
       completion: t('导出成功，文件已保存'),
       destination: begun.filePath,
-      write: async (sql: string) => {
+      write: async (content: string | ArrayBuffer) => {
         // Keep each IPC request small and avoid splitting a UTF-16 surrogate pair.
-        for (let start = 0; start < sql.length;) {
+        const length = typeof content === 'string' ? content.length : content.byteLength
+        for (let start = 0; start < length;) {
           signal?.throwIfAborted()
-          let end = Math.min(start + chunkSize, sql.length)
-          const last = sql.charCodeAt(end - 1)
-          if (end < sql.length && last >= 0xd800 && last <= 0xdbff) end--
-          const chunk = encoder.encode(sql.slice(start, end))
+          let end = Math.min(start + chunkSize, length)
+          if (typeof content === 'string') {
+            const last = content.charCodeAt(end - 1)
+            if (end < length && last >= 0xd800 && last <= 0xdbff) end--
+          }
+          const chunk = typeof content === 'string' ? encoder.encode(content.slice(start, end)) : new Uint8Array(content, start, end - start)
           await desktop.saveFile.append(id, chunk)
           bytes += chunk.byteLength
           start = end
@@ -59,7 +65,7 @@ export async function createExportWriter(title: string, language: Language = get
     }
   }
   const target: Window & { showSaveFilePicker?: SavePicker } = window
-  const handle = target.showSaveFilePicker ? await target.showSaveFilePicker({ suggestedName: filename, types: [{ description: t('SQL 文件'), accept: { 'text/plain': ['.sql'] } }] }) : undefined
+  const handle = target.showSaveFilePicker ? await target.showSaveFilePicker({ suggestedName: filename, types: [{ description: fileType, accept: { [mimeType]: [`.${format}`] } }] }) : undefined
   const writer = handle ? await handle.createWritable() : undefined
   let parts: Blob[] = [],
     bytes = 0
@@ -67,8 +73,9 @@ export async function createExportWriter(title: string, language: Language = get
     filename,
     completion: writer ? t('导出成功，文件已保存') : t('导出成功，已发起浏览器下载'),
     destination: filename + (writer ? t('（所选文件）') : t('（浏览器下载）')),
-    write: async (sql: string) => {
-      const part = new Blob([sql], { type: 'text/plain;charset=utf-8' })
+    write: async (content: string | ArrayBuffer) => {
+      signal?.throwIfAborted()
+      const part = new Blob([content], { type: mimeType })
       bytes += part.size
       if (writer) await writer.write(part)
       else {
@@ -78,6 +85,7 @@ export async function createExportWriter(title: string, language: Language = get
       return bytes
     },
     close: async () => {
+      signal?.throwIfAborted()
       if (writer) await writer.close()
       else {
         const url = URL.createObjectURL(new Blob(parts, { type: 'text/plain;charset=utf-8' }))

@@ -7,6 +7,7 @@
 - [useDatabaseObjects](useDatabaseObjects/README.md)：按连接隔离的元数据缓存、打开/关闭、断线复核与取消。
 - [useConnectionForm](useConnectionForm/README.md)：连接表单、测试与保存。
 - [useConnectionGroups](useConnectionGroups/README.md)：共享分组列表的新建、重命名与连接移动。
+- [useConnectionDrag](useConnectionDrag/README.md)：连接节点的拖拽排序和跨分组放置。
 - [useSidebarResize](../../../hooks/useSidebarResize/README.md)：对象栏拖动、键盘调整与宽度边界。
 - [useSQLCompletion](useSQLCompletion/README.md)：当前连接元数据组织与数据库补全扩展。
 
@@ -30,6 +31,7 @@
 - [对象树虚拟视口](useTreeViewport/README.md)：实际高度、滚动恢复及延迟保存。
 
 - [useDataExport](useDataExport/README.md)：数据库、Schema、表的结构/数据转储与独立取消。
+- [useOrmExport](useOrmExport/README.md)：按表、Schema 或数据库读取结构并打包 ORM 源码。
 
 - [useWorkspaceEditor](useWorkspaceEditor/README.md)：当前编辑实例、延迟草稿同步和光标/滚动批量提交。
 

@@ -31,6 +31,13 @@ type Connection struct {
 	HasRedisSentinelPassword bool     `json:"hasRedisSentinelPassword,omitempty"`
 }
 
+// ConnectionPosition inserts a connection before/after an anchor in Group, or at the end of Group.
+type ConnectionPosition struct {
+	Group      string `json:"group"`
+	RelativeTo string `json:"relativeTo,omitempty"`
+	Position   string `json:"position,omitempty"`
+}
+
 const TypeMySQL = "mysql"
 const TypeMariaDB = "mariadb"
 const TypePostgreSQL = "postgresql"

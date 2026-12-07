@@ -1,6 +1,10 @@
 package httpapi
 
-import "github.com/gin-gonic/gin"
+import (
+	"github.com/gin-gonic/gin"
+
+	"sql-studio-backend/internal/model"
+)
 
 func (h *handler) listGroups(c *gin.Context) { respond(c, 200, h.connections.ListGroups()) }
 func (h *handler) createGroup(c *gin.Context) {
@@ -48,6 +52,20 @@ func (h *handler) moveGroup(c *gin.Context) {
 		return
 	}
 	respond(c, 200, connection)
+}
+
+func (h *handler) setConnectionPosition(c *gin.Context) {
+	var input model.ConnectionPosition
+	if err := decode(c, &input); err != nil {
+		fail(c, err)
+		return
+	}
+	items, err := h.connections.SetPosition(c.Param("id"), input)
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	respond(c, 200, items)
 }
 
 func (h *handler) deleteGroup(c *gin.Context) {

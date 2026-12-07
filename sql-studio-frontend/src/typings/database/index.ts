@@ -31,6 +31,7 @@ export type Connection = {
 export type ConnectionInput = Omit<Connection, 'id' | 'hasPassword' | 'hasRedisSentinelPassword'> & {
   id?: string
 }
+export type ConnectionPosition = { group: string } & ({ relativeTo: string; position: 'before' | 'after' } | { relativeTo?: never; position?: never })
 export type DBTable = { name: string; type: string; comment: string; viewDependencies?: string[]; extension?: string }
 export type Column = {
   name: string

@@ -40,6 +40,7 @@ import { useDatabaseObjects } from '../useDatabaseObjects'
 import { useDataExport } from '../useDataExport'
 import { useDesktopExit } from '../useDesktopExit'
 import { useObjectManagement } from '../useObjectManagement'
+import { useOrmExport } from '../useOrmExport'
 import { useQueryExecution } from '../useQueryExecution'
 import { useQueryHistory } from '../useQueryHistory'
 import { useQuerySession } from '../useQuerySession'
@@ -157,7 +158,9 @@ export const useWorkspace = (active = true) => {
     setExplorer((previous) => explorerAfterDatabasesLoaded(previous, id, []))
   }, [])
   const objects = useDatabaseObjects(connectionId, database, validateDatabases, resetConnectionTree, schemaConnections, foreignKeyConnections)
-  const dataExport = useDataExport((id, db) => canExportDatabase(objects.snapshots[id], objects.closedDatabases[id], db))
+  const exportAvailable = (id: string, db: string) => canExportDatabase(objects.snapshots[id], objects.closedDatabases[id], db)
+  const dataExport = useDataExport(exportAvailable)
+  const ormExport = useOrmExport(exportAvailable)
   const objectManagement = useObjectManagement({ connections, blocked: Boolean(runningTabId), onBusyChange: setObjectBusy, onChanged: onObjectChanged, beforeDrop: confirmObjectDrop })
   const setTableDesignerBusy = useCallback(
     (id: string, value: boolean) =>
@@ -320,6 +323,11 @@ export const useWorkspace = (active = true) => {
       Boolean(runningTabId) || objectBusy || Boolean(objectManagement.dialog) || Object.values(designerBusy).some(Boolean) || !storage.pageReady || connectionLoading || Boolean(connectionError),
     onGroupsChanged: setSavedGroups,
     onMoved: (saved) => setConnections((previous) => upsertConnection(previous, saved)),
+    onPositioned: (saved, position) => {
+      setConnections(saved)
+      const group = objectNodeKey('group', position.group)
+      setExplorer((previous) => (previous.expanded.includes(group) ? previous : { ...previous, expanded: [...previous.expanded, group] }))
+    },
     onDeleted: (name) => {
       setConnections((previous) => previous.map((item) => (connectionGroupName(item.group) === name ? { ...item, group: defaultConnectionGroup } : item)))
       const oldKey = JSON.stringify(['group', name])
@@ -753,6 +761,7 @@ export const useWorkspace = (active = true) => {
       const activeScope = runs[runningTabId]?.scope || tabs.find((page) => page.id === runningTabId)
       if (activeScope?.connectionId === id && (db === undefined || activeScope.database === db)) request.current?.abort()
       if (dataExport.busy && dataExport.state?.connectionId === id && (db === undefined || dataExport.state.database === db)) dataExport.cancel()
+      ormExport.cancel(id, db)
       // 只有服务端确认驱动资源已释放后，才删除窗口和本地元数据。
       if (db === undefined) await objects.closeConnection(id)
       else await objects.closeDatabase(id, db)
@@ -816,6 +825,11 @@ export const useWorkspace = (active = true) => {
     if (action === 'dump' || action === 'dump-data') {
       const target = connections.find((item) => item.id === id)
       if (target) void dataExport.start(target, db, action === 'dump-data', undefined, schema)
+      return
+    }
+    if (action === 'export-orm') {
+      const connection = connections.find((item) => item.id === id)
+      if (connection) ormExport.open({ connection, database: db, schema })
       return
     }
     const scope = { connectionId: id, database: db, schema, table: '' }
@@ -948,6 +962,10 @@ export const useWorkspace = (active = true) => {
     }
     if (action === 'dump' || action === 'dump-data') {
       void dataExport.start(target, db, action === 'dump-data', table)
+      return
+    }
+    if (action === 'export-orm') {
+      ormExport.open({ connection: target, database: db, table })
       return
     }
     if (action === 'refresh') {
@@ -1194,6 +1212,7 @@ export const useWorkspace = (active = true) => {
     stop: () => {
       request.current?.abort()
       dataExport.cancel()
+      ormExport.cancel()
       setRestoringConnections(null)
     },
     running: () => Boolean(request.current),
@@ -1228,6 +1247,7 @@ export const useWorkspace = (active = true) => {
     desktopPreparing,
     connectionGroups,
     dataExport,
+    ormExport,
     workspaceReady,
     pageReady: storage.pageReady,
     pageLoadFailed: storage.pageLoadFailed,

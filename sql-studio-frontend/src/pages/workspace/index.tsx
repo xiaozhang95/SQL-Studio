@@ -18,6 +18,7 @@ import ConnectionSidebar from './components/connectionSidebar'
 import DataExport from './components/dataExport'
 import FunctionDefinition from './components/functionDefinition'
 import ObjectManagementModal from './components/objectManagementModal'
+import OrmExport from './components/ormExport'
 import ProcedureDefinition from './components/procedureDefinition'
 import QueryEditor from './components/queryEditor'
 import QueryHistory from './components/queryHistory'
@@ -183,6 +184,7 @@ export default function Workspace({ model, active, onOpenDatabaseSection, themeM
         </div>
       )}
       <DataExport model={model.dataExport} />
+      <OrmExport model={model.ormExport} />
       <ObjectManagementModal manager={model.objectManagement} themeMode={themeMode} />
       <ConnectionGroupModal manager={model.connectionGroups} />
       <ConnectionModal

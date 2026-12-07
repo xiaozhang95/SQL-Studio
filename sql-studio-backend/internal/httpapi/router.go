@@ -71,6 +71,7 @@ func New(services Services) *gin.Engine {
 	api.POST("/connection-groups/rename", h.renameGroup)
 	api.DELETE("/connection-groups", h.deleteGroup)
 	api.PATCH("/connections/:id/group", h.moveGroup)
+	api.PATCH("/connections/:id/position", h.setConnectionPosition)
 	api.POST("/connections", h.saveConnection)
 	api.DELETE("/connections/:id", h.deleteConnection)
 	api.POST("/connections/:id/session", h.setSession)

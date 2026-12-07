@@ -42,6 +42,7 @@
 - [AI 服务商图标](../../../components/aiProviderIcon/README.md)：按服务商 profile 展示亮暗主题图标。
 
 - [dataExport](dataExport/README.md)：转储摘要、实时日志、进度及取消弹框。
+- [ORM 导出](ormExport/README.md)：选择框架、目标包名及查看生成结果。
 
 - [SQL 语法补全下拉](sqlCompletionSelect/README.md)：Ant Design Select 候选展示。
 

@@ -3,6 +3,7 @@ package connection
 import (
 	"errors"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
@@ -133,6 +134,58 @@ func (s *Store) MoveGroup(id, group string) (model.Connection, error) {
 		return publicConnection(items[i]), nil
 	}
 	return model.Connection{}, os.ErrNotExist
+}
+
+// SetPosition changes the membership and order together in the existing connections array.
+func (s *Store) SetPosition(id string, position model.ConnectionPosition) ([]model.Connection, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	group, err := groupName(position.Group)
+	if err != nil {
+		return nil, err
+	}
+	if !containsGroup(allGroups(s.items, s.groups), group) {
+		return nil, errors.New("目标分组不存在")
+	}
+	if position.RelativeTo == id || (position.RelativeTo == "" && position.Position != "") ||
+		(position.RelativeTo != "" && position.Position != "before" && position.Position != "after") {
+		return nil, errors.New("无效的连接放置位置")
+	}
+	from := slices.IndexFunc(s.items, func(item model.Connection) bool { return item.ID == id && model.SupportedDatabaseType(item.Type) })
+	if from == -1 {
+		return nil, os.ErrNotExist
+	}
+	moved := s.items[from]
+	items := slices.Delete(slices.Clone(s.items), from, from+1)
+	insert := len(items)
+	if position.RelativeTo != "" {
+		insert = slices.IndexFunc(items, func(item model.Connection) bool {
+			return item.ID == position.RelativeTo && model.NormalizeConnectionGroup(item.Group) == group && model.SupportedDatabaseType(item.Type)
+		})
+		if insert == -1 {
+			return nil, errors.New("目标连接已变更，请重试")
+		}
+		if position.Position == "after" {
+			insert++
+		}
+	} else {
+		for index := len(items) - 1; index >= 0; index-- {
+			if model.NormalizeConnectionGroup(items[index].Group) == group {
+				insert = index + 1
+				break
+			}
+		}
+	}
+	if from == insert && moved.Group == group {
+		return publicConnections(s.items), nil
+	}
+	moved.Group = group
+	items = slices.Insert(items, insert, moved)
+	if err = s.persist(items); err != nil {
+		return nil, err
+	}
+	return publicConnections(items), nil
 }
 
 // DeleteGroup removes the folder and moves its members to the default group atomically.

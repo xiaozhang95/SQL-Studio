@@ -23,5 +23,6 @@
 - [结果行映射](resultRows/README.md)：筛选下标缓存、虚拟表数据和完整CSV数据。
 
 - [转储可用状态](exportAvailability/README.md)：连接和目标库成功打开后的统一门禁。
+- [ORM 源码生成](ormExport/README.md)：由表元数据生成 MyBatis-Plus、EF Core 和 GORM 文件。
 
 - [workspacePages](workspacePages/README.md)：提交前校正失效schema和标签显示，保持无变化引用稳定。

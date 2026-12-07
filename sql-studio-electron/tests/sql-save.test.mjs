@@ -84,3 +84,17 @@ test('discard during commit prevents replacement until publication', async (t) =
   assert.equal(await readFile(filePath, 'utf8'), 'original')
   assert.deepEqual(await readdir(directory), [path.basename(filePath)])
 })
+
+test('ORM ZIP uses a ZIP filter and commits the original binary bytes', async (t) => {
+  const { directory } = await fixture(t)
+  const filePath = path.join(directory, 'orm.zip')
+  const saves = createSQLSaves(async (options) => {
+    assert.deepEqual(options.filters, [{ name: 'ZIP archive', extensions: ['zip'] }])
+    return { filePath }
+  })
+  const { id } = await saves.begin('orm.zip', 'ZIP archive')
+  const data = Uint8Array.of(0x50, 0x4b, 0x03, 0x04, 0x00, 0xff)
+  await saves.append(id, data)
+  await saves.commit(id)
+  assert.deepEqual(await readFile(filePath), Buffer.from(data))
+})

@@ -119,8 +119,12 @@ func (s *Store) decrypt(value string) (string, error) {
 func (s *Store) List() []model.Connection {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	out := make([]model.Connection, 0, len(s.items))
-	for _, c := range s.items {
+	return publicConnections(s.items)
+}
+
+func publicConnections(items []model.Connection) []model.Connection {
+	out := make([]model.Connection, 0, len(items))
+	for _, c := range items {
 		out = append(out, publicConnection(c))
 	}
 	return out

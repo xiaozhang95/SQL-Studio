@@ -10,7 +10,7 @@
 
 `writeClipboardText(text: string): Promise<boolean>` 将原始文本写入系统剪贴板，成功返回 true。主进程仅接受当前工作台主 frame 的同源调用，退出中、参数不是字符串或系统写入失败时返回 false。该能力只写纯文本，不读取剪贴板，也不开放页面剪贴板权限。SQLPreview 在失败时静默处理，仅成功时显示“已复制”。
 
-`saveFile.begin(filename, filterName)` 打开原生保存对话框，成功返回会话 ID 与实际路径，取消返回 `{ canceled: true }`。调用方依次等待 `append(id, bytes)` 写入 UTF-8 分块，再调用 `commit(id)` 发布完整文件。取消或失败调用 `discard(id)` 清理。路径由原生对话框决定。
+`saveFile.begin(filename, filterName)` 为 SQL 或 ZIP 打开原生保存对话框，成功返回会话 ID 与实际路径，取消返回 `{ canceled: true }`。调用方依次等待 `append(id, bytes)` 写入二进制分块，再调用 `commit(id)` 发布完整文件。取消或失败调用 `discard(id)` 清理。路径由原生对话框决定。
 
 `DesktopUpdates` 提供 `check()`、`download()`、`openRelease()` 和 `install()`。`check()` 返回 `DesktopUpdateStatus`，包括 `upToDate`、`available`（含版本及是否能在应用内下载）和 `downloaded`（含版本）；`download()` 成功后返回 `downloaded`。`openRelease()` 打开主进程选定的公开 GitHub 页面，`install()` 请求退出并安装已下载版本。主进程校验调用窗口和来源，失败时 Promise 拒绝。更新入口不接受页面传入的 URL、安装路径或命令。
 

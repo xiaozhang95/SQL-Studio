@@ -795,6 +795,67 @@
         ]
       }
     },
+    "/connections/{id}/position": {
+      "patch": {
+        "operationId": "setConnectionPosition",
+        "summary": "保存连接顺序和分组",
+        "description": "同时提供 relativeTo 和 position 时，在目标组的指定连接前或后插入。两项均省略时添加到目标组尾部。",
+        "tags": ["连接"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          { "$ref": "#/components/parameters/AcceptLanguage" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["group"],
+                "properties": {
+                  "group": { "type": "string" },
+                  "relativeTo": { "type": "string" },
+                  "position": { "type": "string", "enum": ["before", "after"] }
+                },
+                "oneOf": [
+                  { "required": ["relativeTo", "position"] },
+                  { "not": { "anyOf": [{ "required": ["relativeTo"] }, { "required": ["position"] }] } }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "按保存顺序返回的脱敏连接列表",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Connection" } }
+              }
+            }
+          },
+          "400": {
+            "description": "目标分组或位置无效",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          },
+          "403": {
+            "description": "非本机 Host 或跨站请求被拒绝",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          },
+          "404": {
+            "description": "待移动的连接不存在",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          },
+          "413": { "$ref": "#/components/responses/RequestBodyTooLarge" }
+        }
+      }
+    },
     "/connections": {
       "get": {
         "operationId": "listConnections",
