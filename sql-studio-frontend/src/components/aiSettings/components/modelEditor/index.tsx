@@ -1,5 +1,5 @@
 import { KeyOutlined, ReloadOutlined } from '@ant-design/icons'
-import { Button, Flex, Form, Input, Modal, Select } from 'antd'
+import { Button, Flex, Form, Input, Modal, Select, Typography } from 'antd'
 
 import { aiProviders } from '@/ai'
 import type { AIProviderType } from '@/ai/typings'
@@ -13,6 +13,7 @@ export default function ModelEditor({ editor }: { editor: ReturnType<typeof useM
   const { t } = useTranslation()
 
   const { draft } = editor
+  const modelError = draft?.modelsError ? t(draft.modelsError) : editor.duplicate ? t('该供应商的此模型已添加') : ''
   return (
     <Modal
       title={editor.editing ? t('编辑模型') : t('添加模型')}
@@ -58,8 +59,14 @@ export default function ModelEditor({ editor }: { editor: ReturnType<typeof useM
             <Form.Item
               label={t('模型')}
               required
-              validateStatus={draft.modelsError || editor.duplicate ? 'error' : undefined}
-              help={draft.modelsError ? <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{t(draft.modelsError)}</span> : editor.duplicate ? t('该供应商的此模型已添加') : undefined}
+              validateStatus={modelError ? 'error' : undefined}
+              extra={
+                modelError ? (
+                  <Typography.Text type="danger" role="alert" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                    {modelError}
+                  </Typography.Text>
+                ) : undefined
+              }
             >
               <Flex align="center" gap="var(--ant-margin-xxs)">
                 <Select<string>

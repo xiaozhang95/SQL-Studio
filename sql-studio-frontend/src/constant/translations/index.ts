@@ -752,6 +752,8 @@ export const englishMessages: Readonly<Record<string, string>> = {
   重试加载: 'Retry loading',
   重试连接: 'Retry connection',
   '搜索连接 / 库 / 表': 'Search connections / databases / tables',
+  '无法加载对象页。请检查连接和对象是否仍可用，或关闭此页签。详细错误见「消息」。':
+    'Could not load this object tab. Check that the connection and object are available, or close this tab. See Messages for details.',
   搜索数据库对象: 'Search database objects',
   暂无连接: 'No connections',
   数据库连接树: 'Database connections',

@@ -27,6 +27,7 @@ export function useModelEditor(entries: readonly AISettingsEntry[], onCommit: (e
     const session = generation.current
     const controller = new AbortController()
     request.current = controller
+    setError('')
     setDraft((current) => (current ? { ...current, modelsLoading: true, modelsError: '' } : null))
     try {
       const models = await getAIAdapter(value.provider).listModels(value.apiKey.trim(), controller.signal, value.configured ? value.id : undefined)

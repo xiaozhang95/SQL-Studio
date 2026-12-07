@@ -89,6 +89,11 @@ export function buildExplorerTree(
     byKey = new Map<string, ExplorerNode>()
   const term = search.trim().toLowerCase(),
     matches = (value: string) => value.toLowerCase().includes(term)
+  const searchExpanded = new Set<string>()
+  const showChildren = (node: ExplorerNode, hasSearchMatches: boolean) => {
+    if (term && hasSearchMatches) searchExpanded.add(node.key)
+    return open.has(node.key) || searchExpanded.has(node.key)
+  }
   const matchesFunction = ({ name, signature }: { name: string; signature: string }) => matches(name) || matches(name + '(' + signature + ')')
   const make = (kind: string, title: string, owner = '', database = '', table = '', name?: string): ExplorerNode => {
     const parts = [kind, owner]
@@ -126,14 +131,15 @@ export function buildExplorerTree(
       state = snapshots[id],
       connected = state?.status === 'connected'
     const groupName = connectionGroupName(connection.group),
-      connectionMatch = matches(connection.name) || matches(groupName) || matches(groupLabel(groupName))
+      address = connection.filePath || `${connection.host}:${connection.port}`,
+      connectionMatch = matches(connection.name) || matches(address) || matches(groupName) || matches(groupLabel(groupName))
     const root = make('connection', connection.name, id)
     if (open.has(root.key) && (!state || state.status === 'loading')) ready = false
     root.connection = connection
     root.isLeaf = false
     root.status = connected ? 'is-connected' : state?.status === 'error' ? 'is-error' : 'is-closed'
     root.className = `connection-tree-node ${root.status}`
-    root.tooltip = connection.filePath || `${connection.host}:${connection.port}`
+    root.tooltip = address
     if (connected) {
       loadedKeys.push(root.key)
       const databases = state.databases.filter((db) => {
@@ -148,7 +154,7 @@ export function buildExplorerTree(
         )
       })
       // 折叠分支保留原始元数据，不创建后代节点、React 元素或右键菜单。
-      if ((open.has(key('group', groupName)) || term) && (open.has(root.key) || term))
+      if ((open.has(key('group', groupName)) || term) && showChildren(root, databases.length > 0))
         root.children = databases.map((db) => {
           if (connection.type === DatabaseEngine.Redis) return make('redis-database', db, id, db)
           const databaseNode = make('database', db, id, db)
@@ -157,8 +163,9 @@ export function buildExplorerTree(
           const stateLabel = { closed: '未打开', opening: '正在打开', open: '已打开', error: '打开失败' }[databaseNode.databaseState]
           databaseNode.tooltip = `${db}\n${t(stateLabel)}`
           const tables = state.tables[db]
+          const searchBelowDatabase = Boolean(term) && !connectionMatch && !matches(db)
           if (tables || state.tableErrors[db]) loadedKeys.push(databaseNode.key)
-          if (!open.has(databaseNode.key)) return databaseNode
+          if (!showChildren(databaseNode, searchBelowDatabase && Boolean(tables))) return databaseNode
           if (state.tableErrors[db]) {
             const error = placeholder('error', state.tableErrors[db], id, db)
             error.retry = 'database'
@@ -184,8 +191,8 @@ export function buildExplorerTree(
             category.isLeaf = false
             loadedKeys.push(category.key)
             parent.children!.push(category)
-            if (!open.has(category.key)) return
             const list = functionList(schema ?? '')
+            if (!showChildren(category, searchBelowDatabase && Boolean(list?.items.some(matchesFunction)))) return
             if (!list) pendingLoads.push(category)
             if (!list || list.loading) {
               category.children = [placeholder('empty-loading-functions', '正在加载函数…', id, db, '', schema)]
@@ -217,7 +224,7 @@ export function buildExplorerTree(
               category.isLeaf = false
               loadedKeys.push(category.key)
               parent.children.push(category)
-              if (!open.has(category.key)) continue
+              if (!showChildren(category, searchBelowDatabase && (!schema || !matches(schema)) && items.length > 0)) continue
               category.children = items.map((table) => {
                 const node = make('table', names.get(table.name) ?? table.name, id, db, table.name)
                 node.schema = schema
@@ -303,8 +310,8 @@ export function buildExplorerTree(
               category.isLeaf = false
               databaseNode.children!.push(category)
               loadedKeys.push(category.key)
-              if (open.has(category.key)) {
-                const list = state.procedures?.[db]
+              const list = state.procedures?.[db]
+              if (showChildren(category, searchBelowDatabase && Boolean(list?.items.some((item) => matches(item.name))))) {
                 if (!list) pendingLoads.push(category)
                 if (!list || list.loading) category.children = [placeholder('empty-loading-procedures', '正在加载存储过程…', id, db)]
                 else if (list.error) {
@@ -339,7 +346,9 @@ export function buildExplorerTree(
               node.isLeaf = false
               loadedKeys.push(node.key)
               databaseNode.children.push(node)
-              if (open.has(node.key)) addCategories(node, entries, schema)
+              if (showChildren(node, searchBelowDatabase && !matches(schema) && Boolean(entries.length || functionList(schema)?.items.some(matchesFunction)))) {
+                addCategories(node, entries, schema)
+              }
             }
             if (!databaseNode.children.length) databaseNode.children = [placeholder('empty-schemas', '暂无 Schema', id, db)]
           }
@@ -364,7 +373,7 @@ export function buildExplorerTree(
     group.children!.push(root)
   }
   for (const group of groups.values()) if (!group.children!.length && (open.has(group.key) || term)) group.children = [placeholder('empty-connections', '暂无连接', group.owner, '')]
-  const expandedKeys = expanded.filter((value) => byKey.has(value))
-  if (term) for (const group of groups.values()) if (!expandedKeys.includes(group.key)) expandedKeys.push(group.key)
+  if (term) for (const group of groups.values()) searchExpanded.add(group.key)
+  const expandedKeys = [...new Set([...expanded.filter((value) => byKey.has(value)), ...searchExpanded])]
   return { nodes, loadedKeys, expandedKeys, byKey, pendingLoads, ready: ready && !pendingLoads.length }
 }

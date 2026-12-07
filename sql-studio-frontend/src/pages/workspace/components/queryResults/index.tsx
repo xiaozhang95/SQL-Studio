@@ -124,7 +124,9 @@ export default function QueryResults({ model, themeMode }: Props) {
   const { result, run, activeRunning, savingResult, resultSaveError, tab, cancelQuery, resultSearch, setResultSearch, resultIndex, resultSetIndex, selectResult } = model
   const batch = model.runs[tab.id] ?? run
   const batchKey = batch?.startedAt ?? batch?.id
-  usePageError(pageExecutionError(batch), batch?.id ?? batch?.startedAt)
+  const executionError = pageExecutionError(batch)
+  const objectPageError = Boolean(executionError) && (tab.kind === 'data' || tab.kind === 'structure' || tab.kind === 'ddl')
+  usePageError(objectPageError ? t('无法加载对象页。请检查连接和对象是否仍可用，或关闭此页签。详细错误见「消息」。') : executionError, batch?.id ?? batch?.startedAt)
   const editingBlocked = model.running || result?.truncatedBy === 'oversized-row' || model.objects.snapshots[tab.connectionId]?.status !== 'connected'
   const editing = useDataEditing({
     tab,
@@ -374,7 +376,7 @@ export default function QueryResults({ model, themeMode }: Props) {
   )
   if (!run) return null
   const output = batch ?? run
-  const retryOracleMetadata = databaseType === DatabaseEngine.Oracle && (tab.kind === 'ddl' || tab.kind === 'structure') && model.canRefreshResult && Boolean(pageExecutionError(output))
+  const retryObjectPage = objectPageError && model.canRefreshResult
   return (
     <ResultsDock resizable={tab.kind === 'query'} height={model.resultHeight} onHeightChange={model.setResultHeight}>
       {resultSaveError && <Alert type="warning" banner title={t('查询结果未能保存，刷新页面可能丢失本次结果。')} description={t(resultSaveError)} />}
@@ -394,7 +396,7 @@ export default function QueryResults({ model, themeMode }: Props) {
             }
           }}
         />
-        {(showingResult || (activeRunning && tab.kind !== 'query') || retryOracleMetadata) && (
+        {(showingResult || (activeRunning && tab.kind !== 'query') || retryObjectPage) && (
           <Flex
             className="result-toolbar"
             align="center"
@@ -465,8 +467,8 @@ export default function QueryResults({ model, themeMode }: Props) {
                 />
               )}
               <Flex role="group" aria-label={t('结果操作')} align="center" justify="end" gap={token.marginXXS} wrap>
-                {retryOracleMetadata ? (
-                  <Button icon={<ReloadOutlined />} disabled={model.running} onClick={model.refreshResult}>
+                {retryObjectPage ? (
+                  <Button icon={<ReloadOutlined />} disabled={model.running || Boolean(editing.dirty)} onClick={model.refreshResult}>
                     {t('重试')}
                   </Button>
                 ) : (

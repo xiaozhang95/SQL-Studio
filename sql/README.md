@@ -93,6 +93,6 @@ MySQL、MariaDB、PostgreSQL 和 Oracle 的脚本各包含 1,000 个客户、100
 
 MySQL 和 MariaDB 脚本用相应命令行客户端在同一会话执行。PostgreSQL 脚本由 `psql` 执行，包含创建数据库和切库命令。Oracle 脚本由 SQL*Plus 管理员会话从容器根数据库运行，目标为 Oracle Free 或 XE 的预置应用 PDB。GreptimeDB 使用 MySQL 客户端。Redis 使用 `redis-cli -n 0 --eval sql/redis/init.lua`，可用 `-n 1` 初始化逻辑库 1。
 
-基础镜像的初始化脚本在数据卷为空时执行。SQL Server 的启动钩子在样例视图已存在时保留原数据。使用同一文件运行 `--profile '*' stop` 可停止该数据库的各个版本，重启后继续使用已有数据。先前的合并项目若仍在运行，可在 Docker Desktop 停止 `sql-studio-test` 项目后使用原映射端口。
+基础镜像的初始化脚本在数据卷为空时执行。SQL Server 脚本在建表前启用 `QUOTED_IDENTIFIER`，以创建持久化计算列。启动钩子在样例视图已存在时保留原数据。使用同一文件运行 `--profile '*' stop` 可停止该数据库的各个版本，重启后继续使用已有数据。先前的合并项目若仍在运行，可在 Docker Desktop 停止 `sql-studio-test` 项目后使用原映射端口。
 
 镜像与初始化行为参考 [MySQL](https://hub.docker.com/_/mysql)、[MariaDB](https://hub.docker.com/_/mariadb)、[PostgreSQL](https://hub.docker.com/_/postgres)、[Oracle Free](https://github.com/gvenzl/oci-oracle-free)、[Oracle XE](https://github.com/gvenzl/oci-oracle-xe)、[GreptimeDB](https://docs.greptime.com/getting-started/installation/greptimedb-standalone/) 和 [Redis](https://hub.docker.com/_/redis)。

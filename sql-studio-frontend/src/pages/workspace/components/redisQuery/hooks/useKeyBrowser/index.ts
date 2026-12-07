@@ -172,6 +172,10 @@ export function useKeyBrowser(id: string, database: number, active: boolean) {
 
   function read(key: RedisKey, refresh = false) {
     if (mutation.current || (!refresh && selectedRef.current === key.ref)) return
+    void loadDetail(key)
+  }
+
+  async function loadDetail(key: RedisKey) {
     selectedRef.current = key.ref
     detailRequest.current?.abort()
     const controller = new AbortController()
@@ -180,21 +184,20 @@ export function useKeyBrowser(id: string, database: number, active: boolean) {
     setDetail(undefined)
     setDetailError('')
     setDetailLoading(true)
-    void getKey(id, database, key.ref, controller.signal)
-      .then((value) => {
-        if (!controller.signal.aborted) {
-          setDetail(value)
-          setRemainingTTL(value.ttlMillis)
-        }
-      })
-      .catch((reason: Error) => {
-        if (controller.signal.aborted) return
-        if (t(reason.message) === t('Redis 键已不存在')) clearMissingKey(key.ref)
-        else setDetailError(reason.message)
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setDetailLoading(false)
-      })
+    try {
+      const value = await getKey(id, database, key.ref, controller.signal)
+      if (!controller.signal.aborted) {
+        setDetail(value)
+        setRemainingTTL(value.ttlMillis)
+      }
+    } catch (reason) {
+      if (controller.signal.aborted) return
+      const message = reason instanceof Error ? reason.message : String(reason)
+      if (t(message) === t('Redis 键已不存在')) clearMissingKey(key.ref)
+      else setDetailError(message)
+    } finally {
+      if (!controller.signal.aborted) setDetailLoading(false)
+    }
   }
 
   function promptAction(next: Action) {
@@ -220,7 +223,6 @@ export function useKeyBrowser(id: string, database: number, active: boolean) {
     try {
       const result = await changeKey(id, database, change.action === 'create' ? undefined : item?.ref, change, controller.signal)
       if (controller.signal.aborted) return false
-      mutation.current = null
       setAction(undefined)
       if (change.action === 'delete' && item) {
         if (selectedRef.current === item.ref) {
@@ -230,10 +232,13 @@ export function useKeyBrowser(id: string, database: number, active: boolean) {
         } else setPage((previous) => previous && { ...previous, keys: previous.keys.filter((key) => key.ref !== item.ref) })
       } else if (result.key) {
         startScan({ pattern: request.pattern, cursor: '0', continuous: Boolean(request.pattern) })
-        read(result.key, true)
-      } else if (selected && (change.action === 'value' || change.action === 'ttl')) read(selected, true)
-      else scan(request.pattern)
-      return true
+        await loadDetail(result.key)
+      } else if (item && selectedRef.current === item.ref && (change.action === 'value' || change.action === 'ttl')) {
+        await loadDetail(item)
+      } else {
+        startScan({ pattern: request.pattern, cursor: '0', continuous: Boolean(request.pattern) })
+      }
+      return !controller.signal.aborted
     } catch (reason) {
       if (!controller.signal.aborted) setChangeError(reason instanceof Error ? reason.message : String(reason))
       return false

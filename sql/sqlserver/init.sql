@@ -6,6 +6,9 @@ GO
 USE [sql_studio_demo];
 GO
 
+SET QUOTED_IDENTIFIER ON;
+GO
+
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
