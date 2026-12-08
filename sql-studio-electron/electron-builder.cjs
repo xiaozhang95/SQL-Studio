@@ -49,12 +49,16 @@ module.exports = {
       throw new Error(`无法读取打包资源。\n${error.message}`)
     }
   },
-  async afterPack({ appOutDir, electronPlatformName, packager }) {
+  async afterPack({ appOutDir, outDir, arch, electronPlatformName, packager }) {
     if (electronPlatformName !== 'win32') return
     const executable = path.join(appOutDir, `${packager.appInfo.productFilename}.exe`)
+    const runtime = path.join(appOutDir, 'sql-studio-runtime.exe')
     // 保留安装器和快捷方式使用的入口名，Chromium 及其依赖仍位于同一目录。
-    await rename(executable, path.join(appOutDir, 'sql-studio-runtime.exe'))
+    await rename(executable, runtime)
     await copyFile(path.join(__dirname, 'build', 'launcher.exe'), executable)
+    // 任务管理器展示的是实际运行进程 sql-studio-runtime.exe 的文件描述和图标。
+    // electron-builder 之后只会编辑入口启动器，这里为运行时补齐同样的资源。
+    await packager.signAndEditResources(runtime, arch, outDir, 'sql-studio-runtime', packager.platformSpecificBuildOptions.requestedExecutionLevel)
   },
   afterSign({ appOutDir, electronPlatformName, packager }) {
     if (electronPlatformName === 'darwin') {
