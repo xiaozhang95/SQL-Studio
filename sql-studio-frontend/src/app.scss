@@ -654,7 +654,7 @@ $inactive-button: ':disabled, .ant-btn-disabled, .ant-btn-loading, [aria-disable
   }
 }
 
-// 有边框的表单控件使用 Dock 底板，并为填充式控件补齐校验边框。
+// 有边框的表单控件在各交互状态共用 Dock 中性边框，校验状态保留语义色。
 .sql-studio-theme
   :is(.ant-input, .ant-input-affix-wrapper, .ant-input-number, .ant-input-number-affix-wrapper, .ant-select, .ant-picker):is(
     .ant-input-outlined,
@@ -673,8 +673,7 @@ $inactive-button: ':disabled, .ant-btn-disabled, .ant-btn-loading, [aria-disable
       background: var(--dock-control-fill);
     }
 
-    &:is(:focus-within, .ant-select-focused, .ant-input-number-focused, .ant-picker-focused) {
-      border-color: transparent;
+    &:is(:hover, :focus-within, .ant-select-focused, .ant-input-number-focused, .ant-picker-focused) {
       box-shadow: var(--dock-control-interaction-shadow);
     }
   }

@@ -1,6 +1,6 @@
-import { DatabaseOutlined } from '@ant-design/icons'
+import { DatabaseOutlined, FolderOutlined } from '@ant-design/icons'
 import { Flex, Select, theme } from 'antd'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import EngineIcon from '@/components/engineIcon'
 import { cardDockStyles } from '@/constant/theme'
@@ -24,6 +24,23 @@ type Props = {
   onConnection: (id: string) => void
   onSelect: (database: string, table?: string) => void
 }
+
+function scopeOption(value: string, name: string, icon: ReactNode) {
+  return {
+    value,
+    title: name,
+    searchText: name,
+    label: (
+      <Flex component="span" align="center" gap="var(--ant-margin-xs)" style={{ maxWidth: '100%' }}>
+        {icon}
+        <span title={name} style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {name}
+        </span>
+      </Flex>
+    )
+  }
+}
+
 /** 当前查询独立选择连接与库；仅与对象树共享元数据缓存，不共享选中范围。 */
 export default function ScopeSelects({ scope, connections, objects, disabled, onConnection, onSelect, onSchema }: Props) {
   const { t } = useTranslation()
@@ -62,19 +79,9 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
         value={current?.id}
         disabled={disabled || !connections.length}
         onChange={onConnection}
-        options={connections.map((connection) => ({
-          value: connection.id,
-          title: connection.name,
-          searchText: connection.name,
-          label: (
-            <span className="connection-option" style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
-              <EngineIcon type={connection.type} connected={objects.snapshots[connection.id]?.status === 'connected'} />
-              <span className="connection-option-name" title={connection.name} style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {connection.name}
-              </span>
-            </span>
-          )
-        }))}
+        options={connections.map((connection) =>
+          scopeOption(connection.id, connection.name, <EngineIcon type={connection.type} connected={objects.snapshots[connection.id]?.status === 'connected'} />)
+        )}
       />
       <Select
         className="database-select"
@@ -88,29 +95,19 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
         value={database}
         disabled={disabled || !connected || sqlite || (redis && current.redisMode === 'cluster')}
         onChange={(value) => onSelect(value || '')}
-        options={databases.map((name) => ({
-          value: name,
-          searchText: name,
-          label: (
-            <span className="connection-option" style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
-              <DatabaseOutlined />
-              <span className="connection-option-name" title={name} style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {name}
-              </span>
-            </span>
-          )
-        }))}
+        options={databases.map((name) => scopeOption(name, name, <DatabaseOutlined aria-hidden />))}
       />
       {hasSchema && (
         <Select
           style={scopeSelectStyle}
           aria-label={t('选择 Schema')}
+          prefix={scope.schema ? undefined : <FolderOutlined aria-hidden />}
           placeholder={t(service ? 'Schema（默认登录用户）' : 'Schema（默认搜索路径）')}
           allowClear
-          showSearch
+          showSearch={{ optionFilterProp: 'searchText' }}
           disabled={disabled || !connected || !scope.database}
           value={scope.schema || undefined}
-          options={(objects.snapshots[scope.connectionId]?.schemas?.[scope.database] || []).map((schema) => ({ value: schema, label: schema }))}
+          options={(snapshot?.schemas?.[scope.database] || []).map((schema) => scopeOption(schema, schema, <FolderOutlined aria-hidden />))}
           onChange={(value) => onSchema(value || '')}
         />
       )}
