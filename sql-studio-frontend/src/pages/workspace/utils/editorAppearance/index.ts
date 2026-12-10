@@ -34,7 +34,7 @@ export const sqlEditorAppearance = EditorView.theme({
   '&.cm-editor .cm-selectionLayer .cm-selectionBackground, &.cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': {
     backgroundColor: editorSelection
   },
-  '.ai-ghost': { color: 'var(--ant-color-text-tertiary)', whiteSpace: 'pre-wrap', pointerEvents: 'none' }
+  '.ai-ghost': { color: 'light-dark(var(--ant-color-text-placeholder), var(--ant-color-text-tertiary))', whiteSpace: 'pre-wrap', pointerEvents: 'none' }
 })
 
 /** 只读文本按全文展开，滚动归属外层表格或弹窗。 */

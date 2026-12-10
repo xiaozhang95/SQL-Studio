@@ -20,7 +20,9 @@ engine 读取 getDatabaseProfile，类型、标签和端口的唯一来源为所
 
 新建表单预填数据库类型对应端口及“默认分组”；不自动填入名称、主机或账号。编辑已有连接继续回显脱敏信息，缺少分组的旧连接回显默认分组，空密码保留旧凭据。
 
-SQL Server 的 `sqlServerAuth` 默认 `password`。选择 `windows` 时隐藏用户名和密码，测试与保存请求仅提交身份验证方式及通用连接参数。
+SQL Server 的 `sqlServerAuth` 可选 `password` 或 `windows`。未显式选择时，LocalDB 默认 `windows`，TCP 默认 `password`。已保存或当前选定的认证方式优先。选择 `windows` 时隐藏用户名和密码。
+
+输入 `(localdb)\实例名` 时，测试和保存提交端口 0。切回 TCP 时从表单读取端口。
 
 GreptimeDB 的 `greptimeProtocol` 缺省为 `mysql`，可切换为 `postgresql`。切换时端口字段为空或仍是原协议默认值，才填写新协议的默认端口。测试和保存均传递已选协议。
 

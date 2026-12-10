@@ -36,7 +36,7 @@ html[data-theme='dark'] {
   --layout-divider: var(--border);
   --engine-icon-background: var(--ant-color-text-light-solid);
   --engine-icon-shadow: 0 1px 5px light-dark(color-mix(in srgb, var(--ant-color-text-base) 15%, transparent), transparent);
-  --inactive-icon: var(--ant-color-text-tertiary);
+  --engine-icon-closed-background: color-mix(in srgb, var(--surface) 55%, var(--ant-color-text-base));
 
   ::selection {
     color: var(--text);

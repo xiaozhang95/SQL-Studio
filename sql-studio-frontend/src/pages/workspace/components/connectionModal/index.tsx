@@ -40,6 +40,8 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
     selectRedisMode,
     redisMode,
     sqlServerAuth,
+    defaultSQLServerAuth,
+    sqlServerLocal,
     selectGreptimeProtocol,
     greptimeProtocol,
     saving,
@@ -183,9 +185,9 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
             <EngineIcon type={engine.value} size={40} />
             <Typography.Text strong>{engine.label}</Typography.Text>
             <div style={{ marginInlineStart: 'auto', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: token.marginXS }}>
-              {localFile ? (
+              {localFile || sqlServerLocal ? (
                 <Tag variant="filled" style={{ marginInlineEnd: 0 }}>
-                  {t('本地文件')}
+                  {t(sqlServerLocal ? '本地实例' : '本地文件')}
                 </Tag>
               ) : (
                 <>
@@ -220,7 +222,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                 className="card-tabs"
                 tabBarGutter={token.marginXS}
                 styles={{ header: { margin: 0, marginBlockEnd: token.marginSM }, item: { ...glassControl, height: token.controlHeight, padding: `0 ${token.paddingSM}px` } }}
-                activeKey={section}
+                activeKey={sqlServerLocal ? 'general' : section}
                 onChange={setSection}
                 items={[
                   {
@@ -273,11 +275,13 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                         ) : (
                           <>
                             <Form.Item name="host" label={t(sentinel ? '哨兵主机' : '主机地址')} rules={[{ required: true, whitespace: true, message: t('主机地址不能为空，请输入 IP 或域名') }]}>
-                              <Input placeholder="127.0.0.1" />
+                              <Input placeholder={sqlServer ? t('IP、域名或 (localdb)\\MSSQLLocalDB') : '127.0.0.1'} />
                             </Form.Item>
-                            <Form.Item name="port" label={t('端口')} rules={[{ required: true, message: t('请输入端口') }]}>
-                              <InputNumber placeholder={t('端口')} min={1} max={65535} style={{ width: '100%' }} />
-                            </Form.Item>
+                            {!sqlServerLocal && (
+                              <Form.Item name="port" label={t('端口')} rules={[{ required: true, message: t('请输入端口') }]}>
+                                <InputNumber placeholder={t('端口')} min={1} max={65535} style={{ width: '100%' }} />
+                              </Form.Item>
+                            )}
                           </>
                         )}
                         {redis && redisMode !== 'standalone' && (
@@ -309,7 +313,12 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                           </Form.Item>
                         )}
                         {sqlServer && (
-                          <Form.Item name="sqlServerAuth" label={t('身份验证')} extra={windowsAuth ? t('使用运行 SQL Studio 后端的 Windows 账户。') : undefined}>
+                          <Form.Item
+                            name="sqlServerAuth"
+                            label={t('身份验证')}
+                            getValueProps={(value?: SQLServerAuthentication) => ({ value: value ?? defaultSQLServerAuth })}
+                            extra={windowsAuth ? t('使用运行 SQL Studio 后端的 Windows 账户。') : undefined}
+                          >
                             <Select<SQLServerAuthentication>
                               options={[
                                 { value: 'password', label: t('SQL Server 身份验证') },
@@ -335,7 +344,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                       </div>
                     )
                   },
-                  ...(localFile
+                  ...(localFile || sqlServerLocal
                     ? []
                     : [
                         {

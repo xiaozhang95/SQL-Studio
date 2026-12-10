@@ -10,7 +10,7 @@
 
 `Databases(ctx, connection)` 对单机或哨兵读取 `CONFIG GET databases` 并返回含空库的逻辑编号，受限时以独立连接通过 SELECT 查询可用范围。集群探测成功后仅返回 DB 0。集群键浏览在主节点上逐页 SCAN，游标绑定主节点地址及筛选条件。范围变化时旧游标返回 `model.ErrRedisScanCursorExpired`。频道列表汇总集群节点，监控明确标注采样的主节点地址。跨槽多键操作使用 Redis 的原有错误语义。
 
-`ChangeKey` 根据连接和逻辑库修改一个键。重命名、复制使用 Redis 的原生无覆盖命令，删除使用 UNLINK。TTL 以整数秒设置，0 表示移除过期时间。新增使用 SET NX，避免覆盖同名键。值编辑检查 valueType、UTF-8、大小和旧值，通过 WATCH 同时监视源键与可选的目标键。String 用 SET XX/KEEPTTL；List 用 LSET/RPUSH/LTRIM，Set 用 SADD/SREM，Hash 用 HSET/HDEL，ZSet 用 ZADD/ZREM，在原类型内修改。集合先新增再移除旧成员，避免替换时短暂变空而丢失 TTL；拒绝空集合及重复成员/字段。省略 TTL 不调整期限，指定时同事务更新；需要改名时再执行 RENAMENX。冲突拒绝写入，不自动重试。Redis 事务错误和取消不描述为已经回滚。
+`ChangeKey` 根据连接和逻辑库修改一个键。重命名使用 RENAMENX，复制优先使用 COPY。Redis 5 通过固定脚本使用 DUMP、PTTL 和 RESTORE 保留 TTL 并拒绝覆盖。删除使用 UNLINK。TTL 以整数秒设置，0 表示移除过期时间。新增使用 SET NX，避免覆盖同名键。值编辑检查 valueType、UTF-8、大小和旧值，通过 WATCH 同时监视源键与可选的目标键。String 用 SET XX/KEEPTTL。Redis 5 由固定脚本在服务器端按剩余 TTL 执行 SET XX。List 用 LSET/RPUSH/LTRIM，Set 用 SADD/SREM，Hash 用 HSET/HDEL，ZSet 用 ZADD/ZREM，在原类型内修改。集合先新增再移除旧成员，避免替换时短暂变空而丢失 TTL；拒绝空集合及重复成员/字段。省略 TTL 不调整期限，指定时同事务更新；需要改名时再执行 RENAMENX。冲突拒绝写入，不自动重试。Redis 事务错误和取消不描述为已经回滚。
 
 rename 携带 TTL 时，通过 WATCH 监视源键和目标键，检查源键存在且目标不存在，再在同一 MULTI/EXEC 内执行 RENAMENX 与目标键的 EXPIRE/PERSIST；0 移除期限。省略 TTL 时继续使用原生 RENAMENX 并保留期限。冲突拒绝写入，不自动重试。
 

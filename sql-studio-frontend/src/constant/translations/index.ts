@@ -1,5 +1,7 @@
 /** Product interface copy. Database values, SQL and model responses are not translated. */
 export const englishMessages: Readonly<Record<string, string>> = {
+  本地实例: 'Local instance',
+  'IP、域名或 (localdb)\\MSSQLLocalDB': 'IP, hostname, or (localdb)\\MSSQLLocalDB',
   '导出 ORM 代码': 'Export ORM code',
   '生成 ZIP': 'Generate ZIP',
   'ZIP 压缩包': 'ZIP archive',

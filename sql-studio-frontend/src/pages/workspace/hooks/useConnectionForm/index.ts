@@ -23,7 +23,10 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
   const [section, setSection] = useState('general')
   const engine = getDatabaseProfile(Form.useWatch('type', form) || connection?.type)
   const redisMode: RedisConnectionMode = Form.useWatch('redisMode', form) || 'standalone'
-  const sqlServerAuth: SQLServerAuthentication = Form.useWatch('sqlServerAuth', form) || 'password'
+  const host = Form.useWatch('host', form)
+  const sqlServerLocal = engine.value === DatabaseEngine.SQLServer && /^\(localdb\)\\/i.test(host?.trim() ?? '')
+  const defaultSQLServerAuth: SQLServerAuthentication = sqlServerLocal ? 'windows' : 'password'
+  const sqlServerAuth = Form.useWatch('sqlServerAuth', form) ?? defaultSQLServerAuth
   const greptimeProtocol: GreptimeProtocol = Form.useWatch('greptimeProtocol', form) || 'mysql'
   const busy = saving || testing || pickingFile
   useEffect(() => {
@@ -36,9 +39,10 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
               ...connection,
               group: connectionGroupName(connection.group),
               type: connection.type || initialEngine.value,
+              port: initialEngine.value === DatabaseEngine.SQLServer && connection.port === 0 ? initialEngine.port : connection.port,
               database: connection.database || initialEngine.database,
               tls: connection.tls || false,
-              sqlServerAuth: connection.sqlServerAuth || 'password',
+              sqlServerAuth: connection.sqlServerAuth || undefined,
               greptimeProtocol: connection.greptimeProtocol || 'mysql',
               password: '',
               redisMode: connection.redisMode || 'standalone',
@@ -72,7 +76,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
       database: profile.database,
       tls: profile.verifyTLSByDefault ?? current.tls,
       redisMode: 'standalone',
-      sqlServerAuth: 'password',
+      sqlServerAuth: undefined,
       greptimeProtocol: 'mysql'
     })
     if (profile.localFile) setSection('general')
@@ -113,7 +117,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
         redisMasterName,
         redisSentinelUsername,
         redisSentinelPassword,
-        sqlServerAuth = 'password',
+        sqlServerAuth = defaultSQLServerAuth,
         greptimeProtocol = 'mysql',
         filePath,
         ...value
@@ -131,6 +135,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
         ...value,
         ...(sqlServer ? { sqlServerAuth } : {}),
         ...(sqlServer && sqlServerAuth === 'windows' ? { username: '', password: undefined } : {}),
+        ...(sqlServerLocal ? { port: 0, tls: false } : { port: value.port ?? engine.port }),
         ...(value.type === DatabaseEngine.GreptimeDB ? { greptimeProtocol } : {}),
         ...(redis ? { redisMode, database: redisMode === 'cluster' ? '0' : connection?.database || engine.database } : {}),
         ...(redis && redisMode !== 'standalone' ? { redisNodes: nodes } : {}),
@@ -178,6 +183,8 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
     selectRedisMode,
     redisMode,
     sqlServerAuth,
+    defaultSQLServerAuth,
+    sqlServerLocal,
     selectGreptimeProtocol,
     greptimeProtocol,
     groups,

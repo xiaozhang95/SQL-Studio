@@ -91,7 +91,16 @@ func validateConnection(c *model.Connection) error {
 		return nil
 	}
 	c.FilePath = ""
+	localDB := false
 	if c.Type == model.TypeSQLServer {
+		_, localDB = model.SQLServerLocalInstance(c.Host)
+		if localDB {
+			c.Port = 0
+			c.TLS = false
+			if c.SQLServerAuth == "" {
+				c.SQLServerAuth = model.SQLServerAuthWindows
+			}
+		}
 		switch c.SQLServerAuth {
 		case "", model.SQLServerAuthPassword:
 		case model.SQLServerAuthWindows:
@@ -118,7 +127,7 @@ func validateConnection(c *model.Connection) error {
 	} else if strings.TrimSpace(c.Name) == "" || strings.TrimSpace(c.Host) == "" || strings.TrimSpace(c.Username) == "" {
 		return errors.New("请填写连接名称、主机和用户名")
 	}
-	if c.Port < 1 || c.Port > 65535 {
+	if !localDB && (c.Port < 1 || c.Port > 65535) {
 		return errors.New("端口必须在 1–65535 之间")
 	}
 	if c.Type == model.TypeOracle {

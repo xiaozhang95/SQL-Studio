@@ -3,6 +3,7 @@ package redis
 import (
 	"context"
 	"errors"
+	"strings"
 	"time"
 	"unicode/utf8"
 
@@ -13,6 +14,22 @@ import (
 var missingKey = errors.New("Redis 键已不存在")
 var keyChanged = errors.New("Redis 键已变更，请刷新后重试")
 var targetExists = errors.New("Redis 目标键已存在")
+
+// Redis 5 has DUMP/RESTORE but no COPY. The fixed script preserves expiry and never replaces a target.
+const copyLegacyKey = `
+if redis.call('EXISTS', KEYS[2]) ~= 0 then return 0 end
+local payload = redis.call('DUMP', KEYS[1])
+if not payload then return 0 end
+local ttl = redis.call('PTTL', KEYS[1])
+if ttl == -2 then return 0 end
+redis.call('RESTORE', KEYS[2], ttl == -1 and 0 or math.max(1, ttl), payload)
+return 1`
+
+const setLegacyString = `
+local ttl = redis.call('PTTL', KEYS[1])
+if ttl == -2 then return false end
+if ttl == -1 then return redis.call('SET', KEYS[1], ARGV[1], 'XX') end
+return redis.call('SET', KEYS[1], ARGV[1], 'XX', 'PX', math.max(1, ttl))`
 
 func (c *Client) ChangeKey(ctx context.Context, connection model.Connection, db int, name string, change model.RedisKeyChange) error {
 	ctx, release, err := c.beginRequest(ctx, connection.ID, db)
@@ -39,7 +56,13 @@ func (c *Client) ChangeKey(ctx context.Context, connection model.Connection, db 
 		}
 		return err
 	case "copy":
+		if name == *change.Target {
+			return targetExists
+		}
 		changed, err := keyedCommand(ctx, client, "COPY", name, *change.Target).Int64()
+		if err != nil && strings.HasPrefix(strings.ToLower(err.Error()), "err unknown command") {
+			changed, err = client.Eval(ctx, copyLegacyKey, []string{name, *change.Target}).Int64()
+		}
 		if err == nil && changed == 0 {
 			return errors.New("Redis 源键已不存在或目标键已存在")
 		}
@@ -167,9 +190,20 @@ func editKeyValue(ctx context.Context, client driver.UniversalClient, name strin
 				return targetExists
 			}
 		}
+		legacyTTL := false
+		if kind == "string" && args.KeepTTL {
+			if info, infoErr := tx.Info(ctx, "server").Result(); infoErr == nil {
+				major, _, _ := strings.Cut(fields(info)["redis_version"], ".")
+				legacyTTL = major == "5"
+			}
+		}
 		_, err = tx.TxPipelined(ctx, func(pipe driver.Pipeliner) error {
 			if kind == "string" {
-				pipe.SetArgs(ctx, name, *change.Value, args)
+				if legacyTTL {
+					pipe.Eval(ctx, setLegacyString, []string{name}, *change.Value)
+				} else {
+					pipe.SetArgs(ctx, name, *change.Value, args)
+				}
 			} else {
 				applyCollectionValue(ctx, pipe, name, current, next)
 				if change.TTL != nil {

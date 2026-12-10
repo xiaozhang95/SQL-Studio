@@ -58,6 +58,25 @@ services:
     environment:
       REDIS_HOST: redis-62
 
+  redis-5:
+    <<: *redis
+    image: redis:5.0.14
+    profiles: [compat]
+    ports: ["127.0.0.1:${SQLSTUDIO_REDIS_5_PORT:-36379}:6379"]
+    volumes:
+      - redis-5-data:/data
+
+  redis-5-init:
+    <<: *redis-init
+    image: redis:5.0.14
+    profiles: [compat]
+    depends_on:
+      redis-5:
+        condition: service_healthy
+    environment:
+      REDIS_HOST: redis-5
+
 volumes:
   redis-data:
   redis-62-data:
+  redis-5-data:

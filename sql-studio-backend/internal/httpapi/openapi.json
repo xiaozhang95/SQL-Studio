@@ -4630,7 +4630,7 @@
           },
           "tls": {
             "type": "boolean",
-            "description": "SQL Server 始终加密，tls 控制服务器证书和主机名验证。",
+            "description": "SQL Server TCP 始终加密，tls 控制服务器证书和主机名验证。LocalDB 的本机命名管道无需此设置。",
             "default": false
           },
           "name": {
@@ -4655,8 +4655,7 @@
           "sqlServerAuth": {
             "type": "string",
             "enum": ["password", "windows"],
-            "default": "password",
-            "description": "仅用于 SQL Server。windows 使用运行 SQL Studio 后端的 Windows 账户，忽略用户名及密码。"
+            "description": "仅用于 SQL Server。TCP 缺省 password，LocalDB 缺省 windows。windows 使用运行 SQL Studio 后端的 Windows 账户，忽略用户名及密码；password 使用实例的 SQL 登录。"
           },
           "greptimeProtocol": {
             "type": "string",
@@ -4710,8 +4709,15 @@
             "properties": { "type": { "enum": ["sqlite"] } }
           },
           {
+            "required": ["type", "host"],
+            "properties": { "type": { "enum": ["sqlserver"] }, "host": { "pattern": "^\\([Ll][Oo][Cc][Aa][Ll][Dd][Bb]\\)\\\\.+" } }
+          },
+          {
             "required": ["host", "port"],
-            "not": { "required": ["type"], "properties": { "type": { "enum": ["sqlite"] } } },
+            "not": { "anyOf": [
+              { "required": ["type"], "properties": { "type": { "enum": ["sqlite"] } } },
+              { "required": ["type"], "properties": { "type": { "enum": ["sqlserver"] }, "host": { "pattern": "^\\([Ll][Oo][Cc][Aa][Ll][Dd][Bb]\\)\\\\.+" } } }
+            ] },
             "properties": { "port": { "minimum": 1 } }
           }
         ],

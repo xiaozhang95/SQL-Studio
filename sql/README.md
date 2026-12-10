@@ -57,12 +57,15 @@ node sql/sqlite/create-demo.mjs
 | MariaDB 10.11 | `mariadb:10.11` | `mariadb-1011` | 23307 | `sql_studio_demo` |
 | PostgreSQL 16 | `postgres:16-alpine` | `postgresql-16` | 25432 | `sql_studio_demo` |
 | PostgreSQL 13 | `postgres:13-alpine` | `postgresql-13` | 35432 | `sql_studio_demo` |
+| PostgreSQL 15 | `postgres:15-alpine` | `postgresql-15` | 45432 | `sql_studio_demo` |
+| PostgreSQL 18 | `postgres:18-alpine` | `postgresql-18` | 55432 | `sql_studio_demo` |
 | SQL Server 2022 | `mcr.microsoft.com/mssql/server:2022-latest` | `sqlserver-2022` | 21433 | `sql_studio_demo` |
 | SQL Server 2019 | `mcr.microsoft.com/mssql/server:2019-latest` | `sqlserver-2019` | 31433 | `sql_studio_demo` |
 | Redis 6.2 | `redis:6.2` | `redis-62` | 26379 | 逻辑库 0 和 1 |
+| Redis 5 | `redis:5.0.14` | `redis-5` | 36379 | 逻辑库 0 和 1 |
 | Oracle XE 21c | `gvenzl/oracle-xe:21-slim` | `oracle-xe` | 21521 | 服务 `XEPDB1`，Schema `SQL_STUDIO_DEMO` |
 
-在对应的 Compose 文件中指定服务名，就能按需启动兼容版本。Redis 6.2 请选择 `redis-62-init`，它会同时启动 `redis-62` 并加载数据。
+在对应的 Compose 文件中指定服务名，就能按需启动兼容版本。Redis 6.2 和 5 可分别选择 `redis-62-init` 和 `redis-5-init` 启动服务并加载数据。
 
 ```powershell
 docker compose -f sql/mysql/docker-compose.yml up -d mysql-57

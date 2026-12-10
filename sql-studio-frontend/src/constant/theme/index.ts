@@ -123,7 +123,10 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
         ? {}
         : {
             colorText: lightTextColor,
-            colorTextSecondary: lightTextColor
+            colorTextSecondary: lightTextColor,
+            colorTextTertiary: lightTextColor,
+            colorTextQuaternary: '#bfbfbf',
+            colorTextPlaceholder: '#6e6e6e'
           })
     },
     components: {

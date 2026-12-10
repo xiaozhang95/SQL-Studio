@@ -52,8 +52,10 @@ func TestPostgreSQLIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	client := postgresql.NewClient()
-	if _, err = client.Test(ctx, c); err != nil {
+	if version, err := client.Test(ctx, c); err != nil {
 		t.Fatal(err)
+	} else {
+		t.Log(version)
 	}
 	req := model.QueryRequest{Database: "postgres", Schema: schema, SQL: `INSERT INTO sample VALUES (9007199254740993, NULL, 12.3400)`, AllowWrite: true, Limit: 100}
 	result, err := client.Execute(ctx, c, req)
@@ -129,6 +131,33 @@ func TestPostgreSQLIntegration(t *testing.T) {
 	defer stop()
 	if _, err = client.Execute(short, c, req); err == nil {
 		t.Fatal("timeout not enforced")
+	}
+	var serverVersion int
+	if err := db.QueryRowContext(ctx, "SELECT current_setting('server_version_num')::int").Scan(&serverVersion); err != nil {
+		t.Fatal(err)
+	}
+	storage := "STORED"
+	if serverVersion >= 180000 {
+		storage = "VIRTUAL"
+	}
+	if _, err = db.ExecContext(ctx, `ALTER TABLE "`+schema+`".sample ADD COLUMN doubled numeric GENERATED ALWAYS AS (amount * 2) `+storage); err != nil {
+		t.Fatal(err)
+	}
+	columns, err = client.Columns(ctx, c, ref)
+	if err != nil || len(columns) != 4 || columns[3].Extra != storage+" GENERATED" {
+		t.Fatalf("generated column: %+v %v", columns, err)
+	}
+	ddl, err = client.DDL(ctx, c, ref)
+	if err != nil || !strings.Contains(ddl, ") "+storage) {
+		t.Fatalf("generated column DDL: %s %v", ddl, err)
+	}
+	req.SQL = "SELECT doubled FROM sample WHERE id = 2"
+	result, err = client.Execute(ctx, c, req)
+	if err != nil || len(result.Rows) != 1 || result.Rows[0][0] != "4.0000" {
+		t.Fatalf("generated value: %+v %v", result, err)
+	}
+	if _, err := client.Monitor(ctx, c, "postgres"); err != nil {
+		t.Fatal(err)
 	}
 	t.Log("verified connection, schema, tables, columns, indexes, DDL, read-only, write and result fidelity")
 }

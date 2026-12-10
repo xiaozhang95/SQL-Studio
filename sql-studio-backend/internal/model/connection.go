@@ -46,6 +46,13 @@ const TypeSQLServer = "sqlserver"
 const TypeSQLite = "sqlite"
 const SQLServerAuthPassword = "password"
 const SQLServerAuthWindows = "windows"
+
+// SQLServerLocalInstance recognizes the standard Windows LocalDB server name.
+func SQLServerLocalInstance(host string) (string, bool) {
+	prefix, instance, ok := strings.Cut(strings.TrimSpace(host), `\`)
+	return instance, ok && strings.EqualFold(prefix, "(localdb)")
+}
+
 const DefaultOracleService = "FREEPDB1"
 const TypeGreptimeDB = "greptimedb"
 const GreptimeProtocolMySQL = "mysql"
@@ -63,7 +70,11 @@ func ValidOracleService(name string) bool {
 }
 
 func (c Connection) UsesWindowsAuthentication() bool {
-	return c.Type == TypeSQLServer && c.SQLServerAuth == SQLServerAuthWindows
+	if c.Type != TypeSQLServer {
+		return false
+	}
+	_, local := SQLServerLocalInstance(c.Host)
+	return c.SQLServerAuth == SQLServerAuthWindows || (local && c.SQLServerAuth == "")
 }
 
 func (c Connection) RedisModeValue() string {

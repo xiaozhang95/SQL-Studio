@@ -59,7 +59,7 @@ func (*Client) Execute(ctx context.Context, connection model.Connection, input m
 	if !input.AllowWrite && !readOnlySelect(input.SQL) {
 		return model.QueryResult{}, &model.StatementError{Cause: errors.New("只读请求仅支持单条无副作用的 SELECT")}
 	}
-	db, err := open(connection, input.Database)
+	db, err := open(ctx, connection, input.Database)
 	if err != nil {
 		return model.QueryResult{}, err
 	}
@@ -97,7 +97,7 @@ func (*Client) ExecuteBatch(ctx context.Context, connection model.Connection, in
 	if !input.AllowWrite {
 		return errors.New("批量 SQL 执行需要显式允许写入")
 	}
-	db, err := open(connection, input.Database)
+	db, err := open(ctx, connection, input.Database)
 	if err != nil {
 		return err
 	}

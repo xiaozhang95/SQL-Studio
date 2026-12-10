@@ -15,7 +15,7 @@
 
 各引擎在前端 `src/databases` 和后端 `internal` 下独立注册，统一入口负责分派。MariaDB 使用 MySQL 线协议，GreptimeDB 支持 MySQL 和 PostgreSQL 线协议。两者各自维护 SQL 与对象能力。
 
-连接表单可选引擎，切换新建类型更新默认端口和维护库并保留其他已填信息；编辑已有连接不更换引擎。名称、主机、用户名不预填。密码仅后端 AES-GCM 保存，编辑留空保留旧密码；连接分组默认“默认分组”，只影响树布局。SSL 启用后校验证书链和主机名。SQL Server 始终加密，证书校验方式见下文。暂不支持自定义 CA、客户端证书、SSH 隧道。
+连接表单可选引擎，切换新建类型更新默认端口和维护库并保留其他已填信息；编辑已有连接不更换引擎。名称、主机、用户名不预填。密码仅后端 AES-GCM 保存，编辑留空保留旧密码；连接分组默认“默认分组”，只影响树布局。SSL 启用后校验证书链和主机名。SQL Server TCP 连接始终加密，证书校验方式见下文。暂不支持自定义 CA、客户端证书、SSH 隧道。
 
 连接和加密密码保存在本地 connections.json，密钥位于 master.key。当前连接文件必须明确保存 type/group；未支持类型留在磁盘但不返回可用列表，不自动转换类型。
 
@@ -33,7 +33,7 @@ MySQL、MariaDB、PostgreSQL 和 Oracle 的基础表按引擎能力在数据页�
 
 真实 MySQL 和 MariaDB 回归使用随机临时库，PostgreSQL 回归使用随机 schema，环境变量见 [后端 README](../sql-studio-backend/README.md)。默认跳过真实数据库测试。
 
-当前目录元数据实现要求 PostgreSQL 12 或更新版本（含 identity/generated 目录字段）。
+当前目录元数据实现要求 PostgreSQL 12 或更新版本（含 identity/generated 目录字段）。PostgreSQL 15 和 18 可使用相同的连接配置。18 的虚拟生成列显示为 `VIRTUAL GENERATED`，查看 DDL 与结构转储保留 `VIRTUAL`。15 的存储生成列保留 `STORED`。
 
 PostgreSQL 对象树按数据库 → schema → 表/视图 → 对象展示；从真实 schema 列表保留空 schema。表标签仅显示本层名称，API/缓存仍保留完整身份。MySQL、MariaDB、PostgreSQL 和 Oracle 的表可展开外键分类，悬停查看引用库或 Schema、表、复合字段映射和更新、删除规则。
 
@@ -65,7 +65,9 @@ docker compose -f sql/oracle/docker-compose.yml up -d
 
 本地可用仓库的测试配置启动 SQL Server 2019、2022 或 2025，并自动加载 `sql_studio_demo`。 [启动与清理说明](../sql/README.md#sql-server)
 
-新建连接选择 **SQL Server**，输入主机和 TCP 端口。默认端口是 `1433`，维护库是 `master`。命名实例（如 SQLEXPRESS）填写其实际 TCP 端口。连接始终加密，默认验证服务器证书和主机名。本地实例使用自签名证书时，可在 SSL 页关闭证书验证。
+新建连接选择 **SQL Server**。TCP 默认端口是 `1433`，维护库是 `master`。命名实例（如 SQLEXPRESS）填写其实际 TCP 端口。TCP 连接始终加密，默认验证服务器证书和主机名。使用自签名证书的本地 TCP 实例可在 SSL 页关闭证书验证。
+
+- **Windows LocalDB** 的主机填写 `(localdb)\MSSQLLocalDB` 或当前 Windows 账户的私有实例名，例如 `(localdb)\MyInstance`。认证下拉默认选 Windows 身份验证，也可使用 SQL Server 身份验证。用户名与密码须对应实例接受的 SQL 登录。端口和 SSL 页签隐藏。后端须在装有 SQL Server Express LocalDB 的 Windows x64 或 x86 上运行，使用该账户解析并启动实例，再通过本机命名管道连接。连接本机管道时允许实例不提供 TLS。[Microsoft LocalDB 说明](https://learn.microsoft.com/sql/database-engine/configure-windows/sql-server-express-localdb)
 
 - **Windows 身份验证**使用运行 SQL Studio 后端的 Windows 账户。桌面版直接启动时通常就是当前登录账号，该账户需要在 SQL Server 上有登录权限。连接表单会隐藏用户名和密码。将原有连接切换为 Windows 身份验证并保存时，会清除之前保存的 SQL Server 密码。 [Microsoft 登录说明](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/logging-in-to-sql-server)
 - **SQL Server 身份验证**使用数据库登录名和密码。Docker 映射到本机时，主机填 `127.0.0.1`，端口填宿主机映射端口。 [Microsoft SQL Server Docker 快速入门](https://learn.microsoft.com/sql/linux/quickstart-install-connect-docker)
@@ -87,6 +89,8 @@ Docker 使用 -p 3307:3306 时，新建连接选择 MariaDB，主机填 127.0.0.
 ## Redis
 
 在新建连接中选择 Redis 和连接模式。查询页右上方的键详情、命令行、发布订阅按钮前显示当前模式。用户名可留空以使用 default 用户，连接可启用证书验证的 TLS。
+
+连接 Redis 5 时，用户名留空或填 `default`，使用服务端配置的密码。具名 ACL 用户和 Redis 自带的 TLS 由 Redis 6 及更新版本提供。键详情的复制和保留 TTL 的字符串编辑支持 Redis 5。命令行中手写的命令仍按服务端版本执行。
 
 - **单机**填写 Redis 主机及端口，默认 6379，逻辑库默认 0。以前保存但缺少模式字段的 Redis 连接按单机加载。
 - **哨兵**填写首个哨兵地址，默认端口 26379，并填写被监控的主节点名称。其他哨兵可逐行填写 `主机:端口`。Redis 数据节点凭据与哨兵凭据分开，密码留空时编辑可沿用已保存值。客户端通过哨兵发现当前主节点，后续请求可以跟随主从切换。

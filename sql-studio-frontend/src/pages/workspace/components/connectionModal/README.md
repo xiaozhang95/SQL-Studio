@@ -14,6 +14,8 @@ GreptimeDB 的常规页签提供「连接协议」下拉框，标题区同步显
 
 SQLite 使用名称、分组和文件路径。桌面版可打开系统文件选择器，网页版可填写已有文件的绝对路径。两种界面复用测试与保存流程。
 
+SQL Server 的主机为 `(localdb)\实例名` 时，身份验证沿用 SQL Server 下拉框，默认选中 Windows 身份验证，也可选 SQL Server 身份验证并填写用户名和密码。维护数据库可编辑，端口和 SSL 页签隐藏。
+
 分组选项与输入框中的内置默认分组按当前语言展示，英文为 Default group。Form 的 group 值及 onSelect 使用原始名称，getValueProps 只转换显示，未编辑直接保存仍提交原始默认分组。自定义分组名称原样保留，清空后仍由保存逻辑归入默认分组；筛选支持原名称及显示标签。
 
 分组使用共享 [AutoComplete](../../../../components/autoComplete/README.md)，下拉列表与普通 Select 共用主题浮层外框。

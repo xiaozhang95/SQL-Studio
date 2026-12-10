@@ -75,6 +75,37 @@ func TestSQLServerWindowsAuthenticationDoesNotReusePassword(t *testing.T) {
 	}
 }
 
+func TestLocalDBAuthenticationUsesRequestedMode(t *testing.T) {
+	repo, err := connection.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	driver := &stubDatabase{test: func(_ context.Context, c model.Connection) (string, error) {
+		if c.Port != 0 || c.TLS || c.SQLServerAuth != model.SQLServerAuthPassword || c.Username != "test-user" || c.Password != "test-password" {
+			t.Fatal("LocalDB driver did not receive the selected SQL login and local transport settings")
+		}
+		return "test", nil
+	}}
+	service := connections.New(repo, driver)
+	input := model.Connection{Type: model.TypeSQLServer, Name: "test", Host: `(localdb)\MSSQLLocalDB`, Port: 1433, TLS: true}
+	saved, err := service.SaveConnection(input)
+	if err != nil || saved.SQLServerAuth != model.SQLServerAuthWindows || saved.Port != 0 || saved.TLS {
+		t.Fatalf("default LocalDB authentication: %v", err)
+	}
+	input.SQLServerAuth = model.SQLServerAuthPassword
+	if _, err := service.SaveConnection(input); err == nil {
+		t.Fatal("accepted SQL authentication without a username")
+	}
+	input.Username, input.Password = "test-user", "test-password"
+	saved, err = service.SaveConnection(input)
+	if err != nil || saved.SQLServerAuth != model.SQLServerAuthPassword || !saved.HasPassword || saved.Password != "" {
+		t.Fatalf("save LocalDB SQL authentication: %v", err)
+	}
+	if _, err := service.TestConnection(context.Background(), saved); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestRedisModeValidatesMasterNameAndClusterDatabase(t *testing.T) {
 	repo, err := connection.Open(t.TempDir())
 	if err != nil {

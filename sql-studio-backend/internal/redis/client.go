@@ -43,6 +43,9 @@ func newRedisClient(connection model.Connection, db int, poolSize int) driver.Un
 		PoolSize:    poolSize,
 		DialTimeout: 4 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second,
 	}
+	if options.Username == "default" {
+		options.Username = ""
+	}
 	if poolSize > 1 {
 		options.MaxActiveConns = poolSize
 		options.ConnMaxIdleTime = redisPoolIdle
@@ -51,12 +54,15 @@ func newRedisClient(connection model.Connection, db int, poolSize int) driver.Un
 	case model.RedisSentinel:
 		options.MasterName = connection.RedisMasterName
 		options.SentinelUsername, options.SentinelPassword = connection.RedisSentinelUsername, connection.RedisSentinelPassword
+		if options.SentinelUsername == "default" {
+			options.SentinelUsername = ""
+		}
 		options.Addrs = append(options.Addrs, connection.RedisNodes...)
 		options.DialTimeout = time.Second
 	case model.RedisCluster:
 		options.Addrs = append(options.Addrs, connection.RedisNodes...)
 	}
-	if mode != model.RedisSentinel && connection.Username != "" && connection.Password == "" {
+	if mode != model.RedisSentinel && options.Username != "" && options.Password == "" {
 		// Explicitly select an ACL user even when it was configured with nopass.
 		options.DB = 0
 		options.OnConnect = func(ctx context.Context, conn *driver.Conn) error {

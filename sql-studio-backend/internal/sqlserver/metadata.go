@@ -24,7 +24,7 @@ func tableParts(name string) (schema, table string, err error) {
 }
 
 func catalog[T any](ctx context.Context, connection model.Connection, database, query string, scan func(*sql.Rows) (T, error), args ...any) ([]T, error) {
-	db, err := open(connection, database)
+	db, err := open(ctx, connection, database)
 	if err != nil {
 		return nil, err
 	}
@@ -135,7 +135,7 @@ func (c *Client) DDL(ctx context.Context, connection model.Connection, ref model
 	if err != nil {
 		return "", err
 	}
-	db, err := open(connection, ref.Database)
+	db, err := open(ctx, connection, ref.Database)
 	if err != nil {
 		return "", err
 	}

@@ -2,7 +2,6 @@ import {
   ClearOutlined,
   CloseOutlined,
   CodeOutlined,
-  DatabaseFilled,
   DatabaseOutlined,
   DeleteOutlined,
   EditOutlined,
@@ -388,11 +387,11 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
       case 'schema':
         return <FolderOutlined />
       case 'redis-database':
-        return <DatabaseFilled style={{ color: 'var(--inactive-icon)' }} />
+        return <DatabaseOutlined />
       case 'database': {
-        const statusColor = node.databaseState === 'open' || node.databaseState === 'opening' ? 'var(--primary)' : node.databaseState === 'error' ? 'var(--ant-color-error)' : 'var(--inactive-icon)'
+        const statusColor = node.databaseState === 'open' || node.databaseState === 'opening' ? 'var(--primary)' : node.databaseState === 'error' ? 'var(--ant-color-error)' : undefined
         return (
-          <DatabaseFilled
+          <DatabaseOutlined
             aria-label={
               node.databaseState === 'open' ? t('数据库已打开') : node.databaseState === 'opening' ? t('数据库正在打开') : node.databaseState === 'error' ? t('数据库打开失败') : t('数据库未打开')
             }
