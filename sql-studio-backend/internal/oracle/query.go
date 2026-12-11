@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"sql-studio-backend/internal/plsql"
 	"strconv"
 	"strings"
 	"time"
@@ -65,14 +66,14 @@ func statementError(err error) error {
 }
 
 func (c *Client) Execute(ctx context.Context, connection model.Connection, input model.QueryRequest) (model.QueryResult, error) {
-	statement, tokens, err := normalizedStatement(input.SQL)
+	statement, tokens, err := normalizeStatement(input.SQL)
 	if err != nil {
 		return model.QueryResult{}, statementError(err)
 	}
-	if transactionControl(tokens) != "" {
+	if plsql.TransactionControl(tokens) != "" {
 		return model.QueryResult{}, statementError(errTransactionNeedsBatch)
 	}
-	if !input.AllowWrite && !readOnlySelect(tokens) {
+	if !input.AllowWrite && !plsql.IsReadOnly(tokens) {
 		return model.QueryResult{}, statementError(errReadOnly)
 	}
 	ctx, db, release, err := c.openRequest(ctx, connection, input.Database)
@@ -90,7 +91,7 @@ func (c *Client) Execute(ctx context.Context, connection model.Connection, input
 	}
 	var result model.QueryResult
 	if input.AllowWrite {
-		result, err = runStatement(ctx, conn, statement, inlinePLSQL(tokens) || selectStatement(tokens), input.Limit)
+		result, err = runStatement(ctx, conn, statement, plsql.InlineBlockQuery(tokens) || plsql.IsQuery(tokens), input.Limit)
 	} else {
 		err = readOnlySnapshot(ctx, conn, func(tx *sql.Tx) (bool, error) {
 			var readErr error

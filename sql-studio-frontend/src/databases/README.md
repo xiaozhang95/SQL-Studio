@@ -19,6 +19,7 @@ HTTP 仍统一通过 services/database 请求后端，数据库模块不保管�
 - [PostgreSQL](postgresql/README.md)：独立配置、脚本、补全、schema 查询与数据编辑。
 - [Oracle](oracle/README.md)提供服务名、Schema、PL/SQL、对象、数据编辑、转储和监控。
 - [SQL Server](sqlserver/README.md)提供 Schema 浏览、右键对象管理、T-SQL 补全、`GO` 批次和数据预览。
+- [达梦](dameng/README.md)提供实例和 Schema 浏览、常用右键操作、DMSQL 批次与数据预览。
 
 databaseProfiles 导出已实现引擎 profile 列表。objects 可为 undefined 表示没有可视化库表管理能力，exportDDL 独立提供结构参考导出；不得用其他引擎实现补齐缺失能力。
 

@@ -42,6 +42,7 @@ const TypeMySQL = "mysql"
 const TypeMariaDB = "mariadb"
 const TypePostgreSQL = "postgresql"
 const TypeOracle = "oracle"
+const TypeDameng = "dameng"
 const TypeSQLServer = "sqlserver"
 const TypeSQLite = "sqlite"
 const SQLServerAuthPassword = "password"
@@ -112,7 +113,7 @@ func NormalizeDatabaseType(value string) string {
 	return value
 }
 func SupportedDatabaseType(value string) bool {
-	return IsMySQLProtocol(value) || value == TypePostgreSQL || value == TypeOracle || value == TypeSQLServer || value == TypeSQLite || value == TypeRedis
+	return IsMySQLProtocol(value) || value == TypePostgreSQL || value == TypeOracle || value == TypeDameng || value == TypeSQLServer || value == TypeSQLite || value == TypeRedis
 }
 
 func IsMySQL(value string) bool { return NormalizeDatabaseType(value) == TypeMySQL }

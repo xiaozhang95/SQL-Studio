@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"slices"
+	"sql-studio-backend/internal/plsql"
 	"strings"
 	"time"
 
@@ -15,7 +16,7 @@ var errIncompleteTransaction = errors.New("Oracle 批次未提交事务，未提
 
 type batchStatement struct {
 	text    string
-	tokens  []sqlToken
+	tokens  []plsql.Token
 	control string
 	err     error
 }
@@ -27,10 +28,10 @@ func (c *Client) ExecuteBatch(ctx context.Context, connection model.Connection, 
 	statements := make([]batchStatement, len(input.Statements))
 	manual := false
 	for i, text := range input.Statements {
-		normalized, tokens, err := normalizedStatement(text)
+		normalized, tokens, err := normalizeStatement(text)
 		statements[i] = batchStatement{text: normalized, tokens: tokens, err: err}
 		if err == nil {
-			statements[i].control = transactionControl(tokens)
+			statements[i].control = plsql.TransactionControl(tokens)
 			manual = manual || statements[i].control != ""
 		}
 	}
@@ -109,13 +110,13 @@ func (s *batchSession) run(ctx context.Context, statement batchStatement, limit 
 	if statement.err != nil {
 		return model.QueryResult{}, statement.err
 	}
-	query := inlinePLSQL(statement.tokens) || selectStatement(statement.tokens)
+	query := plsql.InlineBlockQuery(statement.tokens) || plsql.IsQuery(statement.tokens)
 	if !s.manual {
 		return runStatement(ctx, s.conn, statement.text, query, limit)
 	}
 	words := make([]string, len(statement.tokens))
 	for i, token := range statement.tokens {
-		words[i] = token.word
+		words[i] = token.Word
 	}
 	if statement.control == "SET TRANSACTION" {
 		if s.tx != nil {
@@ -153,7 +154,7 @@ func (s *batchSession) run(ctx context.Context, statement batchStatement, limit 
 	if statement.control == "COMMIT" || (statement.control == "ROLLBACK" && !slices.Contains(words, "TO")) {
 		return model.QueryResult{}, &model.StatementError{Cause: errors.New("请使用 COMMIT、ROLLBACK 或 ROLLBACK TO 保存点")}
 	}
-	if s.tx == nil && query && readOnlySelect(statement.tokens) {
+	if s.tx == nil && query && plsql.IsReadOnly(statement.tokens) {
 		return runStatement(ctx, s.conn, statement.text, true, limit)
 	}
 	if s.tx == nil {

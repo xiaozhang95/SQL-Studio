@@ -130,6 +130,12 @@ func validateConnection(c *model.Connection) error {
 	if !localDB && (c.Port < 1 || c.Port > 65535) {
 		return errors.New("端口必须在 1–65535 之间")
 	}
+	if c.Type == model.TypeDameng {
+		if c.TLS {
+			return errors.New("达梦不支持在连接表单中配置证书校验")
+		}
+		c.Database = ""
+	}
 	if c.Type == model.TypeOracle {
 		c.Database = strings.TrimSpace(c.Database)
 		if c.Database == "" {

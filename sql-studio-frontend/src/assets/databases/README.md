@@ -14,3 +14,5 @@
 | Redis      | [redis-brand.png](redis-brand.png) 取官网 favicon 的 64px 图层，使用官方红底白色 R。[官网图标](https://redis.io/favicon.ico)                                                                                                                                                                                                                                                         |
 
 对象类型及操作图标使用 `@ant-design/icons`，无需另存图片。新增资源应记录来源与实际调用者，移除最后一个调用者时同步清理资源和说明。应用 Logo 位于 [public/studio.svg](../../../public/studio.svg)，由双层窗口、终端提示符和放大镜组成。画布裁切为 560 × 560 正方形并输出 1024 尺寸，用于统一 favicon、标题栏与 Electron 图标。Electron 从同一 SVG 生成开屏、窗口及安装包图标。
+
+达梦使用 [dameng-brand.png](dameng-brand.png)，从达梦数据官网原图裁出红蓝标志，保留透明背景和品牌原色。关闭态沿用 EngineIcon 的白色处理。[官网原图](https://www.dameng.com/static/cn/images/dm_cn/logo.png)

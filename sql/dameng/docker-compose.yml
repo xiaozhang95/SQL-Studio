@@ -1,0 +1,30 @@
+name: sql-studio-test-dameng
+
+x-dm: &dm
+  pull_policy: never
+  environment:
+    SYSDBA_PWD: "${SQLSTUDIO_DM_PASSWORD:-SqlStudioDm2026Demo}"
+    LD_LIBRARY_PATH: /opt/dmdbms/bin
+    INSTANCE_NAME: DAMENG
+    UNICODE_FLAG: "1"
+    CASE_SENSITIVE: "1"
+
+services:
+  dameng:
+    <<: *dm
+    image: "${SQLSTUDIO_DM_IMAGE:-dm8_single:latest}"
+    ports: ["127.0.0.1:${SQLSTUDIO_DM_PORT:-15236}:5236"]
+    volumes:
+      - dameng-data:/opt/dmdbms/data
+
+  dameng-compat:
+    <<: *dm
+    image: "${SQLSTUDIO_DM_COMPAT_IMAGE:-dm8_single:compat}"
+    profiles: [compat]
+    ports: ["127.0.0.1:${SQLSTUDIO_DM_COMPAT_PORT:-25236}:5236"]
+    volumes:
+      - dameng-compat-data:/opt/dmdbms/data
+
+volumes:
+  dameng-data:
+  dameng-compat-data:

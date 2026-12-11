@@ -36,6 +36,12 @@ docker compose -f sql/sqlserver/docker-compose.yml up -d --wait sqlserver
 
 容器健康检查会读取样例视图。SQL Studio 的维护库可填 `master` 或 `sql_studio_demo`。如连接回环测试端口时遇到容器自签名证书，可在该测试连接的 SSL 页关闭证书验证。
 
+### 达梦
+
+从[达梦下载中心](https://eco.dameng.com/download/)取得对应版本的官方单机容器归档并用 `docker load -i` 导入。将 `SQLSTUDIO_DM_IMAGE` 设为导入的镜像标签，再运行 `docker compose -f sql/dameng/docker-compose.yml up -d dameng`。连接端口为 `15236`，默认账户 `SYSDBA`，测试密码可用 `SQLSTUDIO_DM_PASSWORD` 覆盖。不同版本作为 `dameng-compat` 服务启动，使用 `SQLSTUDIO_DM_COMPAT_IMAGE` 和独立端口 `25236`。镜像应使用标准 `/opt/dmdbms/data` 容器数据目录。导入、授权和实例启动条件由相应版本决定。
+
+[样例 SQL](dameng/init.sql) 可从工作台在一次性测试 Schema 中执行，覆盖中文、金额、CLOB、索引、外键和视图。
+
 ### SQLite
 
 在仓库根目录用 Node.js 24 生成样例库，启动测试时将命令输出的绝对路径填到 SQLite 连接的「数据库文件」。脚本要求目标文件不存在，也可通过末尾的参数指定其他路径。 [Node.js SQLite 接口](https://nodejs.org/download/release/latest-v24.x/docs/api/sqlite.html)

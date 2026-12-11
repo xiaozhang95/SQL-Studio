@@ -74,7 +74,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
       type,
       port: profile.port,
       database: profile.database,
-      tls: profile.verifyTLSByDefault ?? current.tls,
+      tls: profile.serverManagedTLS ? false : (profile.verifyTLSByDefault ?? current.tls),
       redisMode: 'standalone',
       sqlServerAuth: undefined,
       greptimeProtocol: 'mysql'

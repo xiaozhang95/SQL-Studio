@@ -52,7 +52,7 @@ Electron 的 `pnpm build` 将前端网页与 Go 程序一起打包，运行时�
 | POST   | `/database-sync/check`               | 同引擎同步的只读检查                                                   |
 | POST   | `/database-sync/run`                 | 创建目标库，流式返回同步进度                                           |
 | POST   | `/connections/{id}/query`            | 执行一条 SQL                                                           |
-| POST   | `/connections/{id}/query-batch`      | MySQL、MariaDB、PostgreSQL、Oracle、SQL Server 和 SQLite 同一会话执行，NDJSON 返回回执      |
+| POST   | `/connections/{id}/query-batch`      | MySQL、MariaDB、PostgreSQL、Oracle、达梦、SQL Server 和 SQLite 同一会话执行，NDJSON 返回回执 |
 | GET    | `/state/{section}`                   | 读取配置分区                                                           |
 | PUT    | `/state/{section}`                   | 按修订号保存配置                                                       |
 | POST   | `/ai/assist`                         | SQL 续写或优化                                                         |
@@ -94,6 +94,8 @@ Redis 的逻辑库列表、监控和发布订阅使用实例范围，关闭整�
 PostgreSQL 表名使用完整的 `"schema"."table"`。DDL 提供目录结构参考，分区子表和外部表返回错误。查询和 AI 辅助请求可携带 `schema`，PostgreSQL 查询验证 USAGE 后设置本次连接的搜索路径。MySQL、MariaDB 和 GreptimeDB 查询使用数据库范围，拒绝非空的独立 `schema`。GreptimeDB 接受单条 SQL 或 TQL。MySQL 协议执行双引号 `USE` 时转换为反引号写法，PostgreSQL 协议使用原语句。返回原始表或视图 DDL。目录缺少视图字段时，字段接口返回协议中的列名和类型，未知的可空性及其他目录属性留空。
 
 Oracle 使用配置的服务名作为 `database`。对象标识为完整的 `"OWNER"."OBJECT"`，查询的可选 `schema` 设置该次 Oracle 会话的 CURRENT_SCHEMA。默认只读接受 SELECT 和查询型 WITH，在 Oracle 只读事务中执行。显式写入允许单条 DML、DDL、完整 PL/SQL 块，或带 `WITH FUNCTION`／`WITH PROCEDURE` 声明的查询。表预览使用 Oracle 的 `FETCH FIRST 1000 ROWS ONLY`。查询编码保留 NUMBER 精确文本及 RAW/BLOB 十六进制。
+
+达梦连接的 `type` 为 `dameng`，默认端口 5236，认证使用用户名和密码。库列表返回已连接实例提供的数据库名，查询的 `schema` 设置本次会话的对象解析范围。对象标识为 `"SCHEMA"."OBJECT"`。支持字段、索引、外键、表和视图 DDL，以及同一会话的 SQL 批次。表预览使用 `ROWNUM <= 1000`。默认只读查询使用服务端只读事务，整数和精确小数以字符串返回。
 
 SQL Server 对象使用 `[schema].[object]`。Schema 由元数据和界面用于浏览，查询中未限定的对象按服务器规则解析。只读请求仅接受单条 SELECT 或查询型 CTE。查询 API 每条 `sql` 接收一个服务端 T-SQL 批次，客户端先移除分隔符 `GO`。
 

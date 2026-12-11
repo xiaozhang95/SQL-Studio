@@ -222,7 +222,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                 className="card-tabs"
                 tabBarGutter={token.marginXS}
                 styles={{ header: { margin: 0, marginBlockEnd: token.marginSM }, item: { ...glassControl, height: token.controlHeight, padding: `0 ${token.paddingSM}px` } }}
-                activeKey={sqlServerLocal ? 'general' : section}
+                activeKey={sqlServerLocal || engine.serverManagedTLS ? 'general' : section}
                 onChange={setSection}
                 items={[
                   {
@@ -344,7 +344,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                       </div>
                     )
                   },
-                  ...(localFile || sqlServerLocal
+                  ...(localFile || sqlServerLocal || engine.serverManagedTLS
                     ? []
                     : [
                         {

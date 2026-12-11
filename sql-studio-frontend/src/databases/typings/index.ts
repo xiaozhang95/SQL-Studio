@@ -11,6 +11,7 @@ export const DatabaseEngine = {
   MariaDB: 'mariadb',
   PostgreSQL: 'postgresql',
   Oracle: 'oracle',
+  Dameng: 'dameng',
   SQLServer: 'sqlserver',
   SQLite: 'sqlite',
   GreptimeDB: 'greptimedb',
@@ -37,6 +38,7 @@ export interface DatabaseProfile {
   readonly syncScope?: 'schema'
   readonly optionalUsername?: boolean
   readonly verifyTLSByDefault?: boolean
+  readonly serverManagedTLS?: boolean
   readonly workspaceOnly?: boolean
   readonly localFile?: boolean
   readonly icon: string

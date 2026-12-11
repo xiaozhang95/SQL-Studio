@@ -3,6 +3,7 @@ import type { ComponentType } from 'react'
 import type { GreptimeProtocol } from '@/typings/database'
 
 import greptimedb, { greptimePostgreSQL } from './greptimedb'
+import dameng from './dameng'
 import GreptimeMonitor from './greptimedb/monitor'
 import mariadb from './mariadb'
 import MariaDBMonitor from './mariadb/monitor'
@@ -24,6 +25,7 @@ const adapters = {
   [DatabaseEngine.MariaDB]: mariadb,
   [DatabaseEngine.PostgreSQL]: postgresql,
   [DatabaseEngine.Oracle]: oracle,
+  [DatabaseEngine.Dameng]: dameng,
   [DatabaseEngine.SQLServer]: sqlserver,
   [DatabaseEngine.SQLite]: sqlite,
   [DatabaseEngine.GreptimeDB]: greptimedb
@@ -46,6 +48,7 @@ const monitorPanels = {
   [DatabaseEngine.MariaDB]: MariaDBMonitor,
   [DatabaseEngine.PostgreSQL]: PostgreSQLMonitor,
   [DatabaseEngine.Oracle]: OracleMonitor,
+  [DatabaseEngine.Dameng]: null,
   [DatabaseEngine.SQLServer]: null,
   [DatabaseEngine.SQLite]: null,
   [DatabaseEngine.GreptimeDB]: GreptimeMonitor,

@@ -102,7 +102,7 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
           style={scopeSelectStyle}
           aria-label={t('选择 Schema')}
           prefix={scope.schema ? undefined : <FolderOutlined aria-hidden />}
-          placeholder={t(service ? 'Schema（默认登录用户）' : 'Schema（默认搜索路径）')}
+          placeholder={t(service || current?.type === DatabaseEngine.Dameng ? 'Schema（默认登录用户）' : 'Schema（默认搜索路径）')}
           allowClear
           showSearch={{ optionFilterProp: 'searchText' }}
           disabled={disabled || !connected || !scope.database}

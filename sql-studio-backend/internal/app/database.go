@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"sql-studio-backend/internal/dameng"
 	"sql-studio-backend/internal/database"
 	"sql-studio-backend/internal/greptimedb"
 	"sql-studio-backend/internal/mariadb"
@@ -56,6 +57,7 @@ func newDatabaseClient(localFiles bool) *database.Client {
 		model.TypeMariaDB:    mariadb.NewClient(),
 		model.TypePostgreSQL: postgresql.NewClient(),
 		model.TypeOracle:     oracle.NewClient(),
+		model.TypeDameng:     dameng.NewClient(),
 		model.TypeSQLServer:  sqlserver.NewClient(),
 		model.TypeGreptimeDB: greptimedb.NewClient(),
 	}

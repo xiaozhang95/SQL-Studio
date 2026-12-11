@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"sql-studio-backend/internal/plsql"
 	"strconv"
 	"strings"
 	"time"
@@ -136,7 +137,7 @@ func (t *syncTable) prepare(request model.DatabaseSyncRequest, expectedForeignKe
 	for _, statement := range statements {
 		words := make([]string, len(statement.tokens))
 		for i, token := range statement.tokens {
-			words[i] = token.word
+			words[i] = token.Word
 		}
 		if containsWords(words, "CREATE", "GLOBAL") || containsWords(words, "CREATE", "PRIVATE") ||
 			containsWords(words, "ORGANIZATION", "EXTERNAL") || containsWords(words, "ORGANIZATION", "INDEX") ||
@@ -207,7 +208,7 @@ func containsWords(words []string, match ...string) bool {
 }
 
 func remapSchema(ddl, owner, destination string) ([]batchStatement, error) {
-	tokens, err := statementTokens(ddl)
+	tokens, err := plsql.Tokens(ddl)
 	if err != nil {
 		return nil, err
 	}
@@ -215,20 +216,20 @@ func remapSchema(ddl, owner, destination string) ([]batchStatement, error) {
 	var statement strings.Builder
 	start, written := 0, 0
 	for i, token := range tokens {
-		if token.word == ";" {
-			statement.WriteString(ddl[written:token.start])
+		if token.Word == ";" {
+			statement.WriteString(ddl[written:token.Start])
 			if i > start {
 				statements = append(statements, batchStatement{text: strings.TrimSpace(statement.String()), tokens: tokens[start:i]})
 			}
-			start, written = i+1, token.end
+			start, written = i+1, token.End
 			statement.Reset()
 			continue
 		}
-		if i+1 < len(tokens) && tokens[i+1].word == "." &&
-			(ddl[token.start:token.end] == quoteIdentifier(owner) || (owner[0] >= 'A' && owner[0] <= 'Z' && token.word == owner)) {
-			statement.WriteString(ddl[written:token.start])
+		if i+1 < len(tokens) && tokens[i+1].Word == "." &&
+			(ddl[token.Start:token.End] == quoteIdentifier(owner) || (owner[0] >= 'A' && owner[0] <= 'Z' && token.Word == owner)) {
+			statement.WriteString(ddl[written:token.Start])
 			statement.WriteString(quoteIdentifier(destination))
-			written = token.end
+			written = token.End
 		}
 	}
 	if start != len(tokens) {
