@@ -5,7 +5,8 @@ import { relation, schemaListResult, tableIdentity, tableInSchema, tableLabel, t
 import { cleanOracleHistory, splitOracleStatements } from '../oracle/statements'
 import { DatabaseEngine } from '../typings'
 import type { DatabaseAdapter } from '../typings'
-import { createTableTemplate, simpleObjects } from './objectManagement'
+import { simpleObjects } from './objectManagement'
+import { tableDesign } from './tableDesign'
 
 export default {
   profile: {
@@ -24,7 +25,7 @@ export default {
   batchStatementRequiresSession: true,
   foreignKeys: true,
   simpleObjects,
-  createTableTemplate,
+  tableDesign,
   tableLabel,
   tableListResult,
   tableDataSQL: (_database, table, { preview = true } = {}) => `SELECT * FROM ${relation(table)}${preview ? ' WHERE ROWNUM <= 1000' : ''};`,

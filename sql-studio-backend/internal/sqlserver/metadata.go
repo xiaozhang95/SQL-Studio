@@ -87,14 +87,14 @@ CASE WHEN c.is_nullable = 1 THEN 'YES' ELSE 'NO' END,
 CASE WHEN EXISTS (SELECT 1 FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id WHERE i.object_id = o.object_id AND i.is_primary_key = 1 AND ic.column_id = c.column_id AND ic.key_ordinal > 0) THEN 'PRI' ELSE '' END,
 d.definition, CASE WHEN c.is_computed = 1 THEN 'COMPUTED'
 WHEN c.is_identity = 1 THEN CONCAT('IDENTITY(', CONVERT(nvarchar(80), id.seed_value), ',', CONVERT(nvarchar(80), id.increment_value), ')') ELSE '' END,
-COALESCE(CONVERT(nvarchar(4000), p.value), N'')
+COALESCE(CONVERT(nvarchar(4000), p.value), N''), COALESCE(c.collation_name, N'')
 FROM sys.objects o JOIN sys.schemas s ON s.schema_id = o.schema_id JOIN sys.columns c ON c.object_id = o.object_id JOIN sys.types t ON t.user_type_id = c.user_type_id
 LEFT JOIN sys.default_constraints d ON d.object_id = c.default_object_id
 LEFT JOIN sys.identity_columns id ON id.object_id = c.object_id AND id.column_id = c.column_id
 LEFT JOIN sys.extended_properties p ON p.class = 1 AND p.major_id = c.object_id AND p.minor_id = c.column_id AND p.name = N'MS_Description'
 WHERE s.name = @p1 AND o.name = @p2 AND o.type IN ('U', 'V') ORDER BY c.column_id`, func(rows *sql.Rows) (model.Column, error) {
 		var item model.Column
-		err := rows.Scan(&item.Name, &item.Type, &item.Nullable, &item.Key, &item.Default, &item.Extra, &item.Comment)
+		err := rows.Scan(&item.Name, &item.Type, &item.Nullable, &item.Key, &item.Default, &item.Extra, &item.Comment, &item.Collation)
 		return item, err
 	}, schema, table)
 }

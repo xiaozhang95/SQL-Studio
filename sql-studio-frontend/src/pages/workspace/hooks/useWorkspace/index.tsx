@@ -186,7 +186,7 @@ export const useWorkspace = (active = true) => {
   )
   const tableDesignerCommitted = useCallback(
     (id: string, change: ObjectChange) =>
-      setTabs((previous) => previous.map((page) => (page.id === id ? { ...page, kind: 'table-design', table: change.name, title: change.name + t(' · 设计') } : page))),
+      setTabs((previous) => previous.map((page) => (page.id === id ? { ...page, kind: 'table-design', table: change.name, schema: change.target.schema, title: change.name + t(' · 设计') } : page))),
     [setTabs, t]
   )
   const viewDesignerCommitted = useCallback(
@@ -848,18 +848,10 @@ export const useWorkspace = (active = true) => {
     const objectAction = actions[action]
     if (objectAction) {
       const target = connections.find((connection) => connection.id === id)
-      const adapter = getDatabaseAdapter(target?.type, target?.greptimeProtocol)
-      if (objectAction === ObjectAction.CreateTable && adapter.createTableTemplate) {
-        addTab(adapter.createTableTemplate(schema), scope)
-        return
-      }
-      if (
-        !adapter.objects &&
-        !(objectAction === ObjectAction.EditDatabase && adapter.databaseEditor) &&
-        !(objectAction === ObjectAction.CreateTable && adapter.tableDesign && schema) &&
-        !adapter.simpleObjects?.actions.includes(objectAction)
-      )
-        return
+      if (!target) return
+      const adapter = getDatabaseAdapter(target.type, target.greptimeProtocol)
+      const canDesign = objectAction === ObjectAction.CreateTable && adapter.tableDesign && adapter.tableDesign.canApply?.(objectAction, scope) !== false
+      if (!adapter.objects && !(objectAction === ObjectAction.EditDatabase && adapter.databaseEditor) && !canDesign && !adapter.simpleObjects?.actions.includes(objectAction)) return
       if (
         (objectAction === ObjectAction.RenameSchema || objectAction === ObjectAction.DropSchema) &&
         tabs.some(
@@ -936,10 +928,11 @@ export const useWorkspace = (active = true) => {
   async function tableAction(action: string, targetConnectionId: string, db: string, table: string, reuseTabId?: string, discard = false) {
     const target = connections.find((item) => item.id === targetConnectionId)
     if (running || request.current || !target || objects.snapshots[targetConnectionId]?.status !== 'connected') return
+    const adapter = getDatabaseAdapter(target.type, target.greptimeProtocol)
     const scope: QueryScope = {
       connectionId: targetConnectionId,
       database: db,
-      schema: getDatabaseAdapter(target.type).explorer?.tableIdentity(table).schema,
+      schema: adapter.explorer?.tableIdentity(table).schema,
       table
     }
     const actions: Partial<Record<string, ObjectAction>> = {
@@ -951,17 +944,8 @@ export const useWorkspace = (active = true) => {
     }
     const objectAction = actions[action]
     if (objectAction) {
-      const adapter = getDatabaseAdapter(target.type, target.greptimeProtocol)
-      if (objectAction === ObjectAction.CreateTable && adapter.createTableTemplate) {
-        addTab(adapter.createTableTemplate(scope.schema), { ...scope, table: '' })
-        return
-      }
-      if (
-        !adapter.objects &&
-        !([ObjectAction.CreateTable, ObjectAction.EditTable].some((value) => value === objectAction) && adapter.tableDesign) &&
-        !adapter.simpleObjects?.actions.includes(objectAction)
-      )
-        return
+      const canDesign = (objectAction === ObjectAction.CreateTable || objectAction === ObjectAction.EditTable) && adapter.tableDesign && adapter.tableDesign.canApply?.(objectAction, scope) !== false
+      if (!adapter.objects && !canDesign && !adapter.simpleObjects?.actions.includes(objectAction)) return
       if (objectAction === ObjectAction.CreateTable || objectAction === ObjectAction.EditTable) {
         openTableDesigner(objectAction === ObjectAction.CreateTable ? 'table-create' : 'table-design', { ...scope, table: objectAction === ObjectAction.CreateTable ? '' : table })
         return

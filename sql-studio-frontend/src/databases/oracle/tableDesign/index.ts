@@ -46,13 +46,14 @@ const fields = (columns: Column[]): FieldDefinition[] =>
     autoIncrement: column.extra.includes('IDENTITY'),
     defaultMode: generated(column) || column.default == null ? 'none' : 'expression',
     defaultValue: generated(column) ? '' : (column.default ?? ''),
+    comment: column.comment,
     locked: generated(column) || !supportedType.test(column.type),
     extra: column.extra
   }))
 
 function validatedType(field: FieldDefinition) {
   const type = field.type.trim().toUpperCase()
-  if (!supportedType.test(type)) throw new Error(`字段 ${field.name} 的类型暂不支持，请使用 SQL 编辑器`)
+  if (!supportedType.test(type)) throw new Error(`字段 ${field.name} 的类型暂不支持`)
   return type
 }
 
@@ -114,7 +115,7 @@ function sql(action: Action, target: ObjectTarget, values: ObjectFormValues, ori
   for (const old of original) {
     const field = origins.get(old.name)
     if (old.locked && (!field || (Object.keys(old) as (keyof FieldDefinition)[]).some((key) => old[key] !== field[key]))) {
-      throw new Error(`复杂字段 ${old.name} 请使用 SQL 编辑器修改`)
+      throw new Error('特殊字段暂不支持修改或删除')
     }
     if (!field) {
       statements.push(`ALTER TABLE ${table} DROP COLUMN ${identifier(old.name)}`)
@@ -125,7 +126,7 @@ function sql(action: Action, target: ObjectTarget, values: ObjectFormValues, ori
       if (original.some((other) => other.name === field.name)) throw new Error(`新字段名 ${field.name} 已存在，请分步重命名`)
       statements.push(`ALTER TABLE ${table} RENAME COLUMN ${identifier(old.name)} TO ${column}`)
     }
-    if (field.autoIncrement !== old.autoIncrement) throw new Error('已有字段的自增属性请使用 SQL 编辑器修改')
+    if (field.autoIncrement !== old.autoIncrement) throw new Error('已有字段的主键或自增属性由数据库保留')
     const changes = [column]
     if (field.type !== old.type) changes.push(validatedType(field))
     if (field.defaultMode !== old.defaultMode || field.defaultValue !== old.defaultValue) changes.push('DEFAULT ' + (defaultValue(field) ?? 'NULL'))
@@ -145,6 +146,8 @@ function sql(action: Action, target: ObjectTarget, values: ObjectFormValues, ori
 
 export const tableDesign = {
   fieldTypes,
+  canEditField: (control, original) => control !== 'autoIncrement' || !original,
+  supportsParameter: (type, parameter) => (parameter === 'scale' ? /^NUMBER$/i : /^(?:NUMBER|FLOAT|N?(?:VAR)?CHAR2?|RAW|TIMESTAMP(?: WITH (?:LOCAL )?TIME ZONE)?)$/i).test(type),
   defaultField,
   initialFields: () => [{ ...defaultField(), name: 'ID', type: 'NUMBER(18,0)', nullable: false, primary: true, autoIncrement: true }],
   fields,

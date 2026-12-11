@@ -43,7 +43,7 @@ Electron 的 `pnpm build` 将前端网页与 Go 程序一起打包，运行时�
 | GET    | `/connections/{id}/procedure`        | MySQL/MariaDB 指定过程的参数与定义                                      |
 | GET    | `/connections/{id}/functions`        | MySQL、MariaDB、PostgreSQL 指定范围内的可见函数                         |
 | GET    | `/connections/{id}/function`         | 函数参数、返回类型与定义                                                |
-| GET    | `/connections/{id}/columns`          | 字段列表，MySQL 协议文本列附可选字符集和排序规则                       |
+| GET    | `/connections/{id}/columns`          | 字段列表，MySQL 协议文本列附可选字符集和排序规则，SQL Server 字符列附排序规则 |
 | GET    | `/connections/{id}/indexes`          | 索引列表，含唯一性、类型及按顺序排列的字段                             |
 | GET    | `/connections/{id}/foreign-keys`     | 外键列表，含引用对象、字段映射和更新、删除规则                         |
 | GET    | `/connections/{id}/ddl`              | 对象创建语句，包含可用的表和视图定义                                   |

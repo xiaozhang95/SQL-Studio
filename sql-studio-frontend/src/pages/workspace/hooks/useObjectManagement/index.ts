@@ -2,10 +2,11 @@ import { App, Form } from 'antd'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import { getDatabaseAdapter } from '@/databases'
+import { joinedField, splitFieldType } from '@/databases/tableDefinition'
 import { ObjectAction } from '@/databases/typings/objectManagement'
 import type { CollationOption, DatabaseDefinition, FieldDefinition, ObjectChange, ObjectFormValues, ObjectTarget } from '@/databases/typings/objectManagement'
 import { useTranslation } from '@/hooks/useTranslation'
-import { executeObjectSQL, executeQuery, getColumns, getDDL } from '@/services/database'
+import { executeObjectSQL, executeQuery, getColumns, getDDL, getSchemas } from '@/services/database'
 import { executeQueryBatch } from '@/services/queryBatch'
 import type { Connection } from '@/typings/database'
 
@@ -47,6 +48,7 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
   const [refreshError, setRefreshError] = useState('')
   const [collations, setCollations] = useState<CollationOption[]>([])
   const [original, setOriginal] = useState<FieldDefinition[]>([])
+  const [schemas, setSchemas] = useState<string[]>([])
   const [sqlMode, setSQLMode] = useState('')
   const [previewSQL, setPreviewSQL] = useState('')
   const [dirty, setDirty] = useState(false)
@@ -95,7 +97,7 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
     const designer = engine.tableDesign
     const tableAction = action === ObjectAction.CreateTable || action === ObjectAction.EditTable
     const simpleAction = simple?.actions.includes(action) && simple.canApply?.(action, target) !== false
-    if (!adapter && !(tableAction && designer) && !(action === ObjectAction.EditDatabase && engine.databaseEditor) && !simpleAction) {
+    if (!adapter && !(tableAction && designer && designer.canApply?.(action, target) !== false) && !(action === ObjectAction.EditDatabase && engine.databaseEditor) && !simpleAction) {
       message.info('该引擎暂不支持可视化结构管理')
       return
     }
@@ -114,6 +116,7 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
     onDirtyChange?.(false)
     setCollations([])
     setOriginal([])
+    setSchemas([])
     setDatabaseDefinition(undefined)
     setSQLMode('')
     const values: ObjectFormValues = {
@@ -192,12 +195,19 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
           values.fields = loadedOriginal.map((field) => ({ ...field }))
         } else values.fields = designer.initialFields()
       }
+      if (designer && action === ObjectAction.CreateTable && engine.explorer && !target.schema) {
+        const available = await getSchemas(connection.id, target.database, controller.signal)
+        if (controller.signal.aborted || request.current !== controller) return
+        if (!available.length) throw new Error('当前数据库没有可用的 Schema')
+        setSchemas(available)
+        if (available.length === 1) values.schema = available[0]
+      }
       if (controller.signal.aborted || request.current !== controller) return
       setCollations(loadedCollations)
       setOriginal(loadedOriginal)
       setSQLMode(loadedMode)
       setOriginalDDL(loadedDDL)
-      form.setFieldsValue(values)
+      form.setFieldsValue({ ...values, fields: values.fields.map((field) => ({ ...field, ...splitFieldType(field.type) })) })
       setReady(true)
     } catch (reason) {
       if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : '对象信息加载失败')
@@ -208,8 +218,12 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
   async function build() {
     if (!dialog || !ready) throw new Error('请先完成对象信息加载')
     await form.validateFields()
-    const values: ObjectFormValues = form.getFieldsValue(true)
-    const { action, target, connection } = dialog
+    const draft: ObjectFormValues = form.getFieldsValue(true)
+    const byOriginal = new Map(original.map((field) => [field.originalName, field]))
+    const values = { ...draft, fields: draft.fields.map((field) => joinedField(field, byOriginal.get(field.originalName))) }
+    const { action, connection } = dialog
+    const target = action === ObjectAction.CreateTable && !dialog.target.schema && values.schema ? { ...dialog.target, schema: values.schema } : dialog.target
+    if (schemas.length && !schemas.includes(target.schema ?? '')) throw new Error('请选择可用的 Schema')
     if (
       [ObjectAction.DropDatabase, ObjectAction.DropSchema, ObjectAction.DropTable, ObjectAction.TruncateTable].some((value) => value === action) &&
       values.confirmation !== (action === ObjectAction.DropSchema ? target.schema : target.table || target.database)
@@ -233,7 +247,9 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
           : designer && tableAction
             ? designer.sql(action, target, values, original)
             : engine.simpleObjects!.sql(action, target, values.name)
-    return { sql, values, dialog }
+    if (!sql.trim()) throw new Error('表结构没有变化')
+    const identity = action === ObjectAction.CreateTable ? (designer?.identity(target, values.name) ?? values.name) : target.table
+    return { sql, values, dialog, target, identity }
   }
   async function preview() {
     try {
@@ -265,7 +281,8 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
     let refreshFailure = ''
     let submitted = false
     try {
-      const { action, target, connection } = built.dialog
+      const { action, connection } = built.dialog
+      const { target, identity } = built
       const engine = getDatabaseAdapter(connection.type, connection.greptimeProtocol)
       if ((action === ObjectAction.DropDatabase || action === ObjectAction.DropTable) && beforeDrop && !(await beforeDrop(action, target, controller.signal))) return
       if (keepOpen && action === ObjectAction.EditTable) {
@@ -296,17 +313,12 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
       onDirtyChange?.(false)
       message.success(t('操作成功：{action}', { action: t(titles[action]) }))
       try {
-        const name =
-          action === ObjectAction.CreateTable && engine.tableDesign
-            ? engine.tableDesign.identity(target, built.values.name)
-            : action === ObjectAction.EditTable
-              ? target.table
-              : (engine.simpleObjects?.resultName(action, target, built.values.name) ?? built.values.name)
+        const name = action === ObjectAction.CreateTable || action === ObjectAction.EditTable ? identity : (engine.simpleObjects?.resultName(action, target, built.values.name) ?? built.values.name)
         await onChanged({ action, target, name })
       } catch (reason) {
         refreshFailure = [t('操作已生效，但对象刷新失败，请手动刷新。'), reason instanceof Error ? t(reason.message) : ''].filter(Boolean).join('\n')
       }
-      if (keepOpen) reopen = { ...target, table: action === ObjectAction.CreateTable ? (engine.tableDesign?.identity(target, built.values.name) ?? built.values.name) : target.table }
+      if (keepOpen) reopen = { ...target, table: identity }
     } catch (reason) {
       if (!controller.signal.aborted) {
         const error = reason instanceof Error ? reason.message : '操作失败'
@@ -339,14 +351,16 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
     clearRefreshError: () => setRefreshError(''),
     collations,
     original,
+    schemas,
     databaseDefinition,
     previewSQL,
     dirty,
     reload,
-    fieldTypes: adapter?.fieldTypes ?? [],
+    fieldTypes: adapter?.fieldTypes.map(splitFieldType) ?? [],
     defaultField: () => {
       if (!adapter) throw new Error('该引擎暂不支持可视化结构管理')
-      return adapter.defaultField()
+      const field = adapter.defaultField()
+      return { ...field, ...splitFieldType(field.type) }
     },
     open,
     close,

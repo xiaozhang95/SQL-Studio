@@ -11,8 +11,7 @@ export const simpleObjects = {
   actions: [ObjectAction.CreateSchema, ObjectAction.DropSchema, ObjectAction.RenameTable, ObjectAction.DropTable, ObjectAction.TruncateTable],
   canApply,
   initialName: (action: Action, target: ObjectTarget) => (action === ObjectAction.RenameTable ? tableIdentity(target.table).name : ''),
-  resultName: (action: Action, target: ObjectTarget, value: string) =>
-    action === ObjectAction.RenameTable ? `${identifier(tableIdentity(target.table).schema)}.${identifier(value)}` : value,
+  resultName: (action: Action, target: ObjectTarget, value: string) => (action === ObjectAction.RenameTable ? `${identifier(tableIdentity(target.table).schema)}.${identifier(value)}` : value),
   sql(action: Action, target: ObjectTarget, value: string) {
     if (!canApply(action, target)) throw new Error('该操作暂不支持')
     switch (action) {
@@ -32,5 +31,3 @@ export const simpleObjects = {
     }
   }
 }
-
-export const createTableTemplate = (schema?: string) => `CREATE TABLE ${schema ? `${identifier(schema)}.` : ''}NEW_TABLE (\n  ID BIGINT NOT NULL PRIMARY KEY\n);`

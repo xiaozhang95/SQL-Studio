@@ -8,7 +8,8 @@ import { identifier } from '../postgresql/query'
 import { sqlCompletion } from '../sqlCompletion'
 import { DatabaseEngine } from '../typings'
 import type { DatabaseAdapter } from '../typings'
-import { createTableTemplate, simpleObjects } from './objectManagement'
+import { simpleObjects } from './objectManagement'
+import { tableDesign } from './tableDesign'
 
 export const sqliteDatabase = 'main'
 
@@ -70,7 +71,8 @@ export default {
   },
   objects: undefined,
   simpleObjects,
-  createTableTemplate,
+  tableDesign,
+  objectSQLBatch: true,
   sessionBatch: true,
   batchStatementRequiresSession: true,
   foreignKeys: true,

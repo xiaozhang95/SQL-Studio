@@ -70,5 +70,3 @@ export const simpleObjects = {
     }
   }
 }
-
-export const createTableTemplate = (schema = 'dbo') => `CREATE TABLE ${identifier(schema)}.[new_table] (\n  [id] int NOT NULL PRIMARY KEY\n);`

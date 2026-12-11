@@ -125,7 +125,6 @@ export interface DatabaseAdapter {
     initialName: (action: ObjectAction, target: ObjectTarget) => string
     resultName: (action: ObjectAction, target: ObjectTarget, name: string) => string
   }
-  readonly createTableTemplate?: (schema?: string) => string
   splitStatements: (script: string) => string[]
   useDatabase: (statement: string) => string | undefined
   cleanHistory: (script: string) => string

@@ -28,5 +28,3 @@ export const simpleObjects = {
     }
   }
 }
-
-export const createTableTemplate = () => `CREATE TABLE ${scopedName('new_table')} (\n  "id" INTEGER PRIMARY KEY\n);`

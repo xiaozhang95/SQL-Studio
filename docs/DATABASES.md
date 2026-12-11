@@ -63,7 +63,7 @@ docker compose -f sql/oracle/docker-compose.yml up -d
 
 ## 达梦
 
-新建连接选择「达梦」，填写主机、端口和账号，默认端口 `5236`。数据库名称由驱动握手提供。对象树和查询工具栏按实例、Schema、表与视图导航。支持查询、DDL/DML、DMSQL 过程块和同会话批次、字段、索引、外键、DDL、常用右键操作与结果导出。新建表可打开 SQL 草稿。普通连接的传输协商由驱动与服务器完成。
+新建连接选择「达梦」，填写主机、端口和账号，默认端口 `5236`。数据库名称由驱动握手提供。对象树和查询工具栏按实例、Schema、表与视图导航。支持查询、DDL/DML、DMSQL 过程块和同会话批次、字段、索引、外键、DDL、常用右键操作与结果导出。新建表和已有字段可在[表设计器](../sql-studio-frontend/src/databases/dameng/tableDesign/README.md)内操作。普通连接的传输协商由驱动与服务器完成。
 
 连接使用固定版本的 [Go 驱动模块](https://pkg.go.dev/gitee.com/chunanyong/dm@v1.8.23)。实库验证覆盖 DM8 8.1.4.48 和 8.1.5.60，包括查询、批量执行和表结构读取。DM7、DM9 尚未完成实库验证。容器配置见[达梦测试夹具](../sql/README.md#达梦)。
 
@@ -78,9 +78,9 @@ docker compose -f sql/oracle/docker-compose.yml up -d
 - **Windows 身份验证**使用运行 SQL Studio 后端的 Windows 账户。桌面版直接启动时通常就是当前登录账号，该账户需要在 SQL Server 上有登录权限。连接表单会隐藏用户名和密码。将原有连接切换为 Windows 身份验证并保存时，会清除之前保存的 SQL Server 密码。 [Microsoft 登录说明](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/logging-in-to-sql-server)
 - **SQL Server 身份验证**使用数据库登录名和密码。Docker 映射到本机时，主机填 `127.0.0.1`，端口填宿主机映射端口。 [Microsoft SQL Server Docker 快速入门](https://learn.microsoft.com/sql/linux/quickstart-install-connect-docker)
 
-- 对象树按数据库 → Schema → 表/视图展示，支持查看字段、主键和索引。右键可新建、重命名、删除数据库，新建或删除空 Schema，重命名、清空、删除表和删除视图。新建表打开可编辑的 T-SQL 草稿。系统库的编辑和删除由菜单隐藏。操作权限、对象依赖和独占访问由 SQL Server 校验。对象身份使用 `[schema].[object]`，表数据使用 `TOP (1000)` 预览。视图 DDL 返回数据库保存的定义，表 DDL 页提供列结构参考。
+- 对象树按数据库 → Schema → 表/视图展示，支持查看字段、主键和索引。右键可新建、重命名、删除数据库，新建或删除空 Schema，重命名、清空、删除表和删除视图。新建表和已有字段可在[表设计器](../sql-studio-frontend/src/databases/sqlserver/tableDesign/README.md)内操作。系统库的编辑和删除由菜单隐藏。操作权限、对象依赖和独占访问由 SQL Server 校验。对象身份使用 `[schema].[object]`，表数据使用 `TOP (1000)` 预览。视图 DDL 返回数据库保存的定义，表 DDL 页提供列结构参考。
 - SQL 编辑器使用 T-SQL。分号保留在服务器批次内，独占一行的 `GO` 分隔批次，批次共用会话。支持多结果、选区、取消、历史和查询结果导出。当前不接受 `GO n` 重复写法。显式事务请在同一次运行内提交或回滚。
-- Schema 选择器用于浏览和生成限定名称。手写的未限定名称由 SQL Server 按登录用户的默认 Schema 解析。初版在工作区支持通过 SQL 修改对象和数据，数据网格编辑、可视化设计、结构转储、监控、同步和 Agent 连接暂未接入。AI SQL 补全和优化按 T-SQL 处理。
+- Schema 选择器用于浏览和生成限定名称。手写的未限定名称由 SQL Server 按登录用户的默认 Schema 解析。数据网格编辑、结构转储、监控、同步和 Agent 连接暂未接入。AI SQL 补全和优化按 T-SQL 处理。
 
 ## MariaDB 11.4
 
@@ -114,13 +114,13 @@ Docker 使用 -p 3307:3306 时，新建连接选择 MariaDB，主机填 127.0.0.
 
 支持标准 SQLite 3 文件，包括 WAL、严格表、生成列、FTS5 和 R-Tree。旧版 SQLite 能否重新打开文件取决于文件中使用的特性。SQLite 2、SQLCipher 加密库及 FTS3/FTS4 虚拟表未接入。[SQLite 文件格式兼容性](https://www.sqlite.org/formatchng.html)
 
-左侧从 `main` 展开表和视图。支持数据预览、字段、索引、外键、原始 DDL 及查询结果导出。右键可打开建表草稿、重命名、删除或清空表，以及删除视图。SQL 编辑器支持 DDL、DML、`RETURNING`、触发器定义和同会话事务。涉及其他文件的 `ATTACH`、`VACUUM INTO` 和动态扩展加载受限。网格编辑、可视化设计、整库转储、监控、同步和 Agent 数据库工具未接入。
+左侧从 `main` 展开表和视图。支持数据预览、字段、索引、外键、原始 DDL 及查询结果导出。右键可进入[表设计器](../sql-studio-frontend/src/databases/sqlite/tableDesign/README.md)新建或编辑表，也可重命名、删除或清空表，以及删除视图。SQL 编辑器支持 DDL、DML、`RETURNING`、触发器定义和同会话事务。涉及其他文件的 `ATTACH`、`VACUUM INTO` 和动态扩展加载受限。网格编辑、整库转储、监控、同步和 Agent 数据库工具未接入。
 
 ## GreptimeDB
 
 新建连接选择 GreptimeDB，再选连接协议。MySQL 默认端口为 `4002`，PostgreSQL 默认端口为 `4003`，已有连接缺少协议字段时继续使用 MySQL。Docker 连接填写宿主机映射到所选协议的端口，并确认容器监听地址允许容器外访问。维护库默认 `public`。未启用鉴权时用户名和密码可留空，启用后填写配置的账号。见 [GreptimeDB Docker 文档](https://docs.greptime.com/getting-started/installation/greptimedb-standalone/)及 [PostgreSQL 协议说明](https://docs.greptime.com/user-guide/protocols/postgresql/)。
 
-两种协议都用工作台顶部的数据库下拉框选择命名空间，对象树在所选命名空间下直接展示表和视图。支持字段和索引浏览，保留 `TIME INDEX`，提供数据预览、CSV／Excel／JSON 结果导出、原始 DDL、SQL 和 TQL 执行。查询结构可显示视图列名和类型。工作台可用 `USE "库名"` 切换命名空间，后续语句使用切换后的范围。两种协议的右键菜单支持新建和删除数据库、重命名、清空或删除表以及删除视图。新建表打开包含 `TIME INDEX` 的 SQL 草稿。图形化表设计、网格行编辑、SQL 转储和 Agent 数据库工具暂未接入。同步通过 MySQL 协议支持普通 Mito 表，可选复制数据，跳过视图。Metric 表需要另行处理。
+两种协议都用工作台顶部的数据库下拉框选择命名空间，对象树在所选命名空间下直接展示表和视图。支持字段和索引浏览、数据预览、CSV／Excel／JSON 结果导出、原始 DDL、SQL 和 TQL 执行。查询结构可显示视图列名和类型。工作台可用 `USE "库名"` 切换命名空间。两种协议的右键菜单支持新建和删除数据库、重命名、清空或删除表以及删除视图。[表设计器](../sql-studio-frontend/src/databases/greptimedb/tableDesign/README.md)支持可视化创建表和时间索引，以及已有表的普通字段编辑。网格行编辑、SQL 转储和 Agent 数据库工具暂未接入。同步通过 MySQL 协议支持普通 Mito 表，可选复制数据，跳过视图。Metric 表需要另行处理。
 
 ## 视图设计、函数与存储过程
 

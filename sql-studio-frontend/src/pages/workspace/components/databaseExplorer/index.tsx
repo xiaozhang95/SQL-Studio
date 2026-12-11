@@ -187,6 +187,8 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
     const exportDisabled = !canExportDatabase(objects.snapshots[id], objects.closedDatabases[id], db)
     const objectTarget = { connectionId: id, database: db, table: node.table ?? '', schema: node.schema, view: node.view }
     const supportsSimpleAction = (action?: ObjectAction) => action !== undefined && engine.simpleObjects?.actions.includes(action) && engine.simpleObjects.canApply?.(action, objectTarget) !== false
+    const supportsTableDesign = (action?: ObjectAction) =>
+      (action === ObjectAction.CreateTable || action === ObjectAction.EditTable) && Boolean(engine.tableDesign && engine.tableDesign.canApply?.(action, objectTarget) !== false)
 
     let items: MenuProps['items']
     if (node.kind === 'connection') {
@@ -337,8 +339,7 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
             !unavailable.includes(String(item.key)) ||
             Boolean(node.kind === 'database' && item.key === 'edit' && engine.databaseEditor) ||
             supportsSimpleAction(actionForKey[String(item.key) as keyof typeof actionForKey]) ||
-            Boolean(engine.createTableTemplate && (item.key === 'create-table' || (node.kind === 'table' && item.key === 'create'))) ||
-            Boolean(engine.tableDesign && ((item.key === 'create-table' && node.schema) || (node.kind === 'table' && (item.key === 'create' || item.key === 'design'))))
+            supportsTableDesign(actionForKey[String(item.key) as keyof typeof actionForKey])
         )
         .map((item) =>
           item && 'key' in item && item.key === 'export' && 'children' in item

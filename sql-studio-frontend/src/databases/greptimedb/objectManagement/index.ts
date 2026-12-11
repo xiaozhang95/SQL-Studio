@@ -10,7 +10,6 @@ function canApply(action: Action, target: ObjectTarget) {
 
 export function objectManagement(identifier: (value: string) => string) {
   return {
-    createTableTemplate: () => `CREATE TABLE ${identifier('new_table')} (\n  ${identifier('ts')} TIMESTAMP NOT NULL TIME INDEX,\n  ${identifier('value')} DOUBLE\n);`,
     simpleObjects: {
       actions: [ObjectAction.CreateDatabase, ObjectAction.DropDatabase, ObjectAction.DropTable, ObjectAction.TruncateTable, ObjectAction.RenameTable],
       canApply,

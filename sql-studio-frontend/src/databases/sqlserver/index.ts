@@ -4,9 +4,10 @@ import icon from '@/assets/databases/sqlserver.svg'
 
 import { DatabaseEngine } from '../typings'
 import type { DatabaseAdapter } from '../typings'
-import { createTableTemplate, simpleObjects } from './objectManagement'
+import { simpleObjects } from './objectManagement'
 import { identifier, tableIdentity, tableListResult } from './query'
 import { splitBatches, useDatabase } from './statements'
+import { tableDesign } from './tableDesign'
 
 const sqlserver = {
   profile: {
@@ -22,7 +23,7 @@ const sqlserver = {
   },
   objects: undefined,
   simpleObjects,
-  createTableTemplate,
+  tableDesign,
   sessionBatch: true,
   batchStatementRequiresSession: true,
   explorer: {

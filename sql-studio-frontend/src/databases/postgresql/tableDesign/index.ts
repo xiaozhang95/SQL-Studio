@@ -24,14 +24,14 @@ const fieldTypes = [
   'bytea'
 ] as const
 const typePattern =
-  /^(?:bigint|integer|smallint|numeric(?:\(\d{1,4}(?:,\d{1,4})?\))?|real|double precision|boolean|character varying(?:\(\d{1,6}\))?|varchar(?:\(\d{1,6}\))?|character(?:\(\d{1,6}\))?|text|date|timestamp(?: with(?:out)? time zone)?|time(?: with(?:out)? time zone)?|uuid|jsonb?|bytea)$/i
+  /^(?:bigint|integer|smallint|(?:numeric|decimal)(?:\(\d{1,4}(?:,-?\d{1,4})?\))?|real|double precision|float(?:\(\d{1,2}\))?|boolean|(?:character(?: varying)?|varchar|char|bit(?: varying)?)(?:\(\d{1,8}\))?|text|date|(?:time|timestamp)(?:\([0-6]\))?(?: with(?:out)? time zone)?|uuid|jsonb?|bytea)$/i
 function name(value: string) {
   if (!value.trim() || value.includes('\0') || new TextEncoder().encode(value).length > 63) throw new Error('名称不能为空，且最多 63 个 UTF-8 字节')
   return identifier(value)
 }
 const defaultField = (): FieldDefinition => ({ name: '', type: 'text', nullable: true, primary: false, autoIncrement: false, defaultMode: 'none', defaultValue: '', comment: '', extra: '' })
 function fieldSQL(field: FieldDefinition) {
-  if (!typePattern.test(field.type.trim())) throw new Error(`字段 ${field.name} 的类型暂不支持，请使用 SQL 编辑器`)
+  if (!typePattern.test(field.type.trim())) throw new Error(`字段 ${field.name} 的类型暂不支持`)
   if (field.extra) throw new Error('此字段的额外属性暂不支持设置')
   if (field.primary && field.nullable) throw new Error('主键字段不能允许 NULL')
   if (field.autoIncrement && (!/^(smallint|integer|bigint)$/i.test(field.type.trim()) || field.defaultMode !== 'none')) throw new Error('自增字段必须为整数类型且不能同时设置默认值')
@@ -176,6 +176,9 @@ function sql(action: Action, target: ObjectTarget, values: ObjectFormValues, ori
 }
 export const tableDesign: TableDesignAdapter = {
   fieldTypes,
+  canEditField: (control, original) => control !== 'autoIncrement' || !original,
+  supportsParameter: (type, parameter) =>
+    (parameter === 'scale' ? /^(?:NUMERIC|DECIMAL)$/i : /^(?:NUMERIC|DECIMAL|FLOAT|CHAR(?:ACTER)?(?: VARYING)?|VARCHAR|BIT(?: VARYING)?|TIME(?:STAMP)?(?: WITH(?:OUT)? TIME ZONE)?)$/i).test(type),
   defaultField,
   initialFields: () => [{ ...defaultField(), name: 'id', type: 'bigint', nullable: false, primary: true, autoIncrement: true }],
   fields,

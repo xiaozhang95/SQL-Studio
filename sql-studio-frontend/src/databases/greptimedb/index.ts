@@ -13,6 +13,7 @@ import { sqlCompletion } from '../sqlCompletion'
 import { DatabaseEngine } from '../typings'
 import type { DatabaseAdapter } from '../typings'
 import { objectManagement } from './objectManagement'
+import { greptimeTableDesign } from './tableDesign'
 
 export const greptimeProtocols = {
   mysql: { label: 'MySQL', port: 4002 },
@@ -32,6 +33,7 @@ const greptimedb = {
   },
   objects: undefined,
   ...objectManagement(mysqlIdentifier),
+  tableDesign: greptimeTableDesign(mysqlIdentifier),
   isSQLColumn,
   tableDataSQL,
   tableLabel,
@@ -46,6 +48,7 @@ const greptimedb = {
 export const greptimePostgreSQL = {
   ...greptimedb,
   ...objectManagement(identifier),
+  tableDesign: greptimeTableDesign(identifier),
   tableDataSQL: (database, table, { preview = true } = {}) => `SELECT * FROM ${identifier(database)}.${identifier(table)}${preview ? ' LIMIT 1000' : ''};`,
   completion: ({ database, table, schema }) => sqlCompletion({ dialect: PostgreSQL, defaultSchema: database || undefined, defaultTable: table || undefined, schema })
 } satisfies DatabaseAdapter

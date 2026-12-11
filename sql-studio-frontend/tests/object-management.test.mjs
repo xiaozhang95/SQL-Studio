@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { objectManagement as greptimeManagement } from '../src/databases/greptimedb/objectManagement/index.ts'
+import { greptimeTableDesign } from '../src/databases/greptimedb/tableDesign/index.ts'
 import { mysqlObjects } from '../src/databases/mysql/objectManagement/index.ts'
 import { identifier as mysqlIdentifier } from '../src/databases/mysql/query/index.ts'
 import { identifier as postgresIdentifier } from '../src/databases/postgresql/query/index.ts'
 import { simpleObjects as sqliteObjects } from '../src/databases/sqlite/objectManagement/index.ts'
 import { simpleObjects as sqlServerObjects } from '../src/databases/sqlserver/objectManagement/index.ts'
+import { joinedField, splitFieldType } from '../src/databases/tableDefinition/index.ts'
 import { ObjectAction } from '../src/databases/typings/objectManagement/index.ts'
 
 const target = { connectionId: 'a', database: 'db`name', table: 'old`table' }
@@ -34,7 +36,10 @@ test('SQLite and GreptimeDB emit their own scoped object SQL', () => {
   const postgres = greptimeManagement(postgresIdentifier)
   assert.equal(mysql.simpleObjects.sql(ObjectAction.CreateDatabase, target, 'new`db'), 'CREATE DATABASE `new``db`;')
   assert.equal(postgres.simpleObjects.sql(ObjectAction.RenameTable, { ...target, table: 'a"b' }, 'next'), 'ALTER TABLE "a""b" RENAME "next";')
-  assert.match(postgres.createTableTemplate(), /"ts" TIMESTAMP NOT NULL TIME INDEX/)
+  const designer = greptimeTableDesign(postgresIdentifier)
+  const create = designer.sql(ObjectAction.CreateTable, target, { ...values(), fields: designer.initialFields() }, [])
+  assert.match(create, /"ts" TIMESTAMP\(3\) NOT NULL/)
+  assert.match(create, /TIME INDEX \("ts"\)/)
 })
 
 test('object SQL quotes its explicit target; database names are independent of the active page', () => {
@@ -98,6 +103,15 @@ test('metadata types match design choices without losing precision or changing o
   input.fields = structuredClone(original)
   input.fields[1].type = mysqlObjects.fieldTypes.find((type) => type === 'DATETIME')
   assert.throws(() => sql(ObjectAction.EditTable, input, original), /没有变化/)
+})
+test('designer round-trips type parameters and preserves valid suffixes and opaque types', () => {
+  for (const type of ['decimal(19, 4) unsigned', 'timestamp(3) with time zone', 'NUMBER(*,-2)', 'nvarchar(max)', "enum('A','B')"]) {
+    const original = { ...mysqlObjects.defaultField(), type }
+    assert.equal(joinedField({ ...original, ...splitFieldType(type) }, original).type, type)
+  }
+  const type = 'timestamp(3) with time zone'
+  assert.deepEqual(splitFieldType(type), { type: 'timestamp with time zone', length: '3', scale: undefined })
+  assert.equal(joinedField({ ...mysqlObjects.defaultField(), ...splitFieldType(type), length: '6' }).type, 'timestamp(6) with time zone')
 })
 test('column collations are preserved while unsupported generated definitions remain locked', () => {
   const columns = [{ name: 'code', type: 'varchar(50)', nullable: 'YES', key: '', default: null, extra: '', comment: '' }]

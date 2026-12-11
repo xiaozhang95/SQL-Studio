@@ -9,7 +9,9 @@ import ErrorNotice from '@/components/errorNotice'
 import { ResizableTable } from '@/components/resizableTable'
 import { cardDockStyles } from '@/constant/theme'
 import { getDatabaseAdapter } from '@/databases'
+import { splitFieldType, supportsTypeParameter } from '@/databases/tableDefinition'
 import { ObjectAction } from '@/databases/typings/objectManagement'
+import type { FieldControl } from '@/databases/typings/objectManagement'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { ThemeMode } from '@/typings/theme'
 
@@ -20,7 +22,21 @@ import ToolbarButton from '../toolbarButton'
 
 type FormManager = Pick<
   ReturnType<typeof useObjectManagement>,
-  'dialog' | 'form' | 'loading' | 'saving' | 'ready' | 'error' | 'refreshError' | 'collations' | 'original' | 'previewSQL' | 'fieldTypes' | 'defaultField' | 'invalidatePreview' | 'databaseDefinition'
+  | 'dialog'
+  | 'form'
+  | 'loading'
+  | 'saving'
+  | 'ready'
+  | 'error'
+  | 'refreshError'
+  | 'collations'
+  | 'original'
+  | 'previewSQL'
+  | 'fieldTypes'
+  | 'defaultField'
+  | 'invalidatePreview'
+  | 'databaseDefinition'
+  | 'schemas'
 >
 type Props = { manager: FormManager; themeMode: ThemeMode; showErrors?: boolean }
 type FormField = { name: number; key: number }
@@ -31,12 +47,14 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
   const { dialog, form, loading, saving, ready, error, collations, original, previewSQL } = manager
   const action = dialog?.action
   const engine = dialog ? getDatabaseAdapter(dialog.connection.type, dialog.connection.greptimeProtocol) : undefined
-  const postgresDesign = Boolean(engine?.tableDesign)
+  const tableDesign = engine?.tableDesign
+  const typeOptions = new Map(manager.fieldTypes.map((entry) => [entry.type, entry]))
   const databaseForm = action === ObjectAction.CreateDatabase || action === ObjectAction.EditDatabase
   const editDatabaseProperties = action === ObjectAction.EditDatabase && Boolean(engine?.objects || engine?.databaseEditor)
   const maxNameLength = engine?.simpleObjects?.maxNameLength ?? 64
   const tableForm = action === ObjectAction.CreateTable || action === ObjectAction.EditTable
-  const fieldOptionLabels = { nullable: t('允许 NULL'), primary: t('主键'), autoIncrement: t('自增') }
+  const fieldOptionLabels = { nullable: t('允许 NULL'), primary: t('主键'), autoIncrement: t('自增'), timeIndex: t('时间索引') }
+  const fieldFlags = ['nullable', 'primary', tableDesign?.timeIndex ? 'timeIndex' : 'autoIncrement'] as const
   const destructive = action === ObjectAction.DropDatabase || action === ObjectAction.DropSchema || action === ObjectAction.DropTable || action === ObjectAction.TruncateTable
   const schemaForm = action === ObjectAction.CreateSchema || action === ObjectAction.RenameSchema || action === ObjectAction.DropSchema
   const charset = Form.useWatch('charset', form)
@@ -70,8 +88,8 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
           showIcon
           style={{ marginBottom: 12 }}
           title={
-            postgresDesign
-              ? t('保存会修改表结构；删除字段可能导致数据丢失。生成列暂不可编辑，依赖和类型转换由数据库校验。')
+            tableDesign
+              ? t('保存会修改表结构；删除字段可能导致数据丢失。灰色属性由当前引擎保留，依赖和类型转换由数据库校验。')
               : t('保存会直接修改数据库结构；删除字段可能丢失该字段的数据。其他已有索引保留，特殊字段只读。')
           }
         />
@@ -143,12 +161,23 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
             </Form.Item>
           </>
         )}
+        {tableForm && manager.schemas.length > 0 && (
+          <Form.Item name="schema" label="Schema" rules={[{ required: true, message: t('请选择可用的 Schema') }]}>
+            <Select placeholder={t('选择 Schema')} options={manager.schemas.map((value) => ({ value }))} />
+          </Form.Item>
+        )}
         {tableForm && (
           <Form.List name="fields">
             {(fields, { add, remove }) => {
-              const locked = (row: FormField) => {
+              const source = (row: FormField) => {
                 const key = form.getFieldValue(['fields', row.name, 'originalName'])
-                return loading || saving || !ready || Boolean(original.find((value) => value.originalName === key)?.locked)
+                return original.find((value) => value.originalName === key)
+              }
+              const locked = (row: FormField) => loading || saving || !ready || Boolean(source(row)?.locked)
+              const disabled = (row: FormField, control: FieldControl) => locked(row) || tableDesign?.canEditField?.(control, source(row), action === ObjectAction.CreateTable) === false
+              const setTypeParameters = (row: FormField, type?: { length?: string; scale?: string }) => {
+                form.setFieldValue(['fields', row.name, 'length'], type?.length ?? '')
+                form.setFieldValue(['fields', row.name, 'scale'], type?.scale ?? '')
               }
               const item = (row: FormField, key: string, child: ReactNode, required = false) => (
                 <Form.Item name={[row.name, key]} style={{ margin: 0 }} rules={required ? [{ required: true, whitespace: true, message: t('必填') }] : undefined}>
@@ -161,7 +190,7 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
                   width: 160,
                   render: (_, row) => (
                     <>
-                      {item(row, 'name', <Input placeholder={t('请输入字段名')} disabled={locked(row)} />, true)}
+                      {item(row, 'name', <Input placeholder={t('请输入字段名')} disabled={disabled(row, 'name')} />, true)}
                       <Form.Item hidden name={[row.name, 'originalName']}>
                         <Input />
                       </Form.Item>
@@ -174,23 +203,72 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
                 {
                   title: t('类型'),
                   width: 180,
-                  render: (_, row) => item(row, 'type', <AutoComplete placeholder={t('选择或输入字段类型')} disabled={locked(row)} options={manager.fieldTypes.map((value) => ({ value }))} />, true)
+                  render: (_, row) =>
+                    item(
+                      row,
+                      'type',
+                      <AutoComplete
+                        placeholder={t('选择或输入字段类型')}
+                        disabled={disabled(row, 'type')}
+                        options={[...typeOptions.keys()].map((value) => ({ value }))}
+                        onChange={() => setTypeParameters(row)}
+                        onSelect={(value) => setTypeParameters(row, typeOptions.get(value))}
+                        onBlur={() => {
+                          const path = ['fields', row.name, 'type']
+                          const value = form.getFieldValue(path) ?? ''
+                          const parsed = splitFieldType(value)
+                          if (parsed.type !== value) {
+                            form.setFieldValue(path, parsed.type)
+                            setTypeParameters(row, parsed)
+                          }
+                        }}
+                      />,
+                      true
+                    )
                 },
-                ...(['nullable', 'primary', 'autoIncrement'] as const).map((key) => ({
+                ...(
+                  [
+                    { key: 'length', label: t('长度 / 精度'), width: 110 },
+                    { key: 'scale', label: t('小数位'), width: 84 }
+                  ] as const
+                ).map(({ key, label, width }) => ({
+                  title: label,
+                  width,
+                  render: (_: unknown, row: FormField) => (
+                    <Form.Item noStyle shouldUpdate={(before, after) => before.fields?.[row.name]?.type !== after.fields?.[row.name]?.type}>
+                      {() =>
+                        item(
+                          row,
+                          key,
+                          <Input
+                            aria-label={label}
+                            disabled={disabled(row, 'type') || !(tableDesign?.supportsParameter ?? supportsTypeParameter)(form.getFieldValue(['fields', row.name, 'type']) ?? '', key)}
+                          />
+                        )
+                      }
+                    </Form.Item>
+                  )
+                })),
+                ...fieldFlags.map((key) => ({
                   title: fieldOptionLabels[key],
                   width: 85,
                   render: (_: unknown, row: FormField) => (
                     <Form.Item name={[row.name, key]} valuePropName="checked" style={{ margin: 0 }}>
                       <Checkbox
                         aria-label={fieldOptionLabels[key]}
-                        disabled={locked(row)}
+                        disabled={disabled(row, key)}
                         onChange={(event) => {
-                          if (event.target.checked && (key === 'primary' || key === 'autoIncrement')) form.setFieldValue(['fields', row.name, 'nullable'], false)
+                          if (event.target.checked && (key === 'primary' || key === 'autoIncrement' || key === 'timeIndex')) form.setFieldValue(['fields', row.name, 'nullable'], false)
                           if (event.target.checked && key === 'autoIncrement') {
-                            if (!postgresDesign) form.setFieldValue(['fields', row.name, 'primary'], true)
+                            if (tableDesign?.autoIncrementRequiresPrimary !== false) form.setFieldValue(['fields', row.name, 'primary'], true)
                             form.setFieldValue(['fields', row.name, 'defaultMode'], 'none')
                           }
-                          if (event.target.checked && key === 'primary' && form.getFieldValue(['fields', row.name, 'defaultMode']) === 'null')
+                          if (event.target.checked && key === 'timeIndex' && action === ObjectAction.CreateTable) {
+                            for (const other of fields) if (other.name !== row.name) form.setFieldValue(['fields', other.name, 'timeIndex'], false)
+                            form.setFieldValue(['fields', row.name, 'primary'], false)
+                          }
+                          if (event.target.checked && key === 'primary' && tableDesign?.timeIndex) form.setFieldValue(['fields', row.name, 'timeIndex'], false)
+                          if (event.target.checked && (key === 'primary' || key === 'timeIndex') && form.getFieldValue(['fields', row.name, 'defaultMode']) === 'null')
                             form.setFieldValue(['fields', row.name, 'defaultMode'], 'none')
                         }}
                       />
@@ -206,12 +284,12 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
                       'defaultMode',
                       <Select
                         placeholder={t('请选择默认值类型')}
-                        disabled={locked(row)}
+                        disabled={disabled(row, 'defaultMode')}
                         options={[
                           { value: 'none', label: t('无默认值') },
                           { value: 'null', label: 'NULL' },
                           { value: 'literal', label: t('常量') },
-                          { value: 'expression', label: postgresDesign ? t('表达式') : t('时间表达式') }
+                          { value: 'expression', label: tableDesign ? t('表达式') : t('时间表达式') }
                         ]}
                       />
                     )
@@ -227,7 +305,7 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
                           'defaultValue',
                           <TemporalInput
                             placeholder={t('请输入默认值')}
-                            disabled={locked(row)}
+                            disabled={disabled(row, 'defaultValue') || !['literal', 'expression'].includes(form.getFieldValue(['fields', row.name, 'defaultMode']))}
                             label={t('字段默认值')}
                             fieldType={form.getFieldValue(['fields', row.name, 'defaultMode']) === 'literal' ? form.getFieldValue(['fields', row.name, 'type']) : ''}
                           />
@@ -239,7 +317,7 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
                 {
                   title: t('注释'),
                   width: 160,
-                  render: (_, row) => item(row, 'comment', <Input placeholder={t('请输入注释（可选）')} disabled={locked(row)} />)
+                  render: (_, row) => item(row, 'comment', <Input placeholder={t('请输入注释（可选）')} disabled={disabled(row, 'comment')} />)
                 },
                 {
                   title: '',
@@ -248,12 +326,12 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
                   render: (_, row) => (
                     <DeleteConfirmation
                       title={t('删除这个字段？')}
-                      disabled={locked(row)}
+                      disabled={disabled(row, 'remove')}
                       onConfirm={() => {
-                        if (!locked(row)) remove(row.name)
+                        if (!disabled(row, 'remove')) remove(row.name)
                       }}
                     >
-                      <ToolbarButton label={t('删除字段')} danger icon={<DeleteOutlined />} disabled={locked(row)} aria-description={locked(row) ? t('特殊字段暂不支持修改或删除') : undefined} />
+                      <ToolbarButton label={t('删除字段')} danger icon={<DeleteOutlined />} disabled={disabled(row, 'remove')} />
                     </DeleteConfirmation>
                   )
                 }
@@ -266,7 +344,7 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
                     dataSource={fields}
                     columns={columns}
                     pagination={false}
-                    scroll={{ x: 1250 }}
+                    scroll={{ x: columns.reduce((width, column) => width + Number(column.width), 0) }}
                     styles={{ root: cardDockStyles(token).inset }}
                   />
                   <ToolbarButton label={t('添加字段')} icon={<PlusOutlined />} style={{ marginTop: 12 }} onClick={() => add(manager.defaultField())} />
