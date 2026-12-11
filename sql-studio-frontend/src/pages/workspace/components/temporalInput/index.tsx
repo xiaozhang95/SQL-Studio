@@ -40,7 +40,7 @@ export default function TemporalInput({ value = '', onChange, fieldType = '', di
   const common = {
     disabled,
     value,
-    placeholder,
+    placeholder: placeholder ?? t('请输入字段值'),
     autoFocus,
     'aria-label': label ?? t('字段值'),
     onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange?.(event.target.value)

@@ -214,7 +214,7 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
                         onChange={() => setTypeParameters(row)}
                         onSelect={(value) => setTypeParameters(row, typeOptions.get(value))}
                         onBlur={() => {
-                          const path = ['fields', row.name, 'type']
+                          const path: ['fields', number, 'type'] = ['fields', row.name, 'type']
                           const value = form.getFieldValue(path) ?? ''
                           const parsed = splitFieldType(value)
                           if (parsed.type !== value) {
@@ -228,10 +228,10 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
                 },
                 ...(
                   [
-                    { key: 'length', label: t('长度 / 精度'), width: 110 },
-                    { key: 'scale', label: t('小数位'), width: 84 }
+                    { key: 'length', label: t('长度 / 精度'), placeholder: t('长度或精度'), width: 110 },
+                    { key: 'scale', label: t('小数位'), placeholder: t('小数位'), width: 84 }
                   ] as const
-                ).map(({ key, label, width }) => ({
+                ).map(({ key, label, placeholder, width }) => ({
                   title: label,
                   width,
                   render: (_: unknown, row: FormField) => (
@@ -242,6 +242,7 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
                           key,
                           <Input
                             aria-label={label}
+                            placeholder={placeholder}
                             disabled={disabled(row, 'type') || !(tableDesign?.supportsParameter ?? supportsTypeParameter)(form.getFieldValue(['fields', row.name, 'type']) ?? '', key)}
                           />
                         )

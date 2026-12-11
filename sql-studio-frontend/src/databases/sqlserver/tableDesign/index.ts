@@ -37,10 +37,12 @@ function commentSQL(schema: string, table: string, field: FieldDefinition) {
 
 function dropDefault(table: string, column: string, index: number) {
   const variable = `@defaultName${index}`
+  const statement = `@dropDefaultSQL${index}`
   return [
     `DECLARE ${variable} sysname;`,
     `SELECT ${variable} = name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID(${unicode(table)}) AND parent_column_id = COLUMNPROPERTY(OBJECT_ID(${unicode(table)}), ${unicode(column)}, 'ColumnId');`,
-    `IF ${variable} IS NOT NULL EXEC (${unicode(`ALTER TABLE ${table} DROP CONSTRAINT `)} + QUOTENAME(${variable}));`
+    `DECLARE ${statement} nvarchar(max) = ${unicode(`ALTER TABLE ${table} DROP CONSTRAINT `)} + QUOTENAME(${variable});`,
+    `IF ${variable} IS NOT NULL EXEC sys.sp_executesql ${statement};`
   ]
 }
 

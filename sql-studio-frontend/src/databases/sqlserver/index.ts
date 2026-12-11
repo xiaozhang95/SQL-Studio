@@ -1,5 +1,6 @@
 import { MSSQL, sql } from '@codemirror/lang-sql'
 
+import closedIcon from '@/assets/databases/sqlserver-white.svg'
 import icon from '@/assets/databases/sqlserver.svg'
 
 import { DatabaseEngine } from '../typings'
@@ -19,7 +20,8 @@ const sqlserver = {
     database: 'master',
     verifyTLSByDefault: true,
     workspaceOnly: true,
-    icon
+    icon,
+    closedIcon
   },
   objects: undefined,
   simpleObjects,

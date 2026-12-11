@@ -67,6 +67,7 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
           />
           <Select
             aria-label={t('数据库类型')}
+            placeholder={t('选择数据库类型')}
             value={model.profile.value}
             style={{ ...glassControl, width: appearance.selectWidth, flex: `0 1 ${appearance.selectWidth}px`, minWidth: 0, marginInlineStart: 'auto' }}
             disabled={busy}

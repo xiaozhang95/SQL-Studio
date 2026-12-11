@@ -8,6 +8,7 @@ import { identifier as mysqlIdentifier } from '../src/databases/mysql/query/inde
 import { identifier as postgresIdentifier } from '../src/databases/postgresql/query/index.ts'
 import { simpleObjects as sqliteObjects } from '../src/databases/sqlite/objectManagement/index.ts'
 import { simpleObjects as sqlServerObjects } from '../src/databases/sqlserver/objectManagement/index.ts'
+import { tableDesign as sqlServerDesign } from '../src/databases/sqlserver/tableDesign/index.ts'
 import { joinedField, splitFieldType } from '../src/databases/tableDefinition/index.ts'
 import { ObjectAction } from '../src/databases/typings/objectManagement/index.ts'
 
@@ -27,6 +28,15 @@ test('SQL Server object actions protect built-ins and quote identifiers and rena
   assert.equal(sqlServerObjects.sql(ObjectAction.RenameTable, scope, "new'item"), "EXEC sys.sp_rename @objname = N'[sales].[old''item]', @newname = N'new''item', @objtype = N'OBJECT';")
   assert.equal(sqlServerObjects.canApply(ObjectAction.DropDatabase, { ...scope, database: 'MASTER' }), false)
   assert.equal(sqlServerObjects.canApply(ObjectAction.DropSchema, { ...scope, schema: 'dbo' }), false)
+})
+
+test('SQL Server table design passes default constraint removal as a T-SQL variable', () => {
+  const scope = { ...target, table: '[dbo].[orders]' }
+  const original = sqlServerDesign.fields([{ name: 'amount', type: 'decimal(18,2)', nullable: 'YES', key: '', default: '((0))', extra: '', comment: '' }])
+  const fields = [{ ...original[0], type: 'decimal(19,4)', defaultMode: 'expression', defaultValue: '1.5' }]
+  const statement = sqlServerDesign.sql(ObjectAction.EditTable, scope, { ...values(), fields }, original)
+  assert.match(statement, /DECLARE @dropDefaultSQL0 nvarchar\(max\) = N'ALTER TABLE \[dbo\]\.\[orders\] DROP CONSTRAINT ' \+ QUOTENAME\(@defaultName0\);/)
+  assert.match(statement, /EXEC sys\.sp_executesql @dropDefaultSQL0;\nALTER TABLE \[dbo\]\.\[orders\] ALTER COLUMN \[amount\] decimal\(19,4\) NULL;/)
 })
 
 test('SQLite and GreptimeDB emit their own scoped object SQL', () => {

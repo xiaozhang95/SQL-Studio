@@ -48,6 +48,7 @@ export default function OrmExport({ model }: { model: ReturnType<typeof useOrmEx
         >
           <Form.Item name="format" label={t('ORM 框架')} rules={[{ required: true }]}>
             <Select<OrmFormat>
+              placeholder={t('选择 ORM 框架')}
               options={Object.entries(model.formats).map(([value, { label }]) => ({ value: value as OrmFormat, label }))}
               onChange={(value) => form.setFieldValue('packageName', model.formats[value].defaultName)}
             />

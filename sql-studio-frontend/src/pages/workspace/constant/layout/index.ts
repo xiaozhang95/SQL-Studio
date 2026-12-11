@@ -87,13 +87,9 @@ export function workspaceCardSections(token: Parameters<typeof cardDockStyles>[0
 }
 export const sqlCompletionLayout = { width: 360, height: 256 } as const
 export const connectionModalLayout = {
-  width: 760,
-  height: 'clamp(280px, calc(100dvh - 2 * var(--ant-margin)), 636px)',
-  pickerWidth: 620,
-  pickerMaxHeight: 'calc(100dvh - 2 * var(--ant-margin))',
-  engineCardMinHeight: 108,
-  engineIconSize: 48,
-  compactEngineIconSize: 40
+  width: 940,
+  sidebarWidth: 208,
+  height: 'clamp(280px, calc(100dvh - 2 * var(--ant-margin)), 636px)'
 } as const
 export const connectionFormLabelWidth = { 'zh-CN': '7.5em', 'en-US': 'clamp(7.5em, 36%, 10.5em)' } as const
 export const scopeCloseDialogLayout = { width: 560 } as const

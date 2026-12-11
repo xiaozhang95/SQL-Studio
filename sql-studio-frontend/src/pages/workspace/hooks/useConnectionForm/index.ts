@@ -21,8 +21,6 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
   const [pickingFile, setPickingFile] = useState(false)
   const [status, setStatus] = useState<TestStatus>()
   const [section, setSection] = useState('general')
-  const [pickerOpen, setPickerOpen] = useState(true)
-  const choosingEngine = !connection && pickerOpen
   const engine = getDatabaseProfile(Form.useWatch('type', form) || connection?.type)
   const redisMode: RedisConnectionMode = Form.useWatch('redisMode', form) || 'standalone'
   const host = Form.useWatch('host', form)
@@ -34,7 +32,6 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
   useLayoutEffect(() => {
     if (open) {
       const initialEngine = getDatabaseProfile(connection?.type)
-      setPickerOpen(true)
       setSection('general')
       setStatus(undefined)
       form.resetFields()
@@ -55,10 +52,13 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
               redisSentinelPassword: ''
             }
           : {
+              type: initialEngine.value,
               tls: false,
               name: '',
               group: defaultConnectionGroup,
               host: '',
+              port: initialEngine.port,
+              database: initialEngine.database,
               username: '',
               redisMode: 'standalone'
             }
@@ -66,9 +66,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
     }
   }, [open, connection, form])
   function selectEngine(type: DatabaseType) {
-    if (busy || connection || !choosingEngine) return
-    setPickerOpen(false)
-    if (type === form.getFieldValue('type')) return
+    if (busy || connection || type === form.getFieldValue('type')) return
 
     const profile = getDatabaseProfile(type)
     const { name, group, host, username, password, tls } = form.getFieldsValue(true)
@@ -88,11 +86,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
       greptimeProtocol: 'mysql'
     })
     setSection('general')
-  }
-  function returnToEnginePicker() {
-    if (busy || connection) return
     setStatus(undefined)
-    setPickerOpen(true)
   }
   function selectRedisMode(next: RedisConnectionMode) {
     const port = form.getFieldValue('port')
@@ -161,7 +155,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
     }
   }
   async function test() {
-    if (busy || choosingEngine) return
+    if (busy) return
     setTesting(true)
     setStatus(undefined)
     try {
@@ -175,7 +169,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
     }
   }
   async function save() {
-    if (busy || choosingEngine) return
+    if (busy) return
     setSaving(true)
     try {
       const value = await values()
@@ -193,9 +187,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
     form,
     pickSQLiteFile,
     pickingFile,
-    choosingEngine,
     selectEngine,
-    returnToEnginePicker,
     selectRedisMode,
     redisMode,
     sqlServerAuth,

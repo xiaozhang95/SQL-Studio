@@ -64,6 +64,7 @@ export default function DatabaseMonitor({ connections, initialConnection, initia
               {connection && monitor.databaseScoped && (
                 <Select
                   aria-label={t('数据库')}
+                  placeholder={t('选择数据库')}
                   style={{ ...glassControl, width: 176, flex: '0 1 176px', minWidth: 0 }}
                   value={monitor.database}
                   showSearch={{ optionFilterProp: 'label' }}
@@ -91,6 +92,7 @@ export default function DatabaseMonitor({ connections, initialConnection, initia
                   )}
                   <Select
                     aria-label={t('自动刷新')}
+                    placeholder={t('选择刷新频率')}
                     value={monitor.refreshInterval}
                     options={intervalOptions}
                     prefix={<ClockCircleOutlined />}

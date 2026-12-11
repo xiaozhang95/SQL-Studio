@@ -2,7 +2,7 @@
 
 一个组件一个目录，入口 index.tsx，文档 README.md。
 
-- [连接弹窗](connectionModal/README.md)：新建时先选引擎，再填写表单。编辑直接打开原引擎的表单。
+- [连接弹窗](connectionModal/README.md)：左侧选择数据库类型，右侧填写表单。编辑已有连接时锁定类型。
 - [连接分组弹窗](connectionGroupModal/README.md)
 - [连接与对象侧栏](connectionSidebar/README.md)
 - [数据库对象树](databaseExplorer/README.md)

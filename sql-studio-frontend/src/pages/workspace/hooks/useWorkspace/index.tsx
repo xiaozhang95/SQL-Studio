@@ -972,7 +972,6 @@ export const useWorkspace = (active = true) => {
       }
       return
     }
-    const adapter = getDatabaseAdapter(target.type, target.greptimeProtocol)
     if (action === 'new') {
       addTab(adapter.tableDataSQL(db, table, { preview: false }), scope)
       return
