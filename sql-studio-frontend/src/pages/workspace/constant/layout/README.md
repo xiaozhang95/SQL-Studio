@@ -26,7 +26,7 @@ workspaceTabLayout.width=200：顶部工作区主标签固定等宽，长标题�
 
 scopeCloseDialogLayout.width=560：关闭数据库或连接前的保存确认弹窗宽度。
 
-`connectionModalLayout` 提供连接弹窗的 940px 宽度和 636px 外框高度。高度根据视口预留主题外边距，最低为 280px。表单内容滚动时使用同一外框高度。
+`connectionModalLayout` 将类型选择和表单设为 620px 和 760px 宽。类型选择高度随四列网格的内容调整，受视口上限约束。表单常规高 636px，随视口收缩，最低 280px。类型卡片最小高 108px，品牌图标底板常规为 48px，窄视口下为 40px。
 
 `connectionFormLabelWidth` 按界面语言提供连接表单的共享标签列宽。中文给必填标记、字段名和冒号留足空间，英文以表单宽度为基准弹性分配标签列。两种语言的字号变化都会同步调整列宽。
 

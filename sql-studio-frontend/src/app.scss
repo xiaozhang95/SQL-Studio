@@ -626,9 +626,9 @@ $inactive-button: ':disabled, .ant-btn-disabled, .ant-btn-loading, [aria-disable
   initial-value: 1;
 }
 
-// 页面和门户内的按钮共用同一个过渡值，文字和图标在动画每一帧保持原尺寸。
+// 数据库类型卡片和页面按钮共用悬停动效。文字和图标通过同一个过渡值保持原尺寸。
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html[data-theme] :is(button, .ant-btn, .ant-radio-wrapper:where(.dock-choice-group > *)):not(#{$inactive-button}, .ant-radio-wrapper-disabled, :where(.studio-form-modal *)) {
+  html[data-theme] :is(button, .ant-btn, .ant-radio-wrapper:where(.dock-choice-group > *)):not(#{$inactive-button}, .ant-radio-wrapper-disabled, :where(.studio-form-modal :not(.engine-choice))) {
     --studio-button-hover-scale: 1;
     scale: var(--studio-button-hover-scale);
     transition:

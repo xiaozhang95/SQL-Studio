@@ -1,4 +1,4 @@
-import { FolderOpenOutlined, LinkOutlined, LoadingOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, FolderOpenOutlined, LinkOutlined, LoadingOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
 import { Alert, Button, Form, Grid, Input, InputNumber, Modal, Select, Tabs, Tag, theme, Typography } from 'antd'
 import { useEffect, useRef } from 'react'
 
@@ -6,7 +6,7 @@ import AutoComplete from '@/components/autoComplete'
 import EngineIcon from '@/components/engineIcon'
 import ErrorNotice from '@/components/errorNotice'
 import Switch from '@/components/switch'
-import { appearance, formModalRootClassName, formModalStyles, layoutDividerBorder } from '@/constant/appearance'
+import { formModalRootClassName, formModalStyles, layoutDividerBorder } from '@/constant/appearance'
 import { connectionGroupLabel, connectionGroupName } from '@/constant/connectionGroup'
 import { cardDockStyles } from '@/constant/theme'
 import { databaseProfiles } from '@/databases'
@@ -31,12 +31,15 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
   const compact = Grid.useBreakpoint().xs
   const { token } = theme.useToken()
   const { glassControl } = cardDockStyles(token)
+  const formInset = compact ? token.paddingSM : token.paddingLG
 
   const {
     form,
     pickSQLiteFile,
     pickingFile,
+    choosingEngine,
     selectEngine,
+    returnToEnginePicker,
     selectRedisMode,
     redisMode,
     sqlServerAuth,
@@ -67,142 +70,152 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
   const greptime = engine.value === DatabaseEngine.GreptimeDB
   const localFile = engine.localFile
   const defaultPort = greptime ? greptimeProtocols[greptimeProtocol].port : sentinel ? 26379 : engine.port
+  const enginePicker = useRef<HTMLDivElement>(null)
+  const engineTitle = useRef<HTMLSpanElement>(null)
   const formViewport = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (open) formViewport.current?.scrollTo({ top: 0 })
-  }, [open, engine.value, section])
+    if (open && !choosingEngine) formViewport.current?.scrollTo({ top: 0 })
+  }, [open, choosingEngine, engine.value, section])
+  useEffect(() => {
+    if (!open || connection) return
+    const target = choosingEngine ? enginePicker.current?.querySelector<HTMLButtonElement>(`button[data-engine="${engine.value}"]`) : engineTitle.current
+    target?.focus()
+  }, [open, connection, choosingEngine, engine.value])
 
   return (
     <Modal
       forceRender
       centered
       rootClassName={formModalRootClassName}
-      width={connectionModalLayout.width}
+      width={choosingEngine ? connectionModalLayout.pickerWidth : connectionModalLayout.width}
       styles={{
         ...formModalStyles,
-        container: { ...formModalStyles.container, height: connectionModalLayout.height, display: 'flex', flexDirection: 'column' },
+        container: {
+          ...formModalStyles.container,
+          height: choosingEngine ? undefined : connectionModalLayout.height,
+          maxHeight: choosingEngine ? connectionModalLayout.pickerMaxHeight : undefined,
+          display: 'flex',
+          flexDirection: 'column'
+        },
         header: { ...formModalStyles.header, flexShrink: 0 },
-        body: { ...formModalStyles.body, display: 'flex', flexDirection: compact ? 'column' : 'row', flex: 1, minHeight: 0 },
+        body: { ...formModalStyles.body, display: 'flex', flex: choosingEngine ? '0 1 auto' : 1, minHeight: 0 },
         footer: { ...formModalStyles.footer, flexShrink: 0 }
       }}
-      title={connection ? t('编辑连接') : t('新建连接')}
+      title={connection ? t('编辑连接') : choosingEngine ? t('选择数据库类型') : t('新建连接')}
       open={open}
       onCancel={busy ? undefined : onClose}
       closable={!busy}
       mask={{ closable: !busy }}
       afterOpenChange={(visible) => {
-        if (!visible) {
-          setStatus(undefined)
-          setSection('general')
-        }
+        if (!visible) setStatus(undefined)
       }}
       footer={
         <div className="modal-footer" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: token.marginXS, width: '100%', justifyContent: 'space-between' }}>
-          <Button style={glassControl} icon={<LinkOutlined />} onClick={test} loading={testing} disabled={saving || pickingFile}>
-            {t('测试连接')}
-          </Button>
+          {!choosingEngine && (
+            <Button style={glassControl} icon={<LinkOutlined />} onClick={test} loading={testing} disabled={saving || pickingFile}>
+              {t('测试连接')}
+            </Button>
+          )}
           <div className="modal-actions" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: token.marginXS, marginInlineStart: 'auto' }}>
             <Button style={glassControl} onClick={onClose} disabled={busy}>
               {t('取消')}
             </Button>
-            <Button style={glassControl} type="primary" onClick={save} loading={saving} disabled={testing || pickingFile}>
-              {t('保存连接')}
-            </Button>
+            {!choosingEngine && (
+              <Button style={glassControl} type="primary" onClick={save} loading={saving} disabled={testing || pickingFile}>
+                {t('保存连接')}
+              </Button>
+            )}
           </div>
         </div>
       }
     >
-      {compact ? (
-        <div style={{ flex: 'none', paddingBlock: token.paddingXS, paddingInline: token.paddingSM, borderBlockEnd: layoutDividerBorder }}>
-          <Select
-            aria-label={t('数据库类型')}
-            value={engine.value}
-            disabled={busy || Boolean(connection)}
-            style={{ width: '100%' }}
-            options={databaseProfiles.map(({ value, label }) => ({ value, label }))}
-            onChange={selectEngine}
-          />
-        </div>
-      ) : (
-        <aside
-          className="engine-picker"
-          aria-label={t('数据库类型')}
+      {choosingEngine && (
+        <div
+          ref={enginePicker}
+          role="group"
+          aria-label={t('全部')}
           style={{
-            width: 208,
-            flex: 'none',
-            paddingBlock: token.paddingSM,
-            paddingInline: token.paddingXS,
-            borderInlineEnd: layoutDividerBorder,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: token.marginXXS,
-            overflowY: 'auto',
-            scrollbarGutter: 'stable'
+            flex: 1,
+            minWidth: 0,
+            minHeight: 0,
+            display: 'grid',
+            gap: token.marginXS,
+            padding: compact ? token.paddingSM : token.padding,
+            overflowY: 'auto'
           }}
         >
-          <Typography.Text type="secondary" strong className="engine-picker-heading" style={{ display: 'block', flexShrink: 0, padding: '0 8px 8px' }}>
-            {t('数据库类型')}
-          </Typography.Text>
-          {databaseProfiles.map((profile) => (
-            <Button
-              key={profile.value}
-              type="text"
-              className="engine-choice"
-              aria-pressed={profile.value === engine.value}
-              disabled={busy || Boolean(connection && profile.value !== engine.value)}
-              onClick={() => selectEngine(profile.value)}
-              style={{
-                height: appearance.panelHeaderHeight,
-                flexShrink: 0,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-start',
-                whiteSpace: 'normal',
-                textAlign: 'left'
-              }}
-            >
-              <EngineIcon type={profile.value} size={24} />
-              <span>{profile.label}</span>
-            </Button>
-          ))}
-        </aside>
-      )}
-      <div className="connection-settings" style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-        <div ref={formViewport} style={{ flex: 1, minHeight: 0, overflowY: 'auto', scrollbarGutter: 'stable' }}>
-          <div
-            className={`connection-engine-header ${engine.className}`}
-            style={{
-              flex: 'none',
-              display: 'flex',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: compact ? 8 : 12,
-              minHeight: 62,
-              padding: compact ? '8px 12px' : '0 20px',
-              borderBlockEnd: layoutDividerBorder
-            }}
-          >
-            <EngineIcon type={engine.value} size={40} />
-            <Typography.Text strong>{engine.label}</Typography.Text>
-            <div style={{ marginInlineStart: 'auto', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: token.marginXS }}>
-              {localFile || sqlServerLocal ? (
-                <Tag variant="filled" style={{ marginInlineEnd: 0 }}>
-                  {t(sqlServerLocal ? '本地实例' : '本地文件')}
-                </Tag>
-              ) : (
-                <>
-                  <Tag variant="filled" style={{ marginInlineEnd: 0 }}>
-                    {t('默认端口 ')}
-                    {defaultPort}
-                  </Tag>
-                  <Tag variant="outlined" color="success" icon={<SafetyCertificateOutlined />} aria-description={t('连接凭据仅加密保存在当前电脑')} style={{ marginInlineEnd: 0 }}>
-                    {t('本地加密')}
-                  </Tag>
-                </>
-              )}
-            </div>
+          <Typography.Text strong>{t('全部')}</Typography.Text>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: token.marginXS }}>
+            {databaseProfiles.map(({ value, label }) => (
+              <Button
+                key={value}
+                data-engine={value}
+                className="engine-choice"
+                onClick={() => selectEngine(value)}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  height: 'auto',
+                  minHeight: connectionModalLayout.engineCardMinHeight,
+                  minWidth: 0,
+                  gap: token.marginXS,
+                  paddingBlock: token.paddingSM,
+                  paddingInline: compact ? token.paddingXXS : token.paddingSM,
+                  whiteSpace: 'normal',
+                  overflowWrap: 'anywhere'
+                }}
+              >
+                <EngineIcon type={value} size={compact ? connectionModalLayout.compactEngineIconSize : connectionModalLayout.engineIconSize} />
+                <span style={{ maxWidth: '100%' }}>{t(label)}</span>
+              </Button>
+            ))}
           </div>
-          <div style={{ padding: compact ? token.paddingSM : token.paddingLG, paddingBlockStart: token.paddingXS }}>
+        </div>
+      )}
+      <div className="connection-settings" style={{ flex: 1, minWidth: 0, minHeight: 0, display: choosingEngine ? 'none' : 'flex', flexDirection: 'column' }}>
+        <div
+          className={`connection-engine-header ${engine.className}`}
+          style={{
+            flex: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: compact ? token.marginXS : token.marginSM,
+            minHeight: 62,
+            paddingBlock: token.paddingXS,
+            paddingInline: formInset,
+            borderBlockEnd: layoutDividerBorder
+          }}
+        >
+          {!connection && <Button aria-label={t('返回选择')} icon={<ArrowLeftOutlined />} disabled={busy} onClick={returnToEnginePicker} />}
+          <div style={{ display: 'flex', alignItems: 'center', gap: token.marginXS }}>
+            <EngineIcon type={engine.value} size={40} />
+            <span ref={engineTitle} tabIndex={-1}>
+              <Typography.Text strong>{t(engine.label)}</Typography.Text>
+            </span>
+          </div>
+          <div style={{ marginInlineStart: 'auto', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: token.marginXS }}>
+            {localFile || sqlServerLocal ? (
+              <Tag variant="filled" style={{ marginInlineEnd: 0 }}>
+                {t(sqlServerLocal ? '本地实例' : '本地文件')}
+              </Tag>
+            ) : (
+              <>
+                <Tag variant="filled" style={{ marginInlineEnd: 0 }}>
+                  {t('默认端口 ')}
+                  {defaultPort}
+                </Tag>
+                <Tag variant="outlined" color="success" icon={<SafetyCertificateOutlined />} aria-description={t('连接凭据仅加密保存在当前电脑')} style={{ marginInlineEnd: 0 }}>
+                  {t('本地加密')}
+                </Tag>
+              </>
+            )}
+          </div>
+        </div>
+        <div ref={formViewport} style={{ flex: 1, minHeight: 0, overflowY: 'auto', scrollbarGutter: 'stable' }}>
+          <div style={{ paddingInline: formInset, paddingBlockStart: token.paddingXS, paddingBlockEnd: formInset }}>
             <Form
               form={form}
               layout="horizontal"

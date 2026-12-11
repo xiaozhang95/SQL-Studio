@@ -2,7 +2,7 @@ import { Flex, Grid, Progress, Statistic, Tabs, Tag, theme, Typography } from 'a
 
 import ContentCard from '@/components/contentCard'
 import TrendChart from '@/components/monitorTrendChart'
-import { overviewGrid } from '@/constant/monitor'
+import { overviewGrid, trendGrid } from '@/constant/monitor'
 import { cardDockStyles } from '@/constant/theme'
 import { redisModeLabel } from '@/databases/redis'
 import type { DatabaseMonitorPanelProps } from '@/databases/typings'
@@ -47,7 +47,7 @@ export default function RedisMonitor({ snapshot, history }: DatabaseMonitorPanel
   )
   const activity = (
     <Flex vertical gap="middle">
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 440px), 1fr))', gap: token.marginMD }}>
+      <div style={trendGrid}>
         {trendCharts.map((chart) => (
           <TrendChart key={chart.key} title={chart.title} series={chart.series} history={history} />
         ))}

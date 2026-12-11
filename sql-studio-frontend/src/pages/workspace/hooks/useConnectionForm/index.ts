@@ -1,5 +1,5 @@
 import { App, Form } from 'antd'
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 
 import { connectionGroupName, defaultConnectionGroup } from '@/constant/connectionGroup'
 import { getDatabaseProfile } from '@/databases'
@@ -21,6 +21,8 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
   const [pickingFile, setPickingFile] = useState(false)
   const [status, setStatus] = useState<TestStatus>()
   const [section, setSection] = useState('general')
+  const [pickerOpen, setPickerOpen] = useState(true)
+  const choosingEngine = !connection && pickerOpen
   const engine = getDatabaseProfile(Form.useWatch('type', form) || connection?.type)
   const redisMode: RedisConnectionMode = Form.useWatch('redisMode', form) || 'standalone'
   const host = Form.useWatch('host', form)
@@ -29,9 +31,12 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
   const sqlServerAuth = Form.useWatch('sqlServerAuth', form) ?? defaultSQLServerAuth
   const greptimeProtocol: GreptimeProtocol = Form.useWatch('greptimeProtocol', form) || 'mysql'
   const busy = saving || testing || pickingFile
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (open) {
       const initialEngine = getDatabaseProfile(connection?.type)
+      setPickerOpen(true)
+      setSection('general')
+      setStatus(undefined)
       form.resetFields()
       form.setFieldsValue(
         connection
@@ -50,13 +55,10 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
               redisSentinelPassword: ''
             }
           : {
-              type: initialEngine.value,
               tls: false,
               name: '',
               group: defaultConnectionGroup,
               host: '',
-              port: initialEngine.port,
-              database: initialEngine.database,
               username: '',
               redisMode: 'standalone'
             }
@@ -64,23 +66,33 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
     }
   }, [open, connection, form])
   function selectEngine(type: DatabaseType) {
-    if (busy || connection || type === engine.value) return
+    if (busy || connection || !choosingEngine) return
+    setPickerOpen(false)
+    if (type === form.getFieldValue('type')) return
+
     const profile = getDatabaseProfile(type)
-    const current = form.getFieldsValue(true)
+    const { name, group, host, username, password, tls } = form.getFieldsValue(true)
     // 重置字段生命周期以取消旧引擎校验，再恢复共用输入和新引擎默认值。
     form.resetFields()
     form.setFieldsValue({
-      ...current,
+      name,
+      group,
+      host,
+      username,
+      password,
       type,
       port: profile.port,
       database: profile.database,
-      tls: profile.serverManagedTLS ? false : (profile.verifyTLSByDefault ?? current.tls),
+      tls: profile.serverManagedTLS ? false : (profile.verifyTLSByDefault ?? tls),
       redisMode: 'standalone',
-      sqlServerAuth: undefined,
       greptimeProtocol: 'mysql'
     })
-    if (profile.localFile) setSection('general')
+    setSection('general')
+  }
+  function returnToEnginePicker() {
+    if (busy || connection) return
     setStatus(undefined)
+    setPickerOpen(true)
   }
   function selectRedisMode(next: RedisConnectionMode) {
     const port = form.getFieldValue('port')
@@ -149,10 +161,11 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
     }
   }
   async function test() {
+    if (busy || choosingEngine) return
+    setTesting(true)
+    setStatus(undefined)
     try {
       const value = await values()
-      setTesting(true)
-      setStatus(undefined)
       const result = await testConnection(value)
       setStatus({ type: 'success', message: result.version })
     } catch (error) {
@@ -162,9 +175,10 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
     }
   }
   async function save() {
+    if (busy || choosingEngine) return
+    setSaving(true)
     try {
       const value = await values()
-      setSaving(true)
       const result = await saveConnection(value)
       message.success('连接已保存')
       onSaved(result)
@@ -179,7 +193,9 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
     form,
     pickSQLiteFile,
     pickingFile,
+    choosingEngine,
     selectEngine,
+    returnToEnginePicker,
     selectRedisMode,
     redisMode,
     sqlServerAuth,

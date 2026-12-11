@@ -3,7 +3,7 @@ import { Alert, Descriptions, Empty, Flex, Grid, Progress, Statistic, Tabs, Tag,
 import type { ReactNode } from 'react'
 
 import ContentCard from '@/components/contentCard'
-import { overviewGrid } from '@/constant/monitor'
+import { overviewGrid, trendGrid } from '@/constant/monitor'
 import { cardDockStyles } from '@/constant/theme'
 import type { DatabaseMonitorPanelProps } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -136,7 +136,7 @@ export default function MonitorPanel({ snapshot, history, config }: Props) {
             children: (
               <Flex vertical gap="middle" style={{ paddingTop: 2 }}>
                 {config.notice && <Typography.Text type="secondary">{t(config.notice)}</Typography.Text>}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 440px), 1fr))', gap: token.marginMD }}>
+                <div style={trendGrid}>
                   {config.charts.map((chart) => (
                     <TrendChart key={chart.key} title={chart.title} series={chart.series} history={samples} />
                   ))}

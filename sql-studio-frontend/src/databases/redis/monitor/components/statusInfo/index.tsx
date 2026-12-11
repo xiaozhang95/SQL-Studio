@@ -33,7 +33,7 @@ export default function StatusInfo({ detail }: { detail: RedisDetails | undefine
           locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t(detail?.keyspaces ? '当前没有非空逻辑库' : '服务端未返回此项统计')} /> }}
         />
       </ContentCard>
-      <div style={{ columnWidth: 440, columnGap: 'var(--ant-margin-md)' }}>
+      <div style={{ columnCount: 2, columnWidth: 440, columnGap: 'var(--ant-margin-md)' }}>
         {detail?.sections.map((section) => (
           <ContentCard level="panel" key={section.key} title={t(sectionLabels[section.key] ?? section.key)} style={{ minWidth: 0, breakInside: 'avoid', marginBottom: 'var(--ant-margin-md)' }}>
             <Descriptions

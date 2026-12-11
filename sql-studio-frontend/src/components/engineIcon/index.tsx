@@ -4,7 +4,7 @@ import type { DatabaseType } from '@/databases/typings'
 const engineIconSize = 18
 
 /** 图形及展示方式由引擎 profile 提供，状态与尺寸由此统一渲染。 */
-export default function EngineIcon({ type, connected = true, size = engineIconSize }: { type?: DatabaseType; connected?: boolean; size?: 18 | 24 | 40 }) {
+export default function EngineIcon({ type, connected = true, size = engineIconSize }: { type?: DatabaseType; connected?: boolean; size?: 18 | 24 | 40 | 48 }) {
   const engine = getDatabaseProfile(type)
   const closedIcon = connected ? undefined : engine.closedIcon
   const useClosedFilter = !connected && !closedIcon
