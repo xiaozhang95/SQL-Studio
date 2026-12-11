@@ -1,5 +1,5 @@
 import { Empty, Flex, theme, Typography } from 'antd'
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import ContentCard from '@/components/contentCard'
 import { chartLayout } from '@/constant/monitor'
@@ -13,6 +13,8 @@ type Props = { title: string; series: readonly TrendSeries[]; history: readonly 
 export default function TrendChart({ title, series, history }: Props) {
   const { t, language } = useTranslation()
   const { token } = theme.useToken()
+  const plot = useRef<SVGSVGElement>(null)
+  const [width, setWidth] = useState<number>(chartLayout.width)
   const [activeIndex, setActiveIndex] = useState<number>()
   const samples = useMemo(() => history.filter((sample) => Number.isFinite(Date.parse(sample.sampledAt))), [history])
   const tracks = useMemo(
@@ -31,18 +33,34 @@ export default function TrendChart({ title, series, history }: Props) {
   const divisions = series[0]?.format === 'count' ? Math.min(4, Math.ceil(peak)) : 4
   const step = 10 ** Math.floor(Math.log10(peak / divisions))
   const maximum = Math.ceil(peak / divisions / step) * step * divisions
-  const plotWidth = chartLayout.width - chartLayout.left - chartLayout.right
-  const plotHeight = chartLayout.height - chartLayout.top - chartLayout.bottom
+  const height = Math.max(chartLayout.height, Math.round((width / chartLayout.width) * chartLayout.height))
+  const left = Math.min(chartLayout.left, width / 2)
+  const right = width - chartLayout.right
+  const plotWidth = Math.max(0, right - left)
+  const plotHeight = height - chartLayout.top - chartLayout.bottom
   const firstTime = samples[0] ? Date.parse(samples[0].sampledAt) : 0
   const lastSample = samples.at(-1)
   const lastTime = lastSample ? Date.parse(lastSample.sampledAt) : firstTime
-  const x = (index: number) => chartLayout.left + (lastTime === firstTime ? plotWidth / 2 : ((Date.parse(samples[index].sampledAt) - firstTime) / (lastTime - firstTime)) * plotWidth)
+  const x = (index: number) => left + (lastTime === firstTime ? plotWidth / 2 : ((Date.parse(samples[index].sampledAt) - firstTime) / (lastTime - firstTime)) * plotWidth)
   const y = (value: number) => chartLayout.top + plotHeight * (1 - value / maximum)
   const currentIndex = Math.min(activeIndex ?? samples.length - 1, samples.length - 1)
   const current = samples[currentIndex]
   const colors = { primary: token.colorPrimary, warning: token.colorWarning, secondary: token.colorTextTertiary, link: token.colorLink }
   const time = (sample: MonitorSnapshot) => new Date(sample.sampledAt).toLocaleTimeString(language, { hour12: false })
   const available = tracks.some((track) => track.points.length > 0)
+  useLayoutEffect(() => {
+    const element = plot.current
+    if (!available || !element) return
+    const measure = () => {
+      const measured = element.getBoundingClientRect().width
+      if (measured > 0) setWidth(measured)
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    measure()
+    return () => observer.disconnect()
+  }, [available])
+
   return (
     <ContentCard
       level="panel"
@@ -65,15 +83,16 @@ export default function TrendChart({ title, series, history }: Props) {
         </Flex>
         {available ? (
           <svg
-            viewBox={`0 0 ${chartLayout.width} ${chartLayout.height}`}
-            style={{ display: 'block', width: '100%', color: token.colorTextSecondary, touchAction: 'pan-y' }}
+            ref={plot}
+            viewBox={`0 0 ${width} ${height}`}
+            style={{ display: 'block', width: '100%', height, fontSize: token.fontSizeSM, color: token.colorTextSecondary, touchAction: 'pan-y' }}
             role="group"
             aria-label={`${t(title)} · ${t('左右方向键查看采样点')}`}
             tabIndex={0}
             onPointerMove={(event) => {
               const bounds = event.currentTarget.getBoundingClientRect()
               if (!bounds.width) return
-              const position = ((event.clientX - bounds.left) / bounds.width) * chartLayout.width
+              const position = ((event.clientX - bounds.left) / bounds.width) * width
               let nearest = 0
               samples.forEach((_, index) => {
                 if (Math.abs(x(index) - position) < Math.abs(x(nearest) - position)) nearest = index
@@ -91,8 +110,8 @@ export default function TrendChart({ title, series, history }: Props) {
             <title>{t(title)}</title>
             {Array.from({ length: divisions + 1 }, (_, index) => 1 - index / divisions).map((ratio) => (
               <g key={ratio}>
-                <line x1={chartLayout.left} x2={chartLayout.width - chartLayout.right} y1={y(maximum * ratio)} y2={y(maximum * ratio)} stroke={token.colorBorderSecondary} />
-                <text x={chartLayout.left - token.marginXS} y={y(maximum * ratio)} textAnchor="end" dominantBaseline="middle" fill="currentColor">
+                <line x1={left} x2={right} y1={y(maximum * ratio)} y2={y(maximum * ratio)} stroke={token.colorBorderSecondary} />
+                <text x={left - token.marginXS} y={y(maximum * ratio)} textAnchor="end" dominantBaseline="middle" fill="currentColor">
                   {formatMetric(String(maximum * ratio), series[0]?.format ?? 'count', language)}
                 </text>
               </g>
@@ -132,12 +151,12 @@ export default function TrendChart({ title, series, history }: Props) {
             })}
             {current && <line x1={x(currentIndex)} x2={x(currentIndex)} y1={chartLayout.top} y2={y(0)} stroke={token.colorTextTertiary} strokeDasharray="4 4" />}
             {samples[0] && (
-              <text x={chartLayout.left} y={chartLayout.height - token.marginXS} fill="currentColor">
+              <text x={left} y={height - token.marginXS} fill="currentColor">
                 {time(samples[0])}
               </text>
             )}
             {samples.length > 1 && (
-              <text x={chartLayout.width - chartLayout.right} y={chartLayout.height - token.marginXS} fill="currentColor" textAnchor="end">
+              <text x={right} y={height - token.marginXS} fill="currentColor" textAnchor="end">
                 {time(samples[samples.length - 1])}
               </text>
             )}
