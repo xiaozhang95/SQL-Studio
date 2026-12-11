@@ -30,15 +30,18 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
 
   const { dialog, form, loading, saving, ready, error, collations, original, previewSQL } = manager
   const action = dialog?.action
-  const postgresDesign = Boolean(dialog && getDatabaseAdapter(dialog.connection.type).tableDesign)
+  const engine = dialog ? getDatabaseAdapter(dialog.connection.type, dialog.connection.greptimeProtocol) : undefined
+  const postgresDesign = Boolean(engine?.tableDesign)
   const databaseForm = action === ObjectAction.CreateDatabase || action === ObjectAction.EditDatabase
+  const editDatabaseProperties = action === ObjectAction.EditDatabase && Boolean(engine?.objects || engine?.databaseEditor)
+  const maxNameLength = engine?.simpleObjects?.maxNameLength ?? 64
   const tableForm = action === ObjectAction.CreateTable || action === ObjectAction.EditTable
   const fieldOptionLabels = { nullable: t('允许 NULL'), primary: t('主键'), autoIncrement: t('自增') }
   const destructive = action === ObjectAction.DropDatabase || action === ObjectAction.DropSchema || action === ObjectAction.DropTable || action === ObjectAction.TruncateTable
   const schemaForm = action === ObjectAction.CreateSchema || action === ObjectAction.RenameSchema || action === ObjectAction.DropSchema
   const charset = Form.useWatch('charset', form)
   const targetName = (schemaForm ? dialog?.target.schema : dialog?.target.table || dialog?.target.database) || ''
-  const DatabasePropertiesForm = databaseForm && dialog ? getDatabaseAdapter(dialog.connection.type).databaseEditor?.Form : undefined
+  const DatabasePropertiesForm = databaseForm ? engine?.databaseEditor?.Form : undefined
   return (
     <>
       {showErrors && <ErrorNotice errors={[error, manager.refreshError]} style={{ marginBottom: 12 }} />}
@@ -103,21 +106,21 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
             name="name"
             hidden={action === ObjectAction.EditTable}
             label={schemaForm ? t('Schema 名称') : databaseForm ? t('数据库名称') : t('表名称')}
-            required={action === ObjectAction.EditDatabase ? false : undefined}
+            required={editDatabaseProperties ? false : undefined}
             rules={[
               { required: true, whitespace: true, message: t('请输入名称') },
-              { max: 64, message: t('名称最多 64 个字符') }
+              { max: maxNameLength, message: t('名称最多 {value1} 个字符', { value1: maxNameLength }) }
             ]}
           >
             <Input
-              disabled={loading || saving || !ready || action === ObjectAction.EditDatabase || action === ObjectAction.EditTable}
+              disabled={loading || saving || !ready || editDatabaseProperties || action === ObjectAction.EditTable}
               autoComplete="off"
               placeholder={schemaForm ? t('请输入 Schema 名称') : databaseForm ? t('请输入数据库名称') : t('请输入表名称')}
             />
           </Form.Item>
         )}
         {DatabasePropertiesForm && <DatabasePropertiesForm creating={action === ObjectAction.CreateDatabase} definition={manager.databaseDefinition} />}
-        {databaseForm && dialog && getDatabaseAdapter(dialog.connection.type).objects && (
+        {databaseForm && engine?.objects && (
           <>
             <Form.Item name="charset" label={t('字符集')} rules={[{ required: true }]}>
               <Select

@@ -89,12 +89,13 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
     if (blocked || request.current) return
     const connection = connections.find((value) => value.id === target.connectionId)
     if (!connection) return
-    const engine = getDatabaseAdapter(connection.type)
+    const engine = getDatabaseAdapter(connection.type, connection.greptimeProtocol)
     const adapter = engine.objects
     const simple = engine.simpleObjects
     const designer = engine.tableDesign
     const tableAction = action === ObjectAction.CreateTable || action === ObjectAction.EditTable
-    if (!adapter && !(tableAction && designer) && !(action === ObjectAction.EditDatabase && engine.databaseEditor) && !simple?.actions.includes(action)) {
+    const simpleAction = simple?.actions.includes(action) && simple.canApply?.(action, target) !== false
+    if (!adapter && !(tableAction && designer) && !(action === ObjectAction.EditDatabase && engine.databaseEditor) && !simpleAction) {
       message.info('该引擎暂不支持可视化结构管理')
       return
     }
@@ -214,7 +215,7 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
       values.confirmation !== (action === ObjectAction.DropSchema ? target.schema : target.table || target.database)
     )
       throw new Error('请输入完整对象名称确认操作')
-    const engine = getDatabaseAdapter(connection.type)
+    const engine = getDatabaseAdapter(connection.type, connection.greptimeProtocol)
     if (engine.objects && (action === ObjectAction.CreateDatabase || action === ObjectAction.EditDatabase)) {
       if (!collations.some((value) => value.charset === values.charset && value.name === values.collation)) throw new Error('排序规则与字符集不匹配')
     }
@@ -265,9 +266,9 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
     let submitted = false
     try {
       const { action, target, connection } = built.dialog
+      const engine = getDatabaseAdapter(connection.type, connection.greptimeProtocol)
       if ((action === ObjectAction.DropDatabase || action === ObjectAction.DropTable) && beforeDrop && !(await beforeDrop(action, target, controller.signal))) return
       if (keepOpen && action === ObjectAction.EditTable) {
-        const engine = getDatabaseAdapter(connection.type)
         const [latest, columns] = await Promise.all([
           getDDL(connection.id, target.database, target.table, controller.signal),
           engine.tableDesign ? getColumns(connection.id, target.database, target.table, controller.signal) : Promise.resolve(undefined)
@@ -277,7 +278,6 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
       }
       if (controller.signal.aborted || currentDialog.current !== built.dialog) return
       submitted = true
-      const engine = getDatabaseAdapter(connection.type)
       const database = [ObjectAction.CreateDatabase, ObjectAction.EditDatabase, ObjectAction.DropDatabase].some((kind) => kind === action) ? '' : target.database
       const statements = engine.objectSQLBatch ? engine.splitStatements(built.sql) : [built.sql]
       if (statements.length > 1) {
@@ -306,8 +306,7 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
       } catch (reason) {
         refreshFailure = [t('操作已生效，但对象刷新失败，请手动刷新。'), reason instanceof Error ? t(reason.message) : ''].filter(Boolean).join('\n')
       }
-      if (keepOpen)
-        reopen = { ...target, table: action === ObjectAction.CreateTable ? (getDatabaseAdapter(connection.type).tableDesign?.identity(target, built.values.name) ?? built.values.name) : target.table }
+      if (keepOpen) reopen = { ...target, table: action === ObjectAction.CreateTable ? (engine.tableDesign?.identity(target, built.values.name) ?? built.values.name) : target.table }
     } catch (reason) {
       if (!controller.signal.aborted) {
         const error = reason instanceof Error ? reason.message : '操作失败'
@@ -326,7 +325,7 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
     initialize()
   }, [initial, blocked, connections])
   const reload = () => (dialog ? open(dialog.action, dialog.target) : initial ? open(initial.action, initial.target) : Promise.resolve())
-  const engine = getDatabaseAdapter(dialog?.connection.type)
+  const engine = getDatabaseAdapter(dialog?.connection.type, dialog?.connection.greptimeProtocol)
   const adapter = engine.objects ?? engine.tableDesign
   return {
     form,

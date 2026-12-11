@@ -12,7 +12,7 @@ useObjectManagement 接收 connections、blocked（普通查询运行锁）、on
 
 可选 initial 提供页面首次打开操作，等待连接可用后初始化；keepOpen=true 用于表设计页，提交成功不销毁表单，刷新后重新打开 EditTable；onDirtyChange 回报用户修改及成功重载后的清理。dirty 标识只在本页存活，reload 重读当前对象。页面模式保存前比对原始 DDL，防止长时间停留后静默覆盖已改变结构；MySQL 忽略仅自增计数的变化。StrictMode 重放及卸载清理先释放旧请求引用，迟到请求不能覆盖新页。
 
-库编辑优先使用独立 databaseEditor 能力，返回 databaseDefinition 并填充所属表单；PostgreSQL 的所有者/连接上限/注释在一个 DO 事务内修改，原值变化拒绝旧预览，失败保留输入。其余操作继续按 objects、tableDesign、simpleObjects 分派，禁止回退其他引擎。
+库编辑优先使用独立 databaseEditor 能力，返回 databaseDefinition 并填充所属表单；PostgreSQL 的所有者/连接上限/注释在一个 DO 事务内修改，原值变化拒绝旧预览，失败保留输入。其余操作继续按 objects、tableDesign、simpleObjects 分派。SQL Server 的编辑数据库使用名称表单重命名。GreptimeDB 对象操作使用当前连接协议的适配器。
 
 数据转储按 engine.dataDump 读取目标表数据及可选元数据，再复查 DDL 未变化后生成文件。MySQL 复用原有实现，PostgreSQL 补充自有序列元数据、生成列和类型编码；无能力或被截断时不下载。只读读取使用 API 默认限制与取消，结果不进入 SQL 页、历史或工作区持久化；不保证并发写入下的事务快照。
 

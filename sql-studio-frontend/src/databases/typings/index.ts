@@ -117,11 +117,13 @@ export interface DatabaseAdapter {
   }
   readonly simpleObjects?: {
     readonly actions: readonly ObjectAction[]
+    readonly maxNameLength?: number
     canApply?: (action: ObjectAction, target: ObjectTarget) => boolean
     sql: (action: ObjectAction, target: ObjectTarget, name: string) => string
     initialName: (action: ObjectAction, target: ObjectTarget) => string
     resultName: (action: ObjectAction, target: ObjectTarget, name: string) => string
   }
+  readonly createTableTemplate?: (schema?: string) => string
   splitStatements: (script: string) => string[]
   useDatabase: (statement: string) => string | undefined
   cleanHistory: (script: string) => string

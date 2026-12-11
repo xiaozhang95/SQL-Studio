@@ -4,6 +4,7 @@ import icon from '@/assets/databases/sqlserver.svg'
 
 import { DatabaseEngine } from '../typings'
 import type { DatabaseAdapter } from '../typings'
+import { createTableTemplate, simpleObjects } from './objectManagement'
 import { identifier, tableIdentity, tableListResult } from './query'
 import { splitBatches, useDatabase } from './statements'
 
@@ -20,6 +21,8 @@ const sqlserver = {
     icon
   },
   objects: undefined,
+  simpleObjects,
+  createTableTemplate,
   sessionBatch: true,
   batchStatementRequiresSession: true,
   explorer: {

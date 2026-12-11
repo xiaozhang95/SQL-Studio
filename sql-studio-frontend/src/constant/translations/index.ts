@@ -1422,6 +1422,8 @@ export const englishMessages: Readonly<Record<string, string>> = {
   数据库字符集属性不完整: 'The database character set information is incomplete',
   只读: 'Read-only',
   '名称不能为空，最多 64 个字符，不能含控制字符': 'Enter a name of up to 64 characters with no control characters',
+  '名称不能为空，最多 128 个字符，不能含控制字符': 'Enter a name of up to 128 characters with no control characters',
+  '名称最多 {value1} 个字符': 'Enter a name of up to {value1} characters',
   请选择有效字符集和排序规则: 'Select a valid character set and collation',
   自增字段必须是整数类型且属于主键: 'An auto-increment column must have an integer type and be part of the primary key',
   '主键字段不能允许 NULL': 'Primary key columns cannot allow NULL',

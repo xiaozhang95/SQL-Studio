@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { objectManagement as greptimeManagement } from '../src/databases/greptimedb/objectManagement/index.ts'
 import { mysqlObjects } from '../src/databases/mysql/objectManagement/index.ts'
+import { identifier as mysqlIdentifier } from '../src/databases/mysql/query/index.ts'
+import { identifier as postgresIdentifier } from '../src/databases/postgresql/query/index.ts'
+import { simpleObjects as sqliteObjects } from '../src/databases/sqlite/objectManagement/index.ts'
+import { simpleObjects as sqlServerObjects } from '../src/databases/sqlserver/objectManagement/index.ts'
 import { ObjectAction } from '../src/databases/typings/objectManagement/index.ts'
 
 const target = { connectionId: 'a', database: 'db`name', table: 'old`table' }
@@ -13,6 +18,24 @@ const values = () => ({
   confirmation: ''
 })
 const sql = (action, form = values(), original = [], mode = '') => mysqlObjects.sql(action, target, form, original, mode)
+
+test('SQL Server object actions protect built-ins and quote identifiers and rename literals', () => {
+  const scope = { ...target, database: 'old]db', table: "[sales].[old'item]" }
+  assert.equal(sqlServerObjects.sql(ObjectAction.EditDatabase, scope, 'new]db'), 'ALTER DATABASE [old]]db] MODIFY NAME = [new]]db];')
+  assert.equal(sqlServerObjects.sql(ObjectAction.RenameTable, scope, "new'item"), "EXEC sys.sp_rename @objname = N'[sales].[old''item]', @newname = N'new''item', @objtype = N'OBJECT';")
+  assert.equal(sqlServerObjects.canApply(ObjectAction.DropDatabase, { ...scope, database: 'MASTER' }), false)
+  assert.equal(sqlServerObjects.canApply(ObjectAction.DropSchema, { ...scope, schema: 'dbo' }), false)
+})
+
+test('SQLite and GreptimeDB emit their own scoped object SQL', () => {
+  assert.equal(sqliteObjects.sql(ObjectAction.TruncateTable, { ...target, table: 'a"b' }, ''), 'DELETE FROM main."a""b";')
+  assert.equal(sqliteObjects.canApply(ObjectAction.DropTable, { ...target, table: 'sqlite_sequence' }), false)
+  const mysql = greptimeManagement(mysqlIdentifier)
+  const postgres = greptimeManagement(postgresIdentifier)
+  assert.equal(mysql.simpleObjects.sql(ObjectAction.CreateDatabase, target, 'new`db'), 'CREATE DATABASE `new``db`;')
+  assert.equal(postgres.simpleObjects.sql(ObjectAction.RenameTable, { ...target, table: 'a"b' }, 'next'), 'ALTER TABLE "a""b" RENAME "next";')
+  assert.match(postgres.createTableTemplate(), /"ts" TIMESTAMP NOT NULL TIME INDEX/)
+})
 
 test('object SQL quotes its explicit target; database names are independent of the active page', () => {
   assert.equal(sql(ObjectAction.DropDatabase), 'DROP DATABASE `db``name`;')

@@ -731,13 +731,16 @@ export const useWorkspace = (active = true) => {
     if (removed.size) removePages(removed, tabs.find((page) => !removed.has(page.id))?.id || '')
     setTabs((previous) => {
       const adjusted = queryScopesAfterChange(previous, change)
-      if (action !== ObjectAction.RenameTable || !target.view) return adjusted
+      if (action !== ObjectAction.RenameTable) return adjusted
       const adapter = getDatabaseAdapter(connections.find((connection) => connection.id === target.connectionId)?.type)
-      return adjusted.map((page) =>
-        page.kind === 'view-design' && page.connectionId === target.connectionId && page.database === target.database && page.table === target.table
-          ? { ...page, table: name, title: adapter.tableLabel(name) + t(' · 视图') }
-          : page
-      )
+      return adjusted.map((page) => {
+        if (page.connectionId !== target.connectionId || page.database !== target.database || page.table !== target.table) return page
+        if (page.kind === 'view-design' && target.view) return { ...page, table: name, title: adapter.tableLabel(name) + t(' · 视图') }
+        if (page.kind === 'data' || page.kind === 'structure' || page.kind === 'ddl') {
+          return { ...page, table: name, title: `${adapter.tableLabel(name)} · ${t(page.kind === 'data' ? '数据' : page.kind === 'ddl' ? 'DDL' : '结构')}` }
+        }
+        return page
+      })
     })
     setExplorer((previous) => explorerAfterChange(previous, change))
     if (!activeRemoved && connectionId === target.connectionId && database === target.database && (!target.table || selectedTable === target.table)) {
@@ -844,7 +847,12 @@ export const useWorkspace = (active = true) => {
     }
     const objectAction = actions[action]
     if (objectAction) {
-      const adapter = getDatabaseAdapter(connections.find((connection) => connection.id === id)?.type)
+      const target = connections.find((connection) => connection.id === id)
+      const adapter = getDatabaseAdapter(target?.type, target?.greptimeProtocol)
+      if (objectAction === ObjectAction.CreateTable && adapter.createTableTemplate) {
+        addTab(adapter.createTableTemplate(schema), scope)
+        return
+      }
       if (
         !adapter.objects &&
         !(objectAction === ObjectAction.EditDatabase && adapter.databaseEditor) &&
@@ -943,7 +951,11 @@ export const useWorkspace = (active = true) => {
     }
     const objectAction = actions[action]
     if (objectAction) {
-      const adapter = getDatabaseAdapter(target.type)
+      const adapter = getDatabaseAdapter(target.type, target.greptimeProtocol)
+      if (objectAction === ObjectAction.CreateTable && adapter.createTableTemplate) {
+        addTab(adapter.createTableTemplate(scope.schema), { ...scope, table: '' })
+        return
+      }
       if (
         !adapter.objects &&
         !([ObjectAction.CreateTable, ObjectAction.EditTable].some((value) => value === objectAction) && adapter.tableDesign) &&

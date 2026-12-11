@@ -44,6 +44,9 @@ export function explorerAfterDatabasesLoaded(layout: ExplorerLayout, connectionI
 }
 
 export function queryScopesAfterChange(tabs: WorkspaceTab[], { action, target, name }: ObjectChange): WorkspaceTab[] {
+  if (action === ObjectAction.EditDatabase && name && name !== target.database) {
+    return tabs.map((tab) => (tab.connectionId === target.connectionId && tab.database === target.database ? { ...tab, database: name } : tab))
+  }
   if (action !== ObjectAction.RenameTable) return tabs
   return tabs.map((tab) => (tab.kind === 'query' && tab.connectionId === target.connectionId && tab.database === target.database && tab.table === target.table ? { ...tab, table: name } : tab))
 }
@@ -68,12 +71,18 @@ export function pagesAfterSchemaChange(tabs: WorkspaceTab[], { action, target, n
 
 /** 仅处理确实失效的节点；新增对象不会展开、选中或折叠任何节点。 */
 export function explorerAfterChange(layout: ExplorerLayout, { action, target, name }: ObjectChange, engine?: DatabaseExplorerAdapter): ExplorerLayout {
-  if (![ObjectAction.DropDatabase, ObjectAction.DropTable, ObjectAction.RenameTable, ObjectAction.DropSchema, ObjectAction.RenameSchema].some((value) => value === action)) return layout
+  const renameDatabase = action === ObjectAction.EditDatabase && Boolean(name) && name !== target.database
+  if (!renameDatabase && ![ObjectAction.DropDatabase, ObjectAction.DropTable, ObjectAction.RenameTable, ObjectAction.DropSchema, ObjectAction.RenameSchema].some((value) => value === action))
+    return layout
   const update = (keys: string[]) =>
     keys.flatMap((key) => {
       const parts = JSON.parse(key) as string[]
       if (parts[0] === 'group' || parts[1] !== target.connectionId || parts[2] !== target.database) return [key]
       if (action === ObjectAction.DropDatabase) return []
+      if (renameDatabase) {
+        parts[2] = name
+        return [JSON.stringify(parts)]
+      }
       if (action === ObjectAction.DropSchema || action === ObjectAction.RenameSchema) {
         if (['schema', 'tables', 'views', 'empty-tables', 'functions', 'empty-functions', 'empty-loading-functions', 'functions-error'].includes(parts[0]) && parts[3] === target.schema) return []
         if (parts[0] === 'function' && parts[4] === target.schema) return []

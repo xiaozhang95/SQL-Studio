@@ -182,8 +182,11 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
         }
       }
     }
-    const engine = getDatabaseAdapter(connections.find((connection) => connection.id === id)?.type)
+    const connection = connections.find((connection) => connection.id === id)
+    const engine = getDatabaseAdapter(connection?.type, connection?.greptimeProtocol)
     const exportDisabled = !canExportDatabase(objects.snapshots[id], objects.closedDatabases[id], db)
+    const objectTarget = { connectionId: id, database: db, table: node.table ?? '', schema: node.schema, view: node.view }
+    const supportsSimpleAction = (action?: ObjectAction) => action !== undefined && engine.simpleObjects?.actions.includes(action) && engine.simpleObjects.canApply?.(action, objectTarget) !== false
 
     let items: MenuProps['items']
     if (node.kind === 'connection') {
@@ -215,13 +218,9 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
     } else if (node.kind === 'schema') {
       items = [
         { key: 'new', label: t('新建查询'), icon: <CodeOutlined /> },
-        ...(engine.simpleObjects?.actions.includes(ObjectAction.CreateSchema)
-          ? [
-              { key: 'create-schema', label: t('新建 Schema'), icon: <PlusOutlined /> },
-              { key: 'rename-schema', label: t('重命名 Schema'), icon: <EditOutlined /> },
-              { key: 'delete-schema', label: t('删除 Schema'), icon: <DeleteOutlined />, danger: true }
-            ]
-          : []),
+        ...(supportsSimpleAction(ObjectAction.CreateSchema) ? [{ key: 'create-schema', label: t('新建 Schema'), icon: <PlusOutlined /> }] : []),
+        ...(supportsSimpleAction(ObjectAction.RenameSchema) ? [{ key: 'rename-schema', label: t('重命名 Schema'), icon: <EditOutlined /> }] : []),
+        ...(supportsSimpleAction(ObjectAction.DropSchema) ? [{ key: 'delete-schema', label: t('删除 Schema'), icon: <DeleteOutlined />, danger: true }] : []),
         { key: 'create-table', label: t('新建表'), icon: <PlusOutlined /> },
         { key: 'tables', label: t('查看表列表'), icon: <TableOutlined /> },
         {
@@ -245,7 +244,7 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
         { key: 'create', label: t('新建数据库'), icon: <PlusOutlined /> },
         { key: 'delete', label: t('删除数据库'), icon: <DeleteOutlined />, danger: true },
         { type: 'divider' },
-        ...(engine.simpleObjects?.actions.includes(ObjectAction.CreateSchema) ? [{ key: 'create-schema', label: t('新建 Schema'), icon: <PlusOutlined /> }] : []),
+        ...(supportsSimpleAction(ObjectAction.CreateSchema) ? [{ key: 'create-schema', label: t('新建 Schema'), icon: <PlusOutlined /> }] : []),
         { key: 'create-table', label: t('新建表'), icon: <PlusOutlined /> },
         { key: 'tables', label: engine.explorer ? t('查看 Schema 列表') : t('查看表列表'), icon: <TableOutlined /> },
         {
@@ -314,7 +313,6 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
       ]
     } else return undefined
     if (!engine.objects) {
-      const supported = engine.simpleObjects?.actions ?? []
       const actionForKey =
         node.kind === 'connection'
           ? { 'create-database': ObjectAction.CreateDatabase }
@@ -338,11 +336,8 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
             !('key' in item) ||
             !unavailable.includes(String(item.key)) ||
             Boolean(node.kind === 'database' && item.key === 'edit' && engine.databaseEditor) ||
-            supported.some(
-              (action) =>
-                action === actionForKey[String(item.key) as keyof typeof actionForKey] &&
-                engine.simpleObjects?.canApply?.(action, { connectionId: id, database: db, table: node.table ?? '', schema: node.schema, view: node.view }) !== false
-            ) ||
+            supportsSimpleAction(actionForKey[String(item.key) as keyof typeof actionForKey]) ||
+            Boolean(engine.createTableTemplate && (item.key === 'create-table' || (node.kind === 'table' && item.key === 'create'))) ||
             Boolean(engine.tableDesign && ((item.key === 'create-table' && node.schema) || (node.kind === 'table' && (item.key === 'create' || item.key === 'design'))))
         )
         .map((item) =>
@@ -358,9 +353,16 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
       items.splice(beforeRefresh < 0 ? items.length : beforeRefresh, 0, ormItem)
     }
     if (running) items = items.filter((item) => item && 'key' in item && item.key === 'close')
-    if (!items.length) return undefined
+    // 能力过滤后只在仍有内容的菜单组之间保留一条分隔线。
+    const visibleItems: NonNullable<MenuProps['items']> = []
+    for (const item of items) {
+      if (!item || (item.type === 'divider' && (!visibleItems.length || visibleItems.at(-1)?.type === 'divider'))) continue
+      visibleItems.push(item)
+    }
+    if (visibleItems.at(-1)?.type === 'divider') visibleItems.pop()
+    if (!visibleItems.length) return undefined
     return {
-      items,
+      items: visibleItems,
       onClick: ({ key, domEvent }) => {
         domEvent.stopPropagation()
         setMenuOpen(false)

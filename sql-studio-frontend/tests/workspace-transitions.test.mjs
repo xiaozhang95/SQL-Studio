@@ -40,6 +40,24 @@ test('a successful empty database list clears only that connection and preserves
   assert.equal(explorerAfterDatabasesLoaded(layout, 'unrelated', []), layout)
 })
 
+test('database rename follows the selected connection without rewriting SQL', () => {
+  const target = { connectionId: 'a', database: 'old', table: '' }
+  const change = { action: ObjectAction.EditDatabase, target, name: 'new' }
+  const tabs = [
+    { ...target, kind: 'query', sql: 'SELECT * FROM old.dbo.t' },
+    { ...target, kind: 'data', table: '[dbo].[t]' },
+    { ...target, kind: 'query', connectionId: 'b' }
+  ]
+  assert.deepEqual(queryScopesAfterChange(tabs, change), [{ ...tabs[0], database: 'new' }, { ...tabs[1], database: 'new' }, tabs[2]])
+  const selected = [key('table', 'a', 'old', '[dbo].[t]')]
+  const layout = { expanded: [key('database', 'a', 'old'), key('database', 'b', 'old')], selected, search: '', top: 0 }
+  assert.deepEqual(explorerAfterChange(layout, change), {
+    ...layout,
+    expanded: [key('database', 'a', 'new'), key('database', 'b', 'old')],
+    selected: [key('table', 'a', 'new', '[dbo].[t]')]
+  })
+})
+
 test('schema rename updates only matching scopes and clears old tree branches', () => {
   const engine = { tableIdentity: explorerTableIdentity, tableInSchema }
   const tabs = [
