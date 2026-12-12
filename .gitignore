@@ -2,6 +2,7 @@ sql-studio-backend/data/
 sql-studio-backend/*.exe
 sql-studio-backend/*.test
 sql-studio-frontend/node_modules/
+.pnpm-store/
 sql-studio-frontend/dist/
 *.log
 .DS_Store

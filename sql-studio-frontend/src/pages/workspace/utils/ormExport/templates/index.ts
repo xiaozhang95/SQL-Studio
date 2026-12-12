@@ -21,7 +21,8 @@ function quote(engine: SQLDatabaseType, name: string) {
 }
 
 function commentLines(comment: string) {
-  const clean = comment.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\ufeff]/g, '').trim()
+  // 保留制表符和换行分隔符，其余控制字符不写入生成的源码。
+  const clean = comment.replace(/(?![\t\r\n\u0085])[\p{Cc}\ufeff]/gu, '').trim()
   return clean ? clean.split(/\r\n|[\n\r\u0085\u2028\u2029]/).map((line) => line.trimEnd()) : []
 }
 

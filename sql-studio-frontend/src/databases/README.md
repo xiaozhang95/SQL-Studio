@@ -4,7 +4,7 @@
 
 getDatabaseAdapter(type?) 接收 DatabaseType，省略时使用 MySQL，返回 DatabaseAdapter。入口仅按类型分派实际实现，注册表通过 satisfies Record<SQLDatabaseType, DatabaseAdapter> 做穷尽校验。
 
-页面、组件和 hooks 通过适配器获取 profile、completion、splitStatements、cleanHistory 和 tableDataSQL。MySQL、MariaDB、PostgreSQL、Oracle、SQL Server 和 GreptimeDB 各自在本目录维护品牌、端口、方言及专属 SQL。
+页面、组件和 hooks 通过适配器获取 profile、completion、splitStatements、cleanHistory 和 tableDataSQL。MySQL、MariaDB、PostgreSQL、Oracle、达梦、SQL Server 和 GreptimeDB 各自在本目录维护品牌、端口、方言及专属 SQL。
 
 [SQLite](sqlite/README.md) 提供本地文件连接、单一库范围和 SQLite 方言。
 

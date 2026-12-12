@@ -2917,7 +2917,7 @@
     "/connections/{id}/query-batch": {
       "post": {
         "operationId": "queryBatch",
-        "summary": "在同一 MySQL 或 MariaDB 会话内逐条执行 SQL",
+        "summary": "在同一会话内逐条执行 SQL 批次",
         "tags": [
           "查询"
         ],
@@ -3585,7 +3585,7 @@
             }
           }
         },
-        "description": "按显式连接、数据库、表读取，最长 10 秒。支持 MySQL、MariaDB、PostgreSQL、Oracle、达梦和 SQLite。无外键或 GreptimeDB 返回空数组。"
+        "description": "按显式连接、数据库、表读取，最长 10 秒。支持 MySQL、MariaDB、PostgreSQL、Oracle、达梦和 SQLite。无外键或引擎未实现外键读取时返回空数组。"
       }
     },
     "/connections/{id}/session": {
@@ -4623,7 +4623,7 @@
           },
           "database": {
             "type": "string",
-            "description": "PostgreSQL、SQL Server 与 GreptimeDB 的维护库缺省分别为 postgres、master 和 public。Oracle 填写服务名，默认 FREEPDB1。Redis 填写逻辑库编号，默认 0。"
+            "description": "PostgreSQL、SQL Server 与 GreptimeDB 的维护库缺省分别为 postgres、master 和 public。Oracle 填写服务名，默认 FREEPDB1。达梦从实例读取数据库名，保存和测试时忽略此字段。Redis 填写逻辑库编号，默认 0。"
           },
           "filePath": {
             "type": "string",
@@ -4631,7 +4631,7 @@
           },
           "tls": {
             "type": "boolean",
-            "description": "SQL Server TCP 始终加密，tls 控制服务器证书和主机名验证。LocalDB 的本机命名管道无需此设置。",
+            "description": "SQL Server TCP 始终加密，tls 控制服务器证书和主机名验证。LocalDB 的本机命名管道无需此设置。达梦不接受 true。",
             "default": false
           },
           "name": {
@@ -4731,11 +4731,12 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "表或视图名称。PostgreSQL、Oracle 和达梦使用双引号限定 Schema 与对象名，SQL Server 使用方括号。"
           },
           "type": {
             "type": "string",
-            "description": "表或视图的引擎类型。PostgreSQL 和 Oracle 的表名包含完整双引号 Schema 与对象名。"
+            "description": "引擎返回的对象类型，例如 TABLE、BASE TABLE 或 VIEW。"
           },
           "comment": {
             "type": "string"

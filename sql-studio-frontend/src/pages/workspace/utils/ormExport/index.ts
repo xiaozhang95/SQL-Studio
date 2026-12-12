@@ -20,7 +20,7 @@ export function validOrmName(options: OrmOptions) {
 }
 
 function canMapIdentifier(name: string, format: OrmFormat, tablePart: boolean) {
-  if (!name || /[\x00-\x1f\x7f]/.test(name)) return false
+  if (!name || /\p{Cc}/u.test(name)) return false
   if (format === 'mybatis') return !/[$#]\{/.test(name)
   if (format === 'gorm') return name.trim() === name && !(tablePart ? /[.`"'[\]]/ : /[.;`"'[\]]/).test(name)
   return true

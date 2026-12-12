@@ -4,7 +4,7 @@
 
 ## 职责
 
-`New(cfg config.Config) (*App, error)` 创建连接仓库、MySQL 客户端，以及 connections/metadata/query 三个独立模块，通过 httpapi.Services 注入同一个 Gin API，组合静态网页和 HTTP 生命周期；初始化失败原样返回错误。
+`New(cfg config.Config) (*App, error)` 创建连接仓库、各引擎客户端，以及 connections、metadata、query 等独立模块，通过 httpapi.Services 注入同一个 Gin API，组合静态网页和 HTTP 生命周期；初始化失败原样返回错误。
 
 ## 约束与调用
 
@@ -28,8 +28,8 @@ MariaDB 单独注册 mariadb.Client；该实例组合 MySQL 协议驱动，类�
 
 app 调用 webui.Register(router,cfg.WebDir)，用 Gin StaticFS/StaticFileFS 注册前端路由，NoRoute 只处理未知路径。`/api` 与 `/api/*` 的未知接口调用 httpapi.NotFound，按请求语言返回 JSON 404，不会落入静态目录。空 WebDir 读取 `../sql-studio-frontend/dist`；显式 WebDir 指定网页目录，Electron 用它加载随包携带的 runtime/web。资源、目录与 HTTP 方法边界由 webui 管理。
 
-Agent在同一app装配；database.go的newDatabaseClient为工作台与Agent分别创建独立MySQL/MariaDB/PostgreSQL引擎实例。agentDatabase只复用已保存连接配置；元数据使用Agent专属客户端，query通过WithExecutor共享进程并发预算，但隔离引擎实例及连接开关/取消状态，无内部HTTP。每次数据库操作成功、失败或取消后，驱动在返回前释放本次物理连接，不保留连接等待模型回复或用户确认，不改变工作台连接状态。agentCredentials 从 statefile 的 ai-models 分区逐次读取。Agent从空记录开始，不读取独立项目数据，详见[Agent](../../../docs/AGENT.md)。
+Agent在同一app装配；database.go的newDatabaseClient为工作台与 Agent 分别创建独立引擎实例。Agent 数据库工具仅使用 MySQL、MariaDB、PostgreSQL 和 Oracle。agentDatabase只复用已保存连接配置；元数据使用Agent专属客户端，query通过WithExecutor共享进程并发预算，但隔离引擎实例及连接开关/取消状态，无内部HTTP。每次数据库操作成功、失败或取消后，驱动在返回前释放本次物理连接，不保留连接等待模型回复或用户确认，不改变工作台连接状态。agentCredentials 从 statefile 的 ai-models 分区逐次读取。Agent从空记录开始，不读取独立项目数据，详见[Agent](../../../docs/AGENT.md)。
 
-Agent操作模式：POST /api/agent/chat 增加mode（readonly默认，write为完全访问模式，允许非删除数据及结构操作）。任何模式拒绝DELETE/DROP/TRUNCATE/REPLACE和DDL；删除仅提供命令及风险提示，不自动执行。刷新和往返工作台恢复上次确认的模式。支持单条INSERT/UPDATE/CREATE/ALTER/COMMENT及表达式和子查询；多语句、存储程序、动态SQL不执行，以防绕过删除限制；取消不保证回滚。查询回答提示生成真实二维JSON表格，前端校验后展示，支持导出当前已加载结果xlsx，截断明确提示。
+Agent操作模式：POST /api/agent/chat 增加mode（readonly默认，write为完全访问模式，允许非删除数据及结构操作）。任何模式均拒绝 DELETE、DROP、TRUNCATE、REPLACE 等删除或清空操作。删除仅提供命令及风险提示，由用户自行执行。完全访问模式的每次写入和结构变更须在执行前单独确认。刷新和往返工作台恢复上次确认的模式。支持单条INSERT/UPDATE/CREATE/ALTER/COMMENT及表达式和子查询；多语句、存储程序、动态SQL不执行，以防绕过删除限制；取消不保证回滚。查询回答提示生成真实二维JSON表格，前端校验后展示，支持导出当前已加载结果xlsx，截断明确提示。
 
 Agent数据库适配器在读取/写入前再次校验SQL策略，并重新读取连接引擎，避免模型生成或等待确认期间连接类型变更绕过目标校验。agent_integration_test.go通过显式SQLDESK_AGENT_INTEGRATION=1启用，要求SQLDESK_AGENT_PASSWORD及SQLDESK_AGENT_MYSQL_PORT/POSTGRESQL_PORT/MARIADB_PORT，使用专属数据库服务、随机MySQL/MariaDB库及PostgreSQL schema并核验清理。覆盖精确值、NULL、重复列、100行截断、危险SQL拦截、确认前不写、确认/取消/重放及普通SQL工作区写入。

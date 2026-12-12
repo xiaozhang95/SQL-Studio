@@ -4,7 +4,7 @@
 
 Go + Gin 模块化单体：一个 Go module、进程和 HTTP 服务，连接管理、数据库对象、SQL 查询为独立业务模块。每个模块维护自己的入口、最小消费接口、规则、README、包注释和测试；模块之间不直接导入，app 在进程内注入具体实现。
 
-根目录 [main.go](main.go) 为唯一启动入口，只加载配置、创建 app 和处理退出；`internal/app` 装配模块和生命周期；`internal/httpapi` 负责路由、参数与响应；`internal/modules` 按业务拆分；`internal/model` 是共享契约；`internal/mysql`、`internal/mariadb`、`internal/postgresql` 实现各数据库引擎；`internal/connection` 负责加密连接仓库；`internal/config` 读取环境变量。依赖与请求边界见 [架构说明](../docs/BACKEND_ARCHITECTURE.md)，HTTP 契约见 [API](../docs/API.md)。
+根目录 [main.go](main.go) 为唯一启动入口，只加载配置、创建 app 和处理退出；`internal/app` 装配模块和生命周期；`internal/httpapi` 负责路由、参数与响应；`internal/modules` 按业务拆分；`internal/model` 是共享契约；`internal/database` 分派 SQL 引擎，Redis 由 `internal/redis` 单独实现；`internal/connection` 负责加密连接仓库；`internal/config` 读取环境变量。依赖与请求边界见 [架构说明](../docs/BACKEND_ARCHITECTURE.md)，HTTP 契约见 [API](../docs/API.md)。
 
 ## 启动
 
@@ -51,6 +51,6 @@ PostgreSQL 由 internal/postgresql 独立实现，经 internal/database 分派�
 
 MariaDB 11.4 由 internal/mariadb 独立组装，共用 MySQL 线协议。真实回归：设置 SQLDESK_MARIADB_INTEGRATION=1、SQLDESK_MARIADB_PASSWORD，可选 SQLDESK_MARIADB_HOST/SQLDESK_MARIADB_PORT（测试默认 127.0.0.1:3307），执行 `go test -count=1 -v ./tests/integration -run TestMariaDBIntegration`。仅创建随机 sqldesk_mariadb_ 临时库，覆盖真实元数据、精确值、RETURNING、6102 行流式读取、只读边界、取消及关闭重开，并验证清理；不读取现有业务表。
 
-GreptimeDB 通过 MySQL 线协议读取对象并执行 SQL/TQL。真实回归覆盖视图投影字段及双引号 `USE`，隔离实例和启用方式见[集成测试](tests/integration/README.md)。
+GreptimeDB 通过 MySQL 或 PostgreSQL 线协议读取对象并执行 SQL/TQL。真实回归覆盖视图投影字段及双引号 `USE`，隔离实例和启用方式见[集成测试](tests/integration/README.md)。
 
 Oracle 由 [internal/oracle](internal/oracle/README.md) 使用纯 Go 驱动接入。容器配置和服务名见 [Oracle 连接说明](../docs/DATABASES.md#oracle)。隔离联调运行 `go test -count=1 -v ./internal/oracle -run TestOracleIntegration`，测试账户和端口通过该包文档列出的环境变量指定。

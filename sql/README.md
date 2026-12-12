@@ -11,7 +11,7 @@ MySQL、MariaDB、PostgreSQL 和 Oracle 由各自镜像的初始化入口加载�
 
 ## 默认连接
 
-在 SQL Studio 中新建对应类型的连接。主机都填 `127.0.0.1`。Redis 用户名和密码留空。SQL Server 使用下方的测试密码，其余账号的测试密码为 `00000000`。
+在 SQL Studio 中新建对应类型的连接。主机都填 `127.0.0.1`。Redis 用户名和密码留空。达梦和 SQL Server 的测试密码见各自小节，其余服务的测试密码为 `00000000`。
 
 | 引擎 | Compose 文件 | 默认镜像 | 宿主端口 | 用户名 | 数据库或服务名 |
 | --- | --- | --- | ---: | --- | --- |
@@ -19,6 +19,7 @@ MySQL、MariaDB、PostgreSQL 和 Oracle 由各自镜像的初始化入口加载�
 | MariaDB | [mariadb/docker-compose.yml](mariadb/docker-compose.yml) | `mariadb:11.4` | 13307 | `root` | `sql_studio_demo` |
 | PostgreSQL | [postgresql/docker-compose.yml](postgresql/docker-compose.yml) | `postgres:17-alpine` | 15432 | `postgres` | `sql_studio_demo` |
 | Oracle Free | [oracle/docker-compose.yml](oracle/docker-compose.yml) | `gvenzl/oracle-free:23-slim` | 11521 | `SQL_STUDIO_DEMO` | 服务 `FREEPDB1`，Schema `SQL_STUDIO_DEMO` |
+| 达梦 | [dameng/docker-compose.yml](dameng/docker-compose.yml) | `dm8_single:latest`（本地导入） | 15236 | `SYSDBA` | 由实例返回 |
 | SQL Server 2025 | [sqlserver/docker-compose.yml](sqlserver/docker-compose.yml) | `mcr.microsoft.com/mssql/server:2025-latest` | 11433 | `sa` | `sql_studio_demo` |
 | GreptimeDB | [greptimedb/docker-compose.yml](greptimedb/docker-compose.yml) | `greptime/greptimedb:v1.3.0` | MySQL 14002，PostgreSQL 14003 | `sqlstudio` | `sql_studio_demo` |
 | Redis | [redis/docker-compose.yml](redis/docker-compose.yml) | `redis:7.4-alpine` | 16379 | 留空 | 逻辑库 0 和 1 |
@@ -38,7 +39,7 @@ docker compose -f sql/sqlserver/docker-compose.yml up -d --wait sqlserver
 
 ### 达梦
 
-从[达梦下载中心](https://eco.dameng.com/download/)取得对应版本的官方单机容器归档并用 `docker load -i` 导入。将 `SQLSTUDIO_DM_IMAGE` 设为导入的镜像标签，再运行 `docker compose -f sql/dameng/docker-compose.yml up -d dameng`。连接端口为 `15236`，默认账户 `SYSDBA`，测试密码可用 `SQLSTUDIO_DM_PASSWORD` 覆盖。不同版本作为 `dameng-compat` 服务启动，使用 `SQLSTUDIO_DM_COMPAT_IMAGE` 和独立端口 `25236`。镜像应使用标准 `/opt/dmdbms/data` 容器数据目录。导入、授权和实例启动条件由相应版本决定。
+从[达梦下载中心](https://eco.dameng.com/download/)取得对应版本的官方单机容器归档并用 `docker load -i` 导入。将 `SQLSTUDIO_DM_IMAGE` 设为导入的镜像标签，再运行 `docker compose -f sql/dameng/docker-compose.yml up -d dameng`。连接端口为 `15236`，默认账户 `SYSDBA`，默认测试密码为 `SqlStudioDm2026Demo`，可用 `SQLSTUDIO_DM_PASSWORD` 覆盖。不同版本作为 `dameng-compat` 服务启动，使用 `SQLSTUDIO_DM_COMPAT_IMAGE` 和独立端口 `25236`。镜像应使用标准 `/opt/dmdbms/data` 容器数据目录。导入、授权和实例启动条件由相应版本决定。
 
 [样例 SQL](dameng/init.sql) 可从工作台在一次性测试 Schema 中执行，覆盖中文、金额、CLOB、索引、外键和视图。
 
@@ -65,6 +66,7 @@ node sql/sqlite/create-demo.mjs
 | PostgreSQL 13 | `postgres:13-alpine` | `postgresql-13` | 35432 | `sql_studio_demo` |
 | PostgreSQL 15 | `postgres:15-alpine` | `postgresql-15` | 45432 | `sql_studio_demo` |
 | PostgreSQL 18 | `postgres:18-alpine` | `postgresql-18` | 55432 | `sql_studio_demo` |
+| 达梦兼容版 | `dm8_single:compat`（本地导入） | `dameng-compat` | 25236 | 由实例返回 |
 | SQL Server 2022 | `mcr.microsoft.com/mssql/server:2022-latest` | `sqlserver-2022` | 21433 | `sql_studio_demo` |
 | SQL Server 2019 | `mcr.microsoft.com/mssql/server:2019-latest` | `sqlserver-2019` | 31433 | `sql_studio_demo` |
 | Redis 6.2 | `redis:6.2` | `redis-62` | 26379 | 逻辑库 0 和 1 |

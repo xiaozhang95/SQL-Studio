@@ -2,7 +2,7 @@
 
 ## 技术栈与目录
 
-前端使用 Vite、React、TypeScript、Ant Design 和 SCSS，SQL 编辑器使用 CodeMirror。后端为 Go Gin 模块化单体，支持 MySQL、MariaDB、PostgreSQL、Oracle、GreptimeDB 和 Redis。前端包管理使用 pnpm。
+前端使用 Vite、React、TypeScript、Ant Design 和 SCSS，SQL 编辑器使用 CodeMirror。后端为 Go Gin 模块化单体，支持 MySQL、MariaDB、PostgreSQL、Oracle、达梦、SQL Server、SQLite、GreptimeDB 和 Redis。前端包管理使用 pnpm。
 
 ```text
 SQL-Studio/
@@ -15,6 +15,9 @@ SQL-Studio/
 │  ├─ src/databases/greptimedb/ GreptimeDB 连接配置、补全和查询
 │  ├─ src/databases/postgresql/ PostgreSQL 方言、补全与数据编辑
 │  ├─ src/databases/oracle/   Oracle 方言、补全、对象与数据操作
+│  ├─ src/databases/dameng/   达梦 DMSQL、Schema 与表设计
+│  ├─ src/databases/sqlserver/ SQL Server 方言、批次与表设计
+│  ├─ src/databases/sqlite/   SQLite 文件连接、查询与表设计
 │  ├─ src/databases/redis/    Redis 连接、命令编辑和监控
 │  ├─ src/agent/              数据库 Agent 页面与会话
 │  ├─ src/ai/                 AI 服务商适配器
@@ -35,6 +38,9 @@ SQL-Studio/
 │  ├─ internal/greptimedb/    GreptimeDB 引擎及独立会话
 │  ├─ internal/postgresql/    PostgreSQL 驱动、schema 元数据及执行
 │  ├─ internal/oracle/        Oracle 服务名、Schema 元数据及执行
+│  ├─ internal/dameng/        达梦实例、Schema 元数据及执行
+│  ├─ internal/sqlserver/     SQL Server 元数据与 T-SQL 批次
+│  ├─ internal/sqlite/        SQLite 本地文件、元数据及执行
 │  ├─ internal/redis/         Redis 连接、键、命令及发布订阅
 │  ├─ internal/database/      引擎分派
 │  ├─ internal/connection/    AES-GCM 连接仓库
@@ -63,6 +69,9 @@ flowchart LR
   Engines --> GreptimeDB[GreptimeDB 适配器]
   Engines --> PG[PostgreSQL 驱动]
   Engines --> Oracle[Oracle 驱动]
+  Engines --> DM[达梦驱动]
+  Engines --> MSSQL[SQL Server 驱动]
+  Engines --> SQLite[SQLite 驱动]
   Modules --> Redis[Redis 驱动]
   Modules --> Connections[加密连接仓库]
   Modules --> State[用户配置文件]
@@ -73,7 +82,7 @@ flowchart LR
 
 页面采用历史路由：`/` 是 SQL 工作区，`/agent` 是 AI 助手，`/monitor` 是监控指标，`/sync` 是数据库同步。useAppSection 以 pushState 和 popstate 同步 React 页面与浏览器历史，工作区保持挂载以保留未保存内容。Vite SPA 模式处理开发入口，Go 显式将这些路径映射到 index.html，Electron 加载同源网页，因此刷新与直接访问使用相同入口。
 
-每次查询绑定发起页面和连接。前端拆分多语句，MySQL、MariaDB、PostgreSQL 和 Oracle 批次在一个独立连接内逐条执行，单语句走独立接口。两种路径共享并发预算并传递取消。旧请求不得覆盖新范围。SQL 窗口显式允许查询和写入，元数据及表数据预览沿用默认读取请求。取消后保留已提交的写入。
+每次查询绑定发起页面和连接。前端拆分多语句，MySQL、MariaDB、PostgreSQL、Oracle、达梦、SQL Server 和 SQLite 的批次在一个独立连接内逐条执行，单语句走独立接口。两种路径共享并发预算并传递取消。旧请求不得覆盖新范围。SQL 窗口显式允许查询和写入，元数据及表数据预览沿用默认读取请求。取消后保留已提交的写入。
 
 ## SQL 工作区核心流程
 

@@ -62,7 +62,6 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
             current={done ? steps.length : result ? 2 : plan || checking ? 1 : 0}
             status={status === 'error' ? 'error' : 'process'}
             items={steps}
-            size="small"
             style={{ flex: '1 1 330px', minWidth: 0, maxWidth: 420 }}
           />
           <Select

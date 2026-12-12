@@ -32,8 +32,6 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
   useLayoutEffect(() => {
     if (open) {
       const initialEngine = getDatabaseProfile(connection?.type)
-      setSection('general')
-      setStatus(undefined)
       form.resetFields()
       form.setFieldsValue(
         connection
@@ -65,6 +63,12 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
       )
     }
   }, [open, connection, form])
+  function afterClose() {
+    // forceRender 会保留表单实例，关闭动画结束后释放输入的凭据。
+    form.resetFields()
+    setSection('general')
+    setStatus(undefined)
+  }
   function selectEngine(type: DatabaseType) {
     if (busy || connection || type === form.getFieldValue('type')) return
 
@@ -185,6 +189,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
 
   return {
     form,
+    afterClose,
     pickSQLiteFile,
     pickingFile,
     selectEngine,

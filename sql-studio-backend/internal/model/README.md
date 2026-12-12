@@ -4,7 +4,7 @@
 
 ## 职责
 
-Connection、QueryRequest/QueryResult、TableRef/Table/Column，以及MySQL 类型校验。
+Connection、QueryRequest/QueryResult、TableRef/Table/Column，以及数据库类型校验。
 
 ## 约束与调用
 
@@ -24,7 +24,7 @@ AIRequest.document/table携带注释草稿与选中表，AIConnectionContext仅�
 
 Index/IndexColumn 为索引只读契约，保存名称、唯一性、类型以及按 position 排列的组成字段（name、可空 prefixLength、order）；PRIMARY 表示主键，表达式字段名为空。ForeignKey/ForeignKeyColumn 保存约束名、引用库或 Schema、引用表、更新与删除规则，以及按约束定义顺序排列的本地列、引用列映射。
 
-TypePostgreSQL=postgresql，SupportedDatabaseType 接受 MySQL/PostgreSQL；Connection.Database 是可选维护库，PostgreSQL 缺省 postgres。PostgreSQL Table.Name 为双引号 schema/table 对，TableRef 原样传递；schema 不混入物理数据库。
+`SupportedDatabaseType` 接受[已注册的数据库类型](../../../docs/DATABASES.md)，空类型兼容 MySQL。PostgreSQL 的 `Connection.Database` 是可选维护库，缺省 postgres。PostgreSQL Table.Name 为双引号 schema/table 对，TableRef 原样传递；schema 不混入物理数据库。
 
 Index.Primary 是可选 JSON primary 主键标志；PostgreSQL 保留实际索引名称并显式设置，MySQL 兼容 PRIMARY 名称。
 

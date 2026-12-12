@@ -71,13 +71,13 @@ JSON 与 SSE 请求可发送 `Accept-Language: zh-CN` 或 `en-US`，支持语言
 
 ## 请求与行为边界
 
-- **连接**支持 `mysql`、`mariadb`、`postgresql`、`oracle`、`sqlserver`、`greptimedb` 和 `redis`。TCP 连接必填 `name`、`host`、`port`（1–65535），GreptimeDB 未启用鉴权时 `username` 和密码可留空，Redis 用户名可留空以使用 default 用户，初始逻辑库为空时为 0。SQL Server 的 `sqlServerAuth` 在 TCP 下默认 `password`，LocalDB 下默认 `windows`。传 `windows` 时使用后端进程的 Windows 账户，并忽略 `username` 和 `password`。其他连接需要用户名。`type` 省略或为空按 `mysql`，`group` 留空归入默认分组。PostgreSQL、SQL Server 和 GreptimeDB 的维护库分别默认 `postgres`、`master` 和 `public`。Oracle 的 `database` 是服务名，默认 `FREEPDB1`。更新传 `id`，密码留空保留原值，切换为 Windows 身份验证时清除原密码，响应以 `hasPassword` 表示是否有密码。测试最长 7 秒。SQL Server TCP 始终加密，`tls` 控制证书验证。SQL Server LocalDB 在 `host` 使用 `(localdb)\实例名`，使用本机管道和请求选定的认证方式，忽略端口和 TCP 证书选项。
+- **连接**支持 `mysql`、`mariadb`、`postgresql`、`oracle`、`dameng`、`sqlserver`、`sqlite`、`greptimedb` 和 `redis`。TCP 连接必填 `name`、`host`、`port`（1–65535），GreptimeDB 未启用鉴权时 `username` 和密码可留空，Redis 用户名可留空以使用 default 用户，初始逻辑库为空时为 0。SQL Server 的 `sqlServerAuth` 在 TCP 下默认 `password`，LocalDB 下默认 `windows`。传 `windows` 时使用后端进程的 Windows 账户，并忽略 `username` 和 `password`。其余 TCP 连接需要用户名。`type` 省略或为空按 `mysql`，`group` 留空归入默认分组。PostgreSQL、SQL Server 和 GreptimeDB 的维护库分别默认 `postgres`、`master` 和 `public`。Oracle 的 `database` 是服务名，默认 `FREEPDB1`。更新传 `id`，密码留空保留原值，切换为 Windows 身份验证时清除原密码，响应以 `hasPassword` 表示是否有密码。测试最长 7 秒。SQL Server TCP 始终加密，`tls` 控制证书验证。SQL Server LocalDB 在 `host` 使用 `(localdb)\实例名`，使用本机管道和请求选定的认证方式，忽略端口和 TCP 证书选项。
 - **分组**：名称去首尾空白，拒绝空名称、控制字符、重名；默认分组为固定回退项，不可重命名。空分组独立保存，连接表单输入新分组后保存也会登记。重命名更新全部成员。删除接收 `{name}`，将成员移回默认分组并返回 `{groups,connections}`。删除默认分组返回 400，写入失败保留原状态。移动只修改归属，不打开/关闭数据库会话、不修改凭据；不存在连接/原分组返回 404，不存在移动目标返回 400。
 - **GreptimeDB 协议**支持 `greptimeProtocol: "mysql" | "postgresql"`，省略时使用 MySQL。两种协议的默认端口分别为 4002、4003，查询范围都通过 `database` 指定。
 - **SQLite 连接**使用 `{type:"sqlite", name, filePath, group?, id?}`。路径指向后端所在机器上的已有文件，固定使用 `main`，没有单独的 `schema`。后端须监听回环地址，测试和元数据使用只读文件连接。写入和同会话批次须显式允许写入。
 - **元数据**：按显式 id/database/table 取对象，最长 10 秒，不以当前前端页面推断目标。
 - **索引**返回 `name`、`unique`、`type`、可选的 `primary` 及 `columns`。列项为 `{name,position,prefixLength,order}`，位置从 1 开始，顺序为 `A`、`D` 或空字符串。MySQL 和 MariaDB 的主键索引名为 `PRIMARY`，表达式字段的 `name` 为空。PostgreSQL 保留实际索引名，以 `primary` 标记主键，`name` 保存索引列定义（含表达式），`prefixLength` 为 `null`。无索引返回空数组。
-- **外键**按显式 `database`、`table` 读取，返回 `name`、`referencedSchema`、`referencedTable`、`onUpdate`、`onDelete` 和按定义顺序排列的 `columns`（`{name,referencedName}`）。MySQL、MariaDB、PostgreSQL、Oracle 和 SQLite 支持外键读取；无外键及 GreptimeDB 返回空数组。
+- **外键**按显式 `database`、`table` 读取，返回 `name`、`referencedSchema`、`referencedTable`、`onUpdate`、`onDelete` 和按定义顺序排列的 `columns`（`{name,referencedName}`）。MySQL、MariaDB、PostgreSQL、Oracle、达梦和 SQLite 支持外键读取。无外键或引擎未实现外键读取时返回空数组。
 - **查询** `{"database":"","sql":"SELECT 1","limit":1000,"allowWrite":false}`。每次仅一条 SQL，默认只读。`limit <= 0` 时默认返回 1000 行，显式行数最多 5000。`unlimitedRows: true` 跳过应用行数上限，优先于 `limit`，保留原 SQL 和约 8 MiB 结果预算。每条 30 秒，共享 4 个并发槽。`rows` 为二维数组，整数和 DECIMAL 使用文本，保留 NULL 和重复列名。`truncated` 表示截断。显式写入自动提交，取消后已提交的写入保留。单元格更新可传 `matchRows: true`，使 MySQL/MariaDB 的 UPDATE 将匹配行数作为 `affectedRows`。该选项默认关闭，PostgreSQL 使用原生计数。
 - **配置**：分区名匹配 `^[a-z][a-z0-9-]{0,47}$`。GET 返回 `{schemaVersion:1,revision,updatedAt,data,extensions?}`，缺失时 revision=0、data=null。PUT 提交 `{revision,data:{...}}`；现存分区严格比较修订号，缺失文件允许按当前会话修订连续重建。损坏和未知版本拒绝覆盖。
 - **AI 配置**：ai-models 分区使用 `{configurations:[{id,provider,model,modelName,apiKey}],activeId,completionEnabled?}`，最多 64 条。model 是实际调用 ID，modelName 为显示名称。相同供应商与模型 ID 不得重复。编辑空 Key 保留该行原值，完整列表一次 CAS 保存，空数组清空。仅支持列表格式。activeId 是 SQL 工具栏与 AI 助手共享的默认记录 ID，可从系统设置模型列表或 AI 助手切换。列表非空且 activeId 为空时，读取和调用使用首条可用记录，保存时写入该 ID。响应逐行清除 Key。DELETE 提交 `{revision}` 清空记录并关闭补全。
@@ -95,15 +95,15 @@ PostgreSQL 表名使用完整的 `"schema"."table"`。DDL 提供目录结构参�
 
 Oracle 使用配置的服务名作为 `database`。对象标识为完整的 `"OWNER"."OBJECT"`，查询的可选 `schema` 设置该次 Oracle 会话的 CURRENT_SCHEMA。默认只读接受 SELECT 和查询型 WITH，在 Oracle 只读事务中执行。显式写入允许单条 DML、DDL、完整 PL/SQL 块，或带 `WITH FUNCTION`／`WITH PROCEDURE` 声明的查询。表预览使用 Oracle 的 `FETCH FIRST 1000 ROWS ONLY`。查询编码保留 NUMBER 精确文本及 RAW/BLOB 十六进制。
 
-达梦连接的 `type` 为 `dameng`，默认端口 5236，认证使用用户名和密码。库列表返回已连接实例提供的数据库名，查询的 `schema` 设置本次会话的对象解析范围。对象标识为 `"SCHEMA"."OBJECT"`。支持字段、索引、外键、表和视图 DDL，以及同一会话的 SQL 批次。表预览使用 `ROWNUM <= 1000`。默认只读查询使用服务端只读事务，整数和精确小数以字符串返回。
+达梦连接的 `type` 为 `dameng`，默认端口 5236，认证使用用户名和密码。保存和测试时清空 `database`，不接受 `tls: true`。库列表返回已连接实例提供的数据库名，查询的 `schema` 设置本次会话的对象解析范围。对象标识为 `"SCHEMA"."OBJECT"`。支持字段、索引、外键、表和视图 DDL，以及同一会话的 SQL 批次。表预览使用 `ROWNUM <= 1000`。默认只读查询使用服务端只读事务，整数和精确小数以字符串返回。
 
 SQL Server 对象使用 `[schema].[object]`。Schema 由元数据和界面用于浏览，查询中未限定的对象按服务器规则解析。只读请求仅接受单条 SELECT 或查询型 CTE。查询 API 每条 `sql` 接收一个服务端 T-SQL 批次，客户端先移除分隔符 `GO`。
 
-SQL 编辑器运行及重新执行传 `allowWrite: true` 和 `unlimitedRows: true`，按原 SQL 执行，包括语句自带的行数限制。打开或刷新表数据使用方言对应的 1000 行只读预览。Oracle 使用 `FETCH FIRST 1000 ROWS ONLY`，SQL Server 使用 `TOP (1000)`，其余 SQL 引擎使用 `LIMIT 1000`。PostgreSQL 和 MariaDB 支持各自方言的 `RETURNING`，返回的列与行作为结果集。`truncatedBy` 可区分行数上限（`row-limit`）、结果大小上限（`byte-limit`）和超限首行（`oversized-row`）。首行超出预算时，`rowPreview` 单独返回最多前 8 列的文本预览，每列最多 512 UTF-8 字节，`shortened` 标示值是否截短，`value: null` 继续表示 SQL NULL。
+SQL 编辑器运行及重新执行传 `allowWrite: true` 和 `unlimitedRows: true`，按原 SQL 执行，包括语句自带的行数限制。打开或刷新表数据使用方言对应的 1000 行只读预览。Oracle 使用 `FETCH FIRST 1000 ROWS ONLY`，达梦使用 `ROWNUM <= 1000`，SQL Server 使用 `TOP (1000)`，其余 SQL 引擎使用 `LIMIT 1000`。PostgreSQL 和 MariaDB 支持各自方言的 `RETURNING`，返回的列与行作为结果集。`truncatedBy` 可区分行数上限（`row-limit`）、结果大小上限（`byte-limit`）和超限首行（`oversized-row`）。首行超出预算时，`rowPreview` 单独返回最多前 8 列的文本预览，每列最多 512 UTF-8 字节，`shortened` 标示值是否截短，`value: null` 继续表示 SQL NULL。
 
 MySQL 和 MariaDB 在显式写入路径读取 `CALL` 和 `EXECUTE` 的结果集。第一个数据集使用常规结果字段，后续数据集按顺序放在可选的 `additionalResults` 中。同条语句的结果集共享行数与大小预算，超限导致整个后续数据集省略时返回 `resultSetsTruncated: true`。这两类语句成功但没有数据列时，`writeFeedbackUnavailable: true` 表示驱动游标未提供影响行数和插入 ID，调用者应把该结果显示为成功回执。
 
-批次接收 `{database, schema?, statements, allowWrite: true, limit?, unlimitedRows?}`，最多 10000 条，共享 4 个查询槽，每条 30 秒、整批 30 分钟。`unlimitedRows` 的默认值及行数策略与单语句一致，作用于批次中的每条语句。PostgreSQL 和 Oracle 通过 `schema` 设置初始对象范围。每个 NDJSON `statement` 事件包含零基 `index` 和 `result` 或 `error`。已识别的语句错误附 `statementError: true`，MySQL、MariaDB、SQL Server 执行后切库时附 `database`。遇到语句错误停止并发送 `done`，流开启后出现批次错误发送 `error`。每批独立物理连接，脚本内共享会话设置、临时对象与显式事务。PostgreSQL、Oracle、SQL Server 和 SQLite 在成功执行全部语句后检查事务，未结束的事务回滚并返回错误。已提交的写入保留。
+批次接收 `{database, schema?, statements, allowWrite: true, limit?, unlimitedRows?}`，最多 10000 条，共享 4 个查询槽，每条 30 秒、整批 30 分钟。`unlimitedRows` 的默认值及行数策略与单语句一致，作用于批次中的每条语句。PostgreSQL、Oracle 和达梦通过 `schema` 设置初始对象范围。每个 NDJSON `statement` 事件包含零基 `index` 和 `result` 或 `error`。已识别的语句错误附 `statementError: true`，MySQL、MariaDB、SQL Server 执行后切库时附 `database`。遇到语句错误停止并发送 `done`，流开启后出现批次错误发送 `error`。每批独立物理连接，脚本内共享会话设置、临时对象与显式事务。PostgreSQL、Oracle、达梦、SQL Server 和 SQLite 在成功执行全部语句后检查事务，未结束的事务回滚并返回错误。已提交的写入保留。
 
 单条请求与批次按请求语言展示应用设置的语句超时、批次超时或会话初始化超时。单条请求或批次流开启前的超时返回 HTTP 400。批次流内沿用对应语句或批次错误事件。
 

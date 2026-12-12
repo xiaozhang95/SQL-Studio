@@ -1,6 +1,6 @@
 # SQL Studio
 
-本地数据库工作台，支持 MySQL、MariaDB、PostgreSQL、Oracle、SQL Server、SQLite、GreptimeDB 和 Redis。各引擎的连接、查询、对象管理和导出能力见 [数据库说明](docs/DATABASES.md)。
+本地数据库工作台，支持 MySQL、MariaDB、PostgreSQL、Oracle、达梦、SQL Server、SQLite、GreptimeDB 和 Redis。各引擎的连接、查询、对象管理和导出能力见 [数据库说明](docs/DATABASES.md)。
 
 项目显示名称统一为 **SQL Studio**，仓库目录为 `SQL-Studio`。各模块目录、项目标识和 skill 使用相同名称：
 
@@ -20,7 +20,7 @@
 
 - 连接分组、连接测试、TLS 配置及密码加密保存。
 - Redis 单机、哨兵和集群连接，支持键浏览、命令行、实时订阅及监控。
-- 数据库与表浏览，表可展开字段、索引和外键（MySQL、MariaDB、PostgreSQL、Oracle），支持按引擎新建、设计、重命名、删除及刷新。
+- 数据库与表浏览，表可展开字段、索引和外键（MySQL、MariaDB、PostgreSQL、Oracle、达梦、SQLite），支持按引擎新建、设计、重命名、删除及刷新。
 - 查询编辑、语法高亮、字段补全、多语句执行与执行历史。
 - 结果、消息、摘要和执行历史连续虚拟滚动。结果支持筛选、刷新及 CSV、Excel、JSON 导出。
 - 表数据新增与编辑，暂存修改后统一保存。
@@ -93,7 +93,7 @@ pnpm build
 4. “放弃修改”清空尚未提交的更改；已有暂存修改时，需先保存或放弃再刷新。
 5. 在消息、摘要及结果标签之间切换查看执行情况。可从执行历史载入 SQL 到当前查询。
 
-SQL 窗口按所选引擎执行查询、DDL 和 DML。点击运行或使用快捷键直接执行。MySQL、MariaDB、PostgreSQL、Oracle、SQL Server 和 SQLite 的多语句或批次在同一会话顺序执行。失败或取消会停止后续语句，已提交写入保留。MySQL 和 MariaDB 支持 `DELIMITER`，Oracle 支持用单独一行的 `/` 分隔 PL/SQL，SQL Server 支持用单独一行的 `GO` 分隔 T-SQL 批次。GreptimeDB 默认使用 MySQL 线协议端口 4002 和维护库 `public`。
+SQL 窗口按所选引擎执行查询、DDL 和 DML。点击运行或使用快捷键直接执行。MySQL、MariaDB、PostgreSQL、Oracle、达梦、SQL Server 和 SQLite 的多语句或批次在同一会话顺序执行。失败或取消会停止后续语句，已提交写入保留。MySQL 和 MariaDB 支持 `DELIMITER`，Oracle 支持用单独一行的 `/` 分隔 PL/SQL，SQL Server 支持用单独一行的 `GO` 分隔 T-SQL 批次。GreptimeDB 默认使用 MySQL 线协议端口 4002 和维护库 `public`。
 
 ## 本机配置
 
@@ -117,7 +117,7 @@ SQL 窗口按所选引擎执行查询、DDL 和 DML。点击运行或使用快�
 
 使用说明：[数据库连接](docs/DATABASES.md) · [用户配置格式](docs/USER_STATE.md)
 
-本地测试库的 Compose 配置和初始化脚本分别位于各数据库目录。在仓库根目录可运行 `docker compose -f sql/mysql/docker-compose.yml up -d` 启动并初始化 MySQL。测试密码为 `00000000`，Redis 使用免密码连接。其他引擎、端口和兼容版本见 [本地测试数据库](sql/README.md)。
+本地测试库的 Compose 配置和初始化脚本分别位于各数据库目录。在仓库根目录可运行 `docker compose -f sql/mysql/docker-compose.yml up -d` 启动并初始化 MySQL。MySQL 测试密码为 `00000000`，达梦和 SQL Server 使用各自的测试密码，Redis 使用免密码连接。其他引擎、端口和兼容版本见 [本地测试数据库](sql/README.md)。
 
 `go run main.go` 默认使用开发目录 `~/.sql-studio-dev/state/`，桌面打包版使用 `~/.sql-studio/state/`；Windows 在 `%USERPROFILE%` 下使用对应目录。`SQLDESK_ENV=development|production` 可显式选择 Go 环境，`SQLDESK_STATE_DIR` 可覆盖状态目录，`SQLDESK_DATA_DIR` 可单独指定连接目录。显式相对路径以启动工作目录为基准。
 

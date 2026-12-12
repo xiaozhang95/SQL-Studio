@@ -22,6 +22,8 @@
 | greptimedb            | 使用 MySQL 或 PostgreSQL 线协议，处理 GreptimeDB 语句、表结构和会话 |
 | postgresql            | PostgreSQL 驱动、schema 元数据和结果编码                           |
 | oracle                | Oracle 服务名、Schema 元数据、SQL/PLSQL、监控和同步                |
+| dameng                | 达梦实例连接、Schema 元数据、DMSQL 查询和同会话批次 |
+| plsql                 | Oracle 与达梦共用的过程块词法分析 |
 | sqlserver             | SQL Server 登录、目录元数据、T-SQL 查询和同会话批次 |
 | sqlite                | SQLite 本地文件连接、目录元数据和同会话批次 |
 | redis                 | Redis 单机、哨兵、集群连接及键、命令、发布订阅                       |

@@ -28,7 +28,7 @@ useWorkspace 返回 WorkspaceModel，区域组件通过 Pick 限定消费字段�
 
 工具栏选连接后调用 openConnection，复用对象树的连接会话与库列表请求。库列表就绪后启用相应的数据库选择器；选库自动 loadTables 并共用对象缓存，补全表/视图及已加载字段，defaultSchema/defaultTable 与当前页一致。异步数据按连接隔离，关闭或刷新会取消对应连接的旧请求。库列表加载成功后校验保存范围，SQL 仍由用户执行。
 
-普通运行的草稿或选区由目标适配器 splitStatements 扫描，MySQL、MariaDB、PostgreSQL 和 Oracle 的多语句使用同一会话批次。MySQL 和 MariaDB 还可显式以单条语句运行选区，或选中多条 INSERT 后加入事务控制，同批执行。双击表、右键查询数据和刷新表数据使用适配器生成的 1000 行只读预览。表菜单新建查询生成普通 SELECT 草稿。整批固定页 ID、连接、初始库、Schema、运行锁和 AbortController。语句结果即时发布，查询页逐条保存历史。执行结束后立即提交发起页草稿和最终结果，结果区在工作区提交完成后展示最终状态。编辑器执行和重新执行显式传 `allowWrite: true` 与 `unlimitedRows: true`。语句失败停止后续执行并提示未执行数量。取消或连接中断保留已收到的回执。
+普通运行的草稿或选区由目标适配器 splitStatements 扫描，MySQL、MariaDB、PostgreSQL、Oracle、达梦、SQL Server 和 SQLite 的多语句使用同一会话批次。MySQL 和 MariaDB 还可显式以单条语句运行选区，或选中多条 INSERT 后加入事务控制，同批执行。双击表、右键查询数据和刷新表数据使用适配器生成的 1000 行只读预览。表菜单新建查询生成普通 SELECT 草稿。整批固定页 ID、连接、初始库、Schema、运行锁和 AbortController。语句结果即时发布，查询页逐条保存历史。执行结束后立即提交发起页草稿和最终结果，结果区在工作区提交完成后展示最终状态。编辑器执行和重新执行显式传 `allowWrite: true` 与 `unlimitedRows: true`。语句失败停止后续执行并提示未执行数量。取消或连接中断保留已收到的回执。
 
 RunState.statements 保存该批逐条输出，resultViews.resultIndex 保存当前结果；selectResult 重置筛选。顶部 Tab 与结果标签 根据该页选中语句的状态着色，切页后保持。运行中可切已有页面，禁止关闭和新增；关闭同步释放该页结果、视图和编辑器布局。
 

@@ -34,6 +34,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
 
   const {
     form,
+    afterClose,
     pickSQLiteFile,
     pickingFile,
     selectEngine,
@@ -90,12 +91,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
       onCancel={busy ? undefined : onClose}
       closable={!busy}
       mask={{ closable: !busy }}
-      afterOpenChange={(visible) => {
-        if (!visible) {
-          setStatus(undefined)
-          setSection('general')
-        }
-      }}
+      afterClose={afterClose}
       footer={
         <div className="modal-footer" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: token.marginXS, width: '100%', justifyContent: 'space-between' }}>
           <Button style={glassControl} icon={<LinkOutlined />} onClick={test} loading={testing} disabled={saving || pickingFile}>
