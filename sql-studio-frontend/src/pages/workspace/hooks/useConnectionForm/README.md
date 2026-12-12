@@ -18,6 +18,8 @@ engine 读取 getDatabaseProfile，类型、标签和端口的唯一来源为所
 
 ## 当前交互
 
+`pickSQLiteFile()` 在 Web 通过 `pickLocalSQLiteFile` 请求本机选择器，桌面版继续调用原生桥接。等待期间 `pickingFile` 锁定表单。仅选择成功时回填路径，名称为空时用文件名补全。取消保留输入，Web 端错误显示在路径字段下方，切换连接或卸载时中止 Web 请求。
+
 新建直接显示并排的数据库列表和表单，默认表单由默认引擎 profile 初始化。分组预填“默认分组”，名称、主机和账号由用户填写。编辑已有连接锁定数据库类型并回显脱敏信息。缺少分组的旧连接回显默认分组，空密码保留旧凭据。
 
 SQL Server 的 `sqlServerAuth` 可选 `password` 或 `windows`。未显式选择时，LocalDB 默认 `windows`，TCP 默认 `password`。已保存或当前选定的认证方式优先。选择 `windows` 时隐藏用户名和密码。

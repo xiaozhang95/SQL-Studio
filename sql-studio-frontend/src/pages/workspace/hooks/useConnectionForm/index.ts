@@ -1,20 +1,25 @@
 import { App, Form } from 'antd'
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 import { connectionGroupName, defaultConnectionGroup } from '@/constant/connectionGroup'
 import { getDatabaseProfile } from '@/databases'
 import { greptimeProtocols } from '@/databases/greptimedb'
 import { DatabaseEngine } from '@/databases/typings'
 import type { DatabaseType } from '@/databases/typings'
-import { saveConnection, testConnection } from '@/services/database'
+import { useTranslation } from '@/hooks/useTranslation'
+import { pickLocalSQLiteFile, saveConnection, testConnection } from '@/services/database'
 import type { Connection, ConnectionInput, GreptimeProtocol, RedisConnectionMode, SQLServerAuthentication } from '@/typings/database'
+import { RequestError } from '@/utils/request'
 
 type Props = { open: boolean; connection?: Connection; groups: string[]; onSaved: (connection: Connection) => void }
 type TestStatus = { type: 'success' | 'error'; message: string }
 type FormValues = Omit<ConnectionInput, 'redisNodes'> & { redisNodesText?: string }
 /** 表单不回显已保存密码；空密码由后端按连接 ID 保留原凭据。 */
 export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) => {
+  const { t } = useTranslation()
   const [form] = Form.useForm<FormValues>()
+  const webPicker = useRef<AbortController | null>(null)
+  useLayoutEffect(() => () => webPicker.current?.abort(), [open, connection, form])
   const { message } = App.useApp()
   const [saving, setSaving] = useState(false)
   const [testing, setTesting] = useState(false)
@@ -104,18 +109,30 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
   }
   async function pickSQLiteFile() {
     const pick = window.sqlStudioDesktop?.pickSQLiteFile
-    if (!pick || busy) return
+    if (busy || webPicker.current || (window.sqlStudioDesktop && !pick)) return
+    const controller = pick ? null : new AbortController()
+    webPicker.current = controller
     setPickingFile(true)
     try {
-      const filePath = await pick()
+      const filePath = pick ? await pick() : await pickLocalSQLiteFile(controller?.signal)
+      if (controller?.signal.aborted) return
       if (filePath) {
         form.setFieldValue('filePath', filePath)
         if (!form.getFieldValue('name')?.trim()) form.setFieldValue('name', filePath.split(/[\\/]/).pop() || '')
         setStatus(undefined)
       }
-    } catch {
-      setStatus({ type: 'error', message: '无法打开 SQLite 文件选择器' })
+    } catch (error) {
+      if (controller?.signal.aborted) return
+      if (pick) {
+        setStatus({ type: 'error', message: '无法打开 SQLite 文件选择器' })
+      } else {
+        const reason =
+          error instanceof RequestError && error.status === 404 ? '请重启本机后端以启用文件选择，也可以手动输入绝对路径' : error instanceof Error ? error.message : '无法打开 SQLite 文件选择器'
+        setStatus(undefined)
+        form.setFields([{ name: 'filePath', errors: [t(reason)] }])
+      }
     } finally {
+      webPicker.current = null
       setPickingFile(false)
     }
   }

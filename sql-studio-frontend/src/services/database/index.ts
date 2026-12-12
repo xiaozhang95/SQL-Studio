@@ -28,6 +28,11 @@ export const moveConnectionGroup = (id: string, group: string) => request<Connec
 export const setConnectionPosition = (id: string, position: ConnectionPosition) => request<Connection[]>(`${connectionPath(id)}/position`, { ...post(position), method: 'PATCH' })
 export const saveConnection = (connection: ConnectionInput) => request<Connection>('/connections', post(connection))
 export const deleteConnection = (id: string) => request<{ ok: boolean }>(connectionPath(id), { method: 'DELETE' })
+export async function pickLocalSQLiteFile(signal?: AbortSignal) {
+  const result = await request<{ filePath: string }>('/connections/pick-sqlite-file', { ...post({}), signal })
+  if (typeof result?.filePath !== 'string') throw new Error('无法打开 SQLite 文件选择器')
+  return result.filePath || null
+}
 export const testConnection = (connection: ConnectionInput) => request<{ version: string }>('/connections/test', post(connection))
 export const setConnectionSession = (id: string, open: boolean, database?: string, signal?: AbortSignal) =>
   request<{ open: boolean }>(`${connectionPath(id)}/session`, { ...post({ open, ...(database === undefined ? {} : { database }) }), signal })

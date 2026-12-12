@@ -31,6 +31,7 @@ import (
 	"sql-studio-backend/internal/modules/query"
 	"sql-studio-backend/internal/modules/redistools"
 	"sql-studio-backend/internal/redis"
+	"sql-studio-backend/internal/sqlite"
 	"sql-studio-backend/internal/webui"
 )
 
@@ -50,7 +51,12 @@ func New(cfg config.Config) (*App, error) {
 		return nil, err
 	}
 	host, _, _ := net.SplitHostPort(cfg.Address)
-	client := newDatabaseClient(host == "localhost" || net.ParseIP(host).IsLoopback())
+	localFiles := host == "localhost" || net.ParseIP(host).IsLoopback()
+	client := newDatabaseClient(localFiles)
+	var picker *connections.SQLitePicker
+	if localFiles {
+		picker = connections.NewSQLitePicker(sqlite.PickFile)
+	}
 	redisClient := redis.NewClient()
 	workspaceClient := workspaceDatabase{Client: client, redis: redisClient}
 	connectionService := connections.New(repository, workspaceClient)
@@ -80,6 +86,7 @@ func New(cfg config.Config) (*App, error) {
 		AgentLayout:  agentlayout.New(agentStore),
 		Workspace:    workspace.New(stateStore),
 		Connections:  connectionService,
+		SQLitePicker: picker,
 		AI:           ai.New(stateStore, repository, deepseek.New()),
 		Settings:     prefs,
 		Metadata:     metadataService,

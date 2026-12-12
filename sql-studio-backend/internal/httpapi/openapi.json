@@ -1035,6 +1035,70 @@
         }
       }
     },
+    "/connections/pick-sqlite-file": {
+      "post": {
+        "operationId": "pickSQLiteFile",
+        "summary": "在本机选择 SQLite 文件",
+        "tags": [
+          "连接"
+        ],
+        "description": "仅供同源本机 Web 页面使用。后端须监听回环地址，直接对端也须为回环地址。选择器在运行后端的电脑上打开，最多等待 2 分钟。只返回路径，不传输文件内容。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "选中的本地绝对路径，用户取消时为空字符串",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "filePath": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "filePath"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求无效、选择器已打开、不可用、超时或所选路径无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未启用本机文件、非回环请求、缺少 Origin 或非同源请求",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestBodyTooLarge"
+          }
+        }
+      }
+    },
     "/connections/test": {
       "post": {
         "operationId": "testConnection",

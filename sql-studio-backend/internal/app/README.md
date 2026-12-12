@@ -4,7 +4,7 @@
 
 ## 职责
 
-`New(cfg config.Config) (*App, error)` 创建连接仓库、各引擎客户端，以及 connections、metadata、query 等独立模块，通过 httpapi.Services 注入同一个 Gin API，组合静态网页和 HTTP 生命周期；初始化失败原样返回错误。
+`New(cfg config.Config) (*App, error)` 创建连接仓库、各引擎客户端，以及 connections、metadata、query 等独立模块，通过 httpapi.Services 注入同一个 Gin API，组合静态网页和 HTTP 生命周期；初始化失败原样返回错误。监听回环地址时向 Web 连接接口注入本机 SQLite 文件选择器。
 
 ## 约束与调用
 

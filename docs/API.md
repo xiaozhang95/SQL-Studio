@@ -27,6 +27,7 @@ Electron 的 `pnpm build` 将前端网页与 Go 程序一起打包，运行时�
 | POST   | `/connections`                       | 新增或更新连接                                                         |
 | DELETE | `/connections/{id}`                  | 删除本地连接                                                           |
 | POST   | `/connections/{id}/session`          | 打开/关闭连接或数据库，关闭等待底层连接释放                            |
+| POST   | `/connections/pick-sqlite-file`      | 本机 Web 选择 SQLite 文件，取消时返回空路径 |
 | POST   | `/connections/test`                  | 测试表单连接，返回版本                                                 |
 | GET    | `/connections/{id}/databases`        | 数据库名称列表，Redis 返回逻辑库编号（含空库）                         |
 | GET    | `/connections/{id}/monitor`          | 通过已保存连接读取实例或数据库统计                                     |
@@ -74,6 +75,7 @@ JSON 与 SSE 请求可发送 `Accept-Language: zh-CN` 或 `en-US`，支持语言
 - **连接**支持 `mysql`、`mariadb`、`postgresql`、`oracle`、`dameng`、`sqlserver`、`sqlite`、`greptimedb` 和 `redis`。TCP 连接必填 `name`、`host`、`port`（1–65535），GreptimeDB 未启用鉴权时 `username` 和密码可留空，Redis 用户名可留空以使用 default 用户，初始逻辑库为空时为 0。SQL Server 的 `sqlServerAuth` 在 TCP 下默认 `password`，LocalDB 下默认 `windows`。传 `windows` 时使用后端进程的 Windows 账户，并忽略 `username` 和 `password`。其余 TCP 连接需要用户名。`type` 省略或为空按 `mysql`，`group` 留空归入默认分组。PostgreSQL、SQL Server 和 GreptimeDB 的维护库分别默认 `postgres`、`master` 和 `public`。Oracle 的 `database` 是服务名，默认 `FREEPDB1`。更新传 `id`，密码留空保留原值，切换为 Windows 身份验证时清除原密码，响应以 `hasPassword` 表示是否有密码。测试最长 7 秒。SQL Server TCP 始终加密，`tls` 控制证书验证。SQL Server LocalDB 在 `host` 使用 `(localdb)\实例名`，使用本机管道和请求选定的认证方式，忽略端口和 TCP 证书选项。
 - **分组**：名称去首尾空白，拒绝空名称、控制字符、重名；默认分组为固定回退项，不可重命名。空分组独立保存，连接表单输入新分组后保存也会登记。重命名更新全部成员。删除接收 `{name}`，将成员移回默认分组并返回 `{groups,connections}`。删除默认分组返回 400，写入失败保留原状态。移动只修改归属，不打开/关闭数据库会话、不修改凭据；不存在连接/原分组返回 404，不存在移动目标返回 400。
 - **GreptimeDB 协议**支持 `greptimeProtocol: "mysql" | "postgresql"`，省略时使用 MySQL。两种协议的默认端口分别为 4002、4003，查询范围都通过 `database` 指定。
+- **SQLite 文件选择**由 Web 页面同源 POST `{}` 触发，须提供与 Host 一致的 Origin，服务监听地址和请求对端均须为回环地址。每次只打开一个系统文件选择器，最多等待 2 分钟。返回 `{filePath:string}`，用户取消时为空字符串。请求不接受文件、目录或命令参数。
 - **SQLite 连接**使用 `{type:"sqlite", name, filePath, group?, id?}`。路径指向后端所在机器上的已有文件，固定使用 `main`，没有单独的 `schema`。后端须监听回环地址，测试和元数据使用只读文件连接。写入和同会话批次须显式允许写入。
 - **元数据**：按显式 id/database/table 取对象，最长 10 秒，不以当前前端页面推断目标。
 - **索引**返回 `name`、`unique`、`type`、可选的 `primary` 及 `columns`。列项为 `{name,position,prefixLength,order}`，位置从 1 开始，顺序为 `A`、`D` 或空字符串。MySQL 和 MariaDB 的主键索引名为 `PRIMARY`，表达式字段的 `name` 为空。PostgreSQL 保留实际索引名，以 `primary` 标记主键，`name` 保存索引列定义（含表达式），`prefixLength` 为 `null`。无索引返回空数组。

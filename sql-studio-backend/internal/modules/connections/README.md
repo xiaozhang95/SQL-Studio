@@ -2,6 +2,7 @@
 
 `New(repository Repository, database Database) *Service` 注入连接仓库和连通性测试能力。`ports.go` 定义本模块消费的最小接口，`service.go` 实现策略，测试与实现同包目录。
 
+- `NewSQLitePicker(open)` 接收 `func(context.Context) (string, error)`。同一实例的 `Pick(ctx)` 同时只允许一个请求，继承超时和取消，校验绝对路径。取消选择返回空字符串，系统错误只返回通用提示。
 - `ListConnections() []model.Connection`：按保存顺序列出支持类型的连接，归一化分组。
 - `SaveConnection(model.Connection) (model.Connection, error)`：按连接类型校验名称、主机、凭据和端口。TCP 端口为 1–65535。SQL Server LocalDB 端口归零，认证方式缺省为 `windows`，显式选择 `password` 时校验用户名。分组留空归入默认分组。空密码保留由仓库负责，返回值不得含明文密码。
 - `DeleteConnection(id string) error`：删除显式目标连接，仓库错误原样返回。

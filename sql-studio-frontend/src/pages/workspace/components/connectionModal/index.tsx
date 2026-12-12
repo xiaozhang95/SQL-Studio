@@ -1,5 +1,5 @@
 import { FolderOpenOutlined, LinkOutlined, LoadingOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
-import { Alert, Button, Form, Grid, Input, InputNumber, Modal, Select, Tabs, Tag, theme, Typography } from 'antd'
+import { Alert, Button, Flex, Form, Grid, Input, InputNumber, Modal, Select, Tabs, Tag, theme, Typography } from 'antd'
 import { useEffect, useRef } from 'react'
 
 import AutoComplete from '@/components/autoComplete'
@@ -67,6 +67,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
   const windowsAuth = sqlServer && sqlServerAuth === 'windows'
   const greptime = engine.value === DatabaseEngine.GreptimeDB
   const localFile = engine.localFile
+  const webFilePicker = localFile && !window.sqlStudioDesktop
   const defaultPort = greptime ? greptimeProtocols[greptimeProtocol].port : sentinel ? 26379 : engine.port
   const formViewport = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -253,15 +254,34 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                           </Form.Item>
                         )}
                         {localFile ? (
-                          <Form.Item name="filePath" label={t('数据库文件')} rules={[{ required: true, whitespace: true, message: t('请输入 SQLite 文件的本地绝对路径') }]}>
-                            <Input
-                              placeholder={t('请输入 SQLite 文件的本地绝对路径')}
-                              suffix={
-                                window.sqlStudioDesktop?.pickSQLiteFile ? (
-                                  <Button type="text" aria-label={t('选择 SQLite 文件')} icon={<FolderOpenOutlined />} loading={pickingFile} onClick={pickSQLiteFile} />
-                                ) : undefined
-                              }
-                            />
+                          <Form.Item label={t('数据库文件')} htmlFor="filePath" required>
+                            <Flex align="center" gap={token.marginXS} wrap>
+                              {window.sqlStudioDesktop?.pickSQLiteFile && (
+                                <Button style={{ flex: 'none' }} icon={<FolderOpenOutlined />} aria-haspopup="dialog" loading={pickingFile} onClick={pickSQLiteFile}>
+                                  {t('选择文件')}
+                                </Button>
+                              )}
+                              <Form.Item name="filePath" noStyle rules={[{ required: true, whitespace: true, message: t('请输入 SQLite 文件的本地绝对路径') }]}>
+                                <Input
+                                  placeholder={t(webFilePicker ? '输入绝对路径或点击右侧选择文件' : '请输入 SQLite 文件的本地绝对路径')}
+                                  style={webFilePicker ? { height: token.controlHeight, paddingBlock: 0, paddingInlineEnd: 0 } : { flex: '1 1 min(100%, 10em)', minWidth: 0 }}
+                                  suffix={
+                                    webFilePicker ? (
+                                      <Button
+                                        type="text"
+                                        htmlType="button"
+                                        aria-label={t('选择文件')}
+                                        aria-haspopup="dialog"
+                                        icon={<FolderOpenOutlined />}
+                                        style={{ height: '100%', width: token.controlHeight }}
+                                        loading={pickingFile}
+                                        onClick={pickSQLiteFile}
+                                      />
+                                    ) : undefined
+                                  }
+                                />
+                              </Form.Item>
+                            </Flex>
                           </Form.Item>
                         ) : (
                           <>

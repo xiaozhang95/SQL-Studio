@@ -27,6 +27,7 @@ type Services struct {
 	Workspace    *workspace.Service
 	AI           *ai.Service
 	Connections  *connections.Service
+	SQLitePicker *connections.SQLitePicker
 	Metadata     *metadata.Service
 	Queries      *query.Service
 	Settings     *settings.Service
@@ -76,6 +77,7 @@ func New(services Services) *gin.Engine {
 	api.DELETE("/connections/:id", h.deleteConnection)
 	api.POST("/connections/:id/session", h.setSession)
 	api.POST("/connections/test", h.testConnection)
+	api.POST("/connections/pick-sqlite-file", pickSQLiteFile(services.SQLitePicker))
 	api.POST("/database-sync/databases", h.listSyncDatabases)
 	api.POST("/database-sync/check", h.checkDatabaseSync)
 	api.POST("/database-sync/run", h.runDatabaseSync)

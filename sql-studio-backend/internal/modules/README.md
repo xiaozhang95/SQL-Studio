@@ -2,7 +2,7 @@
 
 每个模块独立维护业务入口、消费接口、规则及测试；均在一个 Go 进程内运行，由 app 注入依赖，不在模块之间发 HTTP/RPC 请求。
 
-- [connections](connections/README.md)：连接管理、分组、校验及连通性测试。
+- [connections](connections/README.md)：连接管理、分组、校验、SQLite 文件选择及连通性测试。
 - [metadata](metadata/README.md)：数据库、表、字段及 DDL 读取。
 - [query](query/README.md)：SQL 查询的行数、超时和并发限制。
 
