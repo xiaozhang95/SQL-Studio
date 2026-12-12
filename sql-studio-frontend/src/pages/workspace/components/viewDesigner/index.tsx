@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 
 import ContentLoading from '@/components/contentLoading'
 import ErrorNotice from '@/components/errorNotice'
+import { horizontalForm, scrollingModalBodyStyle } from '@/constant/appearance'
 import { getDatabaseAdapter } from '@/databases'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { ThemeMode } from '@/typings/theme'
@@ -37,7 +38,7 @@ export default function ViewDesigner({ themeMode, ...options }: ViewDesignerOpti
         {!model.creating && <ToolbarButton icon={<ReloadOutlined />} label={t('重新加载')} onClick={model.reload} disabled={blocked || !available || model.saving} />}
       </Flex>
       {!available && <Alert type="warning" showIcon title={t('连接未打开，请重新打开连接后保存。')} />}
-      <ErrorNotice error={model.error} />
+      {!confirmation && <ErrorNotice error={model.error} />}
       {model.loading ? (
         <ContentLoading label={t('正在加载视图定义…')} />
       ) : model.unsupportedDDL ? (
@@ -46,12 +47,7 @@ export default function ViewDesigner({ themeMode, ...options }: ViewDesignerOpti
           <SQLPreview sql={model.unsupportedDDL} themeMode={themeMode} databaseType={engine} />
         </>
       ) : (
-        <Form
-          layout="horizontal"
-          labelAlign="right"
-          labelCol={{ flex: '0 0 112px', style: { textAlign: 'end', paddingInlineEnd: token.paddingXS } }}
-          wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }}
-        >
+        <Form {...horizontalForm()}>
           {model.creating && (
             <Form.Item label={t('视图名称')} required htmlFor={'view-name-' + page.id}>
               <Input id={'view-name-' + page.id} placeholder={t('请输入视图名称')} value={model.name} disabled={model.readOnly} onChange={(event) => model.updateName(event.target.value)} />
@@ -82,6 +78,7 @@ export default function ViewDesigner({ themeMode, ...options }: ViewDesignerOpti
         open={Boolean(confirmation)}
         title={t('保存视图定义')}
         width={720}
+        styles={{ body: scrollingModalBodyStyle }}
         destroyOnHidden
         keyboard={!model.saving}
         closable={!model.saving}
@@ -98,6 +95,7 @@ export default function ViewDesigner({ themeMode, ...options }: ViewDesignerOpti
           if (model.canSave && (await confirmation?.submit())) setConfirmation(undefined)
         }}
       >
+        <ErrorNotice error={model.error} style={{ marginBottom: token.marginSM }} />
         {confirmation && <SQLPreview sql={confirmation.sql} themeMode={themeMode} databaseType={engine} />}
       </Modal>
     </Flex>

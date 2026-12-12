@@ -14,18 +14,20 @@ import {
   UndoOutlined
 } from '@ant-design/icons'
 import { Alert, Button, Flex, Input, Table, theme, Typography } from 'antd'
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ThHTMLAttributes } from 'react'
+import { useDeferredValue, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 
 import ContentLoading from '@/components/contentLoading'
 import DeleteDialog from '@/components/deleteDialog'
 import EmptyStateIcon from '@/components/emptyStateIcon'
 import ErrorNotice from '@/components/errorNotice'
+import { ResizableHeaderCell } from '@/components/resizableTable'
 import { panelHeaderRowStyle } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { getDatabaseAdapter } from '@/databases'
 import { DatabaseEngine } from '@/databases/typings'
+import { useColumnResize } from '@/hooks/useColumnResize'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { ThemeMode } from '@/typings/theme'
 
@@ -91,31 +93,6 @@ type Props = {
 
 const headerTextStyle = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } satisfies CSSProperties
 
-/** 表头右边缘的列宽拖拽手柄与排序标题分离，点击手柄不触发排序。 */
-function ColumnResizeHeaderCell({ className, children, ...cellProps }: ThHTMLAttributes<HTMLTableCellElement>) {
-  const { t } = useTranslation()
-  const resizable = className?.includes('data-resizable-header')
-  return (
-    <th className={className} {...cellProps}>
-      {children}
-      {resizable && (
-        <span
-          className="data-column-resizer"
-          role="separator"
-          aria-orientation="vertical"
-          aria-label={t('调整列宽')}
-          tabIndex={0}
-          onClick={(event) => event.stopPropagation()}
-          onDoubleClick={(event) => event.stopPropagation()}
-          onKeyDown={(event) => {
-            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') event.stopPropagation()
-          }}
-        />
-      )}
-    </th>
-  )
-}
-
 /** 展示当前页面的最新结果；表操作从对象树菜单发起，结果表使用虚拟滚动。 */
 export default function QueryResults({ model, themeMode }: Props) {
   const { t } = useTranslation()
@@ -164,66 +141,17 @@ export default function QueryResults({ model, themeMode }: Props) {
   }
   const [sorting, setSorting] = useState<{ result?: typeof result; sort?: ResultSort }>({})
   const sort = sorting.result === result ? sorting.sort : undefined
-  const columnSizingKey = `${run?.id ?? ''}:${resultIndex}:${result?.columns.length ?? 0}`
+  const columnSizingKey = `${tab.id}:${batchKey}:${resultIndex}:${resultSetIndex}:${result?.columns.length ?? 0}`
   const [columnSizing, setColumnSizing] = useState<{ key: string; widths: Record<number, number> }>({ key: '', widths: {} })
   const columnWidths = columnSizing.key === columnSizingKey ? columnSizing.widths : {}
-  const columnResizeCleanup = useRef<() => void>(undefined)
-  useEffect(() => () => columnResizeCleanup.current?.(), [columnSizingKey])
 
   function measureColumnWidths() {
     if (columnSizing.key === columnSizingKey) return columnWidths
     // 固定拖拽起始时的各列宽度，避免虚拟表格继续摊分视口余量。
-    const cells = viewport.current?.querySelectorAll<HTMLElement>('.ant-table-thead th.data-resizable-header')
+    const cells = viewport.current?.querySelectorAll<HTMLElement>('.ant-table-thead th.resizable-table-header')
     return Object.fromEntries(Array.from(cells ?? [], (cell, position) => [position, Math.round(cell.getBoundingClientRect().width)]))
   }
 
-  function setColumnWidth(index: number, width: number, measured: Record<number, number>) {
-    setColumnSizing((previous) => {
-      const widths = previous.key === columnSizingKey ? previous.widths : measured
-      return { key: columnSizingKey, widths: { ...widths, [index]: width } }
-    })
-  }
-
-  function startColumnResize(event: ReactPointerEvent<HTMLTableCellElement>, index: number) {
-    if (event.button !== 0) return
-    event.preventDefault()
-    event.stopPropagation()
-    columnResizeCleanup.current?.()
-    const element = viewport.current
-    const measured = measureColumnWidths()
-    const startWidth = event.currentTarget.getBoundingClientRect().width
-    const startX = event.clientX
-    const pointerId = event.pointerId
-    const handleMove = (moveEvent: PointerEvent) => {
-      if (moveEvent.pointerId !== pointerId) return
-      setColumnWidth(index, Math.max(resultTableLayout.minColumnWidth, Math.round(startWidth + moveEvent.clientX - startX)), measured)
-    }
-    const stop = (endEvent?: PointerEvent) => {
-      if (endEvent && endEvent.pointerId !== pointerId) return
-      window.removeEventListener('pointermove', handleMove)
-      window.removeEventListener('pointerup', stop)
-      window.removeEventListener('pointercancel', stop)
-      element?.style.removeProperty('cursor')
-      element?.style.removeProperty('user-select')
-      columnResizeCleanup.current = undefined
-    }
-    window.addEventListener('pointermove', handleMove)
-    window.addEventListener('pointerup', stop)
-    window.addEventListener('pointercancel', stop)
-    columnResizeCleanup.current = stop
-    if (element) {
-      element.style.cursor = 'col-resize'
-      element.style.userSelect = 'none'
-    }
-  }
-
-  function nudgeColumn(event: ReactKeyboardEvent<HTMLTableCellElement>, index: number) {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-    event.preventDefault()
-    event.stopPropagation()
-    const currentWidth = event.currentTarget.getBoundingClientRect().width
-    setColumnWidth(index, Math.max(resultTableLayout.minColumnWidth, Math.round(currentWidth + (event.key === 'ArrowRight' ? 16 : -16))), measureColumnWidths())
-  }
   const [selectedView, setSelectedView] = useState<{
     pageId: string
     batchKey?: string
@@ -237,6 +165,10 @@ export default function QueryResults({ model, themeMode }: Props) {
   const databaseType = model.savedConnections.find((connection) => connection.id === tab.connectionId)?.type
   const adapter = databaseType === DatabaseEngine.Redis ? undefined : getDatabaseAdapter(databaseType)
   const { viewport, bodyHeight } = useTableViewportLayout(`${run?.id}:${activeKey}:${hasTable}:${activeRunning}`)
+  const resizeHeader = useColumnResize(viewport, `${columnSizingKey}:${activeKey}`, (index) => {
+    const measured = measureColumnWidths()
+    return (width) => setColumnSizing({ key: columnSizingKey, widths: { ...measured, [index]: width } })
+  })
   const table = useResultTableScroll({ result, runId: run?.id, view, search: resultSearch, sortKey: sort ? `${sort.column}:${sort.order}` : '', added: editing.newRows.length })
   const deferredSearch = useDeferredValue(resultSearch)
   // Match and order persisted rows so typing a draft cannot unmount or move the edited cell.
@@ -283,17 +215,7 @@ export default function QueryResults({ model, themeMode }: Props) {
         key: String(index),
         sorter: true,
         sortOrder: sort?.column === index ? sort.order : null,
-        onHeaderCell: () => ({
-          className: 'data-resizable-header',
-          onPointerDown: (event: ReactPointerEvent<HTMLTableCellElement>) => {
-            if (!(event.target instanceof HTMLElement) || !event.target.classList.contains('data-column-resizer')) return
-            startColumnResize(event, index)
-          },
-          onKeyDown: (event: ReactKeyboardEvent<HTMLTableCellElement>) => {
-            if (!(event.target instanceof HTMLElement) || !event.target.classList.contains('data-column-resizer')) return
-            nudgeColumn(event, index)
-          }
-        }),
+        onHeaderCell: () => resizeHeader(index),
         onCell: (row: { key: number }) => ({
           className: editing.isDirty(row.key, index) ? 'data-cell-dirty' : undefined,
           style: numeric ? { fontVariantNumeric: 'tabular-nums' } : undefined,
@@ -328,7 +250,7 @@ export default function QueryResults({ model, themeMode }: Props) {
           ) : (
             <span
               className={run?.kind === 'structure' && column.name === '表名' ? 'database-object-name' : undefined}
-              style={run?.kind === 'structure' && column.name === '表名' ? { display: 'flex', alignItems: 'center', gap: 8 } : undefined}
+              style={run?.kind === 'structure' && column.name === '表名' ? { display: 'flex', alignItems: 'center', gap: token.marginXS } : undefined}
             >
               {run?.kind === 'structure' &&
                 column.name === '表名' &&
@@ -530,7 +452,7 @@ export default function QueryResults({ model, themeMode }: Props) {
           ...(showingResult && hasTable ? resultTableViewportStyle(token) : {}),
           position: 'relative',
           flex: 1,
-          minHeight: 0,
+          minHeight: token.controlHeight * 4,
           overflow: 'hidden',
           minWidth: 0
         }}
@@ -559,7 +481,7 @@ export default function QueryResults({ model, themeMode }: Props) {
             ref={table}
             virtual
             className={`workspace-result-table data-table${columnsSized ? ' data-table-sized' : ''}`}
-            components={{ header: { cell: ColumnResizeHeaderCell } }}
+            components={{ header: { cell: ResizableHeaderCell } }}
             showSorterTooltip={false}
             styles={{ header: { cell: { paddingBlock: token.paddingXXS } }, body: { cell: { paddingBlock: token.paddingXXS } } }}
             tableLayout={run.kind === 'ddl' || columnsSized ? 'fixed' : undefined}

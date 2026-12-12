@@ -25,7 +25,7 @@ agent.test.mjs覆盖裸JSON/围栏JSON与文字混排、多个表格、字段顺
 `node --test tests/export-availability.test.mjs` 执行实际 useDataExport 发起逻辑，以替身文件选择器检查不可用目标在数据库、Schema、表及两种内容模式下均不创建导出状态或文件；发起时再次判断，重新打开后允许导出。浏览器另核对菜单禁用、摘要两列及窄窗口单列，不代表真实数据库导出验证。
 
 - `pnpm test:sql`：MySQL 标识符、表预览、语句拆分、引号/注释边界、历史标记去重，以及结果 SQL 定义/语句列识别和普通元数据列排除。
-- `node --test tests/structure.test.mjs`：模块入口、README、原生样式归属及本地文档链接，已纳入 `pnpm lint`。不读取 data、凭据、依赖或构建目录；后端依赖边界由原生 Go 架构测试独立检查。
+- `node --test tests/structure.test.mjs`：检查模块入口、README、原生样式归属及本地文档链接。通过 TypeScript 语法树检查业务 Form 是否复用 horizontalForm、表单项布局、共享 Switch 导入、标准控件的显式尺寸及直接声明图标的自闭合 Button 的可访问名称。已纳入 `pnpm lint`。不扫描 data、凭据、依赖或构建目录；后端依赖边界由原生 Go 架构测试独立检查。
 
 `pnpm test:storage` 执行当前服务端用户配置测试，覆盖缺失文件初始化、串行保存、修订与冲突。
 

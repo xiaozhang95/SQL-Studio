@@ -3,7 +3,7 @@ import { Form, Modal, Radio, theme } from 'antd'
 import { useRef, useState } from 'react'
 
 import ErrorNotice from '@/components/errorNotice'
-import { cardRadioIconStyle, scrollingModalBodyStyle } from '@/constant/appearance'
+import { cardRadioIconStyle, horizontalForm, scrollingModalBodyStyle } from '@/constant/appearance'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { QueryResult } from '@/typings/database'
 import { exportCSV } from '@/utils/csv'
@@ -101,14 +101,7 @@ export default function ResultExport({ result, selectedCount, rows, disabled }: 
         keyboard={!busy}
       >
         <ErrorNotice error={error} onClose={() => setError('')} style={{ marginBottom: token.margin }} />
-        <Form
-          layout="horizontal"
-          labelAlign="right"
-          colon={false}
-          disabled={busy}
-          labelCol={{ flex: `0 0 ${resultExportLayout.labelWidth[language]}` }}
-          wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }}
-        >
+        <Form {...horizontalForm(resultExportLayout.labelWidth[language])} disabled={busy}>
           <Form.Item label={t('导出格式')} style={{ marginBottom: token.margin }}>
             <Radio.Group
               aria-label={t('导出格式')}

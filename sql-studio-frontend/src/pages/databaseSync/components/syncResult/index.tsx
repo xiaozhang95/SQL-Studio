@@ -62,7 +62,7 @@ export default function SyncResult({ status, result, plan, engineLabel, sourceDa
     return {
       key: index,
       content: (
-        <Flex justify="space-between" align="baseline" gap={8}>
+        <Flex justify="space-between" align="baseline" gap={token.marginXS}>
           <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
             {t(schemaSync && item.phase === 'checking' ? '正在重新检查源 Schema 和目标 Schema' : phaseLabels[item.phase])}
             {item.table ? ` · ${item.table}` : ''}
@@ -93,7 +93,7 @@ export default function SyncResult({ status, result, plan, engineLabel, sourceDa
         ]}
       />
     ) : (
-      <Flex justify="space-between" align="baseline" gap={8}>
+      <Flex justify="space-between" align="baseline" gap={token.marginXS}>
         <span>{t(statusText)}</span>
         <Typography.Text type="secondary" style={{ flex: 'none', fontVariantNumeric: 'tabular-nums' }}>
           {elapsed(endedAt ?? now)}
@@ -118,12 +118,12 @@ export default function SyncResult({ status, result, plan, engineLabel, sourceDa
   return (
     <>
       <ContentCard level="panel">
-        <Flex align="flex-start" gap={12}>
-          <span style={{ display: 'inline-flex', flex: 'none', color: statusColor, fontSize: 34 }}>
+        <Flex align="flex-start" gap={token.marginSM} wrap>
+          <span style={{ display: 'inline-flex', flex: 'none', color: statusColor, fontSize: token.fontSizeHeading2 }}>
             {running ? <LoadingOutlined spin /> : done ? <CheckCircleOutlined /> : status === 'cancelled' ? <StopOutlined /> : <CloseCircleOutlined />}
           </span>
-          <Flex vertical gap={6} style={{ flex: 1, minWidth: 0 }}>
-            <Flex align="center" gap={8} wrap>
+          <Flex vertical gap={token.marginXS} style={{ flex: '1 1 min(100%, 12em)', minWidth: 0 }}>
+            <Flex align="center" gap={token.marginXS} wrap>
               <Typography.Title level={5} style={{ margin: 0 }}>
                 {t(statusText)}
               </Typography.Title>
@@ -134,7 +134,7 @@ export default function SyncResult({ status, result, plan, engineLabel, sourceDa
             </Typography.Text>
             <Progress percent={percent} status={done ? 'success' : error ? 'exception' : running ? 'active' : 'normal'} showInfo={false} strokeWidth={6} />
           </Flex>
-          <Typography.Text type="secondary" style={{ flex: 'none', whiteSpace: 'nowrap' }}>
+          <Typography.Text type="secondary" style={{ marginInlineStart: 'auto', overflowWrap: 'anywhere' }}>
             {t('用时 {value1}s', { value1: seconds })}
           </Typography.Text>
         </Flex>
@@ -143,8 +143,8 @@ export default function SyncResult({ status, result, plan, engineLabel, sourceDa
             display: 'grid',
             gridTemplateColumns: `repeat(${statColumns}, minmax(0, 1fr))`,
             rowGap: token.marginSM,
-            marginTop: 14,
-            paddingTop: 14,
+            marginBlockStart: token.margin,
+            paddingBlockStart: token.padding,
             borderBlockStart: layoutDividerBorder
           }}
         >
@@ -193,11 +193,11 @@ export default function SyncResult({ status, result, plan, engineLabel, sourceDa
                 key={item.key}
                 justify="space-between"
                 align="flex-start"
-                gap={12}
+                gap={token.marginSM}
                 style={{
-                  minHeight: 28,
-                  paddingBlock: 4,
-                  borderBottom: index === summary.length - 1 ? undefined : '1px dashed var(--border)'
+                  minHeight: token.controlHeight,
+                  paddingBlock: token.paddingXXS,
+                  borderBlockEnd: index === summary.length - 1 ? undefined : layoutDividerBorder
                 }}
               >
                 <Typography.Text type="secondary" style={{ flex: 'none' }}>
@@ -208,7 +208,7 @@ export default function SyncResult({ status, result, plan, engineLabel, sourceDa
             ))}
           </Flex>
           {(tableNames.length > 0 || tables > 0) && (
-            <Flex wrap gap={4} style={{ marginTop: 10 }}>
+            <Flex wrap gap={token.marginXXS} style={{ marginBlockStart: token.marginSM }}>
               {tableNames.slice(0, 8).map((name) => (
                 <Tag key={name} style={{ maxWidth: '100%', marginInlineEnd: 0, whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
                   {name}

@@ -4,7 +4,7 @@ import xZhCN from '@ant-design/x/locale/zh_CN'
 import { App as AntApp, theme } from 'antd'
 import enUS from 'antd/locale/en_US'
 import zhCN from 'antd/locale/zh_CN'
-import { lazy, Suspense, useEffect, useMemo, useRef } from 'react'
+import { lazy, Suspense, useContext, useEffect, useMemo, useRef } from 'react'
 
 import { ChatLoading } from '@/agent/pages/chat/components/layout'
 import AppRail from '@/components/appRail'
@@ -18,6 +18,7 @@ import { appearance, choiceControlDefaults, overlayDefaults, tagDefaults } from 
 import { cardDockStyles, createThemeConfig, studioCanvasStyle } from '@/constant/theme'
 import { LanguageContext } from '@/contexts/language'
 import { useNavigationLock } from '@/contexts/navigationLock'
+import { ThemeModeContext } from '@/contexts/themeMode'
 import { getDatabaseProfile } from '@/databases'
 import { DatabaseEngine } from '@/databases/typings'
 import { useAppSection } from '@/hooks/useAppSection'
@@ -28,7 +29,7 @@ import { useWorkspace } from '@/pages/workspace/hooks/useWorkspace'
 import { selectedConnectionScope } from '@/pages/workspace/utils/explorerTree'
 import { workspacePageTitle } from '@/pages/workspace/utils/pageTitle'
 import { subscribeOpenQuery } from '@/services/openQuery'
-import type { AppearancePreferences, ThemeMode } from '@/typings/theme'
+import type { AppearancePreferences } from '@/typings/theme'
 import { translate } from '@/utils/translate'
 
 const AgentPage = lazy(() => import('@/pages/agent'))
@@ -38,7 +39,8 @@ const shellInset = 'clamp(8px, 1vw, 16px)'
 const desktopPlatform = window.sqlStudioDesktop?.platform
 const shellTopInset = desktopPlatform ? `max(4px, calc(${shellInset} - ${desktopPlatform === 'darwin' ? 4 : 10}px))` : shellInset
 
-function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMode: ThemeMode }) {
+function Studio(appearance: AppearancePreferences) {
+  const themeMode = useContext(ThemeModeContext)
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const { gap } = cardDockStyles(token)
@@ -104,8 +106,8 @@ function Studio({ themeMode, ...appearance }: AppearancePreferences & { themeMod
             </PageErrorsProvider>
           </div>
           {section === 'agent' && (
-            <Suspense fallback={<ChatLoading dark={themeMode === 'dark'} label="正在加载 AI 助手…" />}>
-              <AgentPage themeMode={themeMode} />
+            <Suspense fallback={<ChatLoading label="正在加载 AI 助手…" />}>
+              <AgentPage />
             </Suspense>
           )}
           {databasePage && (
@@ -163,7 +165,9 @@ export default function App() {
           {ready ? (
             <NavigationLockProvider>
               <SidebarWidthProvider>
-                <Studio {...appearancePreferences} themeMode={mode} />
+                <ThemeModeContext.Provider value={mode}>
+                  <Studio {...appearancePreferences} />
+                </ThemeModeContext.Provider>
               </SidebarWidthProvider>
             </NavigationLockProvider>
           ) : (

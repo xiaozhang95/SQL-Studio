@@ -6,7 +6,7 @@ import AutoComplete from '@/components/autoComplete'
 import EngineIcon from '@/components/engineIcon'
 import ErrorNotice from '@/components/errorNotice'
 import Switch from '@/components/switch'
-import { appearance, formModalRootClassName, formModalStyles, layoutDividerBorder } from '@/constant/appearance'
+import { appearance, formModalRootClassName, formModalStyles, horizontalForm, layoutDividerBorder } from '@/constant/appearance'
 import { connectionGroupLabel, connectionGroupName } from '@/constant/connectionGroup'
 import { cardDockStyles } from '@/constant/theme'
 import { databaseProfiles } from '@/databases'
@@ -137,7 +137,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
             scrollbarGutter: 'stable'
           }}
         >
-          <Typography.Text type="secondary" strong className="engine-picker-heading" style={{ display: 'block', flexShrink: 0, padding: '0 8px 8px' }}>
+          <Typography.Text type="secondary" strong className="engine-picker-heading" style={{ display: 'block', flexShrink: 0, paddingInline: token.paddingXS, paddingBlockEnd: token.paddingXS }}>
             {t('数据库类型')}
           </Typography.Text>
           {databaseProfiles.map((profile) => (
@@ -173,9 +173,10 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
               display: 'flex',
               alignItems: 'center',
               flexWrap: 'wrap',
-              gap: compact ? 8 : 12,
+              gap: compact ? token.marginXS : token.marginSM,
               minHeight: 62,
-              padding: compact ? '8px 12px' : '0 20px',
+              paddingBlock: compact ? token.paddingXS : 0,
+              paddingInline: compact ? token.paddingSM : token.paddingMD,
               borderBlockEnd: layoutDividerBorder
             }}
           >
@@ -200,18 +201,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
             </div>
           </div>
           <div style={{ padding: compact ? token.paddingSM : token.paddingLG, paddingBlockStart: token.paddingXS }}>
-            <Form
-              form={form}
-              layout="horizontal"
-              colon={false}
-              labelAlign="right"
-              labelWrap
-              variant="filled"
-              labelCol={{ flex: `0 0 ${connectionFormLabelWidth[language]}`, style: { textAlign: 'end', paddingInlineEnd: token.paddingXS } }}
-              wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }}
-              disabled={busy}
-              onValuesChange={() => setStatus(undefined)}
-            >
+            <Form form={form} {...horizontalForm(connectionFormLabelWidth[language])} variant="filled" disabled={busy} onValuesChange={() => setStatus(undefined)}>
               <Form.Item name="type" hidden>
                 <Input />
               </Form.Item>

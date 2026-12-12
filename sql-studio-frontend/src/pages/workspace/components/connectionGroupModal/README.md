@@ -4,7 +4,7 @@
 
 分组保存或删除失败使用共享 ErrorNotice 展示。
 
-`manager: ReturnType<typeof useConnectionGroups>` 提供表单、模式、错误和保存回调。新建/重命名共用 Ant Design Modal 和 horizontal Form，字段为“分组名称”，标签固定 88px。名称去除首尾空格并验证重名，保存中禁用输入和关闭；失败保留输入并展示错误。
+`manager: ReturnType<typeof useConnectionGroups>` 提供表单、模式、错误和保存回调。新建/重命名共用 Ant Design Modal 和 horizontal Form，字段为“分组名称”，标签基准宽度 88px。名称去除首尾空格并验证重名，保存中禁用输入和关闭；失败保留输入并展示错误。
 
 英文字段标签使用 Name，占位及必填提示使用 Enter a name，保持原标签列宽度。
 
@@ -12,4 +12,4 @@ dialog.deleting 时显示删除分组确认：名称禁用，右侧帮助说明�
 
 visible 控制显示，afterOpenChange(false) 调用 manager.afterClose 清理内容；保留原表单直至关闭动画结束。新建/重命名打开完成后聚焦并选中名称。
 
-右侧控件列统一使用flex:1 1 0及minWidth:0，保留原标签宽度与右对齐；允许长内容和帮助说明在控件列内换行，不通过内容最小宽度撑开表单。
+共享 horizontalForm 把标签列限制在行宽的 45% 以内，控件列可收缩，长内容和帮助说明在列内换行。

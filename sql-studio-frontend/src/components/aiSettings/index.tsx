@@ -28,7 +28,7 @@ export default function AISettings({ model, disabled }: Props) {
   const locked = disabled || !model.ready || model.loading || model.busy
   return (
     <Flex vertical>
-      <Typography.Text strong style={{ display: 'block', marginBottom: 9 }}>
+      <Typography.Text strong style={{ display: 'block', marginBottom: token.marginXS }}>
         {t('已添加模型')}
       </Typography.Text>
       <Spin spinning={model.loading}>
@@ -43,6 +43,7 @@ export default function AISettings({ model, disabled }: Props) {
                 key={entry.id}
                 role="listitem"
                 align="stretch"
+                wrap
                 className={isDefault ? 'settings-option-card settings-selected-card' : 'settings-option-card'}
                 style={isDefault ? selectedDetail : optionDetail}
               >
@@ -53,7 +54,7 @@ export default function AISettings({ model, disabled }: Props) {
                   aria-label={t('默认模型 {value1}', { value1: entry.modelName })}
                   onChange={() => model.selectActive(entry.id)}
                   style={{
-                    flex: 1,
+                    flex: '1 1 min(100%, 12em)',
                     minWidth: 0,
                     margin: 0,
                     padding: token.paddingSM,
@@ -76,7 +77,7 @@ export default function AISettings({ model, disabled }: Props) {
                     </Typography.Text>
                   </Flex>
                 </Radio>
-                <Flex align="center" gap={4} style={{ flexShrink: 0, paddingInlineEnd: token.paddingSM }}>
+                <Flex align="center" wrap gap={token.marginXXS} style={{ marginInlineStart: 'auto', paddingInlineEnd: token.paddingSM, paddingBlock: token.paddingXXS }}>
                   <Button
                     type="text"
                     icon={test?.success === true ? <CheckCircleOutlined /> : test?.success === false ? <CloseCircleOutlined /> : <LinkOutlined />}

@@ -1,5 +1,5 @@
 import { PlusOutlined } from '@ant-design/icons'
-import { Button, theme, Typography } from 'antd'
+import { Alert, Button, theme, Typography } from 'antd'
 
 import ContentLoading from '@/components/contentLoading'
 import PageErrorBanner from '@/components/pageErrorBanner'
@@ -40,7 +40,7 @@ type Props = {
 export default function Workspace({ model, active, onOpenDatabaseSection, themeMode }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
-  const { gap, surface } = cardDockStyles(token)
+  const { gap, surface, detail } = cardDockStyles(token)
 
   const sidebar = useSidebarResize(model.sidebarWidth, model.setSidebarWidth, sidebarLayout, model.workspaceReady)
   return (
@@ -49,15 +49,15 @@ export default function Workspace({ model, active, onOpenDatabaseSection, themeM
         errors={[
           model.connectionError,
           model.operationError,
-          model.queryPreparationError,
+          model.queryNotice?.type === 'error' ? model.queryNotice.reason : undefined,
           model.connectionGroups.moveError,
-          model.objectManagement.dialog ? undefined : model.objectManagement.refreshError,
+          model.objectManagement.dialog ? undefined : model.objectManagement.pageError,
           model.pageLoadFailed ? t('标签内容暂不可用') : undefined
         ]}
         onErrorClose={() => {
           model.clearOperationError()
           model.connectionGroups.clearMoveError()
-          model.objectManagement.clearRefreshError()
+          model.objectManagement.clearPageError()
         }}
         errorAction={
           model.connectionError ? (
@@ -68,6 +68,16 @@ export default function Workspace({ model, active, onOpenDatabaseSection, themeM
         }
         errorScope={model.activeTab}
       />
+      {model.queryNotice?.type === 'info' && (
+        <Alert
+          key={model.queryNotice.reason}
+          type="info"
+          showIcon
+          title={t(model.queryNotice.reason)}
+          closable={{ 'aria-label': t('关闭'), onClose: model.clearQueryInfo }}
+          style={{ flexShrink: 0, marginBottom: token.marginSM, borderRadius: detail.borderRadius }}
+        />
+      )}
       {!model.workspaceReady ? (
         <div className="workspace-empty" style={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center', padding: token.paddingXL }}>
           <ContentLoading label={t('正在恢复工作区…')} />

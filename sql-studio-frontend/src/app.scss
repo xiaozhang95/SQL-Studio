@@ -146,9 +146,9 @@ body {
   overflow-x: auto;
 }
 
-// 重置浏览器的按钮焦点描边，由 Ant Design 组件主题管理焦点外观。
-:where(button:focus, input:is([type='button'], [type='submit'], [type='reset']):focus, [role='button']:focus) {
-  outline: none;
+// Ant Design 的无冒号标签仍生成占位空格。横向表单由标签列统一留出间距。
+.sql-studio-theme .ant-form-item-label > label.studio-form-label.ant-form-item-no-colon::after {
+  display: none;
 }
 
 // 单选和复选的焦点位于透明 input，指示线画在可见的控件外壳上。
@@ -190,17 +190,21 @@ body {
   color: var(--chat-history-foreground, var(--text-secondary));
 }
 
-.chat-history-actions {
-  opacity: 0;
-  pointer-events: none;
+// 鼠标悬停或键盘聚焦时用操作替换时间，触屏上时间另起一行。
+@media (hover: hover) {
+  .chat-history-row:not(:hover, :focus-within) .chat-history-actions,
+  .user-message:not(:hover, :focus-within) .user-message-actions {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .chat-history-time {
+    grid-area: 1 / 1;
+  }
+  .chat-history-row:is(:hover, :focus-within) .chat-history-time {
+    visibility: hidden;
+  }
 }
-.chat-history-row:is(:hover, :focus-within) .chat-history-actions {
-  opacity: 1;
-  pointer-events: auto;
-}
-.chat-history-row:is(:hover, :focus-within) .chat-history-time {
-  visibility: hidden;
-}
+
 // 桌面与抽屉会话列表共用 Dock 的悬停与选中反馈。
 .chat-history-list .ant-conversations-item {
   &:not(.ant-conversations-item-disabled):hover {
@@ -290,6 +294,11 @@ body,
 .results-resizer:hover,
 .results-panel.is-resizing .results-resizer {
   background: var(--ant-control-item-bg-hover);
+}
+// 拖动条位于裁剪边缘，键盘焦点线画在命中区内侧。
+.sql-studio-theme [role='separator'][tabindex]:focus-visible {
+  outline: var(--ant-line-width) solid var(--primary);
+  outline-offset: calc(-1 * var(--ant-line-width));
 }
 .workspace:has(.sidebar.is-resizing),
 .workspace:has(.sidebar.is-resizing) * {
@@ -413,7 +422,7 @@ body,
   overflow: visible;
 }
 
-.results-resizer:hover > span,
+.results-resizer:is(:hover, :focus-visible) > span,
 .results-panel.is-resizing .results-resizer > span {
   --resize-grip-color: var(--text-tertiary);
 }
@@ -422,7 +431,11 @@ body,
   flex: none;
 }
 // 查询结果和通用表格共用列宽手柄外观，透明命中区不影响排序图标与文字。
-:is(.resizable-table .resizable-column-resizer, .data-table .data-column-resizer) {
+:is(.resizable-table, .result-scroll)[data-resizing-column] {
+  cursor: col-resize;
+  user-select: none;
+}
+:is(.resizable-table, .data-table) .resizable-column-resizer {
   position: absolute;
   inset-block: 4px;
   inset-inline-end: 0;
@@ -441,7 +454,7 @@ body,
     background: transparent;
   }
 
-  &:hover::after {
+  &:is(:hover, :focus-visible)::after {
     background: var(--ant-color-text-tertiary);
   }
 }
@@ -596,11 +609,16 @@ html[data-theme='light'] .workspace-result-table.ant-table-wrapper {
 
 $inactive-button: ':disabled, .ant-btn-disabled, .ant-btn-loading, [aria-disabled="true"], [aria-busy="true"], :where(.ant-tabs-tab-remove:has(> [aria-disabled="true"]), .ant-typography-copy:has(> .anticon-loading))';
 
-// 按钮的原生焦点描边由主题关闭，键盘焦点使用主题色阴影。
+// 只替换有主题焦点反馈的按钮描边，其他可聚焦元素保留原生指示。
 .sql-studio-theme
   :is(.ant-btn, .ant-switch, .ant-tabs-nav-add, .ant-tabs-nav-more, .ant-tabs-tab-remove, .ant-modal-close, .ant-drawer-close, .ant-alert-close-icon, .ant-typography-copy):not(#{$inactive-button}) {
   &:focus-visible {
     box-shadow: var(--dock-control-interaction-shadow);
+    outline: none;
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+      outline-offset: 1px;
+    }
   }
 }
 
@@ -814,8 +832,10 @@ $inactive-button: ':disabled, .ant-btn-disabled, .ant-btn-loading, [aria-disable
     align-items: center;
   }
 
-  .ant-tabs-tab:not(:hover, :focus-within, .ant-tabs-tab-active) .ant-tabs-tab-remove {
-    opacity: 0;
+  @media (hover: hover) {
+    .ant-tabs-tab:not(:hover, :focus-within, .ant-tabs-tab-active) .ant-tabs-tab-remove {
+      opacity: 0;
+    }
   }
 }
 
@@ -985,7 +1005,6 @@ $inactive-button: ':disabled, .ant-btn-disabled, .ant-btn-loading, [aria-disable
 
 // Sender 内层输入聚焦时，外层使用与表单控件相同的投影。
 .agent-composer:has(.ant-sender-input:focus-within) {
-  --chat-composer-border: transparent;
   --chat-composer-shadow: var(--dock-control-interaction-shadow);
 }
 
@@ -994,16 +1013,10 @@ $inactive-button: ':disabled, .ant-btn-disabled, .ant-btn-loading, [aria-disable
   color: var(--text-secondary);
 }
 
-// 用户消息的编辑/复制操作只在悬停或键盘聚焦时出现，保持气泡本身简洁。
-.user-message-actions {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 120ms ease;
-}
-.user-message:hover .user-message-actions,
-.user-message:focus-within .user-message-actions {
-  opacity: 1;
-  pointer-events: auto;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .user-message-actions {
+    transition: opacity var(--ant-motion-duration-fast) ease;
+  }
 }
 
 // Monitor 概览随窗口宽度切换列数，卡片间距由主题提供。

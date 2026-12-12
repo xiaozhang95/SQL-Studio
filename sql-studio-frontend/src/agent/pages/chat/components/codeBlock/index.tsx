@@ -6,10 +6,11 @@ import { sql } from '@codemirror/lang-sql'
 import { EditorView } from '@codemirror/view'
 import CodeMirror from '@uiw/react-codemirror'
 import { Button, Space, theme, Typography } from 'antd'
-import { useMemo } from 'react'
+import { useContext, useMemo } from 'react'
 
 import ContentCard from '@/components/contentCard'
 import { useNavigationLock } from '@/contexts/navigationLock'
+import { ThemeModeContext } from '@/contexts/themeMode'
 import { useTranslation } from '@/hooks/useTranslation'
 import { requestOpenQuery } from '@/services/openQuery'
 
@@ -48,6 +49,7 @@ function formatJsonText(text: string) {
 
 export function CodeBlock({ text, language, title, formatJson = false, allowOpen = false }: { text: string; language: string; title?: string; formatJson?: boolean; allowOpen?: boolean }) {
   const { t } = useTranslation()
+  const mode = useContext(ThemeModeContext)
   const { locked } = useNavigationLock()
 
   const { token } = theme.useToken()
@@ -75,14 +77,14 @@ export function CodeBlock({ text, language, title, formatJson = false, allowOpen
         },
         '&.cm-focused': { outline: 'none' },
         '.cm-scroller': { overflow: 'auto', fontFamily: 'inherit', fontSize: 'var(--ant-font-size)', lineHeight: '1.72' },
-        '.cm-content': { padding: '12px 14px', fontFamily: 'inherit' }
+        '.cm-content': { padding: 'var(--ant-padding-sm) var(--ant-padding)', fontFamily: 'inherit' }
       })
     ]
   }, [sqlLanguage, language, token.colorBgContainer, token.colorText])
   return (
     <ContentCard
       code
-      title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>{title ?? (sqlLanguage ? 'SQL' : language || t('代码'))}</span>}
+      title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: token.marginXXS }}>{title ?? (sqlLanguage ? 'SQL' : language || t('代码'))}</span>}
       extra={
         <Space size={2}>
           <Typography.Text {...CHAT.copyControl} copyable={{ text, tooltips: false }} />
@@ -97,7 +99,7 @@ export function CodeBlock({ text, language, title, formatJson = false, allowOpen
         editable={false}
         readOnly
         maxHeight={`${APPEARANCE.resultPreviewHeight}px`}
-        theme={token.colorBgBase === '#000' ? 'dark' : 'light'}
+        theme={mode}
         basicSetup={{ lineNumbers: false, foldGutter: false, highlightActiveLine: false, highlightActiveLineGutter: false, autocompletion: false }}
       />
     </ContentCard>

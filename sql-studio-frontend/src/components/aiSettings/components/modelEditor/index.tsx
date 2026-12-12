@@ -4,6 +4,7 @@ import { Button, Flex, Form, Input, Modal, Select, Typography } from 'antd'
 import { aiProviders } from '@/ai'
 import type { AIProviderType } from '@/ai/typings'
 import ErrorNotice from '@/components/errorNotice'
+import { formModalRootClassName, horizontalForm, scrollingModalBodyStyle } from '@/constant/appearance'
 import { useTranslation } from '@/hooks/useTranslation'
 
 import AIProviderIcon from '../../../aiProviderIcon'
@@ -16,6 +17,8 @@ export default function ModelEditor({ editor }: { editor: ReturnType<typeof useM
   const modelError = draft?.modelsError ? t(draft.modelsError) : editor.duplicate ? t('该供应商的此模型已添加') : ''
   return (
     <Modal
+      rootClassName={formModalRootClassName}
+      styles={{ body: scrollingModalBodyStyle }}
       title={editor.editing ? t('编辑模型') : t('添加模型')}
       open={Boolean(draft)}
       onCancel={editor.close}
@@ -26,8 +29,8 @@ export default function ModelEditor({ editor }: { editor: ReturnType<typeof useM
     >
       {draft && (
         <>
-          <ErrorNotice error={editor.error} style={{ marginBottom: 16 }} />
-          <Form layout="horizontal" labelCol={{ flex: '96px' }} wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }} labelAlign="right">
+          <ErrorNotice error={editor.error} style={{ marginBottom: 'var(--ant-margin)' }} />
+          <Form {...horizontalForm('96px')}>
             <Form.Item label={t('供应商')} required>
               <Select<AIProviderType>
                 aria-label={t('模型供应商')}

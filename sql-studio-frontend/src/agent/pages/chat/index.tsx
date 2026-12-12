@@ -21,7 +21,7 @@ import { useAgentSidebar } from './hooks/sidebar'
 
 const defaultConversationTitle = '新建会话'
 
-export function ChatPage({ dark, workspace }: { dark: boolean; workspace: WorkspaceController }) {
+export function ChatPage({ workspace }: { workspace: WorkspaceController }) {
   const { t } = useTranslation()
 
   const operation = useOperationMode(workspace)
@@ -43,7 +43,6 @@ export function ChatPage({ dark, workspace }: { dark: boolean; workspace: Worksp
   )
   return (
     <ChatLayout
-      dark={dark}
       banner={
         <PageErrorBanner
           errors={[workspace.restoreError, chat.error, chat.loadError, chat.confirmWrite.error, ai.readError, ai.choiceError]}

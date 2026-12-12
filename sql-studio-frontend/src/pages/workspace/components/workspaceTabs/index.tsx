@@ -240,7 +240,18 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderV
           destroyOnHidden: !designer && !redis,
           children: (
             <>
-              <div className="workspace-page" style={{ height: '100%', minWidth: 0, display: contentPending ? 'none' : 'flex', flexDirection: 'column', minHeight: 0, gap }}>
+              <div
+                className="workspace-page"
+                style={{
+                  height: '100%',
+                  minWidth: 0,
+                  display: contentPending ? 'none' : 'flex',
+                  flexDirection: 'column',
+                  minHeight: 0,
+                  overflowY: item.kind === 'query' && !redis ? 'auto' : undefined,
+                  gap
+                }}
+              >
                 {viewDesigner
                   ? renderViewDesigner(item)
                   : designer

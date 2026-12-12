@@ -45,7 +45,7 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
   const [saving, setSaving] = useState(false)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
-  const [refreshError, setRefreshError] = useState('')
+  const [pageError, setPageError] = useState('')
   const [collations, setCollations] = useState<CollationOption[]>([])
   const [original, setOriginal] = useState<FieldDefinition[]>([])
   const [schemas, setSchemas] = useState<string[]>([])
@@ -98,7 +98,7 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
     const tableAction = action === ObjectAction.CreateTable || action === ObjectAction.EditTable
     const simpleAction = simple?.actions.includes(action) && simple.canApply?.(action, target) !== false
     if (!adapter && !(tableAction && designer && designer.canApply?.(action, target) !== false) && !(action === ObjectAction.EditDatabase && engine.databaseEditor) && !simpleAction) {
-      message.info('该引擎暂不支持可视化结构管理')
+      setPageError(t('该引擎暂不支持可视化结构管理'))
       return
     }
     const controller = new AbortController()
@@ -110,7 +110,7 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
     setLoading(true)
     setReady(false)
     setError('')
-    setRefreshError('')
+    setPageError('')
     setPreviewSQL('')
     setDirty(false)
     onDirtyChange?.(false)
@@ -276,7 +276,7 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
     setSaving(true)
     onBusyChange(true)
     setError('')
-    setRefreshError('')
+    setPageError('')
     let reopen: ObjectTarget | undefined
     let refreshFailure = ''
     let submitted = false
@@ -328,7 +328,7 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
       release(controller)
     }
     if (reopen && !controller.signal.aborted) await open(ObjectAction.EditTable, reopen)
-    if (refreshFailure && !controller.signal.aborted) setRefreshError(refreshFailure)
+    if (refreshFailure && !controller.signal.aborted) setPageError(refreshFailure)
   }
   const initialize = useEffectEvent(() => {
     if (initial && !blocked && !request.current && !currentDialog.current) void open(initial.action, initial.target)
@@ -347,8 +347,8 @@ export function useObjectManagement({ connections, blocked, onBusyChange, onChan
     saving,
     ready,
     error,
-    refreshError,
-    clearRefreshError: () => setRefreshError(''),
+    pageError,
+    clearPageError: () => setPageError(''),
     collations,
     original,
     schemas,

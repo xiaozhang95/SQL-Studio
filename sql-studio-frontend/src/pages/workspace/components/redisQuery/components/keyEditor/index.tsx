@@ -6,7 +6,7 @@ import { Button, Flex, Form, Input, InputNumber, Tag, theme, Typography } from '
 import { useMemo } from 'react'
 
 import StudioIcon from '@/components/studioIcon'
-import { appearance, layoutDividerBorder } from '@/constant/appearance'
+import { appearance, horizontalForm, layoutDividerBorder } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 import { useTranslation } from '@/hooks/useTranslation'
 import { redisKeyLimits } from '@/services/redis'
@@ -83,15 +83,7 @@ export default function KeyEditor({ selected, detail, saving, themeMode, onSave,
       </div>
 
       <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: token.padding }}>
-        <Form
-          layout="horizontal"
-          variant="filled"
-          colon={false}
-          labelCol={{ flex: redisPanelLayout.keyLabelWidth[language] }}
-          labelAlign="right"
-          wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }}
-          disabled={saving}
-        >
+        <Form {...horizontalForm(redisPanelLayout.keyLabelWidth[language])} variant="filled" disabled={saving}>
           <Form.Item
             label={t('键名')}
             htmlFor="redis-detail-name"

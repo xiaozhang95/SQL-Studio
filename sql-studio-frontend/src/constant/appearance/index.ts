@@ -1,4 +1,4 @@
-import type { ButtonProps, CardProps, ConfigProviderProps, ModalProps, SwitchProps } from 'antd'
+import type { ButtonProps, CardProps, ConfigProviderProps, FormProps, ModalProps, SwitchProps } from 'antd'
 import type { CSSProperties } from 'react'
 
 import { cardDockStyles } from '@/constant/theme'
@@ -18,6 +18,28 @@ export const appearance = {
   panelHeaderHeight: number
   railIconSize: number
   railUtilityIconSize: number
+}
+
+/** 窄视口仍保留两列，长标签在列内增高，错误和说明跟随右侧输入。 */
+export function horizontalForm(labelWidth = '112px') {
+  return {
+    layout: 'horizontal',
+    labelAlign: 'right',
+    labelWrap: true,
+    colon: false,
+    labelCol: {
+      flex: `0 0 ${labelWidth}`,
+      style: { maxWidth: '45%', textAlign: 'end', paddingBlock: 0, paddingInlineEnd: 'var(--ant-padding-xs)' }
+    },
+    wrapperCol: { flex: '1 1 0', style: { minWidth: 0 } },
+    classNames: { label: 'studio-form-label' },
+    styles: {
+      label: { height: 'auto', minHeight: 'var(--ant-control-height)', overflowWrap: 'anywhere' },
+      content: { minWidth: 0 },
+      help: { overflowWrap: 'anywhere' },
+      extra: { overflowWrap: 'anywhere' }
+    }
+  } as const satisfies Pick<FormProps, 'layout' | 'labelAlign' | 'labelWrap' | 'colon' | 'labelCol' | 'wrapperCol' | 'classNames' | 'styles'>
 }
 
 export const layoutDividerBorder = 'var(--ant-line-width) solid var(--layout-divider)'

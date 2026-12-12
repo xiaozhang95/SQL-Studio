@@ -64,6 +64,9 @@ export default function AppRail({ section, themeMode, disabled = false, onOpenWo
         display: 'flex',
         flex: 'none',
         width: 'clamp(50px, 5.625vw, 78px)',
+        minHeight: 0,
+        overflowY: 'auto',
+        overflowX: 'hidden',
         flexDirection: 'column',
         alignItems: 'center',
         gap: token.marginXS,
@@ -72,7 +75,7 @@ export default function AppRail({ section, themeMode, disabled = false, onOpenWo
         userSelect: 'none'
       }}
     >
-      <nav style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: token.marginSM, width: '100%' }} aria-label={t('工作区')}>
+      <nav style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: token.marginSM, width: '100%', flexShrink: 0 }} aria-label={t('工作区')}>
         {items.map((item) => (
           <Button
             key={item.key}

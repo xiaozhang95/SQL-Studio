@@ -1,4 +1,3 @@
-import type { MessageInstance } from 'antd/es/message/interface'
 import { useLayoutEffect, useRef } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
 
@@ -19,7 +18,7 @@ type Options = {
   objects: Pick<ReturnType<typeof useDatabaseObjects>, 'snapshots' | 'verifyConnection'>
   running: boolean
   request: { current: AbortController | null }
-  message: Pick<MessageInstance, 'info'> & { error: (reason: string, tabId?: string) => unknown }
+  message: { info: (reason: string, tabId: string) => void; error: (reason: string, tabId?: string) => void }
   startRun: (id: string, run: RunState, preserveSearch: boolean) => AbortController
   finishRun: (controller: AbortController) => void
   publishResult: (id: string, run: RunState) => void
@@ -46,7 +45,7 @@ export function createQueryExecutor({ connections, objects, running, request, me
       return
     }
     if (!statements.length) {
-      message.info(redis ? '请输入一条有效的 Redis 命令' : statement.trim() ? '内容仅包含注释或空白，无需执行' : '请先输入 SQL 语句')
+      message.info(redis ? '请输入一条有效的 Redis 命令' : statement.trim() ? '内容仅包含注释或空白，无需执行' : '请先输入 SQL 语句', tabId)
       return
     }
     const source = `${target.name} / ${scope.database || '未选择数据库'}${scope.schema ? ' / ' + scope.schema : ''}`

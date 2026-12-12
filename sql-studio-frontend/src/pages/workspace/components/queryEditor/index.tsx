@@ -24,7 +24,7 @@ import { DatabaseEngine } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { ThemeMode } from '@/typings/theme'
 
-import { workspaceCardSections, workspaceContentInsetStyle } from '../../constant/layout'
+import { queryEditorPanelStyle, workspaceCardSections, workspaceContentInsetStyle } from '../../constant/layout'
 import { useAISQL } from '../../hooks/useAISQL'
 import { useSQLCompletion } from '../../hooks/useSQLCompletion'
 import { useSQLCompletionPopup } from '../../hooks/useSQLCompletionPopup'
@@ -76,7 +76,7 @@ export default function QueryEditor({ model, themeMode }: Props) {
   const editorStyle = {
     ...workspaceContentInsetStyle(token),
     flex: 1,
-    minHeight: 0,
+    minHeight: token.controlHeight * 3,
     position: 'relative'
   } satisfies CSSProperties
   const { body } = workspaceCardSections(token)
@@ -127,7 +127,7 @@ export default function QueryEditor({ model, themeMode }: Props) {
     [updateCompletion]
   )
   return (
-    <section className="editor-panel" style={{ ...body, rowGap: token.paddingSM, flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+    <section className="editor-panel" style={{ ...body, ...queryEditorPanelStyle, rowGap: token.paddingSM }}>
       <QueryToolbar
         model={model}
         disabled={running}

@@ -38,7 +38,7 @@ export default function QueryToolbar({ model, disabled, runActions, children }: 
         onSchema={(schema) => selectObject(tab.database, undefined, tab.connectionId, schema)}
       />
       {runActions && (
-        <Flex align="center" gap={token.marginXXS} wrap>
+        <Flex align="center" gap={token.marginXXS} wrap style={{ minWidth: 0 }}>
           {runActions}
         </Flex>
       )}

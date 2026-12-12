@@ -56,7 +56,7 @@ const emptyTab: WorkspaceTab = { ...emptyScope, id: '', title: '', kind: 'query'
 export const useWorkspace = (active = true) => {
   const { t } = useTranslation()
 
-  const { message, modal } = AntApp.useApp()
+  const { modal } = AntApp.useApp()
   const [refresh, setRefresh] = useState(0)
   const [connectionModal, setConnectionModal] = useState(false)
   const [desktopClosing, setDesktopClosing] = useState(false)
@@ -110,7 +110,7 @@ export const useWorkspace = (active = true) => {
   const [ddl, setDDL] = useState('')
   const [structureError, setStructureError] = useState('')
   const [operationError, setOperationError] = useState('')
-  const [queryPreparationError, setQueryPreparationError] = useState<{ tabId: string; reason: string }>()
+  const [queryNotice, setQueryNotice] = useState<{ tabId: string; reason: string; type: 'info' | 'error' }>()
   const [structureLoading, setStructureLoading] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [historySearch, setHistorySearch] = useState('')
@@ -753,7 +753,7 @@ export const useWorkspace = (active = true) => {
   async function closeScope(id: string, db?: string) {
     if (closingScope.current) return false
     if (objectBusy || objectManagement.dialog || Object.values(designerBusy).some(Boolean)) {
-      message.info(t('请等待当前对象操作完成后再关闭'))
+      setOperationError(t('请等待当前对象操作完成后再关闭'))
       return false
     }
     closingScope.current = true
@@ -859,7 +859,7 @@ export const useWorkspace = (active = true) => {
             page.connectionId === id && page.database === db && page.schema === schema && (['table-design', 'table-create', 'view-design', 'view-create'].includes(page.kind) || designerDirty[page.id])
         )
       ) {
-        message.info(t('请先保存或关闭此 Schema 中的设计及未保存的数据修改'))
+        setOperationError(t('请先保存或关闭此 Schema 中的设计及未保存的数据修改'))
         return
       }
       if (objectAction === ObjectAction.CreateTable) {
@@ -1030,14 +1030,14 @@ export const useWorkspace = (active = true) => {
     running,
     request,
     message: {
-      info: (content) => message.info(typeof content === 'string' ? t(content) : content),
+      info: (reason, tabId) => setQueryNotice({ reason, tabId, type: 'info' }),
       error: (reason, tabId) => {
-        if (tabId) setQueryPreparationError({ reason, tabId })
+        if (tabId) setQueryNotice({ reason, tabId, type: 'error' })
         else setOperationError(reason)
       }
     },
     startRun: (tabId, run, preserveSearch) => {
-      setQueryPreparationError((error) => (error?.tabId === tabId ? undefined : error))
+      setQueryNotice((notice) => (notice?.tabId === tabId ? undefined : notice))
       return startRun(tabId, run, preserveSearch)
     },
     finishRun,
@@ -1073,7 +1073,7 @@ export const useWorkspace = (active = true) => {
   function executeCurrentSQL(statement: string, singleStatement = false) {
     if (!tab.id || tab.kind !== 'query' || activeTabRef.current !== tab.id || !storage.pageReady) return
     if ((!connection && !redisConnection) || !objects.connected) {
-      message.info(t('请先选择连接并等待库列表加载完成'))
+      setQueryNotice({ reason: '请先选择连接并等待库列表加载完成', tabId: tab.id, type: 'info' })
       return
     }
     if (running || request.current) return
@@ -1248,10 +1248,11 @@ export const useWorkspace = (active = true) => {
     pageLoadFailed: storage.pageLoadFailed,
     retryPage: storage.retryPage,
     operationError,
-    queryPreparationError: queryPreparationError?.tabId === tab.id ? queryPreparationError.reason : undefined,
+    queryNotice: queryNotice?.tabId === tab.id ? queryNotice : undefined,
+    clearQueryInfo: () => setQueryNotice((notice) => (notice?.tabId === tab.id && notice.type === 'info' ? undefined : notice)),
     clearOperationError: () => {
       setOperationError('')
-      setQueryPreparationError((error) => (error?.tabId === tab.id ? undefined : error))
+      setQueryNotice((notice) => (notice?.tabId === tab.id && notice.type === 'error' ? undefined : notice))
     },
     saving,
     explorer,

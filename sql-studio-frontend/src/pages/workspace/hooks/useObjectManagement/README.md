@@ -1,6 +1,6 @@
 # 对象管理生命周期
 
-操作后的刷新失败通过 refreshError 返回，明确提示操作已经生效。表设计页在表单 ErrorNotice 中展示，已关闭弹窗的操作由工作区 PageErrorBanner 展示。clearRefreshError 清理该提示。
+`pageError` 提供引擎不支持当前操作的提示或操作生效后的刷新失败原因。表设计页将当前页错误登记至页面通栏，弹窗打开时在表单中展示，关闭后由工作区 PageErrorBanner 展示。`clearPageError()` 清理该提示。
 
 [源码](index.ts) · [hooks 索引](../README.md)
 

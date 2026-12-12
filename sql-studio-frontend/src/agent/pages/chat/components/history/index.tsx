@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import DeleteDialog from '@/components/deleteDialog'
 import ErrorNotice from '@/components/errorNotice'
 import { SidebarHeader, SidebarSearch } from '@/components/sidebarControls'
+import { horizontalForm } from '@/constant/appearance'
 import type { useSidebarResize } from '@/hooks/useSidebarResize'
 import { useTranslation } from '@/hooks/useTranslation'
 
@@ -151,7 +152,7 @@ export function History(props: Props) {
         cancelButtonProps={{ disabled: rename.busy }}
       >
         <ErrorNotice error={rename.error} style={{ marginBottom: token.margin }} />
-        <Form form={rename.form} layout="horizontal" labelCol={{ flex: '80px' }} wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }} disabled={rename.busy} onFinish={rename.save}>
+        <Form form={rename.form} {...horizontalForm('80px')} disabled={rename.busy} onFinish={rename.save}>
           <Form.Item
             name="title"
             label={t('会话名称')}
@@ -226,7 +227,7 @@ function HistoryContents({
               group.items.length ? (
                 <div key={group.key}>
                   {group.key !== 'earlier' && (
-                    <Typography.Text strong type="secondary" style={{ display: 'block', minHeight: 28, padding: '6px 8px 0' }}>
+                    <Typography.Text strong type="secondary" style={{ display: 'block', minHeight: token.controlHeight, paddingBlockStart: token.paddingXS, paddingInline: token.paddingXS }}>
                       {t(group.label)}
                     </Typography.Text>
                   )}
@@ -238,7 +239,13 @@ function HistoryContents({
                     }}
                     styles={{
                       root: { display: 'flex', flexDirection: 'column', rowGap: token.marginXXS, padding: 0, overflow: 'visible' },
-                      item: { minHeight: 34, padding: '5px 8px', border: `${token.lineWidth}px solid transparent`, borderRadius: token.borderRadiusLG }
+                      item: {
+                        minHeight: token.controlHeight,
+                        paddingBlock: token.paddingXXS,
+                        paddingInline: token.paddingXS,
+                        border: `${token.lineWidth}px solid transparent`,
+                        borderRadius: token.borderRadiusLG
+                      }
                     }}
                     items={group.items.map((i) => ({
                       key: i.id,
@@ -250,7 +257,7 @@ function HistoryContents({
                             {i.title}
                           </Typography.Text>
                           <span style={{ display: 'grid', flex: 'none', alignItems: 'center', justifyItems: 'end' }}>
-                            <span className="chat-history-time" style={{ gridArea: '1 / 1', fontVariantNumeric: 'tabular-nums' }}>
+                            <span className="chat-history-time" style={{ fontVariantNumeric: 'tabular-nums' }}>
                               {timeLabel(i.updatedAt)}
                             </span>
                             <span className="chat-history-actions" style={{ gridArea: '1 / 1', display: 'flex' }} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>

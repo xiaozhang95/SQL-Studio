@@ -25,7 +25,7 @@
 - 主题按钮保存与当前相反的主题，保留现有字号和语言；保存期间显示加载态。
 - Electron 检查更新时，[侧栏更新入口](components/updateIndicator/README.md)在主题分隔线上方显示加载图标，发现新版本后切换为下载图标。Windows 安装版点击后显示圆环进度，校验完成后可重启安装。下载、加载、进度环和重启安装与主题、设置共用 18px 的 StudioIcon、辅助入口尺寸及 Dock 底板。检查和下载期间仅显示状态。侧栏和设置页共用 [桌面更新状态](../../hooks/useDesktopUpdates/README.md)。
 - 系统设置入口使用 [StudioIcon](../studioIcon/README.md) 的滑块图标，与主题入口共用 18px 尺寸，通过 `SystemSettings variant="rail"` 打开设置弹窗。
-- Web 和桌面共用左侧导航；窄屏收窄导航栏并保留图标入口。
+- Web 和桌面共用左侧导航；窄屏收窄导航栏并保留图标入口。高度不足时导航栏独立纵向滚动，入口保持原有尺寸。
 
 ## 边界
 

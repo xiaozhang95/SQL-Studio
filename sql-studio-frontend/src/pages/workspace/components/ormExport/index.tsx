@@ -1,7 +1,7 @@
 import { Alert, Form, Input, Modal, Progress, Select, theme, Typography } from 'antd'
 
 import ErrorNotice from '@/components/errorNotice'
-import { scrollingModalBodyStyle } from '@/constant/appearance'
+import { horizontalForm, scrollingModalBodyStyle } from '@/constant/appearance'
 import { useTranslation } from '@/hooks/useTranslation'
 
 import type { useOrmExport } from '../../hooks/useOrmExport'
@@ -38,10 +38,7 @@ export default function OrmExport({ model }: { model: ReturnType<typeof useOrmEx
         <Form<OrmOptions>
           form={form}
           preserve={false}
-          layout="horizontal"
-          labelWrap
-          labelCol={{ style: { width: '9em' } }}
-          wrapperCol={{ style: { minWidth: 0, flex: '1 1 0' } }}
+          {...horizontalForm('9em')}
           disabled={busy}
           initialValues={{ format: 'mybatis', packageName: model.formats.mybatis.defaultName }}
           onFinish={(options) => void model.start(options)}

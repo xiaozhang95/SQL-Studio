@@ -12,7 +12,7 @@ import type { Connection } from '@/typings/database'
 import type { ThemeMode } from '@/typings/theme'
 import type { HistoryItem } from '@/typings/workspace'
 
-import { workspaceCardSections } from '../../constant/layout'
+import { queryEditorPanelStyle, workspaceCardSections } from '../../constant/layout'
 import { useSQLImport } from '../../hooks/useSQLImport'
 import type { WorkspaceModel } from '../../hooks/useWorkspace'
 import QueryHistory from '../queryHistory'
@@ -59,8 +59,8 @@ export default function RedisQuery({ model, connection, active, themeMode }: Pro
   usePageError(active && status === 'error' ? snapshot?.error : undefined, connection.id)
 
   return (
-    <section className="editor-panel" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap }}>
-      <div style={{ ...body, display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+    <section className="editor-panel" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflowY: 'auto', gap }}>
+      <div style={{ ...body, ...queryEditorPanelStyle }}>
         <QueryToolbar
           model={model}
           disabled={blocked}
@@ -130,7 +130,7 @@ export default function RedisQuery({ model, connection, active, themeMode }: Pro
               onVerifyConnection={objects.verifyConnection}
             />
             {active && editorMode && (
-              <div style={{ ...inset, display: 'flex', flex: 1, minWidth: 0, minHeight: 0 }}>
+              <div style={{ ...inset, display: 'flex', flex: 1, minWidth: 0, minHeight: token.controlHeight * 3 }}>
                 <Editor
                   model={model}
                   themeMode={themeMode}

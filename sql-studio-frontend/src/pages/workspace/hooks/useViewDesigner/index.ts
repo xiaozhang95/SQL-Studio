@@ -20,7 +20,7 @@ export type ViewDesignerOptions = {
 
 export function useViewDesigner({ page, engine, available, blocked, onBusyChange, onDirtyChange, onCommitted, onChanged }: ViewDesignerOptions) {
   const { t } = useTranslation()
-  const { modal, message } = App.useApp()
+  const { modal } = App.useApp()
   const adapter = getDatabaseAdapter(engine)
   const { id, connectionId, database, schema = '', table } = page
   const creating = page.kind === 'view-create'
@@ -118,9 +118,7 @@ export function useViewDesigner({ page, engine, available, blocked, onBusyChange
       return true
     } catch (cause) {
       if (!controller.signal.aborted) {
-        const text = cause instanceof Error ? cause.message : t('保存视图失败')
-        setError(text)
-        void message.error(t(text))
+        setError(cause instanceof Error ? cause.message : t('保存视图失败'))
       }
       return false
     } finally {
@@ -135,6 +133,7 @@ export function useViewDesigner({ page, engine, available, blocked, onBusyChange
     if (!canSave) return
     try {
       const { sql, table: target, name: viewName } = prepare()
+      setError(undefined)
       setPreviewSQL(sql)
       return { sql, submit: () => submit(sql, target, viewName) }
     } catch (cause) {

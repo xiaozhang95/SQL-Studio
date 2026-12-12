@@ -4,7 +4,7 @@
 
 聊天输入框使用 token.padding（默认 16px）作为底部留白，并按自身拖拽逻辑伸缩。输入框下方的核对提醒跟随全局界面字号。
 
-ChatPage 组合会话列表、回复、思考过程、结果表和输入框。workspace 提供本地记录状态，dark 沿用全局主题；页面切换、系统设置和主题由全局 Rail 承载，chat 不再接收 AppearancePreferences 或 onBack。后台布局和配置保存不在顶部展示 loading。后台配置冲突后应用服务端最新配置。会话管理和布局恢复错误在内容上方的 PageErrorBanner 展示，布局恢复失败时可从通栏重试。会话内容加载、流式回复和弹窗错误均使用共享 ErrorNotice，展示于所属内容区域。所有请求和状态由 hooks 管理，Transcript 按 activeId 重建滚动状态。
+ChatPage 组合会话列表、回复、思考过程、结果表和输入框。workspace 提供本地记录状态，聊天布局和代码预览通过 ThemeModeContext 读取已应用的主题模式；页面切换、系统设置和主题由全局 Rail 承载，chat 不再接收 AppearancePreferences 或 onBack。后台布局和配置保存不在顶部展示 loading。后台配置冲突后应用服务端最新配置。会话管理和布局恢复错误在内容上方的 PageErrorBanner 展示，布局恢复失败时可从通栏重试。会话内容加载、流式回复和弹窗错误均使用共享 ErrorNotice，展示于所属内容区域。所有请求和状态由 hooks 管理，Transcript 按 activeId 重建滚动状态。
 
 用户提问右对齐，使用无投影的蓝色气泡，与会话列表项和输入区共用主题默认圆角。助手正文沿内容左边线直接排版。执行过程从正文上方的行内入口展开。每张结果表各自提供蓝色「导出 Excel」按钮。
 

@@ -7,7 +7,7 @@ import DatabasePage, { DatabasePageTitle } from '@/components/databasePage'
 import type { DatabasePageProps } from '@/components/databasePage'
 import EngineIcon from '@/components/engineIcon'
 import StudioIcon from '@/components/studioIcon'
-import { appearance, compactCardStyles, layoutDividerBorder } from '@/constant/appearance'
+import { appearance, compactCardStyles, horizontalForm, layoutDividerBorder } from '@/constant/appearance'
 import { databaseSectionIconNames } from '@/constant/databaseSectionIcons'
 import { cardDockStyles } from '@/constant/theme'
 import { useNavigationLockEffect } from '@/contexts/navigationLock'
@@ -87,7 +87,7 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
       </ContentCard>
       {!result ? (
         <>
-          <Form layout="horizontal" labelWrap labelCol={{ flex: '0 0 clamp(88px, 30%, 132px)' }} wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }} disabled={busy}>
+          <Form {...horizontalForm('clamp(88px, 30%, 132px)')} disabled={busy}>
             <Flex vertical gap="middle">
               <div style={{ display: 'grid', gridTemplateColumns: screens.lg ? 'minmax(0, 1fr) auto minmax(0, 1fr)' : 'minmax(0, 1fr)', gap: token.marginSM }}>
                 <ContentCard
@@ -232,7 +232,7 @@ export default function DatabaseSync({ connections, initialConnection, onCreated
                     )}
                   </Flex>
                   {!schemaSync && (
-                    <div style={{ marginTop: 10, paddingTop: 10, borderBlockStart: layoutDividerBorder }}>
+                    <div style={{ marginBlockStart: token.marginSM, paddingBlockStart: token.paddingSM, borderBlockStart: layoutDividerBorder }}>
                       <Checkbox checked={values.createDatabase} disabled={busy} onChange={(event) => update({ createDatabase: event.target.checked })}>
                         {t('目标库不存在时新建')}
                       </Checkbox>

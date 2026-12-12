@@ -8,7 +8,7 @@ CSS 变量键为 `sql-studio-theme`。工作区、Agent 与弹窗通过这个作
 
 工作区、AI 助手、监控和同步使用 `colorBgContainer` 作为容器色。查询工作区的 SQL 编辑器和执行消息在亮色模式使用由布局底和容器底调出的浅灰内嵌面。数据结果和摘要表使用近白表身及共享浅灰表头。暗色工作区沿用半透明内嵌底板。Modal、Drawer 的内容区继承浮层底色 `colorBgElevated`。只读 SQL 预览与共用分页底栏随所在页面、浮层或卡片显示背景。
 
-`colorBorder`、`colorBorderSecondary`、`colorBorderDisabled` 和 `colorSplit` 共用中性边框色，亮色为 `#dedede`，暗色为 `#292929`。卡片、弹框、分隔线、表格和带边框的普通控件均使用这一主题色。在各主题的布局、容器和浮层背景上保留细微的分隔线。Ant Design 的键盘焦点线宽通过 `lineWidthFocus` 设为 1px，Button 组件单独使用 0。app.scss 重置浏览器默认的按钮焦点描边，可用按钮在键盘聚焦时显示共享主题色阴影。输入框、数字输入框、下拉框和日期时间选择器在普通聚焦态使用透明边框与主题色柔和外阴影。校验状态使用对应语义色。填充式控件在校验失败和警告时分别使用 `colorError` 和 `colorWarning` 绘制边框，失焦时仍保留。
+`colorBorder`、`colorBorderSecondary`、`colorBorderDisabled` 和 `colorSplit` 共用中性边框色，亮色为 `#dedede`，暗色为 `#292929`。卡片、弹框、分隔线、表格和带边框的普通控件均使用这一主题色。在各主题的布局、容器和浮层背景上保留细微的分隔线。Ant Design 的键盘焦点线宽通过 `lineWidthFocus` 设为 1px，Button 组件单独使用 0。app.scss 仅替换已有主题焦点反馈的按钮描边。键盘聚焦使用共享主题色阴影，强制颜色模式保留高亮轮廓，分隔条使用内侧焦点线。输入框、数字输入框、下拉框和日期时间选择器在普通聚焦态使用中性边框与主题色柔和外阴影。校验状态使用对应语义色。填充式控件在校验失败和警告时分别使用 `colorError` 和 `colorWarning` 绘制边框，失焦时仍保留。
 
 `controlItemBgHover` 和 `colorBgTextHover` 共用由容器底色派生的浅中性色，下拉选项、树节点、菜单、表格行和轻量导航统一读取。左侧 Dock 悬停时保留当前底色。`colorBgTextActive` 提供瞬时按下状态的中性底色。Tree 节点和 Table 数据行通过各自的组件主题令牌共用 `--row-selected-bg`，悬停时保持同色。亮色由画布底色混入 5% 的主题主色，呈淡蓝灰。暗色由容器底色混入 9% 的基础文字色。SQL 编辑器当前行使用 `--subtle-highlight-bg`，不透明度为 4%，保留下层的主题蓝选区。Select、Menu、Dropdown、AI 会话、更多菜单、频道列表及普通工具沿用主题蓝底和白色前景。悬停时保留选中色。复选、单选和开关的选中态沿用 Ant Design 的主题主色。单选与复选的空框共用表单控件的主题中性边框，禁用态沿用组件主题。系统设置的当前分类、默认模型及选中的主题、字号和语言均使用同一组主题选中色。
 

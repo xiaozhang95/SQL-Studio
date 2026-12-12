@@ -6,15 +6,15 @@
 
 此配置仅服务工作区，不放入全局主题；不包含可变页面状态或浏览器存储逻辑。
 
-resultPanelLayout 为结果区只读尺寸：默认/最小 260px，编辑器预留 280px，键盘步进 24px。useWorkspace 恢复快照与 resultsDock 展示和拖动使用相同下限，旧记录不会继续压缩表头和数据区。
+resultPanelLayout 为结果区只读尺寸：默认/最小 260px，编辑器预留 280px，键盘步进 24px。SQL 与 Redis 使用 `queryEditorPanelStyle` 保留这一高度，窗口较矮时查询页可纵向滚动。useWorkspace 恢复快照与 resultsDock 展示和拖动使用相同下限，旧记录不会继续压缩表头和数据区。
 
 resultSQLLayout 仅定义普通查询 SQL 单元格列宽 520px；只读 SQL 完整展开、自动换行，没有独立限高或滚动条。独立 DDL 页铺满表体，长内容由外层表体滚动。
 
-resultTableLayout 定义结果表的行号列 64px、普通数据列 200px、复选框列 32px、列宽拖拽下限 80px；虚拟表格据此合计数值横向滚动宽度，避免表头、固定列与虚拟表体宽度不一致。
+resultTableLayout 定义结果表的行号列 64px、普通数据列 200px、复选框列 32px；虚拟表格据此合计数值横向滚动宽度，避免表头、固定列与虚拟表体宽度不一致。列宽下限和键盘步进由 [useColumnResize](../../../../hooks/useColumnResize/README.md) 提供。
 
 resultTabLayout.maximumVisibleTabs 为 8。超过 8 个数据结果集时使用 Select 切换，标签栏保留当前结果。执行回执不占结果标签。弹性布局使用 260px 的页签基准宽度。选择器与筛选框同时出现时，通过子网格共用列宽，面板小于 580px 时页签单独占行，小于 520px 时选中行提示或编辑操作也独立占行。`resultControlProps` 为结果集选择器和筛选框提供同一组中号尺寸（宽 220px，高 30px），`resultToolbarSpacing` 提供共用的 4px 垂直留白和 8px 组间距。
 
-`resultExportLayout` 提供查询结果导出弹框的 460px 宽度、格式按钮组的 220px 最大宽度，以及中文 88px 和英文 120px 的固定单行标签列宽。
+`resultExportLayout` 提供查询结果导出弹框的 460px 宽度、格式按钮组的 304px 最大宽度，以及中文 88px 和英文 120px 的标签列宽。标签列由 horizontalForm 限制为最多 45%，长标签允许换行。
 
 `resultErrorTextStyle(token)` 提供结果状态、摘要和消息共用的 `colorErrorText`，详情支持换行。`resultTableViewportStyle(token)` 为数据结果和摘要表提供相同的内嵌边框、圆角及 12px 左右留白。它复用 `workspaceContentInsetStyle(token)` 的边框和圆角。亮色下数据区使用近白表身，SQL 编辑器和执行消息使用浅灰底板，并在窗口中心共用画布的局部渐变。暗色下这些区域共用半透明底板。
 
@@ -28,7 +28,7 @@ scopeCloseDialogLayout.width=560：关闭数据库或连接前的保存确认弹
 
 `connectionModalLayout` 提供 940px 的弹窗宽度和 208px 的数据库列表宽度。弹窗常规高 636px，随视口收缩，最低 280px。窄视口把数据库列表收为顶部下拉框。
 
-`connectionFormLabelWidth` 按界面语言提供连接表单的共享标签列宽。中文给必填标记、字段名和冒号留足空间，英文以表单宽度为基准弹性分配标签列。两种语言的字号变化都会同步调整列宽。
+`connectionFormLabelWidth` 按界面语言提供连接表单的共享标签列宽。中文给必填标记和字段名预留空间，英文以表单宽度为基准弹性分配标签列。两种语言的字号变化都会同步调整列宽。
 
 `objectTreeLayout.rowHeight` 为 30px，由连接对象树和 Redis 键树共用，与 28px 节点内容和 2px 行距一致。`switcherWidth` 为 20px，统一 Redis 键树的分组箭头与叶节点占位列宽。`itemStyle` 为两棵树保留滚动区右侧间距。`rootStyle` 提供背景和上下留白使用的 `blockInset`（每侧 8px），虚拟列表的可用高度扣除这部分空间。连接对象树在滚动结束 150ms 后保存位置。
 

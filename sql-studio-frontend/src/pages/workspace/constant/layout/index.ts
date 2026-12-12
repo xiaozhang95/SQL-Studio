@@ -6,8 +6,15 @@ import { cardDockStyles, studioCanvasCenterLayer } from '@/constant/theme'
 /** 工作区专属尺寸；两页共用的侧栏尺寸位于 constant/sidebarLayout。 */
 export const resultPanelLayout = { defaultHeight: 260, minimumHeight: 260, editorReservedHeight: 280, keyboardStep: 24 } as const
 
+export const queryEditorPanelStyle = {
+  display: 'flex',
+  flexDirection: 'column',
+  flex: 1,
+  minHeight: resultPanelLayout.editorReservedHeight,
+  overflowY: 'auto'
+} as const satisfies CSSProperties
 export const resultSQLLayout = { columnWidth: 520 } as const
-export const resultTableLayout = { indexWidth: 64, columnWidth: 200, selectionWidth: 32, minColumnWidth: 80 } as const
+export const resultTableLayout = { indexWidth: 64, columnWidth: 200, selectionWidth: 32 } as const
 export const resultTabLayout = { maximumVisibleTabs: 8, wrapBasis: 260 } as const
 export const resultExportLayout = { width: 460, formatWidth: 304, formatMinWidth: 88, labelWidth: { 'zh-CN': '88px', 'en-US': '120px' } } as const
 export const resultControlProps = {

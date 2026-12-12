@@ -8,6 +8,8 @@ useWorkspace 返回 WorkspaceModel，区域组件通过 Pick 限定消费字段�
 
 `operationError` 提供导出、刷新和关闭等操作的失败原因，`clearOperationError()` 清理该错误。工作区将它与配置、连接列表错误交给 PageErrorBanner 合并展示。
 
+`queryNotice` 保存最近一次查询准备阶段的提示，仅在发起页可见。空输入、纯注释或连接未就绪用普通提示，`clearQueryInfo()` 可关闭。解析错误进入错误通栏。该页开始执行时清除提示。
+
 对象树的 `export-orm` 动作把右键节点的连接、库和可选 Schema 或表交给 [useOrmExport](../useOrmExport/README.md)。关闭连接或库时取消匹配的导出，应用退出时取消当前导出。
 
 ## 范围、补全与请求

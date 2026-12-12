@@ -5,7 +5,7 @@ import { useState } from 'react'
 import ContentLoading from '@/components/contentLoading'
 import ErrorNotice from '@/components/errorNotice'
 import { SidebarHeader, SidebarSearch } from '@/components/sidebarControls'
-import { layoutDividerBorder } from '@/constant/appearance'
+import { horizontalForm, layoutDividerBorder } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 import { usePageError } from '@/contexts/pageErrors'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -223,7 +223,7 @@ export default function KeyBrowser({ id, database, themeMode, active }: { id: st
       >
         <ErrorNotice error={lastChange === 'create' ? changeError : undefined} />
         {action === 'create' && (
-          <Form layout="horizontal" labelWrap labelCol={{ flex: '92px' }} wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }} disabled={saving}>
+          <Form {...horizontalForm('92px')} disabled={saving}>
             <Form.Item label={t('键名')} htmlFor="redis-key-target" validateStatus={nameTooLong ? 'error' : undefined} help={nameTooLong ? t('键名最多 16 KiB') : undefined}>
               <Input id="redis-key-target" placeholder={t('输入键名')} maxLength={redisKeyLimits.textBytes} value={target} spellCheck={false} onChange={(event) => setTarget(event.target.value)} />
             </Form.Item>

@@ -3,6 +3,7 @@ import type { InputRef } from 'antd'
 import { useRef } from 'react'
 
 import ErrorNotice from '@/components/errorNotice'
+import { horizontalForm } from '@/constant/appearance'
 import { useTranslation } from '@/hooks/useTranslation'
 
 import type { useConnectionGroups } from '../../hooks/useConnectionGroups'
@@ -33,7 +34,7 @@ export default function ConnectionGroupModal({ manager }: Props) {
       okButtonProps={{ danger: dialog?.deleting }}
       cancelText={t('取消')}
     >
-      <Form form={form} layout="horizontal" labelCol={{ flex: '88px' }} wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }} labelAlign="right" disabled={saving}>
+      <Form form={form} {...horizontalForm('88px')} disabled={saving}>
         <Form.Item
           name="name"
           label={t('分组名称')}

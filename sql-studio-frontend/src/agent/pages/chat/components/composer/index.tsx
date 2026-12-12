@@ -81,7 +81,7 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
                 height,
                 display: 'flex',
                 flexDirection: 'column',
-                borderColor: 'var(--chat-composer-border, var(--dock-control-border))',
+                borderColor: 'var(--dock-control-border)',
                 boxShadow: 'var(--chat-composer-shadow, none)'
               },
               content: { padding: token.paddingSM, ...(height === undefined ? {} : { flex: 1, minHeight: 0 }) },

@@ -90,7 +90,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
             {settingsGroups.map((group) => (
               <div key={group.label} role="group" aria-label={t(group.label)} style={{ display: 'flex', flexDirection: 'column', gap: token.marginXXS, flexShrink: 0 }}>
                 {!compact && (
-                  <Typography.Text type="secondary" style={{ padding: '4px 10px 6px' }}>
+                  <Typography.Text type="secondary" style={{ paddingBlock: token.paddingXXS, paddingInline: token.paddingXS }}>
                     {t(group.label)}
                   </Typography.Text>
                 )}
@@ -112,8 +112,8 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
                         height: token.controlHeightLG,
                         minHeight: token.controlHeightLG,
                         flexShrink: 0,
-                        gap: 10,
-                        paddingInline: compact ? 0 : 10,
+                        gap: token.marginXS,
+                        paddingInline: compact ? 0 : token.paddingXS,
                         justifyContent: compact ? 'center' : 'flex-start',
                         textAlign: 'start',
                         whiteSpace: 'normal'
@@ -126,7 +126,10 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
               </div>
             ))}
           </nav>
-          <section aria-label={sectionTitle} style={{ flex: 1, minWidth: 0, minHeight: 0, overflowY: 'auto', padding: compact ? token.padding : '20px 24px' }}>
+          <section
+            aria-label={sectionTitle}
+            style={{ flex: 1, minWidth: 0, minHeight: 0, overflowY: 'auto', paddingBlock: compact ? token.padding : token.paddingMD, paddingInline: compact ? token.padding : token.paddingLG }}
+          >
             <Typography.Title level={5} style={{ marginTop: 0, marginBottom: token.margin }}>
               {sectionTitle}
             </Typography.Title>
@@ -146,7 +149,7 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
                   options={themeOptions.map((option) => ({ ...option, label: t(option.label), preview: <ThemePreview preference={option.value} /> }))}
                 />
                 <div style={{ marginTop: token.marginLG }}>
-                  <Typography.Text strong style={{ display: 'block', marginBottom: 9 }}>
+                  <Typography.Text strong style={{ display: 'block', marginBottom: token.marginXS }}>
                     {t('界面字号')}
                   </Typography.Text>
                   <AppearanceCards

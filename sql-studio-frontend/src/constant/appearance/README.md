@@ -4,6 +4,8 @@
 
 `appearance.controlSize` 由根 Provider 提供 `middle` 标准尺寸，按钮、输入框、下拉框、表格、分页、卡片和导航沿用对应组件的标准外观。标准按钮和输入框高 30px。[共享 Switch](../../components/switch/README.md) 使用 `appearance.switchSize`，是唯一默认采用 `small` 的控件。连接、数据库和 Schema 范围选择器的宽度上限为 240px，结果集选择器与筛选框宽度为 220px。侧栏标题、搜索栏与结果导航采用统一的 42px 基础行高，侧栏搜索行上下无分隔线。查询工具栏的间距由所在卡片和控件高度决定。Dock 页面入口使用 22px 线性图标和 36–46px 底板，主题、设置与更新入口使用 18px 图标和 32–38px 底板。
 
+业务表单使用 `<Form {...horizontalForm(labelWidth)}>`。可选的 CSS 列宽默认 `112px`，最多占表单行宽的 45%。标签无冒号、右对齐，按控件高度垂直居中，长标签在列内换行。右侧控件列可收缩，校验和说明在输入框下方换行。仅绑定值的无布局 Form 和表格单元格保留原有结构。
+
 标准表单控件、文字按钮和页签使用 Ant Design 的 8px 基础圆角，紧凑图标按钮和标签使用 6px。导航入口和内层卡片使用 10px，外层卡片与模态弹框使用 15px。不得在业务组件中随意另设字号、边框、弧度或混用尺寸。局部布局使用 style/styles，确需覆盖原生选择器时只放 app.scss。
 
 `tagDefaults` 通过全局 Provider 为 Ant Design Tag 设置 6px 圆角。中性标签使用 Dock 中性底板与主题细边，有色标签保留 `color` 和 `variant` 对应的颜色。状态标签在正文、表格和标题中保持紧凑，`toolbarTagStyle(token)` 让查询工具栏里的标签与操作按钮同高。

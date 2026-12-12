@@ -1,11 +1,10 @@
 import { Table } from 'antd'
 import type { TableProps, TableRef } from 'antd'
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, Ref, ThHTMLAttributes } from 'react'
+import type { Ref, ThHTMLAttributes } from 'react'
 import { useRef, useState } from 'react'
 
+import { useColumnResize } from '@/hooks/useColumnResize'
 import { useTranslation } from '@/hooks/useTranslation'
-
-const resizableTableLayout = { minimumColumnWidth: 80, keyboardStep: 16 } as const
 
 type ResizeState = { key: string; widths: Record<number, number>; total: number }
 
@@ -16,7 +15,7 @@ type ResizableTableProps<RecordType extends object> = TableProps<RecordType> & {
 }
 
 /** 表头右缘的列宽手柄与排序点击分离；手柄可通过左右方向键微调。 */
-function ResizableHeaderCell({ className, children, ...cellProps }: ThHTMLAttributes<HTMLTableCellElement>) {
+export function ResizableHeaderCell({ className, children, ...cellProps }: ThHTMLAttributes<HTMLTableCellElement>) {
   const { t } = useTranslation()
   return (
     <th className={className} {...cellProps}>
@@ -65,68 +64,22 @@ export function ResizableTable<RecordType extends object>({ columns = [], resize
     }
   }
 
-  function resizeTo(base: { widths: Record<number, number>; total: number }, index: number, width: number, startWidth: number) {
-    const nextWidth = Math.max(resizableTableLayout.minimumColumnWidth, Math.round(width))
-    setSizing({
-      key: sizingKey,
-      widths: { ...base.widths, [index]: nextWidth },
-      total: Math.max(0, base.total + nextWidth - Math.round(startWidth))
-    })
-  }
-
-  function startResize(event: ReactPointerEvent<HTMLTableCellElement>, index: number) {
-    if (event.button !== 0) return
-    event.preventDefault()
-    event.stopPropagation()
+  const resizeHeader = useColumnResize(container, sizingKey, (index, startWidth) => {
     const base = sized ? { widths, total: sizing.total } : measure()
-    const startWidth = event.currentTarget.getBoundingClientRect().width
-    const startX = event.clientX
-    const element = container.current
-    const handleMove = (moveEvent: PointerEvent) => {
-      resizeTo(base, index, startWidth + moveEvent.clientX - startX, startWidth)
-    }
-    const stop = () => {
-      window.removeEventListener('pointermove', handleMove)
-      window.removeEventListener('pointerup', stop)
-      window.removeEventListener('pointercancel', stop)
-      element?.style.removeProperty('cursor')
-      element?.style.removeProperty('user-select')
-    }
-    window.addEventListener('pointermove', handleMove)
-    window.addEventListener('pointerup', stop)
-    window.addEventListener('pointercancel', stop)
-    if (element) {
-      element.style.cursor = 'col-resize'
-      element.style.userSelect = 'none'
-    }
-  }
-
-  function nudgeColumn(event: ReactKeyboardEvent<HTMLTableCellElement>, index: number) {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-    event.preventDefault()
-    event.stopPropagation()
-    const base = sized ? { widths, total: sizing.total } : measure()
-    const currentWidth = event.currentTarget.getBoundingClientRect().width
-    const width = currentWidth + (event.key === 'ArrowRight' ? resizableTableLayout.keyboardStep : -resizableTableLayout.keyboardStep)
-    resizeTo(base, index, width, currentWidth)
-  }
+    return (width) =>
+      setSizing({
+        key: sizingKey,
+        widths: { ...base.widths, [index]: width },
+        total: Math.max(0, base.total + width - Math.round(startWidth))
+      })
+  })
 
   const resizedColumns = columns.map((column, index) => {
     if ('children' in column || column.fixed) return column
     return {
       ...column,
       width: widths[index] ?? column.width,
-      onHeaderCell: () => ({
-        className: 'resizable-table-header',
-        onPointerDown: (event: ReactPointerEvent<HTMLTableCellElement>) => {
-          if (!(event.target instanceof HTMLElement) || !event.target.classList.contains('resizable-column-resizer')) return
-          startResize(event, index)
-        },
-        onKeyDown: (event: ReactKeyboardEvent<HTMLTableCellElement>) => {
-          if (!(event.target instanceof HTMLElement) || !event.target.classList.contains('resizable-column-resizer')) return
-          nudgeColumn(event, index)
-        }
-      })
+      onHeaderCell: () => resizeHeader(index)
     }
   })
 

@@ -7,6 +7,7 @@ import AutoComplete from '@/components/autoComplete'
 import DeleteConfirmation from '@/components/deleteConfirmation'
 import ErrorNotice from '@/components/errorNotice'
 import { ResizableTable } from '@/components/resizableTable'
+import { horizontalForm } from '@/constant/appearance'
 import { cardDockStyles } from '@/constant/theme'
 import { getDatabaseAdapter } from '@/databases'
 import { splitFieldType, supportsTypeParameter } from '@/databases/tableDefinition'
@@ -28,7 +29,7 @@ type FormManager = Pick<
   | 'saving'
   | 'ready'
   | 'error'
-  | 'refreshError'
+  | 'pageError'
   | 'collations'
   | 'original'
   | 'previewSQL'
@@ -62,12 +63,12 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
   const DatabasePropertiesForm = databaseForm ? engine?.databaseEditor?.Form : undefined
   return (
     <>
-      {showErrors && <ErrorNotice errors={[error, manager.refreshError]} style={{ marginBottom: 12 }} />}
+      {showErrors && <ErrorNotice errors={[error, manager.pageError]} style={{ marginBottom: token.marginSM }} />}
       {destructive && (
         <Alert
           type="warning"
           showIcon
-          style={{ marginBottom: 16 }}
+          style={{ marginBottom: token.margin }}
           description={action === ObjectAction.DropDatabase || action === ObjectAction.DropTable ? t('删除成功后会关闭关联标签页。') : undefined}
           title={
             action === ObjectAction.TruncateTable
@@ -86,7 +87,7 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
         <Alert
           type="info"
           showIcon
-          style={{ marginBottom: 12 }}
+          style={{ marginBottom: token.marginSM }}
           title={
             tableDesign
               ? t('保存会修改表结构；删除字段可能导致数据丢失。灰色属性由当前引擎保留，依赖和类型转换由数据库校验。')
@@ -94,23 +95,14 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
           }
         />
       )}
-      <Form
-        form={form}
-        layout="horizontal"
-        labelCol={{ flex: '112px' }}
-        wrapperCol={{ flex: '1 1 0', style: { minWidth: 0 } }}
-        labelAlign="right"
-        labelWrap
-        disabled={loading || saving || !ready}
-        onValuesChange={manager.invalidatePreview}
-      >
+      <Form form={form} {...horizontalForm()} disabled={loading || saving || !ready} onValuesChange={manager.invalidatePreview}>
         {destructive ? (
           <Form.Item
             name="confirmation"
             validateFirst
             label={t('确认名称')}
             extra={
-              <span style={{ display: 'inline-flex', alignItems: 'baseline', flexWrap: 'wrap', gap: 4 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'baseline', flexWrap: 'wrap', gap: token.marginXXS }}>
                 <span style={{ userSelect: 'none' }}>{t('输入以下名称以确认')}</span>
                 <span style={{ userSelect: 'all', overflowWrap: 'anywhere', whiteSpace: 'break-spaces' }}>{targetName}</span>
               </span>
@@ -348,7 +340,7 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
                     scroll={{ x: columns.reduce((width, column) => width + Number(column.width), 0) }}
                     styles={{ root: cardDockStyles(token).inset }}
                   />
-                  <ToolbarButton label={t('添加字段')} icon={<PlusOutlined />} style={{ marginTop: 12 }} onClick={() => add(manager.defaultField())} />
+                  <ToolbarButton label={t('添加字段')} icon={<PlusOutlined />} style={{ marginTop: token.marginSM }} onClick={() => add(manager.defaultField())} />
                 </>
               )
             }}
@@ -356,7 +348,7 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
         )}
       </Form>
       {previewSQL && (
-        <div style={{ marginTop: 16 }}>
+        <div style={{ marginTop: token.margin }}>
           <SQLPreview compact sql={previewSQL} themeMode={themeMode} databaseType={dialog?.connection.type} />
         </div>
       )}
