@@ -3,6 +3,7 @@ import { Button, theme } from 'antd'
 import type { ComponentProps } from 'react'
 
 import ContentLoading from '@/components/contentLoading'
+import PanelResizer from '@/components/panelResizer'
 import { SidebarHeader } from '@/components/sidebarControls'
 import { cardDockStyles } from '@/constant/theme'
 import type { useSidebarResize } from '@/hooks/useSidebarResize'
@@ -42,19 +43,7 @@ export default function ConnectionSidebar({ model, layout, onNewConnection, onOp
     >
       <SidebarHeader title={t('对象')} actions={<Button color="default" variant="filled" icon={<PlusOutlined />} aria-label={t('新建连接')} disabled={model.running} onClick={onNewConnection} />} />
       {model.connectionLoading && !model.savedConnections.length ? <ContentLoading label={t('正在加载连接…')} /> : <DatabaseExplorer model={model} onOpenDatabaseSection={onOpenDatabaseSection} />}
-      <div
-        className="sidebar-resizer"
-        role="separator"
-        aria-label={t('调整数据库对象栏宽度')}
-        aria-orientation="vertical"
-        aria-valuemin={minimumWidth}
-        aria-valuemax={maximumWidth}
-        aria-valuenow={Math.round(visibleWidth)}
-        aria-valuetext={t('{value1} 像素', { value1: Math.round(visibleWidth) })}
-        tabIndex={0}
-        {...resizer}
-        style={{ position: 'absolute', insetBlock: 0, insetInlineEnd: 0, width: 5, zIndex: 3, cursor: 'col-resize', touchAction: 'none' }}
-      />
+      <PanelResizer orientation="vertical" label={t('调整数据库对象栏宽度')} minimum={minimumWidth} maximum={maximumWidth} value={visibleWidth} resizing={resizing} {...resizer} />
     </aside>
   )
 }

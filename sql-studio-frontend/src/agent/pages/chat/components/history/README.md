@@ -20,7 +20,7 @@ selecting表示当前会话内容加载中：暂停新建、删除和重命名�
 
 会话项通过 `Conversations.styles.item` 使用 `borderRadiusLG`。当前会话使用主题蓝底和白色前景，键盘聚焦或按下时显示主题色阴影。未选中会话使用共享中性悬停底色。选中项由组件根据 activeId 与禁用状态设置底色，桌面侧栏与抽屉共用。
 时间与编辑、删除按钮共用行尾网格，宽度取两者所需空间的较大值，切换时标题保持原位。支持悬停时，鼠标移入或键盘聚焦会话行后在时间位置显示按钮。触屏上操作始终可见，时间显示在按钮下方。
-layout 接收公共 useSidebarResize 控制器。桌面侧栏右侧 5px 分隔条支持拖动、键盘左右/Home/End 与双击恢复 272px。宽度与 SQL 工作台连接栏共用并沿用工作台布局持久化，范围 200–560px，实际宽度按主区至少 520px 约束。窄屏继续使用 Drawer。
+layout 接收公共 useSidebarResize 控制器。桌面侧栏右侧共用 [PanelResizer](../../../../../components/panelResizer/README.md)，6px 拖动区内居中显示 2 × 40px 竖向手柄，支持拖动、键盘左右/Home/End 与双击恢复 272px。宽度与 SQL 工作台连接栏共用并沿用工作台布局持久化，范围 200–560px，实际宽度按主区至少 520px 约束。窄屏继续使用 Drawer。
 
 hook返回的DOM/list ref先单独解构为Ref变量，再传给ref属性；尺寸/导航状态与事件回调独立消费，渲染不读取ref.current。
 

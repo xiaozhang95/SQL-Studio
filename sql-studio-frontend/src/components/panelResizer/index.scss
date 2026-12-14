@@ -1,0 +1,11 @@
+.panel-resizer {
+  color: var(--layout-divider);
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:is(:hover, :focus-visible) {
+    color: var(--text-tertiary);
+  }
+}

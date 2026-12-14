@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import DeleteDialog from '@/components/deleteDialog'
 import ErrorNotice from '@/components/errorNotice'
+import PanelResizer from '@/components/panelResizer'
 import { SidebarHeader, SidebarSearch } from '@/components/sidebarControls'
 import { horizontalForm } from '@/constant/appearance'
 import type { useSidebarResize } from '@/hooks/useSidebarResize'
@@ -35,7 +36,7 @@ interface Props {
 export function History(props: Props) {
   const { t } = useTranslation()
 
-  const { panel: panelRef, visibleWidth, minimumWidth, maximumWidth, resizer } = props.layout
+  const { panel: panelRef, visibleWidth, minimumWidth, maximumWidth, resizing, resizer } = props.layout
   const { token } = theme.useToken()
   const { open, onClose, mobile } = props
   const rename = useSessionRename(props.onRename)
@@ -95,18 +96,7 @@ export function History(props: Props) {
           }
         />
         <HistoryContents {...contentsProps} />
-        <div
-          className="sidebar-resizer"
-          role="separator"
-          aria-label={t('调整历史会话栏宽度')}
-          aria-orientation="vertical"
-          aria-valuemin={minimumWidth}
-          aria-valuemax={maximumWidth}
-          aria-valuenow={Math.round(visibleWidth)}
-          tabIndex={0}
-          {...resizer}
-          style={{ position: 'absolute', insetBlock: 0, insetInlineEnd: 0, width: 5, zIndex: 3, cursor: 'col-resize', touchAction: 'none' }}
-        />
+        <PanelResizer orientation="vertical" label={t('调整历史会话栏宽度')} minimum={minimumWidth} maximum={maximumWidth} value={visibleWidth} resizing={resizing} {...resizer} />
       </ChatSidebar>
       <Drawer
         title={t('历史会话')}

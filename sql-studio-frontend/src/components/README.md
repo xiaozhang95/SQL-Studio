@@ -13,6 +13,7 @@
 - [deleteDialog](deleteDialog/README.md) 为数据行、Redis 键、执行历史及 AI 会话提供带目标范围的确认弹框。
 - [deleteConfirmation](deleteConfirmation/README.md) 为模型和表字段草稿提供按钮旁的确认气泡。
 
+- [panelResizer](panelResizer/README.md) 提供对象栏、会话栏和查询结果面板共用的伸缩手柄。
 - [sidebarWidthProvider](sidebarWidthProvider/README.md)：工作台与Agent共享的侧栏宽度状态。
 - [sidebarControls](sidebarControls/README.md)：对象栏、Redis 工具和会话栏共用的标题、操作与搜索布局。
 - [switch](switch/README.md) 提供默认小号的 Ant Design 开关。

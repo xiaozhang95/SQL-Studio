@@ -1,7 +1,0 @@
-.results-resizer:hover {
-  background: var(--surface-hover);
-}
-
-.results-resizer:is(:hover, :focus-visible) > span {
-  --resize-grip-color: var(--text-tertiary);
-}

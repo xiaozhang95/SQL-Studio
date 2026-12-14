@@ -239,10 +239,6 @@ body,
   height: 100%;
 }
 
-.sidebar-resizer:hover,
-.sidebar.is-resizing .sidebar-resizer {
-  background: var(--ant-control-item-bg-hover);
-}
 // 拖动条位于裁剪边缘，键盘焦点线画在命中区内侧。
 .sql-studio-theme [role='separator'][tabindex]:focus-visible {
   outline: var(--ant-line-width) solid var(--primary);
