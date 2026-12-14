@@ -3,6 +3,7 @@ import { Flex, Grid, Progress, Statistic, Tabs, Tag, theme, Typography } from 'a
 import ContentCard from '@/components/contentCard'
 import TrendChart from '@/components/monitorTrendChart'
 import { overviewGrid, trendGrid } from '@/constant/monitor'
+import '@/constant/monitor/index.scss'
 import { cardDockStyles } from '@/constant/theme'
 import { redisModeLabel } from '@/databases/redis'
 import type { DatabaseMonitorPanelProps } from '@/databases/typings'
@@ -47,7 +48,7 @@ export default function RedisMonitor({ snapshot, history }: DatabaseMonitorPanel
   )
   const activity = (
     <Flex vertical gap="middle">
-      <div style={trendGrid}>
+      <div style={trendGrid(token)}>
         {trendCharts.map((chart) => (
           <TrendChart key={chart.key} title={chart.title} series={chart.series} history={history} />
         ))}
@@ -70,7 +71,7 @@ export default function RedisMonitor({ snapshot, history }: DatabaseMonitorPanel
   )
   return (
     <Flex vertical gap="middle">
-      <div className="monitor-overview" style={overviewGrid}>
+      <div className="monitor-overview" style={overviewGrid(token)}>
         {overviewMetrics.map((metric) => (
           <ContentCard level="panel" key={metric.key} styles={{ body: { padding: token.padding } }}>
             <Statistic

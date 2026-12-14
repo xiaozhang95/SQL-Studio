@@ -44,7 +44,7 @@ export default function AISettings({ model, disabled }: Props) {
                 role="listitem"
                 align="stretch"
                 wrap
-                className={isDefault ? 'settings-option-card settings-selected-card' : 'settings-option-card'}
+                className={isDefault ? 'settings-option-card studio-on-primary' : 'settings-option-card'}
                 style={isDefault ? selectedDetail : optionDetail}
               >
                 <Radio

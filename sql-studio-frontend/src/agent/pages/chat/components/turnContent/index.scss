@@ -1,0 +1,12 @@
+@media (hover: hover) {
+  .user-message:not(:hover, :focus-within) .user-message-actions {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .user-message-actions {
+    transition: opacity var(--ant-motion-duration-fast) ease;
+  }
+}

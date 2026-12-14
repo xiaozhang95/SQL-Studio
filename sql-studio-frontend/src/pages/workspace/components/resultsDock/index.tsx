@@ -6,6 +6,7 @@ import { cardDockStyles } from '@/constant/theme'
 import { useTranslation } from '@/hooks/useTranslation'
 
 import { resultPanelLayout } from '../../constant/layout'
+import './index.scss'
 
 /** 面板只管理尺寸与交互，执行数据通过 children 注入。 */
 type Props = {
@@ -96,9 +97,23 @@ export default function ResultsDock({ children, resizable, height, onHeightChang
             event.preventDefault()
             resize(event.key === 'Home' ? minimumHeight : event.key === 'End' ? maximumHeight : visibleHeight + (event.key === 'ArrowUp' ? keyboardStep : -keyboardStep))
           }}
-          style={{ position: 'absolute', insetInline: 0, top: 0, height: 6, zIndex: 3, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'row-resize', touchAction: 'none' }}
+          style={{
+            position: 'absolute',
+            insetInline: 0,
+            top: 0,
+            height: 6,
+            background: resizing ? token.controlItemBgHover : undefined,
+            zIndex: 3,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'row-resize',
+            touchAction: 'none'
+          }}
         >
-          <span style={{ width: 40, height: 2, borderRadius: token.borderRadiusSM, background: resizing ? token.colorTextTertiary : 'var(--resize-grip-color, var(--layout-divider))' }} />
+          <span
+            style={{ width: 40, height: token.lineWidth * 2, borderRadius: token.borderRadiusSM, background: resizing ? token.colorTextTertiary : 'var(--resize-grip-color, var(--layout-divider))' }}
+          />
         </div>
       )}
       <div

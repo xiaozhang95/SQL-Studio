@@ -6,7 +6,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { RedisKey } from '@/services/redis'
 
-import { objectTreeLayout } from '../../../../constant/layout'
+import { objectTreeLayout, objectTreeStyles } from '../../../../constant/layout'
 
 type Node = Omit<TreeDataNode, 'children' | 'title'> & { children?: Node[]; title?: string; item?: RedisKey; label: string; count: number }
 type Props = {
@@ -60,6 +60,7 @@ function visibleCount(nodes: readonly Node[], expanded: ReadonlySet<string>): nu
 export default function KeyTree({ keys, selected, expandedKeys, onExpand, onSelect, onRequestDelete, onCreate, onRefresh, disabled }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
+  const treeStyles = objectTreeStyles(token, true)
   const [menuOpen, setMenuOpen] = useState(false)
   const [context, setContext] = useState<Node>()
   const [height, setHeight] = useState(320)
@@ -122,10 +123,8 @@ export default function KeyTree({ keys, selected, expandedKeys, onExpand, onSele
           itemHeight={objectTreeLayout.rowHeight}
           height={Math.min(Math.max(1, height - 2 * objectTreeLayout.blockInset), visibleCount(nodes, expanded) * objectTreeLayout.rowHeight)}
           styles={{
-            root: objectTreeLayout.rootStyle,
-            item: objectTreeLayout.itemStyle,
-            itemSwitcher: { width: objectTreeLayout.switcherWidth, flexBasis: objectTreeLayout.switcherWidth },
-            itemTitle: { display: 'block', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }
+            ...treeStyles,
+            itemTitle: { ...treeStyles.itemTitle, overflow: 'hidden', textOverflow: 'ellipsis' }
           }}
           treeData={nodes}
           titleRender={(node) => (

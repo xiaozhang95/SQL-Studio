@@ -1,0 +1,24 @@
+// 鼠标悬停或键盘聚焦时用操作替换时间，触屏上时间另起一行。
+@media (hover: hover) {
+  .chat-history-row:not(:hover, :focus-within) .chat-history-actions {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .chat-history-time {
+    grid-area: 1 / 1;
+  }
+  .chat-history-row:is(:hover, :focus-within) .chat-history-time {
+    visibility: hidden;
+  }
+}
+
+// 已选中项的底色由会话组件按 activeId 提供。
+.sql-studio-theme .chat-history-list .chat-history-item {
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:active {
+    background: var(--surface-pressed);
+  }
+}

@@ -27,6 +27,7 @@ import { workspaceCardSections, workspaceTabBarStyle, workspaceTabLayout } from 
 import type { WorkspaceModel } from '../../hooks/useWorkspace'
 import { queryPageContext, workspacePageTitle } from '../../utils/pageTitle'
 import ToolbarButton from '../toolbarButton'
+import './index.scss'
 import OpenPagesMenu from './openPagesMenu'
 
 type Props = {
@@ -98,7 +99,8 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderV
 
   return (
     <Tabs
-      className="workspace-tabs"
+      className="workspace-tabs card-tabs"
+      classNames={{ item: 'workspace-tab-item', remove: 'workspace-tab-remove' }}
       styles={{
         header: {
           ...(joinToolbar ? header : surface),
@@ -113,7 +115,8 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderV
           position: 'relative',
           boxSizing: 'border-box',
           width: workspaceTabLayout.width,
-          height: 'var(--ant-control-height)',
+          height: token.controlHeight,
+          transitionProperty: 'background-color, box-shadow',
           flex: 'none',
           paddingBlock: 0,
           paddingInlineStart: token.paddingXXS,
@@ -126,8 +129,9 @@ export default function WorkspaceTabs({ model, children, renderDesigner, renderV
           width: token.controlHeightSM,
           height: token.controlHeightSM,
           padding: 0,
-          marginInlineStart: 'var(--ant-margin-xxs)',
-          fontSize: 'var(--ant-font-size-sm)'
+          marginInlineStart: token.marginXXS,
+          fontSize: token.fontSizeSM,
+          transitionProperty: 'opacity, --studio-button-hover-scale'
         }
       }}
       type="editable-card"

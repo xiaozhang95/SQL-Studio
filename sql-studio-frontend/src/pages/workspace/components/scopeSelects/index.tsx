@@ -56,6 +56,8 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
   const scopeGaps = (selectCount - 1) * token.marginXS
   const scopeWidth = selectCount * selectWidth + scopeGaps
   const minimumScopeWidth = selectCount * minimumSelectWidth + scopeGaps
+  // 仅搜索框允许选中文字，工具栏其余区域保持不可选。
+  const scopeStyles = { input: { WebkitUserSelect: 'text', userSelect: 'text' } } as const
   const scopeSelectStyle = {
     ...cardDockStyles(token).glassControl,
     flex: '1 1 0px',
@@ -73,6 +75,7 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
       <Select
         className="connection-select"
         style={scopeSelectStyle}
+        styles={scopeStyles}
         aria-label={t('选择连接')}
         showSearch={{ optionFilterProp: 'searchText' }}
         placeholder={t('选择连接')}
@@ -86,6 +89,7 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
       <Select
         className="database-select"
         style={scopeSelectStyle}
+        styles={scopeStyles}
         aria-label={t(databaseLabel)}
         prefix={database ? undefined : <DatabaseOutlined />}
         showSearch={{ optionFilterProp: 'searchText' }}
@@ -100,6 +104,7 @@ export default function ScopeSelects({ scope, connections, objects, disabled, on
       {hasSchema && (
         <Select
           style={scopeSelectStyle}
+          styles={scopeStyles}
           aria-label={t('选择 Schema')}
           prefix={scope.schema ? undefined : <FolderOutlined aria-hidden />}
           placeholder={t(service || current?.type === DatabaseEngine.Dameng ? 'Schema（默认登录用户）' : 'Schema（默认搜索路径）')}

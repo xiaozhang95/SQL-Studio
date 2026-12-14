@@ -1,0 +1,15 @@
+// Dock 当前项的状态点位于按钮外侧。
+.app-rail-button[aria-current='page'] {
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: -8px;
+    translate: -50% 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--primary);
+    pointer-events: none;
+  }
+}

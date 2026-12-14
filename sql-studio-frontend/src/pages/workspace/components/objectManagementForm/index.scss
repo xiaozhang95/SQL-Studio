@@ -1,0 +1,4 @@
+// 字段表格的底边由内嵌卡片外框绘制。
+.table-designer-fields .designer-field-row:last-child > .designer-field-cell {
+  border-bottom-width: 0;
+}

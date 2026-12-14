@@ -19,7 +19,7 @@ import {
   SortAscendingOutlined,
   TableOutlined
 } from '@ant-design/icons'
-import { Dropdown, Empty, Tree } from 'antd'
+import { Dropdown, Empty, theme, Tree } from 'antd'
 import type { MenuProps } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -36,7 +36,7 @@ import { ObjectAction } from '@/databases/typings/objectManagement'
 import type { DatabaseSection, DatabaseSectionScope } from '@/hooks/useAppSection'
 import { useTranslation } from '@/hooks/useTranslation'
 
-import { objectTreeLayout } from '../../constant/layout'
+import { objectTreeLayout, objectTreeStyles } from '../../constant/layout'
 import { useConnectionDrag } from '../../hooks/useConnectionDrag'
 import { useTreeViewport } from '../../hooks/useTreeViewport'
 import type { WorkspaceModel } from '../../hooks/useWorkspace'
@@ -44,6 +44,7 @@ import { buildExplorerTree } from '../../utils/explorerTree'
 import type { ExplorerNode } from '../../utils/explorerTree'
 import { canExportDatabase } from '../../utils/exportAvailability'
 import ToolbarButton from '../toolbarButton'
+import './index.scss'
 
 type Props = {
   onOpenDatabaseSection: (section: DatabaseSection, scope: DatabaseSectionScope) => void
@@ -78,6 +79,7 @@ function ExplorerError({ error }: { error: string }) {
 /** 树只持有显示状态，操作始终携带节点原始范围；仅可见行创建图标和内容。 */
 export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props) {
   const { t } = useTranslation()
+  const { token } = theme.useToken()
 
   const { savedConnections: connections, connections: sqlConnections, connectionGroups, objects, running, explorer, updateExplorer } = model
   const { expanded, selected, search } = explorer
@@ -384,7 +386,7 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
   }
   function icon(node: ExplorerNode) {
     if (node.connection) return <EngineIcon type={node.connection.type} connected={node.status === 'is-connected'} />
-    if (node.primary) return <KeyOutlined style={{ color: 'var(--ant-color-warning)' }} />
+    if (node.primary) return <KeyOutlined style={{ color: token.colorWarning }} />
     switch (node.kind) {
       case 'group':
       case 'schema':
@@ -392,7 +394,7 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
       case 'redis-database':
         return <DatabaseOutlined />
       case 'database': {
-        const statusColor = node.databaseState === 'open' || node.databaseState === 'opening' ? 'var(--primary)' : node.databaseState === 'error' ? 'var(--ant-color-error)' : undefined
+        const statusColor = node.databaseState === 'open' || node.databaseState === 'opening' ? token.colorPrimary : node.databaseState === 'error' ? token.colorError : undefined
         return (
           <DatabaseOutlined
             aria-label={
@@ -448,11 +450,11 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: 4,
+          gap: token.marginXXS,
           width: '100%',
           minHeight: 24,
           overflow: node.connection ? 'visible' : 'hidden',
-          color: node.retry ? 'var(--ant-color-error-text)' : 'inherit'
+          color: node.retry ? token.colorErrorText : 'inherit'
         }}
       >
         <span className={node.connection ? `tree-node-icon connection-tree-icon ${node.status}` : 'tree-node-icon'} style={{ display: 'flex', alignItems: 'center', flex: 'none' }}>
@@ -483,7 +485,7 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
         <ExplorerError key={node.key} error={node.title} />
       ))}
       <SidebarSearch value={search} onChange={(value) => updateExplorer({ search: value })} placeholder={t('搜索连接 / 库 / 表')} label={t('搜索数据库对象')} />
-      <div className="object-tree" ref={treeContainerRef} style={{ flex: 1, minHeight: 0, marginBlockStart: 'var(--ant-padding-xxs)', overflow: 'hidden', userSelect: 'none' }}>
+      <div className="object-tree" ref={treeContainerRef} style={{ flex: 1, minHeight: 0, marginBlockStart: token.paddingXXS, overflow: 'hidden', userSelect: 'none' }}>
         <Dropdown trigger={['contextMenu']} open={menuOpen} onOpenChange={setMenuOpen} menu={contextMenu}>
           <div
             style={{ height: '100%' }}
@@ -511,7 +513,7 @@ export default function DatabaseExplorer({ model, onOpenDatabaseSection }: Props
             ) : (
               <Tree<ExplorerNode>
                 disabled={running}
-                styles={{ root: objectTreeLayout.rootStyle, item: objectTreeLayout.itemStyle, itemTitle: { display: 'block', flex: 1, minWidth: 0 } }}
+                styles={objectTreeStyles(token)}
                 ref={treeRef}
                 aria-label={t('数据库连接树')}
                 showIcon={false}

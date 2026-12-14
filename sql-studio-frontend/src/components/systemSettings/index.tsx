@@ -14,6 +14,7 @@ import AppearanceCards from './components/appearanceCards'
 import ThemePreview from './components/themePreview'
 import { fontSizeOptions, languageOptions, settingsGroups, settingsLayout, SettingsSection, settingsSections, themeOptions } from './constant/settings'
 import { useSystemSettings } from './hooks/useSystemSettings'
+import './index.scss'
 
 export default function SystemSettings({ variant = 'default', updates, ...preferences }: AppearancePreferences & { variant?: 'default' | 'rail'; updates: DesktopUpdatesModel }) {
   const { t } = useTranslation()
@@ -101,8 +102,16 @@ export default function SystemSettings({ variant = 'default', updates, ...prefer
                     <Button
                       key={section.value}
                       type="text"
-                      className="settings-section-choice"
-                      icon={<section.icon style={{ fontSize: token.fontSize }} aria-hidden="true" />}
+                      className="studio-nav-choice"
+                      icon={
+                        <section.icon
+                          style={{
+                            borderRadius: token.borderRadiusLG,
+                            fontSize: token.fontSize
+                          }}
+                          aria-hidden="true"
+                        />
+                      }
                       aria-label={label}
                       aria-pressed={active}
                       disabled={settings.busy}

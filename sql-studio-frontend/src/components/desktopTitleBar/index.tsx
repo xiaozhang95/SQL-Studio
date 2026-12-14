@@ -5,6 +5,8 @@ import type { DesktopBridge } from '@/typings/desktop'
 
 const desktop: DesktopBridge | undefined = window.sqlStudioDesktop
 const windowControlsFallback = 160
+// Electron 的非标准拖动区域仅限标题栏。
+const dragRegion = { WebkitAppRegion: 'drag' } as const
 
 /** 标题栏透出应用画布，拖动区域与原生窗口按钮独立于业务控件。 */
 export default function DesktopTitleBar({ showTitle = true, title = 'SQL Studio', active = true }: { showTitle?: boolean; title?: string; active?: boolean }) {
@@ -27,14 +29,14 @@ export default function DesktopTitleBar({ showTitle = true, title = 'SQL Studio'
   const fallbackWidth = `calc(100% - ${windowControlsFallback + fallbackLeft}px)`
   return (
     <div
-      className="desktop-titlebar"
       style={{
+        ...dragRegion,
         height: desktop.titleBarHeight,
         flex: 'none',
         display: 'flex',
         alignItems: 'center',
         justifyContent: mac ? 'center' : 'flex-start',
-        color: 'var(--text)',
+        color: token.colorText,
         userSelect: 'none'
       }}
     >
@@ -44,7 +46,7 @@ export default function DesktopTitleBar({ showTitle = true, title = 'SQL Studio'
             boxSizing: 'border-box',
             width: mac ? fallbackWidth : `env(titlebar-area-width, ${fallbackWidth})`,
             marginLeft: mac ? undefined : `env(titlebar-area-x, ${fallbackLeft}px)`,
-            paddingInline: 'var(--workspace-inset)',
+            paddingInline: token.padding,
             display: 'flex',
             alignItems: 'center',
             justifyContent: windows ? 'flex-start' : 'center',

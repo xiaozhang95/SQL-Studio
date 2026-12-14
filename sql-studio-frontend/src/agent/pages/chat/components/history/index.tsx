@@ -14,6 +14,7 @@ import type { ConversationInfo } from '../../../../typings/workspace'
 import { CHAT } from '../../constant/chat'
 import { useSessionRename } from '../../hooks/sessionRename'
 import { ChatSidebar } from '../layout'
+import './index.scss'
 
 interface Props {
   mobile: boolean
@@ -247,35 +248,40 @@ function HistoryContents({
                         borderRadius: token.borderRadiusLG
                       }
                     }}
-                    items={group.items.map((i) => ({
-                      key: i.id,
-                      disabled: busy,
-                      label: (
-                        <Flex className="chat-history-row" align="center" justify="space-between" gap="small">
-                          <MessageOutlined style={{ flexShrink: 0 }} />
-                          <Typography.Text ellipsis title={i.title} style={{ minWidth: 0, flex: 1, color: 'inherit' }}>
-                            {i.title}
-                          </Typography.Text>
-                          <span style={{ display: 'grid', flex: 'none', alignItems: 'center', justifyItems: 'end' }}>
-                            <span className="chat-history-time" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                              {timeLabel(i.updatedAt)}
+                    items={group.items.map((i) => {
+                      const selected = !busy && i.id === activeId
+                      return {
+                        className: busy ? undefined : selected ? 'chat-history-item studio-active-surface studio-on-primary' : 'chat-history-item',
+                        style: selected ? { background: token.colorPrimary } : undefined,
+                        key: i.id,
+                        disabled: busy,
+                        label: (
+                          <Flex className="chat-history-row" style={{ color: selected ? token.colorTextLightSolid : token.colorText }} align="center" justify="space-between" gap="small">
+                            <MessageOutlined style={{ flexShrink: 0 }} />
+                            <Typography.Text ellipsis title={i.title} style={{ minWidth: 0, flex: 1, color: 'inherit' }}>
+                              {i.title}
+                            </Typography.Text>
+                            <span style={{ display: 'grid', flex: 'none', alignItems: 'center', justifyItems: 'end' }}>
+                              <span className="chat-history-time" style={{ color: selected ? token.colorTextLightSolid : token.colorTextSecondary, fontVariantNumeric: 'tabular-nums' }}>
+                                {timeLabel(i.updatedAt)}
+                              </span>
+                              <span className="chat-history-actions" style={{ gridArea: '1 / 1', display: 'flex' }} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                                <Button type="text" aria-label={t('重命名会话 ') + i.title} disabled={busy || selecting} icon={<EditOutlined />} onClick={() => onRenameOpen(i)} />
+                                <Button
+                                  danger
+                                  type="text"
+                                  aria-label={t('删除会话 ') + i.title}
+                                  aria-haspopup="dialog"
+                                  disabled={busy || selecting}
+                                  icon={<DeleteOutlined />}
+                                  onClick={() => onDeleteOpen(i)}
+                                />
+                              </span>
                             </span>
-                            <span className="chat-history-actions" style={{ gridArea: '1 / 1', display: 'flex' }} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-                              <Button type="text" aria-label={t('重命名会话 ') + i.title} disabled={busy || selecting} icon={<EditOutlined />} onClick={() => onRenameOpen(i)} />
-                              <Button
-                                danger
-                                type="text"
-                                aria-label={t('删除会话 ') + i.title}
-                                aria-haspopup="dialog"
-                                disabled={busy || selecting}
-                                icon={<DeleteOutlined />}
-                                onClick={() => onDeleteOpen(i)}
-                              />
-                            </span>
-                          </span>
-                        </Flex>
-                      )
-                    }))}
+                          </Flex>
+                        )
+                      }
+                    })}
                   />
                 </div>
               ) : null

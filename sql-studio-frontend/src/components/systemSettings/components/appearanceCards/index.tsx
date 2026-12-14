@@ -35,7 +35,7 @@ export default function AppearanceCards<T extends string>({ label, value, onChan
           <Radio
             key={option.value}
             value={option.value}
-            className={selected ? 'settings-option-card settings-selected-card' : 'settings-option-card'}
+            className={selected ? 'settings-option-card studio-on-primary' : 'settings-option-card'}
             style={{
               ...(selected ? selectedDetail : optionDetail),
               display: 'flex',

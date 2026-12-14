@@ -1,3 +1,5 @@
+import { theme } from 'antd'
+
 import { getDatabaseProfile } from '@/databases'
 import type { DatabaseType } from '@/databases/typings'
 
@@ -5,6 +7,7 @@ const engineIconSize = 18
 
 /** 图形及展示方式由引擎 profile 提供，状态与尺寸由此统一渲染。 */
 export default function EngineIcon({ type, connected = true, size = engineIconSize }: { type?: DatabaseType; connected?: boolean; size?: 18 | 24 | 40 }) {
+  const { token } = theme.useToken()
   const engine = getDatabaseProfile(type)
   const closedIcon = connected ? undefined : engine.closedIcon
   const useClosedFilter = !connected && !closedIcon
@@ -22,9 +25,9 @@ export default function EngineIcon({ type, connected = true, size = engineIconSi
         display: 'inline-grid',
         placeItems: 'center',
         isolation: closedMask ? 'isolate' : undefined,
-        borderRadius: size === engineIconSize ? 'var(--ant-border-radius-sm)' : 'var(--ant-border-radius)',
-        boxShadow: connected ? 'var(--engine-icon-shadow)' : undefined,
-        background: connected ? 'var(--engine-icon-background)' : 'var(--engine-icon-closed-background)'
+        borderRadius: size === engineIconSize ? token.borderRadiusSM : token.borderRadius,
+        boxShadow: connected ? `0 1px 5px light-dark(color-mix(in srgb, ${token.colorTextBase} 15%, transparent), transparent)` : undefined,
+        background: connected ? token.colorTextLightSolid : `color-mix(in srgb, ${token.colorBgContainer} 55%, ${token.colorTextBase})`
       }}
     >
       <img

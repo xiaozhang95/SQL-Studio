@@ -1,10 +1,13 @@
 import { acceptCompletion, autocompletion, closeCompletion, completionStatus, currentCompletions, selectedCompletionIndex, setSelectedCompletion } from '@codemirror/autocomplete'
 import type { Completion } from '@codemirror/autocomplete'
-import type { EditorView, ViewUpdate } from '@codemirror/view'
+import { EditorView, type ViewUpdate } from '@codemirror/view'
 import { theme } from 'antd'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { sqlCompletionLayout } from '../../constant/layout'
+
+// 仅替换使用 Select 的编辑器，命令行和多行编辑器均保留 CodeMirror 的补全交互。
+const completionAppearance = EditorView.theme({ '.cm-tooltip.sql-native-completion': { display: 'none' } })
 
 type Popup = {
   view: EditorView
@@ -35,7 +38,7 @@ export function useSQLCompletionPopup() {
       mounted.current = false
     }
   }, [])
-  const extensions = useMemo(() => [autocompletion({ tooltipClass: () => 'sql-native-completion' })], [])
+  const extensions = useMemo(() => [completionAppearance, autocompletion({ tooltipClass: () => 'sql-native-completion' })], [])
   const synchronize = useCallback(
     (view: EditorView) => {
       view.requestMeasure({

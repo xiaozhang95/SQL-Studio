@@ -20,6 +20,7 @@ import type { useObjectManagement } from '../../hooks/useObjectManagement'
 import SQLPreview from '../sqlPreview'
 import TemporalInput from '../temporalInput'
 import ToolbarButton from '../toolbarButton'
+import './index.scss'
 
 type FormManager = Pick<
   ReturnType<typeof useObjectManagement>,
@@ -333,6 +334,7 @@ export default function ObjectManagementForm({ manager, themeMode, showErrors = 
                 <>
                   <ResizableTable
                     className="table-designer-fields"
+                    classNames={{ body: { row: 'designer-field-row', cell: 'designer-field-cell' } }}
                     rowKey="key"
                     dataSource={fields}
                     columns={columns}

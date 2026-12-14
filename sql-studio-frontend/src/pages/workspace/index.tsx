@@ -29,6 +29,7 @@ import ViewDesigner from './components/viewDesigner'
 import WorkspaceTabs from './components/workspaceTabs'
 import { workspaceEmptyStyle } from './constant/layout'
 import type { WorkspaceModel } from './hooks/useWorkspace'
+import './index.scss'
 
 type Props = {
   model: WorkspaceModel

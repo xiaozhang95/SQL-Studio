@@ -1,0 +1,5 @@
+.workspace:has(.sidebar.is-resizing),
+.workspace:has(.sidebar.is-resizing) * {
+  cursor: col-resize;
+  user-select: none;
+}

@@ -1,10 +1,12 @@
-import { Table } from 'antd'
+import { Table, theme } from 'antd'
 import type { TableProps, TableRef } from 'antd'
 import type { Ref, ThHTMLAttributes } from 'react'
 import { useRef, useState } from 'react'
 
 import { useColumnResize } from '@/hooks/useColumnResize'
 import { useTranslation } from '@/hooks/useTranslation'
+
+import './index.scss'
 
 type ResizeState = { key: string; widths: Record<number, number>; total: number }
 
@@ -17,12 +19,14 @@ type ResizableTableProps<RecordType extends object> = TableProps<RecordType> & {
 /** 表头右缘的列宽手柄与排序点击分离；手柄可通过左右方向键微调。 */
 export function ResizableHeaderCell({ className, children, ...cellProps }: ThHTMLAttributes<HTMLTableCellElement>) {
   const { t } = useTranslation()
+  const { token } = theme.useToken()
   return (
     <th className={className} {...cellProps}>
       {children}
       {className?.includes('resizable-table-header') && (
         <span
           className="resizable-column-resizer"
+          style={{ position: 'absolute', insetBlock: token.paddingXXS, insetInlineEnd: 0, zIndex: 2, width: token.paddingXS, cursor: 'col-resize', touchAction: 'none' }}
           role="separator"
           aria-orientation="vertical"
           aria-label={t('调整列宽')}

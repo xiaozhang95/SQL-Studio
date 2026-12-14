@@ -8,6 +8,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 
 import { workspaceTabLayout } from '../../../constant/layout'
 import ToolbarButton from '../../toolbarButton'
+import './index.scss'
 
 type Page = {
   id: string
@@ -105,22 +106,33 @@ export default function OpenPagesMenu({ pages, activeTab, tabBusy, selectTab, cl
           >
             {filtered.map((page) => {
               const selected = page.id === activeTab
+              const foreground = selected ? token.colorTextLightSolid : undefined
               return (
                 <Flex
                   key={page.id}
-                  className="workspace-open-page"
+                  className={selected ? 'workspace-open-page studio-active-surface' : 'workspace-open-page'}
                   align="center"
                   style={{
                     flex: 'none',
                     borderRadius: token.borderRadius,
-                    paddingInlineEnd: token.paddingXXS
+                    paddingInlineEnd: token.paddingXXS,
+                    background: selected ? token.colorPrimary : undefined
                   }}
                 >
                   <Button
                     type="text"
                     aria-current={selected ? 'page' : undefined}
                     title={[page.title, page.context].filter(Boolean).join('\n')}
-                    style={{ minWidth: 0, flex: 1, justifyContent: 'flex-start', minHeight: token.controlHeight, height: 'auto', padding: token.paddingXS, background: 'transparent' }}
+                    style={{
+                      minWidth: 0,
+                      flex: 1,
+                      justifyContent: 'flex-start',
+                      minHeight: token.controlHeight,
+                      height: 'auto',
+                      padding: token.paddingXS,
+                      background: 'transparent',
+                      color: foreground
+                    }}
                     styles={{ content: { width: '100%', minWidth: 0 } }}
                     onClick={() => selectPage(page)}
                   >
@@ -130,7 +142,7 @@ export default function OpenPagesMenu({ pages, activeTab, tabBusy, selectTab, cl
                       </span>
                       <Flex vertical style={{ flex: 1, minWidth: 0 }}>
                         <Flex align="center" gap={token.marginXXS} style={{ minWidth: 0 }}>
-                          <Typography.Text ellipsis style={{ minWidth: 0 }}>
+                          <Typography.Text ellipsis style={{ minWidth: 0, color: foreground }}>
                             {page.title}
                           </Typography.Text>
                           {page.dirty && (
@@ -138,7 +150,7 @@ export default function OpenPagesMenu({ pages, activeTab, tabBusy, selectTab, cl
                           )}
                         </Flex>
                         {page.context && (
-                          <Typography.Text type="secondary" ellipsis>
+                          <Typography.Text type="secondary" ellipsis style={{ color: foreground }}>
                             {page.context}
                           </Typography.Text>
                         )}
@@ -149,7 +161,11 @@ export default function OpenPagesMenu({ pages, activeTab, tabBusy, selectTab, cl
                     className="workspace-open-page-close"
                     label={t('关闭页面 {value1}', { value1: page.title })}
                     icon={<CloseOutlined />}
-                    style={{ background: 'transparent', borderColor: selected ? 'transparent' : undefined }}
+                    style={{
+                      background: 'transparent',
+                      borderColor: selected ? 'transparent' : undefined,
+                      color: tabBusy ? undefined : (foreground ?? `var(--page-close-color, ${token.colorIcon})`)
+                    }}
                     disabled={tabBusy}
                     onClick={() => closeTab(page.id)}
                   />

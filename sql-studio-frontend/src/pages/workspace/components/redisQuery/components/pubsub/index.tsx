@@ -229,11 +229,13 @@ export default function PubSub({ id, active }: { id: string; active: boolean }) 
                   key={item.ref}
                   type="text"
                   block
-                  className="redis-channel-choice"
+                  className="studio-nav-choice"
+                  data-keep-selection=""
                   aria-pressed={selectedChannel === item.ref}
                   disabled={status !== 'idle'}
                   onClick={() => chooseChannel(item)}
                   style={{
+                    borderRadius: token.borderRadiusLG,
                     display: 'flex',
                     justifyContent: 'flex-start',
                     alignItems: 'center',

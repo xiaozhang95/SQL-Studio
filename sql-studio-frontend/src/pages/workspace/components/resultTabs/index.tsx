@@ -30,7 +30,7 @@ export default function ResultTabs({ run, running, activeKey, status, onChange }
   return (
     <Flex className="result-navigation" wrap align="center" style={{ ...panelHeaderRowStyle, minWidth: 0, paddingInline: workspaceInset }}>
       <Tabs
-        className="statement-result-tabs"
+        className="statement-result-tabs card-tabs"
         aria-label={t('输出内容')}
         type="line"
         style={{ flex: `1 1 ${resultTabLayout.wrapBasis}px`, minWidth: 0, maxWidth: '100%' }}

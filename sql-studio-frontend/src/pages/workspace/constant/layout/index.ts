@@ -1,3 +1,4 @@
+import type { TreeProps } from 'antd'
 import type { CSSProperties } from 'react'
 
 import { appearance } from '@/constant/appearance'
@@ -100,16 +101,37 @@ export const connectionModalLayout = {
 } as const
 export const connectionFormLabelWidth = { 'zh-CN': '7.5em', 'en-US': 'clamp(7.5em, 36%, 10.5em)' } as const
 export const scopeCloseDialogLayout = { width: 560 } as const
-const objectTreeBlockInset = 8
 export const objectTreeLayout = {
   rowHeight: 30,
   switcherWidth: 20,
   scrollSaveDelay: 150,
   // 上下留白占用视口高度，虚拟行高保持与实际节点一致。
-  blockInset: objectTreeBlockInset,
-  rootStyle: { background: 'transparent', '--object-tree-block-inset': `${objectTreeBlockInset}px` } satisfies CSSProperties & { '--object-tree-block-inset': string },
-  itemStyle: { paddingInlineEnd: 'var(--ant-padding-sm)' } satisfies CSSProperties
+  blockInset: 8,
+  rowGap: 2
 } as const
+
+/** 两处虚拟树共用行高。叶节点占位宽度由原生 noop 选择器设置。 */
+export function objectTreeStyles(token: Parameters<typeof cardDockStyles>[0], alignLeaves = false) {
+  const { blockInset, switcherWidth, rowHeight, rowGap } = objectTreeLayout
+  const switcherSize = alignLeaves ? `${switcherWidth}px` : `var(--tree-switcher-width, ${switcherWidth}px)`
+  const root = { background: 'transparent', '--object-tree-block-inset': `${blockInset}px` } satisfies CSSProperties & { '--object-tree-block-inset': string }
+  return {
+    root,
+    item: { alignItems: 'center', paddingInlineEnd: token.paddingSM, paddingBlock: 0, marginBottom: rowGap },
+    itemSwitcher: {
+      width: switcherSize,
+      flex: `0 0 ${switcherSize}`,
+      marginInlineEnd: 0,
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: rowHeight - rowGap,
+      background: 'transparent'
+    },
+    itemTitle: { display: 'block', flex: 1, minWidth: 0 }
+  } satisfies TreeProps['styles']
+}
+
 /** Redis 键浏览与发布订阅的双栏宽度。 */
 export const redisPanelLayout = { sidebarWidth: 280, sidebarMaxWidth: '55%', valueHeight: 'clamp(150px, calc(100dvh - 384px), 650px)', keyLabelWidth: { 'zh-CN': '48px', 'en-US': '64px' } } as const
 

@@ -11,7 +11,7 @@
 - [数据库图标资产](assets/databases/README.md)。
 - [数据库实现与适配器](databases/README.md)。
 
-App.tsx/main.tsx 为框架入口；App 组合全局 [DesktopTitleBar](components/desktopTitleBar/README.md)、[AppRail](components/appRail/README.md) 和页面内容。页面及组件布局使用 style/styles，app.scss 保留基础全局、Ant Design 覆盖和确需选择器的交互/媒体查询；组件通过 theme.useToken() 读取颜色、圆角与间距，Flex、Space、Divider 等组件提供通用布局。入口加载 antd/dist/reset.css 和 app.scss，SQL 编辑器与代码预览通过 EditorView.theme 继承系统默认字体并随界面字号偏好缩放。SQL 编辑器的当前行和行号栏共用由编辑区底色派生的浅灰高亮。每个操作面只设置一个 primary 主操作，其余使用 default/text/icon；普通标签使用中性色，信息提示沿用 Ant Design 信息色。表操作位于对象树右键菜单，主区域按页面标签切换，标签末尾的加号用于新建查询。
+App.tsx/main.tsx 为框架入口；App 组合全局 [DesktopTitleBar](components/desktopTitleBar/README.md)、[AppRail](components/appRail/README.md) 和页面内容。页面及组件布局使用 `style`、`styles` 和 `theme.useToken()`，Flex、Space、Divider 等组件提供通用布局。[app.scss](app.scss) 保留基础全局、跨模块交互和必要的 Ant Design 原生覆盖。局部交互与响应式规则由所属模块引入同目录 `index.scss`，使用业务类或组件语义类限定作用域。入口加载 antd/dist/reset.css 和 app.scss，SQL 编辑器与代码预览通过 EditorView.theme 继承系统默认字体并随界面字号偏好缩放。SQL 编辑器的当前行和行号栏共用由编辑区底色派生的浅灰高亮。每个操作面只设置一个 primary 主操作，其余使用 default/text/icon；普通标签使用中性色，信息提示沿用 Ant Design 信息色。表操作位于对象树右键菜单，主区域按页面标签切换，标签末尾的加号用于新建查询。
 
 工作台、AI 助手、监控和同步的页面错误由共享 [PageErrorBanner](components/pageErrorBanner/README.md) 在内容上方以卡片显示，重复原因合并，长错误在消息区内滚动。打开已保存的数据库连接失败时，左侧对象树在对应连接下方显示原因和重试入口。弹框及抽屉在内容区使用 [ErrorNotice](components/errorNotice/README.md)。[request](utils/request/README.md) 提供请求体超限和服务连接错误的统一文案。
 
@@ -21,7 +21,7 @@ Modal 共用主题浮层底色和外边框。标准弹框和确认框以留白�
 
 删除数据行、Redis 键、AI 会话及清空执行历史使用 [DeleteDialog](components/deleteDialog/README.md) 确认目标与范围。库表对象使用业务弹框，模型和字段草稿使用 [DeleteConfirmation](components/deleteConfirmation/README.md) 气泡。
 
-全部原生组件覆盖集中在 app.scss；App 不覆盖 placeholder、文字和图标原色。运行工具栏右侧通过 useSQLImport 导入本地 SQL 文件，并可导出当前标签完整 SQL。查询页和对象页共用一层带图标的主页面页签。圆角按尺寸分层，标准表单控件、文字按钮和页签用 8px，工具栏图标按钮和标签用 6px，导航入口与内嵌区域用 10px，外层卡片和弹框用 15px。工作区编辑器与结果面板使用 Card + Dock 卡片。查询工作区、AI 助手、监控、同步和设置共用 Dock 控件样式。实体按钮、卡片页签、标签和带边框的表单控件共用细边框，语义颜色随主题配置。亮暗主题的卡片、按钮与 AI 提问气泡使用底色和边框分隔，Popover 与下拉等浮层使用共享主题色阴影。结果字段类型使用浅色文字，NULL 使用浅色斜体，除行号列外表格文字统一左对齐，数字使用等宽数字；这些文字与其他界面文本一样跟随全局字体和字号。结果栏显示毫秒耗时文本和成功或失败图标。等宽等高的结果集选择器和筛选框分别位于右侧状态和操作图标的左边。
+Ant Design 原生选择器覆盖集中在 app.scss；App 不覆盖 placeholder、文字和图标原色。运行工具栏右侧通过 useSQLImport 导入本地 SQL 文件，并可导出当前标签完整 SQL。查询页和对象页共用一层带图标的主页面页签。圆角按尺寸分层，标准表单控件、文字按钮和页签用 8px，工具栏图标按钮和标签用 6px，导航入口与内嵌区域用 10px，外层卡片和弹框用 15px。工作区编辑器与结果面板使用 Card + Dock 卡片。查询工作区、AI 助手、监控、同步和设置共用 Dock 控件样式。实体按钮、卡片页签、标签和带边框的表单控件共用细边框，语义颜色随主题配置。亮暗主题的卡片、按钮与 AI 提问气泡使用底色和边框分隔，Popover 与下拉等浮层使用共享主题色阴影。结果字段类型使用浅色文字，NULL 使用浅色斜体，除行号列外表格文字统一左对齐，数字使用等宽数字；这些文字与其他界面文本一样跟随全局字体和字号。结果栏显示毫秒耗时文本和成功或失败图标。等宽等高的结果集选择器和筛选框分别位于右侧状态和操作图标的左边。
 
 对象栏、会话栏、Redis 键浏览和活跃频道共用 [SidebarControls](components/sidebarControls/README.md) 的标题行、搜索行和 16px 水平内边距，搜索行上下无分隔线。Redis 键和活跃频道随输入自动按名称模糊筛选。工作区页签栏、查询与表设计工具栏及正文共用 `paddingSM` 左右留白。页签到工具栏留 8px，SQL 工具栏到编辑区留 12px，其余工具栏到正文留 8px。消息及底部条数栏沿用 16px 左右留白。摘要统计、摘要表和结果表共用 `paddingSM` 左右留白，摘要表和结果表使用内嵌边框。树使用 28px 内容行与 2px 行间距，结果表和执行历史使用 Ant Design 标准表格尺寸、吸顶表头和水平分隔线。
 
@@ -54,7 +54,7 @@ Electron 退出由工作区的 useDesktopExit 接入原生关闭事件，从任�
 
 系统设置在 Ant Design xs 断点使用带可访问名称的图标分类栏。新建连接左侧选择数据库类型、右侧填写表单，窄视口把类型列表收为顶部下拉框。编辑连接保持原引擎。连接和系统设置共用模糊遮罩。连接弹窗居中，系统设置沿用 Ant Design 默认位置。
 
-[主题配置](constant/theme/README.md) 使用 Ant Design 的亮暗算法，主色种子取自 Logo 放大镜的蓝色 `#2569DF`。基础字号 small/standard/large 为 12/14/16px，默认 14px。全局控件使用 Ant Design `middle` 标准尺寸，标准按钮和输入框高 30px。[共享 Switch](components/switch/README.md) 默认使用 `small`。普通文本、页签、按钮、输入控件、表格及编辑器跟随全局字号，Tag 和 Badge 的小号文字沿用组件默认比例。Tag 全局使用 `solid` 实色变体。输入框、数字输入、下拉和日期时间字段在默认、悬停及聚焦状态下共用主题中性边框。普通布局及重复卡片和图标分别归组件 style/styles 与公共组件，app.scss 保留基础、原生结构与交互覆盖。
+[主题配置](constant/theme/README.md) 使用 Ant Design 的亮暗算法，主色种子取自 Logo 放大镜的蓝色 `#2569DF`。基础字号 small/standard/large 为 12/14/16px，默认 14px。全局控件使用 Ant Design `middle` 标准尺寸，标准按钮和输入框高 30px。[共享 Switch](components/switch/README.md) 默认使用 `small`。普通文本、页签、按钮、输入控件、表格及编辑器跟随全局字号，Tag 和 Badge 的小号文字沿用组件默认比例。Tag 全局使用 `solid` 实色变体。输入框、数字输入、下拉和日期时间字段在默认、悬停及聚焦状态下共用主题中性边框。普通布局及重复卡片和图标分别归组件 style/styles 与公共组件，app.scss 保留基础、原生结构与共享交互覆盖。
 
 Ant Design Alert 的亮暗色底色和描边共用 [主题配置](constant/theme/README.md)。转储和同步的说明使用无可见描边的信息提示。
 

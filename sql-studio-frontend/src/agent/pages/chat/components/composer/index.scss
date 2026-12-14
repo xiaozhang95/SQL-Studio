@@ -1,0 +1,4 @@
+// Sender 内层输入聚焦时，外层使用与表单控件相同的投影。
+.agent-composer:has(.agent-composer-input:focus-within) {
+  --chat-composer-shadow: var(--dock-control-interaction-shadow);
+}

@@ -13,6 +13,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import type { AppearancePreferences, ThemeMode } from '@/typings/theme'
 
 import UpdateIndicator from './components/updateIndicator'
+import './index.scss'
 
 export type AppSection = 'workspace' | 'agent' | 'monitor' | 'sync'
 

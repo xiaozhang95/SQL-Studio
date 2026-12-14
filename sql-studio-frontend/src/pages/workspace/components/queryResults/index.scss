@@ -1,0 +1,39 @@
+.result-bars :is(.result-navigation-actions, .result-actions) {
+  margin-inline-start: auto;
+}
+
+// 结果选择器和筛选框共用列宽。空间不足时给左侧内容单独一行。
+@supports (grid-template-columns: subgrid) {
+  .result-bars:has(.result-picker):has(.result-filter) {
+    display: grid;
+    grid-template-columns: minmax(min-content, 1fr) minmax(0, max-content) max-content;
+    column-gap: var(--ant-margin-xs);
+
+    > :is(.result-navigation, .result-toolbar) {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+
+    :is(.result-navigation-actions, .result-actions) {
+      display: grid;
+      grid-column: 2 / -1;
+      grid-template-columns: subgrid;
+      justify-content: normal;
+      justify-items: end;
+      margin-inline-start: 0;
+    }
+
+    @container result-panel (width < 580px) {
+      > .result-navigation > .statement-result-tabs {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @container result-panel (width < 520px) {
+      > .result-toolbar > :not(.result-actions) {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+}

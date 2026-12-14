@@ -7,7 +7,7 @@ export const CHAT = {
   roundSwitch: { windowSize: 5, estimatedHeight: 520, loadingMinDuration, edgeTolerance: 2 },
   iconButton: { type: 'default', shape: 'circle' },
   copyControl: {
-    classNames: { action: 'chat-copy-action' },
+    classNames: { action: 'studio-copy-action' },
     styles: {
       action: {
         display: 'inline-grid',

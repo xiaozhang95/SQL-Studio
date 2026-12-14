@@ -57,6 +57,7 @@ import ResultsDock from '../resultsDock'
 import ResultTabs from '../resultTabs'
 import SQLPreview from '../sqlPreview'
 import ToolbarButton from '../toolbarButton'
+import './index.scss'
 
 type Props = {
   themeMode: ThemeMode
@@ -195,6 +196,7 @@ export default function QueryResults({ model, themeMode }: Props) {
       ) => (row.key < 0 ? <ToolbarButton label={t('移除新增行')} icon={<CloseOutlined />} disabled={editingBlocked} onClick={() => editing.removeNewRow(row.key)} /> : row.key + 1)
     },
     ...(result?.columns || []).map((column, index) => {
+      const isTableName = run?.kind === 'structure' && column.name === '表名'
       const numeric = isNumericResultType(column.type ?? '')
       const name = run?.kind === 'structure' ? t(column.name) : column.name
       const lastColumn = index === (result?.columns.length ?? 0) - 1
@@ -217,8 +219,10 @@ export default function QueryResults({ model, themeMode }: Props) {
         sortOrder: sort?.column === index ? sort.order : null,
         onHeaderCell: () => resizeHeader(index),
         onCell: (row: { key: number }) => ({
-          className: editing.isDirty(row.key, index) ? 'data-cell-dirty' : undefined,
-          style: numeric ? { fontVariantNumeric: 'tabular-nums' } : undefined,
+          style: {
+            fontVariantNumeric: numeric ? 'tabular-nums' : undefined,
+            ...(editing.isDirty(row.key, index) && { background: token.colorWarningBg, color: token.colorText })
+          } satisfies CSSProperties,
           onDoubleClick: () => {
             if (tab.kind === 'data' && adapter?.dataEditing && row.key >= 0) void editing.begin(row.key, index)
           }
@@ -248,13 +252,13 @@ export default function QueryResults({ model, themeMode }: Props) {
           ) : row.cells[index] === null ? (
             <Typography.Text style={{ color: 'inherit', fontStyle: 'italic' }}>(NULL)</Typography.Text>
           ) : (
-            <span
-              className={run?.kind === 'structure' && column.name === '表名' ? 'database-object-name' : undefined}
-              style={run?.kind === 'structure' && column.name === '表名' ? { display: 'flex', alignItems: 'center', gap: token.marginXS } : undefined}
-            >
-              {run?.kind === 'structure' &&
-                column.name === '表名' &&
-                (String(row.cells[result?.columns.findIndex((item) => item.name === '类型') ?? -1]).includes('VIEW') ? <EyeOutlined /> : <TableOutlined />)}
+            <span style={isTableName ? { display: 'flex', alignItems: 'center', gap: token.marginXS } : undefined}>
+              {isTableName &&
+                (String(row.cells[result?.columns.findIndex((item) => item.name === '类型') ?? -1]).includes('VIEW') ? (
+                  <EyeOutlined style={{ flex: 'none' }} />
+                ) : (
+                  <TableOutlined style={{ flex: 'none' }} />
+                ))}
               <span
                 className="cell-value"
                 title={row.cells[index] === undefined ? t('使用默认值') : String(row.cells[index])}
@@ -457,7 +461,7 @@ export default function QueryResults({ model, themeMode }: Props) {
           minWidth: 0
         }}
       >
-        {editing.saving && <ContentLoading label={t('正在保存并刷新数据…')} style={{ position: 'absolute', inset: 0, zIndex: 10, background: 'var(--surface)' }} />}
+        {editing.saving && <ContentLoading label={t('正在保存并刷新数据…')} style={{ position: 'absolute', inset: 0, zIndex: 10, background: token.colorBgContainer }} />}
         {activeKey === 'messages' ? (
           <QueryMessages key={`${tab.id}:${batchKey}`} run={output} running={activeRunning} themeMode={themeMode} databaseType={databaseType} />
         ) : activeKey === 'summary' ? (

@@ -1,0 +1,12 @@
+// Monitor 概览随窗口宽度切换列数，卡片间距由主题提供。
+@media (max-width: 1380px) {
+  .monitor-overview {
+    --monitor-overview-columns: 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .monitor-overview {
+    --monitor-overview-columns: 1;
+  }
+}

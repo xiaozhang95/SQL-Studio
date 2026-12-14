@@ -14,6 +14,7 @@ import { shouldSendOnEnter } from '../../../../utils/inputSubmission'
 import { CHAT } from '../../constant/chat'
 import { useComposerResize } from '../../hooks/composerResize'
 import { DeepSeekLogo } from '../deepseekLogo'
+import './index.scss'
 
 interface Props {
   mode: 'readonly' | 'write'
@@ -75,13 +76,14 @@ export function Composer({ mode, onModeChange, form, busy, conversationLoading, 
         <Form.Item name="question" noStyle>
           <Sender
             className="agent-composer"
+            classNames={{ input: 'agent-composer-input' }}
             styles={{
               root: {
                 ...detail,
                 height,
                 display: 'flex',
                 flexDirection: 'column',
-                borderColor: 'var(--dock-control-border)',
+                borderColor: token.colorBorderSecondary,
                 boxShadow: 'var(--chat-composer-shadow, none)'
               },
               content: { padding: token.paddingSM, ...(height === undefined ? {} : { flex: 1, minHeight: 0 }) },

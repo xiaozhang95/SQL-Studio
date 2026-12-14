@@ -30,7 +30,7 @@ scopeCloseDialogLayout.width=560：关闭数据库或连接前的保存确认弹
 
 `connectionFormLabelWidth` 按界面语言提供连接表单的共享标签列宽。中文给必填标记和字段名预留空间，英文以表单宽度为基准弹性分配标签列。两种语言的字号变化都会同步调整列宽。
 
-`objectTreeLayout.rowHeight` 为 30px，由连接对象树和 Redis 键树共用，与 28px 节点内容和 2px 行距一致。`switcherWidth` 为 20px，统一 Redis 键树的分组箭头与叶节点占位列宽。`itemStyle` 为两棵树保留滚动区右侧间距。`rootStyle` 提供背景和上下留白使用的 `blockInset`（每侧 8px），虚拟列表的可用高度扣除这部分空间。连接对象树在滚动结束 150ms 后保存位置。
+`objectTreeLayout.rowHeight` 为 30px，由连接对象树和 Redis 键树共用，与 28px 节点内容和 2px 行距一致。`switcherWidth` 为 20px，统一 Redis 键树的分组箭头与叶节点占位列宽。`objectTreeStyles(token, alignLeaves = false)` 生成 Tree 的 root、item、itemSwitcher 和 itemTitle 样式。连接树收窄叶节点占位，Redis 传入 true 以对齐分组。两棵树均保留右侧主题间距和上下留白 `blockInset`（每侧 8px），虚拟列表的可用高度扣除这部分空间。连接对象树在滚动结束 150ms 后保存位置。
 
 Redis 键浏览和发布订阅共用 `redisPanelLayout`，左栏宽度取 280px 和面板宽度的 55% 中较小者。标题栏与搜索行沿用 `appearance.panelHeaderHeight`，与工作区其他工具栏对齐。
 

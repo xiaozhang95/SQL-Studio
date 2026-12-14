@@ -1,0 +1,9 @@
+// 原生 Radio 仍可聚焦，隐藏的圆点将焦点提示转移到可见标签。
+.settings-option-card:has(input:focus-visible) {
+  outline: var(--ant-line-width) solid var(--primary);
+  outline-offset: var(--ant-line-width);
+}
+
+.settings-option-card.studio-on-primary:has(:focus-visible) {
+  --option-card-shadow: var(--dock-control-interaction-shadow);
+}

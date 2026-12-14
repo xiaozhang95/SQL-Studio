@@ -1,0 +1,14 @@
+.workspace-open-page {
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:active {
+    background: var(--surface-pressed);
+  }
+}
+
+// 普通行的关闭按钮保留悬停前景反馈，当前行由组件提供选中色。
+.workspace-open-page .workspace-open-page-close:not(:disabled, [aria-disabled='true']):is(:hover, :active) {
+  --page-close-color: var(--text);
+}

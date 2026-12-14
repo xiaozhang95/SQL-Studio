@@ -145,11 +145,12 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
             <Button
               key={profile.value}
               type="text"
-              className="engine-choice"
+              className="studio-nav-choice"
               aria-pressed={profile.value === engine.value}
               disabled={busy || Boolean(connection && profile.value !== engine.value)}
               onClick={() => selectEngine(profile.value)}
               style={{
+                borderRadius: token.borderRadiusLG,
                 height: appearance.panelHeaderHeight,
                 flexShrink: 0,
                 display: 'flex',
@@ -218,7 +219,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                     label: t('常规'),
                     forceRender: true,
                     children: (
-                      <div className="connection-fields">
+                      <>
                         <Form.Item name="name" label={t('连接名称')} rules={[{ required: true, whitespace: true, message: t('请输入连接名称') }]}>
                           <Input placeholder={t('例如：本地开发库')} />
                         </Form.Item>
@@ -254,7 +255,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                           </Form.Item>
                         )}
                         {localFile ? (
-                          <Form.Item label={t('数据库文件')} htmlFor="filePath" required>
+                          <Form.Item label={t('数据库文件')} htmlFor="filePath" required style={{ marginBottom: 0 }}>
                             <Flex align="center" gap={token.marginXS} wrap>
                               {window.sqlStudioDesktop?.pickSQLiteFile && (
                                 <Button style={{ flex: 'none' }} icon={<FolderOpenOutlined />} aria-haspopup="dialog" loading={pickingFile} onClick={pickSQLiteFile}>
@@ -326,6 +327,7 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                         {sqlServer && (
                           <Form.Item
                             name="sqlServerAuth"
+                            style={{ marginBottom: windowsAuth ? 0 : undefined }}
                             label={t('身份验证')}
                             getValueProps={(value?: SQLServerAuthentication) => ({ value: value ?? defaultSQLServerAuth })}
                             extra={windowsAuth ? t('使用运行 SQL Studio 后端的 Windows 账户。') : undefined}
@@ -348,12 +350,12 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                             >
                               <Input autoComplete="username" placeholder={t(redis ? '可留空，使用 default 用户' : '请输入数据库用户名')} />
                             </Form.Item>
-                            <Form.Item name="password" label={t(sentinel ? 'Redis 密码' : '密码')} extra={connection?.hasPassword ? t('留空保留原密码') : undefined}>
+                            <Form.Item style={{ marginBottom: 0 }} name="password" label={t(sentinel ? 'Redis 密码' : '密码')} extra={connection?.hasPassword ? t('留空保留原密码') : undefined}>
                               <Input.Password autoComplete="new-password" placeholder={connection?.hasPassword ? t('已保存，留空不修改') : t('数据库密码')} />
                             </Form.Item>
                           </>
                         )}
-                      </div>
+                      </>
                     )
                   },
                   ...(localFile || sqlServerLocal || engine.serverManagedTLS
@@ -364,16 +366,15 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                           label: 'SSL',
                           forceRender: true,
                           children: (
-                            <div className="connection-fields">
-                              <Form.Item
-                                name="tls"
-                                label={sqlServer ? t('验证服务器证书') : 'SSL / TLS'}
-                                valuePropName="checked"
-                                extra={t(sqlServer ? '始终使用加密连接。关闭校验仅适用于使用自签名证书的本地测试。' : '验证服务器证书及主机名')}
-                              >
-                                <Switch />
-                              </Form.Item>
-                            </div>
+                            <Form.Item
+                              name="tls"
+                              style={{ marginBottom: 0 }}
+                              label={sqlServer ? t('验证服务器证书') : 'SSL / TLS'}
+                              valuePropName="checked"
+                              extra={t(sqlServer ? '始终使用加密连接。关闭校验仅适用于使用自签名证书的本地测试。' : '验证服务器证书及主机名')}
+                            >
+                              <Switch />
+                            </Form.Item>
                           )
                         }
                       ])

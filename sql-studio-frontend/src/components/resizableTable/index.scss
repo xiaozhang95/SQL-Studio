@@ -1,0 +1,26 @@
+// 查询结果和通用表格共用列宽手柄外观，透明命中区不影响排序图标与文字。
+:is(.resizable-table, .result-scroll)[data-resizing-column] {
+  cursor: col-resize;
+  user-select: none;
+}
+:is(.resizable-table, .data-table) .resizable-column-resizer {
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 3px;
+    width: 1px;
+    border-radius: 1px;
+    background: transparent;
+  }
+
+  &:is(:hover, :focus-visible)::after {
+    background: var(--ant-color-text-tertiary);
+  }
+}
+
+// 手动调整列宽后按实际宽度布局，允许最后一列收窄并保留横向滚动。
+.resizable-table.resizable-table-sized table,
+.data-table.data-table-sized table {
+  min-width: 0 !important;
+}

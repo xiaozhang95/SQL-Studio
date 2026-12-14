@@ -1,0 +1,26 @@
+// 通过 Tabs 的 item 和 remove 语义类限定到本层导航。
+.workspace-tabs .workspace-tab-item {
+  --card-tab-active-background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--primary) 95%, var(--text-on-primary)) 0%,
+    var(--primary) 52%,
+    light-dark(color-mix(in srgb, var(--primary) 79%, rgb(0 0 0 / 52%)), color-mix(in srgb, var(--primary) 78%, transparent)) 100%
+  );
+
+  > [role='tab'] {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition-property: none;
+  }
+
+  @media (hover: hover) {
+    &:not(:hover, :focus-within) > [role='tab'][aria-selected='false'] ~ .workspace-tab-remove {
+      opacity: 0;
+    }
+  }
+}

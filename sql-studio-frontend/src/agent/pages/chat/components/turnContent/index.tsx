@@ -13,6 +13,7 @@ import { CodeBlock } from '../codeBlock'
 import { ProcessCard } from '../processCard'
 import { QueryResult } from '../queryResult'
 import { RoundFooter } from '../roundFooter'
+import './index.scss'
 
 interface Block {
   type: 'message' | 'process' | 'footer'

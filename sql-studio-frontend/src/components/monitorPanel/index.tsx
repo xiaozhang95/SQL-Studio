@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import ContentCard from '@/components/contentCard'
 import { overviewGrid, trendGrid } from '@/constant/monitor'
+import '@/constant/monitor/index.scss'
 import { cardDockStyles } from '@/constant/theme'
 import type { DatabaseMonitorPanelProps } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -117,7 +118,7 @@ export default function MonitorPanel({ snapshot, history, config }: Props) {
       {detail?.warnings?.map((warning) => (
         <Alert key={warning} type="warning" showIcon title={t(warning)} />
       ))}
-      <div className="monitor-overview" style={overviewGrid}>
+      <div className="monitor-overview" style={overviewGrid(token)}>
         {config.overview.map((metric) => (
           <ContentCard level="panel" key={`${metric.key}:${metric.source ?? 'value'}`} styles={{ body: { padding: token.padding } }}>
             {statistic(metric, true)}
@@ -136,7 +137,7 @@ export default function MonitorPanel({ snapshot, history, config }: Props) {
             children: (
               <Flex vertical gap="middle" style={{ paddingTop: 2 }}>
                 {config.notice && <Typography.Text type="secondary">{t(config.notice)}</Typography.Text>}
-                <div style={trendGrid}>
+                <div style={trendGrid(token)}>
                   {config.charts.map((chart) => (
                     <TrendChart key={chart.key} title={chart.title} series={chart.series} history={samples} />
                   ))}

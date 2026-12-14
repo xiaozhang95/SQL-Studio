@@ -94,6 +94,6 @@ PostgreSQL 数据库及 schema 右键可新建 Schema；schema 右键可重命�
 
 节点加载失败时的重试入口使用 small ToolbarButton 刷新图标。提示及可访问名称按节点类型使用「重试连接」或「重试加载」。点击阻止冒泡，当前节点的选择及展开状态由树保留。
 
-空态图标复用公共 EmptyStateIcon。搜索框伸缩与 Tree 的 root/itemTitle 布局通过 style/styles 提供，节点交互覆盖保留在 app.scss。
+空态图标复用公共 EmptyStateIcon。搜索框使用组件 style，连接树与 Redis 键树共用 [objectTreeStyles](../../constant/layout/README.md)。连接拖动指示线由 [index.scss](index.scss) 绘制。
 
 选中节点使用淡灰底，滚动区在首尾节点和行的右侧预留阴影空间。数据库图标始终根据打开状态着色，并保留对应的 aria-label。
