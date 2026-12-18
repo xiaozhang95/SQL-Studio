@@ -111,7 +111,7 @@ export const createThemeConfig = (themeMode: ThemeMode, fontSizeMode: FontSizePr
       colorBorderDisabled: borderColor,
       colorSplit: borderColor,
       colorBgElevated: dark ? '#181818' : '#ffffff',
-      colorBgLayout: dark ? '#000000' : '#e8ecf0',
+      colorBgLayout: dark ? '#060a10' : '#e8ecf0',
       colorBgContainer: dark ? '#141414' : '#fafbfc',
       colorBgTextHover: hoverBackground,
       colorBgTextActive: pressedBackground,

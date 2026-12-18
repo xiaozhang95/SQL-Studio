@@ -12,12 +12,13 @@ const dragRegion = { WebkitAppRegion: 'drag' } as const
 export default function DesktopTitleBar({ showTitle = true, title = 'SQL Studio', active = true }: { showTitle?: boolean; title?: string; active?: boolean }) {
   const { token } = theme.useToken()
   useEffect(() => {
+    const dark = document.documentElement.dataset.theme === 'dark'
     desktop?.setTitleBarTheme({
-      background: token.colorBgContainer,
+      background: dark ? token.colorBgLayout : token.colorBgContainer,
       foreground: token.colorTextBase,
-      mode: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
+      mode: dark ? 'dark' : 'light'
     })
-  }, [token.colorBgContainer, token.colorTextBase])
+  }, [token.colorBgLayout, token.colorBgContainer, token.colorTextBase])
   useEffect(() => {
     // 工作台在 AI 页后台保留挂载；仅当前页面可更新系统窗口标题。
     if (desktop && active) document.title = showTitle ? title : 'SQL Studio'
