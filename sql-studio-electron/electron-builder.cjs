@@ -1,10 +1,22 @@
 const { execFileSync } = require('node:child_process')
+const { existsSync } = require('node:fs')
 const { access, copyFile, rename } = require('node:fs/promises')
 const path = require('node:path')
 const { version } = require('../sql-studio-frontend/package.json')
 
-const windowsIcon = 'build/icons/windows-icon.png'
+const appIcon = 'build/icons/icon.png'
 const macIcon = 'build/icons/mac-icon.icns'
+const defaultOutput = 'release'
+
+function setMediumIntegrity(target, label, recursive = false) {
+  const icacls = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'icacls.exe')
+  const flags = recursive ? ['/T', '/C'] : ['/L']
+  try {
+    execFileSync(icacls, [target, '/setintegritylevel', label, ...flags, '/Q'], { windowsHide: true, stdio: 'pipe' })
+  } catch (error) {
+    throw new Error(`无法设置 Windows 打包产物的完整性级别：${target}，请从普通 Windows 终端运行 pnpm build。`, { cause: error })
+  }
+}
 
 // electron-builder 的辅助工具与 Electron 本体分别下载，两个镜像都需要设置。
 process.env.ELECTRON_BUILDER_BINARIES_MIRROR ||= 'https://npmmirror.com/mirrors/electron-builder-binaries/'
@@ -13,12 +25,12 @@ module.exports = {
   appId: 'com.sqlstudio.desktop',
   productName: 'SQL Studio',
   extraMetadata: { version },
-  icon: 'build/icons/icon.png',
-  directories: { output: process.env.SQL_STUDIO_OUT || 'release', buildResources: 'build' },
+  icon: appIcon,
+  directories: { output: process.env.SQL_STUDIO_OUT || defaultOutput, buildResources: 'build' },
   files: ['src/**/*', 'package.json'],
   extraResources: [
     { from: 'build/runtime', to: 'runtime' },
-    { from: 'build/icons/icon.png', to: 'icon.png' }
+    { from: appIcon, to: 'icon.png' }
   ],
   electronDownload: { mirror: process.env.ELECTRON_MIRROR || 'https://npmmirror.com/mirrors/electron/' },
   mac: {
@@ -33,15 +45,14 @@ module.exports = {
   dmg: { icon: macIcon },
   win: {
     target: ['nsis'],
-    icon: windowsIcon,
-    extraResources: [{ from: windowsIcon, to: 'windows-icon.png' }],
+    icon: appIcon,
     publish: { provider: 'github', owner: 'xiaozhang95', repo: 'SQL-Studio', vPrefixedTagName: false }
   },
   async beforePack({ electronPlatformName }) {
     const windows = electronPlatformName === 'win32'
     const backend = windows ? 'sql-studio-backend.exe' : 'sql-studio-backend'
-    const resources = ['build/runtime/web/index.html', `build/runtime/${backend}`, 'build/icons/icon.png']
-    if (windows) resources.push('build/launcher.exe', windowsIcon)
+    const resources = ['build/runtime/web/index.html', `build/runtime/${backend}`, appIcon]
+    if (windows) resources.push('build/launcher.exe')
     if (electronPlatformName === 'darwin') resources.push(macIcon)
     try {
       await Promise.all(resources.map((file) => access(path.join(__dirname, file))))
@@ -68,12 +79,16 @@ module.exports = {
     }
     if (electronPlatformName !== 'win32') return
     // 工作区可能带 Low 完整性标签，发行程序需要以普通用户的 Medium 级别运行。
-    const icacls = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'icacls.exe')
-    try {
-      execFileSync(icacls, [appOutDir, '/setintegritylevel', '(OI)(CI)M', '/T', '/C', '/Q'], { windowsHide: true, stdio: 'pipe' })
-    } catch (error) {
-      throw new Error('无法设置 Windows 发行目录的完整性级别，请从普通 Windows 终端运行 pnpm build。', { cause: error })
-    }
+    setMediumIntegrity(appOutDir, '(OI)(CI)M', true)
+  },
+  artifactBuildStarted({ targetPresentableName, file }) {
+    if (process.platform !== 'win32' || targetPresentableName !== 'nsis') return
+    const output = path.dirname(path.resolve(file))
+    if (output !== path.join(__dirname, defaultOutput)) return
+    // NSIS 先在输出目录生成并执行临时 Setup 来写出卸载器。重试同一版本时，
+    // 覆写已有文件可能保留上次的 Low 标签，因此也单独处理当前目标。
+    setMediumIntegrity(output, '(OI)(CI)M')
+    if (existsSync(file)) setMediumIntegrity(file, 'M')
   },
   nsis: {
     artifactName: 'SQL-Studio-Setup-${version}-${arch}.${ext}',

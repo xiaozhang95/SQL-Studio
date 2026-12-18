@@ -67,7 +67,9 @@ Windows 在 `release/` 下生成两份分发产物。
 
 Windows 发行版的 EXE 启动器将运行路径、退出状态和 Electron 标准错误写入 `<数据根>/state/launcher.log`。主进程的诊断日志位于同目录的 `electron.log`。启动器会在全部启动尝试失败后显示错误和日志路径。数据目录初始化失败时，错误包含实际目录和系统原因。
 
-Windows 打包完成可执行文件编辑后，将生成的应用目录及文件设为普通用户的 Medium 完整性级别。开发工具为工作区设置的 Low 标签会随生成文件继承，使绿色版以低完整性运行，无法写入普通用户配置和临时目录。此步骤限定在生成的应用目录中。
+Windows 打包完成可执行文件编辑后，将绿色版应用目录及文件设为普通用户的 Medium 完整性级别。生成 NSIS 安装包前，给默认 `release/` 目录设置可继承的 Medium 标签，同名 Setup 已存在时也单独设置其标签，避免临时 Setup 以 Low 级别运行时无法写入普通用户临时目录。不会递归重设整个输出目录。使用 `SQL_STUDIO_OUT` 指向其他目录时，请选择普通用户可写、完整性级别正常的目录。
+
+若 `Setup-*.exe process failed 2` 且只生成几百 KiB 的 EXE 和单独的 `.nsis.zip`，该 EXE 可能仍是生成卸载器的中间文件，不可用作安装包。可用 `icacls release` 及 `icacls release\*.exe` 核对完整性标签。构建成功后再使用完整安装包和同次生成的 `latest.yml`。
 
 ## 标题栏和应用图标
 
@@ -83,7 +85,7 @@ Windows 打包完成可执行文件编辑后，将生成的应用目录及文件
 
 图标唯一来源是 [studio.svg](../sql-studio-frontend/public/studio.svg)。开发时直接在内存渲染。`pnpm build` 通过 `scripts/icons.mjs` 生成 1024px 透明 PNG，electron-builder 据此生成平台图标。网页 favicon 和开屏使用原始构图。
 
-Windows 的快捷方式、可执行文件和运行窗口使用 `windows-icon.png` 的紧凑构图，通过收紧 SVG 视口提高小尺寸图标的辨识度。macOS 的应用包和 DMG 卷共用 `iconutil` 生成的 `mac-icon.icns`，以带圆角底板的 Logo 显示在 Finder、发行版 Dock 和 DMG 标题栏。通过 `pnpm start` 启动时，开发版 Dock 直接在内存中渲染同一构图。
+Windows 的快捷方式、可执行文件和运行窗口共用 `icon.png`，直接使用铺满画布的圆角方形 Logo。macOS 的应用包和 DMG 卷共用 `iconutil` 生成的 `mac-icon.icns`，图形在 1024px 画布中居中占 832px，沿用 Logo 自带的底板。通过 `pnpm start` 启动时，开发版 Dock 直接在内存中渲染同一构图。
 
 ## Electron 镜像
 

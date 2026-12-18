@@ -13,6 +13,6 @@
 | GreptimeDB | [greptimedb.svg](greptimedb.svg) 保留官方原紫色。[官方文档仓库](https://github.com/GreptimeTeam/docs/blob/2e5e230f129fea81801907b7c4944a37c966a60b/static/img/logo-routine.svg)                                                                                                                                                                                                      |
 | Redis      | [redis-brand.png](redis-brand.png) 取官网 favicon 的 64px 图层，使用官方红底白色 R。[官网图标](https://redis.io/favicon.ico)                                                                                                                                                                                                                                                         |
 
-对象类型及操作图标使用 `@ant-design/icons`，无需另存图片。新增资源应记录来源与实际调用者，移除最后一个调用者时同步清理资源和说明。应用 Logo 位于 [public/studio.svg](../../../public/studio.svg)，由双层窗口、终端提示符和放大镜组成。画布裁切为 560 × 560 正方形并输出 1024 尺寸，用于统一 favicon、标题栏与 Electron 图标。Electron 从同一 SVG 生成开屏、窗口及安装包图标。
+对象类型及操作图标使用 `@ant-design/icons`，无需另存图片。新增资源应记录来源与实际调用者，移除最后一个调用者时同步清理资源和说明。应用 Logo 位于 [public/studio.svg](../../../public/studio.svg)，圆角底板、终端提示符和放大镜共用工作台主色 `#2569DF`，叠层窗口和镜片使用同色系的浅蓝渐变。图形铺满 128 × 128 的 SVG 视口，网页 favicon、标题栏及 Electron 的开屏、窗口和安装包共用该资源。
 
 达梦使用 [dameng-brand.png](dameng-brand.png)，从达梦数据官网原图裁出红蓝标志，保留透明背景和品牌原色。关闭态沿用 EngineIcon 的白色处理。[官网原图](https://www.dameng.com/static/cn/images/dm_cn/logo.png)

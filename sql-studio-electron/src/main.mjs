@@ -98,15 +98,13 @@ async function checkDevelopmentServices(signal, messages) {
 }
 
 async function loadIcons() {
-  const windows = process.platform === 'win32'
   if (app.isPackaged) {
     const icon = nativeImage.createFromPath(path.join(process.resourcesPath, 'icon.png'))
-    const appIcon = windows ? nativeImage.createFromPath(path.join(process.resourcesPath, 'windows-icon.png')) : icon
-    return { icon, appIcon }
+    return { icon, appIcon: icon }
   }
   const { renderAppIcon } = await import('../scripts/icons.mjs')
   const icon = nativeImage.createFromBuffer(renderAppIcon())
-  const appIcon = windows || process.platform === 'darwin' ? nativeImage.createFromBuffer(renderAppIcon(process.platform)) : icon
+  const appIcon = process.platform === 'darwin' ? nativeImage.createFromBuffer(renderAppIcon('darwin')) : icon
   return { icon, appIcon }
 }
 
