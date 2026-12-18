@@ -20,20 +20,19 @@ export const uiFontSizes = { small: 12, standard: 14, large: 16 } as const satis
 // 在面板和画布上使用同一个窗口中心坐标。
 export const studioCanvasCenterLayer = 'var(--studio-canvas-center, none) fixed'
 
-/** 工作台与主题预览共用画布，亮色渐变在局部更早淡出。 */
+/** 工作台与主题预览共用画布，仅亮色叠加四角和中心渐变。 */
 export function studioCanvasStyle(token: ReturnType<typeof antdTheme.useToken>['token'], mode: ThemeMode) {
-  const dark = mode === 'dark'
-  const cornerTint = `color-mix(in srgb, ${token.colorPrimary} ${dark ? 17 : 8}%, transparent)`
-  const centerTint = `color-mix(in srgb, ${token.colorPrimary} ${dark ? 10 : 5}%, transparent)`
-  const cornerFade = dark ? '64%' : '38%'
-  const centerFade = dark ? '75%' : '42%'
-  const centerGradient = `radial-gradient(ellipse 50% 60% at center, ${centerTint}, transparent ${centerFade})`
+  if (mode === 'dark') return { '--studio-canvas-center': 'none', background: token.colorBgLayout }
+
+  const cornerTint = `color-mix(in srgb, ${token.colorPrimary} 8%, transparent)`
+  const centerTint = `color-mix(in srgb, ${token.colorPrimary} 5%, transparent)`
+  const centerGradient = `radial-gradient(ellipse 50% 60% at center, ${centerTint}, transparent 42%)`
   return {
-    '--studio-canvas-center': dark ? 'none' : centerGradient,
+    '--studio-canvas-center': centerGradient,
     background: [
-      ...['top left', 'top right', 'bottom left', 'bottom right'].map((corner) => `radial-gradient(ellipse 60% 80% at ${corner}, ${cornerTint}, transparent ${cornerFade})`),
+      ...['top left', 'top right', 'bottom left', 'bottom right'].map((corner) => `radial-gradient(ellipse 60% 80% at ${corner}, ${cornerTint}, transparent 38%)`),
       centerGradient,
-      `linear-gradient(132deg, ${token.colorBgLayout} 56%, ${dark ? token.colorBgContainer : token.colorBgLayout})`
+      token.colorBgLayout
     ].join(', ')
   } satisfies CSSProperties & { '--studio-canvas-center': string }
 }

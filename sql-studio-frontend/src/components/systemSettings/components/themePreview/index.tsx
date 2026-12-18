@@ -9,7 +9,7 @@ import { settingsLayout } from '../../constant/settings'
 function WorkspacePreview({ mode }: { mode: ThemeMode }) {
   const token = theme.getDesignToken(createThemeConfig(mode))
   const { surface } = cardDockStyles(token)
-  const { background } = studioCanvasStyle(token, mode)
+  const canvas = studioCanvasStyle(token, mode)
   const miniaturePanel = { ...surface, borderRadius: token.borderRadiusXS }
   const line = (key: string, width: string, color = token.colorTextQuaternary) => <span key={key} style={{ width, height: 2, borderRadius: 1, background: color }} />
   return (
@@ -19,7 +19,7 @@ function WorkspacePreview({ mode }: { mode: ThemeMode }) {
         height: '100%',
         minWidth: 0,
         overflow: 'hidden',
-        background,
+        ...canvas,
         colorScheme: mode,
         gap: 3,
         padding: 3,
