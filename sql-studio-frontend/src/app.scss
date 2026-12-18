@@ -25,6 +25,8 @@ html[data-theme='dark'] {
   --surface-pressed: var(--ant-color-bg-text-active);
   --surface-hover: var(--ant-control-item-bg-hover);
   --primary: var(--ant-color-primary);
+  --update-progress-track: color-mix(in srgb, var(--text) 14%, transparent);
+  --update-progress-arc-width: 3;
   --selection: color-mix(in srgb, var(--primary) 14%, transparent);
   --border: var(--ant-color-border-secondary);
   --dock-control-fill: light-dark(color-mix(in srgb, var(--ant-color-bg-layout) 78%, var(--surface)), var(--ant-color-fill-quaternary));
@@ -42,6 +44,8 @@ html[data-theme='dark'] {
 }
 
 html[data-theme='dark'] .sql-studio-theme {
+  --update-progress-track: var(--text);
+  --update-progress-arc-width: 1.7;
   --selection: color-mix(in srgb, var(--primary) 20%, transparent);
   --dock-control-interaction-shadow-radius: 10px;
 }
