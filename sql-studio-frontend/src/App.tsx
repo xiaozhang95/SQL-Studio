@@ -148,7 +148,7 @@ function Studio(appearance: AppearancePreferences) {
 export default function App() {
   const { preference, fontSizePreference, language, savePreferences, mode, ready } = useThemePreference()
   const themeConfig = useMemo(() => createThemeConfig(mode, fontSizePreference), [mode, fontSizePreference])
-  const overlays = useMemo(() => overlayDefaults(theme.getDesignToken(themeConfig)), [themeConfig])
+  const overlays = useMemo(() => overlayDefaults(theme.getDesignToken(themeConfig), window.sqlStudioDesktop?.titleBarHeight), [themeConfig])
   const locale = useMemo(() => (language === 'en-US' ? { ...enUS, ...xEnUS } : { ...zhCN, ...xZhCN }), [language])
 
   const appearancePreferences = {

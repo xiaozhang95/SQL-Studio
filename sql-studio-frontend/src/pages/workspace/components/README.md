@@ -17,7 +17,7 @@
 - [视图设计](viewDesigner/README.md)、[函数定义](functionDefinition/README.md)与[存储过程定义](procedureDefinition/README.md)，函数与过程共用[例程定义面板](routineDefinition/README.md)。
 - [查询结果导出弹框](resultExport/README.md)
 - [结果视图标签](resultTabs/README.md)使用线形 Tabs 切换消息、摘要和数据结果。
-- [执行历史抽屉](queryHistory/README.md)在标题中标明当前连接，列表按连接展示历史。
+- [执行历史抽屉](queryHistory/README.md)按历史列宽和窗口尺寸布局，面板铺满窗口高度，桌面端标题和操作按钮避开原生窗口控件。
 - [底部可伸缩面板](resultsDock/README.md)
 
 - [逐条执行消息](queryMessages/README.md)在标题显示状态和耗时，展开可查看 SQL、错误详情及已记录的影响行数。

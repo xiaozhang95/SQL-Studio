@@ -1,6 +1,6 @@
 # constant
 
-- [统一控件外观与尺寸枚举](appearance/README.md)
+- [统一控件外观、尺寸与浮层布局](appearance/README.md)
 - [连接分组](connectionGroup/README.md)
 - [数据库页面图标](databaseSectionIcons/README.md)
 - [中英文案](translations/README.md)：只读英文案词典与动态占位符。

@@ -1,5 +1,5 @@
 import { CheckCircleOutlined, CloseCircleOutlined, DeleteOutlined, HistoryOutlined, ImportOutlined, SearchOutlined, StopOutlined } from '@ant-design/icons'
-import { Drawer, Empty, Input, Space, Tag } from 'antd'
+import { Drawer, Empty, Input, Tag, theme } from 'antd'
 import type { TableColumnsType, TableRef } from 'antd'
 import { useRef, useState } from 'react'
 
@@ -8,6 +8,7 @@ import EmptyStateIcon from '@/components/emptyStateIcon'
 import EngineIcon from '@/components/engineIcon'
 import ErrorNotice from '@/components/errorNotice'
 import { ResizableTable } from '@/components/resizableTable'
+import { cardDockStyles } from '@/constant/theme'
 import { getDatabaseAdapter } from '@/databases'
 import { DatabaseEngine } from '@/databases/typings'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -35,6 +36,7 @@ const detailColumnWidth = 72
 /** 表格提供执行概览，展开查看完整 SQL；载入追加到当前 SQL 页。 */
 export default function QueryHistory({ model, themeMode, terminal = false, onLoad, onClosed }: Props) {
   const { t, language } = useTranslation()
+  const { token } = theme.useToken()
 
   const { history, clearHistory, historyOpen, setHistoryOpen, historySearch, setHistorySearch, running, savedConnections: connections, connectionId, loadHistory } = model
   const connection = connections.find((item) => item.id === connectionId)
@@ -93,25 +95,24 @@ export default function QueryHistory({ model, themeMode, terminal = false, onLoa
       render: (_, item) => {
         const missing = !connections.some((connection) => connection.id === item.connectionId)
         return (
-          <Space size={2}>
-            <ToolbarButton
-              label={t(terminal ? '载入命令行' : '载入编辑器')}
-              aria-description={missing ? t('原连接已删除') : undefined}
-              icon={<ImportOutlined />}
-              disabled={running || missing}
-              onClick={() => (onLoad ?? loadHistory)(item)}
-            />
-          </Space>
+          <ToolbarButton
+            label={t(terminal ? '载入命令行' : '载入编辑器')}
+            aria-description={missing ? t('原连接已删除') : undefined}
+            icon={<ImportOutlined />}
+            disabled={running || missing}
+            onClick={() => (onLoad ?? loadHistory)(item)}
+          />
         )
       }
     }
   ]
   const scrollWidth = columns.reduce((total, column) => total + (typeof column.width === 'number' ? column.width : 0), detailColumnWidth)
+  const drawerWidth = scrollWidth + 2 * (token.padding + token.lineWidth)
   return (
     <Drawer
       title={
         connection ? (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--ant-margin-xs)', minWidth: 0, maxWidth: '100%' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: token.marginXS, minWidth: 0 }}>
             <EngineIcon type={connection.type} connected={model.objects.snapshots[connection.id]?.status === 'connected'} />
             <span title={connection.name} style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {connection.name}
@@ -139,8 +140,12 @@ export default function QueryHistory({ model, themeMode, terminal = false, onLoa
           onClosed?.()
         }
       }}
-      size="min(1080px, 100vw)"
-      styles={{ title: { minWidth: 0 }, body: { display: 'flex', flexDirection: 'column', overflow: 'hidden' } }}
+      size={`min(${drawerWidth}px, 100vw)`}
+      styles={{
+        header: { paddingBlock: token.paddingSM, paddingInline: token.padding, gap: token.marginXS },
+        title: { minWidth: 0 },
+        body: { display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: token.padding, gap: token.marginSM }
+      }}
       extra={<ToolbarButton label={t('清空执行历史')} icon={<DeleteOutlined />} danger aria-haspopup="dialog" disabled={!connectionHistory.length} onClick={() => setConfirmClear(true)} />}
     >
       <Input
@@ -155,8 +160,10 @@ export default function QueryHistory({ model, themeMode, terminal = false, onLoa
         }}
         allowClear
       />
-      <div ref={viewport} style={{ flex: 1, minHeight: 0, minWidth: 0, marginTop: 16, overflow: 'hidden' }}>
+      <div ref={viewport} style={{ ...cardDockStyles(token).inset, flex: 1, minHeight: 0, minWidth: 0 }}>
         <ResizableTable<HistoryItem>
+          className="workspace-result-table"
+          styles={{ header: { cell: { paddingBlock: token.paddingXS } }, body: { cell: { paddingBlock: token.paddingXS } } }}
           showSorterTooltip={false}
           ref={table}
           virtual
@@ -170,7 +177,7 @@ export default function QueryHistory({ model, themeMode, terminal = false, onLoa
             columnTitle: <span style={{ whiteSpace: 'nowrap' }}>{t('详情')}</span>,
             columnWidth: detailColumnWidth,
             expandedRowRender: (item) => (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: token.marginSM }}>
                 <SQLPreview compact sql={item.sql} themeMode={themeMode} databaseType={connections.find((value) => value.id === item.connectionId)?.type} />
                 {!executionCancelled(item) && <ErrorNotice title={t('执行失败')} error={item.error} />}
               </div>

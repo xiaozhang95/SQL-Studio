@@ -16,13 +16,13 @@
 
 - 每个页面或弹窗操作面只设置一个 primary 主操作。AI「发送」、同步当前步骤的「同步检查」或「开始同步」、设置与连接弹窗「保存」使用 primary。工作台「运行」沿用 Dock 中性图标按钮。
 - 常规次级操作使用 default，工具栏和低频操作可使用文字或图标按钮。纯图标按钮提供可访问名称。
-- Modal 与 AntApp 确认弹窗通过 `overlayDefaults(token)` 将确认按钮默认为 default；桌面退出时的查询保存确认使用 primary，写入确认可使用 warning 按钮，危险与禁用语义保留。
+- Modal 与 AntApp 确认弹窗通过 `overlayDefaults` 将确认按钮默认为 default；桌面退出时的查询保存确认使用 primary，写入确认可使用 warning 按钮，危险与禁用语义保留。
 - 主按钮使用主题色底板，在键盘聚焦和按下时显示 [主题色交互外阴影](../theme/README.md)。
 - 按钮沿用 Ant Design 的交互状态。Button 主题令牌关闭额外焦点描边，键盘聚焦显示共享的主题色交互阴影。可用的标准中性按钮使用共享 Dock 底板，悬停和按下均保留细边框。禁用按钮沿用原生禁用底色与前景色。普通按钮和带边框的表单控件在常态和禁用态使用当前主题的统一中性描边。页面内和弹层中的可用按钮默认使用 Dock 的轻微悬停缩放，涵盖原生按钮、Ant Design Button 和按钮式单选项。系统设置和连接表单通过 `formModalRootClassName` 保留操作按钮原尺寸及悬停颜色。缩放作用于按钮外观，文字和图标保持原尺寸。禁用和加载状态保持原尺寸，例如执行期间禁用的页签关闭按钮，以及正在复制的图标按钮。动效随系统的减少动态效果偏好。
 
 ## 面板与弹窗
 
-根 Provider 通过 `overlayDefaults(token)` 统一 Modal、AntApp 确认框和 Drawer 的遮罩，使用 14px 背景模糊及主题遮罩色。Modal 共用 1px 卡片外框，沿用 Ant Design 默认位置。标准弹窗和 AntApp 确认框的容器增加垂直内边距，分栏表单使用专用正文高度。系统设置弹窗宽 920px，正文高度由其[布局配置](../../components/systemSettings/constant/settings/README.md)统一控制。
+根 Provider 通过 `overlayDefaults(token, titleBarHeight = 0)` 统一 Modal、AntApp 确认框和 Drawer 的遮罩，使用 14px 背景模糊及主题遮罩色。抽屉底色和遮罩从窗口顶部铺到底部。Electron 使用预加载桥提供的标题栏高度作为抽屉面板的顶部内边距，让标题和操作按钮避开原生窗口控件。浏览器不增加内边距。Modal 共用 1px 卡片外框，沿用 Ant Design 默认位置。标准弹窗和 AntApp 确认框的容器增加垂直内边距，分栏表单使用专用正文高度。系统设置弹窗宽 920px，正文高度由其[布局配置](../../components/systemSettings/constant/settings/README.md)统一控制。
 
 `floatingPanelStyle(token)` 供气泡、提示、下拉菜单、选项列表、页签溢出菜单及日期时间选择器使用。浮层复用二级卡片的半透明底色、圆角和细边框，外框共用向下的主题色阴影，亮色使用 14% 的主题主色，暗色使用 32%。气泡、确认气泡和提示使用无箭头外框，关闭根节点的原生投影滤镜。普通 Select 和补全候选通过 `selectPopupRootStyle(token)` 共用外框和 `paddingXXS`（4px）留白，选项沿用原生高度、圆角与内边距。可滚动列表首尾各预留一半 `paddingXXS`，水平裁切边界延伸至浮层已有的 4px 留白，供选项的焦点与按下阴影淡出。页签溢出菜单为选中项预留阴影空间。右键菜单和各级子菜单禁用文字选取。
 

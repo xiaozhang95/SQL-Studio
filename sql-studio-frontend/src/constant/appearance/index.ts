@@ -67,7 +67,7 @@ export function selectPopupRootStyle(token: Parameters<typeof cardDockStyles>[0]
 }
 
 /** 根 Provider 统一普通浮层、模态对话框和抽屉的外观。 */
-export function overlayDefaults(token: Parameters<typeof cardDockStyles>[0]) {
+export function overlayDefaults(token: Parameters<typeof cardDockStyles>[0], titleBarHeight = 0) {
   const floating = floatingPanelStyle(token)
   const bubble = { arrow: false, styles: { root: { filter: 'none' }, container: floating } }
   const picker = { styles: { popup: { container: floating } } }
@@ -76,7 +76,8 @@ export function overlayDefaults(token: Parameters<typeof cardDockStyles>[0]) {
   const nonSelectable = { userSelect: 'none' } satisfies CSSProperties
   return {
     modal: { okButtonProps: { type: 'default' }, styles: { container: modalContainer, mask } },
-    drawer: { styles: { mask, wrapper: { boxShadow: 'none' } } },
+    // 抽屉底色和遮罩铺到窗口顶部，仅在面板内部为 Electron 窗口按钮留出空间。
+    drawer: { styles: { mask, wrapper: { boxShadow: 'none' }, section: { boxSizing: 'border-box', paddingTop: titleBarHeight } } },
     popover: bubble,
     popconfirm: bubble,
     tooltip: { ...bubble, styles: { ...bubble.styles, container: { ...floating, color: token.colorText } } },
