@@ -30,7 +30,7 @@ DDL 页和普通查询中的 SQL 定义/语句列通过 DatabaseAdapter.isSQLCol
 
 数据页由 [useDataEditing](../../hooks/useDataEditing/README.md) 加载元数据，支持在基础表上双击单元格，使用 [dataCellEditor](../dataCellEditor/README.md) 编辑支持的字段。有主键时按完整主键及原值匹配，无主键时按原始整行匹配。保存时显式写入并重读结果。
 
-结果加载和保存刷新提示均使用 ContentLoading。保存刷新期间通过组件 style 设置主题遮罩，保留滚动布局。工具栏对齐与窄面板换行由 [index.scss](index.scss) 中的子网格与容器查询处理。
+查询和表数据加载、工作区保存结果期间，ContentLoading 会暂时替换表格。[表格视口](../../hooks/useTableViewportLayout/README.md) 随表格重新挂载测量当前表头，确保末行可完整滚入视口。表数据编辑保存时则保留表格布局，通过组件 style 设置主题遮罩。工具栏对齐与窄面板换行由 [index.scss](index.scss) 中的子网格与容器查询处理。
 
 表数据页工具栏左侧依次放置新增行、删除行、保存和放弃修改，右侧放置筛选、刷新、运行时取消和导出。保存和放弃修改作用于当前表数据页的全部暂存改动。已改单元格通过列的 `onCell` 使用主题警告底色和正文色。
 

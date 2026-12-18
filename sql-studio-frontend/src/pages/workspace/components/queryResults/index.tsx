@@ -163,9 +163,12 @@ export default function QueryResults({ model, themeMode }: Props) {
   const activeKey = view ?? (run ? defaultOutputView(run, resultIndex, activeRunning, resultSetIndex) : 'messages')
   const showingResult = activeKey !== 'messages' && activeKey !== 'summary'
   const hasTable = Boolean(result?.columns.length)
+  const resultLoading = activeRunning || savingResult
+  // 保存工作区时加载提示会替换表格，同一批次恢复显示后也要重新绑定表头。
+  const tableVisible = showingResult && !resultLoading && !!result && !result.rowPreview?.length
   const databaseType = model.savedConnections.find((connection) => connection.id === tab.connectionId)?.type
   const adapter = databaseType === DatabaseEngine.Redis ? undefined : getDatabaseAdapter(databaseType)
-  const { viewport, bodyHeight } = useTableViewportLayout(`${run?.id}:${activeKey}:${hasTable}:${activeRunning}`)
+  const { viewport, bodyHeight } = useTableViewportLayout(`${run?.id}:${activeKey}`, tableVisible)
   const resizeHeader = useColumnResize(viewport, `${columnSizingKey}:${activeKey}`, (index) => {
     const measured = measureColumnWidths()
     return (width) => setColumnSizing({ key: columnSizingKey, widths: { ...measured, [index]: width } })
@@ -280,24 +283,23 @@ export default function QueryResults({ model, themeMode }: Props) {
   const durationMs = failed
     ? ((statement?.error === shownOutput?.error ? statement?.durationMs : undefined) ?? shownOutput?.durationMs)
     : (result?.durationMs ?? statement?.durationMs ?? shownOutput?.durationMs)
-  const status =
-    activeRunning || savingResult
-      ? { icon: <LoadingOutlined spin />, label: t(savingResult ? '正在保存查询结果…' : '执行中'), color: token.colorTextSecondary }
-      : stopped
-        ? { icon: <StopOutlined />, label: t(shownOutput?.interrupted ? '执行已中断' : '执行已取消'), color: token.colorTextSecondary }
-        : failed
-          ? { icon: <CloseCircleOutlined />, label: t('失败'), color: resultErrorTextStyle(token).color }
-          : result
-            ? { icon: <CheckCircleOutlined />, label: t('成功'), color: token.colorSuccessText }
-            : undefined
+  const status = resultLoading
+    ? { icon: <LoadingOutlined spin />, label: t(savingResult ? '正在保存查询结果…' : '执行中'), color: token.colorTextSecondary }
+    : stopped
+      ? { icon: <StopOutlined />, label: t(shownOutput?.interrupted ? '执行已中断' : '执行已取消'), color: token.colorTextSecondary }
+      : failed
+        ? { icon: <CloseCircleOutlined />, label: t('失败'), color: resultErrorTextStyle(token).color }
+        : result
+          ? { icon: <CheckCircleOutlined />, label: t('成功'), color: token.colorSuccessText }
+          : undefined
   const resultStatus = status && (
     <Flex align="center" gap={token.marginXS} wrap justify="end" style={{ fontVariantNumeric: 'tabular-nums' }}>
       <Flex align="center" gap={token.marginXXS} style={{ color: status.color }}>
         {status.icon}
         <span>{status.label}</span>
       </Flex>
-      {!activeRunning && !savingResult && !stopped && durationMs !== undefined && <span>{durationMs} ms</span>}
-      {showingResult && !activeRunning && !savingResult && result && hasTable && result.truncatedBy !== 'oversized-row' && <span>{t('共 {count} 条', { count: rowCount })}</span>}
+      {!resultLoading && !stopped && durationMs !== undefined && <span>{durationMs} ms</span>}
+      {showingResult && !resultLoading && result && hasTable && result.truncatedBy !== 'oversized-row' && <span>{t('共 {count} 条', { count: rowCount })}</span>}
     </Flex>
   )
   if (!run) return null
@@ -466,7 +468,7 @@ export default function QueryResults({ model, themeMode }: Props) {
           <QueryMessages key={`${tab.id}:${batchKey}`} run={output} running={activeRunning} themeMode={themeMode} databaseType={databaseType} />
         ) : activeKey === 'summary' ? (
           <QuerySummary key={`${tab.id}:${batchKey}`} run={output} running={activeRunning} themeMode={themeMode} databaseType={databaseType} />
-        ) : activeRunning || savingResult ? (
+        ) : resultLoading ? (
           <ContentLoading label={t(savingResult ? '正在保存查询结果…' : '正在加载结果…')} />
         ) : result?.rowPreview?.length ? (
           <div style={{ padding: workspaceInset, overflow: 'auto', maxHeight: '100%' }}>
@@ -479,7 +481,7 @@ export default function QueryResults({ model, themeMode }: Props) {
               </Typography.Paragraph>
             ))}
           </div>
-        ) : result ? (
+        ) : tableVisible ? (
           <Table
             style={{ visibility: editing.saving ? 'hidden' : undefined, width: columnsSized ? scrollWidth : undefined, maxWidth: '100%' }}
             ref={table}

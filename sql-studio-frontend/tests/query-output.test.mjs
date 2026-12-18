@@ -90,6 +90,53 @@ test('cancellation preserves completed dataset navigation and recognizes older r
   assert.equal(executionCancelled({ error: 'canceling statement due to statement timeout' }), false)
 })
 
+test('result viewport remeasures the replacement header after saving the same run', () => {
+  const source = readFileSync(new URL('../src/pages/workspace/hooks/useTableViewportLayout/index.ts', import.meta.url), 'utf8')
+    .replace(/^import .*\r?\n/gm, '')
+    .replace('export const', 'const')
+  let header = { getBoundingClientRect: () => ({ height: 55 }) }
+  const viewport = { clientHeight: 390, querySelector: () => header }
+  const observed = new Set()
+  let previous, cleanup, resize, bodyHeight
+  class Observer {
+    constructor(callback) {
+      resize = callback
+    }
+    observe(element) {
+      observed.add(element)
+    }
+    disconnect() {
+      observed.clear()
+    }
+  }
+  const effect = (callback, deps) => {
+    if (previous && deps.every((value, index) => value === previous[index])) return
+    cleanup?.()
+    previous = deps
+    cleanup = callback()
+  }
+  const layout = new Function('useRef', 'useState', 'useLayoutEffect', 'ResizeObserver', stripTypeScriptTypes(source) + '; return useTableViewportLayout')(
+    () => ({ current: viewport }),
+    () => [bodyHeight, (value) => (bodyHeight = value)],
+    effect,
+    Observer
+  )
+  layout('run:0', true)
+  assert.equal(bodyHeight, 333)
+  header = null
+  layout('run:0', false)
+  assert.equal(observed.size, 0)
+  header = { getBoundingClientRect: () => ({ height: 55 }) }
+  layout('run:0', true)
+  assert.ok(observed.has(header) && observed.has(viewport))
+  assert.equal(bodyHeight, 333)
+  viewport.clientHeight = 820
+  resize()
+  assert.equal(bodyHeight, 763)
+  cleanup()
+  assert.equal(observed.size, 0)
+})
+
 function messageScrollHarness(overrides = {}) {
   const source = readFileSync(new URL('../src/pages/workspace/hooks/useQueryMessageScroll/index.ts', import.meta.url), 'utf8')
     .replace(/^import .*\r?\n/gm, '')

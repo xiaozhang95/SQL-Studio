@@ -13,7 +13,7 @@
 
 每个 hook 使用独立入口及文档；组件只消费其公开返回值。
 
-- [结果表格尺寸](useTableViewportLayout/README.md)：按视口分配虚拟表体的高度。
+- [结果表格尺寸](useTableViewportLayout/README.md)：表格挂载及尺寸变化时，按视口和当前表头分配虚拟表体高度。
 
 - [导入 SQL](useSQLImport/README.md)：本地读取文件并创建独立查询，不自动执行。
 
