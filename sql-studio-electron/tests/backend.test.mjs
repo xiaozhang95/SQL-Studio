@@ -7,7 +7,21 @@ import { test } from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 
 import { startBackend, waitForService } from '../src/backend.mjs'
-import { backendEnvironment, isAppURL, validTitleBarTheme } from '../src/policy.mjs'
+import { backendEnvironment, desktopDirectories, isAppURL, validTitleBarTheme } from '../src/policy.mjs'
+
+test('开发与发行共用数据根，但隔离状态和 Chromium 用户目录', () => {
+  const home = path.resolve('home')
+  for (const override of [undefined, '  ', 'custom']) {
+    const root = override?.trim() ? path.resolve('custom') : path.join(home, '.sql-studio')
+    for (const packaged of [false, true]) {
+      assert.deepEqual(desktopDirectories(home, packaged, override), {
+        dataDirectory: root,
+        stateDirectory: path.join(root, packaged ? 'state' : 'state-dev'),
+        userDataDirectory: path.join(root, packaged ? 'electron' : 'electron-dev')
+      })
+    }
+  }
+})
 
 test('标题栏仅接受十六进制主题颜色和明确的亮暗模式', () => {
   assert.equal(validTitleBarTheme({ background: '#141414', foreground: '#ffffff', mode: 'dark' }), true)

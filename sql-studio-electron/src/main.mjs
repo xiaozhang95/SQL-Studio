@@ -8,20 +8,17 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, nati
 import { startBackend, waitForService } from './backend.mjs'
 import { createClipboardWriter } from './clipboard.mjs'
 import { desktopMessages } from './messages.mjs'
-import { isAppURL, validTitleBarTheme } from './policy.mjs'
+import { desktopDirectories, isAppURL, validTitleBarTheme } from './policy.mjs'
 import { createQuitGuard } from './quit.mjs'
 import { createSQLSaves } from './sql-save.mjs'
 import { readStartupAppearance } from './startup/appearance.mjs'
 import { createStartupScreen } from './startup/index.mjs'
 import { createDesktopUpdates, desktopUpdateErrorCode } from './updates.mjs'
 
-// 开发和发行使用独立目录，与对应环境的 Go 服务保持一致。
-const dataOverride = process.env.SQL_STUDIO_DATA_DIR?.trim()
-const dataDirectory = dataOverride ? path.resolve(dataOverride) : path.join(app.getPath('home'), app.isPackaged ? '.sql-studio' : '.sql-studio-dev')
+// 同一数据根下分开存放开发与发行的配置、Chromium 缓存和单实例锁。
+const { dataDirectory, stateDirectory, userDataDirectory } = desktopDirectories(app.getPath('home'), app.isPackaged, process.env.SQL_STUDIO_DATA_DIR)
 app.setName('SQL Studio')
 if (app.isPackaged && process.platform === 'win32') app.setAppUserModelId('com.sqlstudio.desktop')
-const userDataDirectory = path.join(dataDirectory, 'electron')
-const stateDirectory = path.join(dataDirectory, 'state')
 // Chromium 只在默认路径下自建目录，自定义 userData 必须先落盘，否则单实例锁会因
 // “路径不存在”创建失败，进程静默退出（双击没反应）。
 let dataError = ''

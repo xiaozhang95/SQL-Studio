@@ -18,7 +18,6 @@ const sqlserver = {
     className: 'engine-sqlserver',
     port: 1433,
     database: 'master',
-    verifyTLSByDefault: true,
     workspaceOnly: true,
     icon,
     closedIcon

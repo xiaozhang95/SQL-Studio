@@ -111,14 +111,14 @@ electron_builder_binaries_mirror=https://npmmirror.com/mirrors/electron-builder-
 
 桌面页面使用 `/`、`/agent`、`/monitor`、`/sync` 历史路由，页面内切换不整页加载。同源导航与标题栏桥接沿用现有规则，直接访问或刷新时由随包 Go 服务提供同一网页入口。
 
-桌面调试默认使用当前用户主目录下的 `.sql-studio-dev/`，与 `go run main.go` 的开发配置一致。绿色版和安装版使用 `.sql-studio/`。Windows 位于 `%USERPROFILE%` 下，macOS 和 Linux 位于 `~/` 下。`app.isPackaged` 决定桌面默认目录；构建脚本将随包 Go 程序的默认环境设为 production，启动子进程时同时明确 `SQLDESK_ENV=production`。开发与发行配置互相独立，不自动迁移已有文件。
+桌面调试、绿色版和安装版都使用当前用户主目录下的 `.sql-studio/`。Windows 位于 `%USERPROFILE%` 下，macOS 和 Linux 位于 `~/` 下。Electron 按 `app.isPackaged` 区分子目录，随包 Go 服务使用 `SQLDESK_ENV=production`。开发与发行配置互相独立，不自动迁移已有文件。
 
-- `state/` 保存连接、密钥、工作区及 AI 配置，与独立运行的 Go 服务共用默认路径。
-- `electron/` 保存 Electron 和 Chromium 自身数据。
+- 调试使用 `state-dev/` 保存连接、密钥、工作区及 AI 配置，与 `go run main.go` 的默认路径一致。Chromium 用户数据和单实例锁使用 `electron-dev/`。
+- 绿色版和安装版继续使用 `state/` 和 `electron/`。
 
 打包版为随包后端指定网页、连接和状态目录，并隔离终端里的 `SQLDESK_*` 初始数据库参数。调试时，Go 使用开发者启动服务时的配置。同一个状态目录应由一个 Go 服务进程使用。如需迁移旧配置，在退出应用和服务后将旧 `state/` 整体复制到尚无数据的新位置，包括 `master.key` 和工作区分片。
 
-需要换一个数据根时，用 `SQL_STUDIO_DATA_DIR` 指定绝对路径或相对启动目录的路径，`state/` 与 `electron/` 都会建在它下面。调试时如需共享自定义目录，在启动 Go 服务时也将 `SQLDESK_STATE_DIR` 和 `SQLDESK_DATA_DIR` 指向该目录下的 `state/`。
+需要换一个数据根时，用 `SQL_STUDIO_DATA_DIR` 指定绝对路径或相对启动目录的路径，子目录仍按环境区分。调试时如需共享自定义目录，在启动 Go 服务时也将 `SQLDESK_STATE_DIR` 和 `SQLDESK_DATA_DIR` 指向该目录下的 `state-dev/`。
 
 ```sh
 SQL_STUDIO_DATA_DIR=./.data pnpm start

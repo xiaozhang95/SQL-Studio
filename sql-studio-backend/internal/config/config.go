@@ -28,12 +28,12 @@ func Load() (Config, error) {
 	if environment == "" {
 		environment = defaultEnvironment
 	}
-	var directory string
+	var stateFolder string
 	switch environment {
 	case "development":
-		directory = ".sql-studio-dev"
+		stateFolder = "state-dev"
 	case "production":
-		directory = ".sql-studio"
+		stateFolder = "state"
 	default:
 		return cfg, fmt.Errorf("SQLDESK_ENV 必须是 development 或 production")
 	}
@@ -46,7 +46,7 @@ func Load() (Config, error) {
 		if err != nil {
 			return cfg, fmt.Errorf("获取用户主目录失败: %w", err)
 		}
-		stateDir = filepath.Join(home, directory, "state")
+		stateDir = filepath.Join(home, ".sql-studio", stateFolder)
 	}
 	var err error
 	cfg.StateDir, err = resolveDirectory("SQLDESK_STATE_DIR", stateDir)

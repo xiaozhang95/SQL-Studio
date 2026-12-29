@@ -1,3 +1,15 @@
+import path from 'node:path'
+
+export function desktopDirectories(home, packaged, override) {
+  const root = override?.trim()
+  const dataDirectory = root ? path.resolve(root) : path.join(home, '.sql-studio')
+  return {
+    dataDirectory,
+    stateDirectory: path.join(dataDirectory, packaged ? 'state' : 'state-dev'),
+    userDataDirectory: path.join(dataDirectory, packaged ? 'electron' : 'electron-dev')
+  }
+}
+
 export function isAppURL(target, origin) {
   try {
     const url = new URL(target)

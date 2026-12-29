@@ -24,7 +24,7 @@
 
 根 Provider 通过 `overlayDefaults(token, titleBarHeight = 0)` 统一 Modal、AntApp 确认框和 Drawer 的遮罩，使用 14px 背景模糊及主题遮罩色。抽屉底色和遮罩从窗口顶部铺到底部。Electron 使用预加载桥提供的标题栏高度作为抽屉面板的顶部内边距，让标题和操作按钮避开原生窗口控件。浏览器不增加内边距。Modal 共用 1px 卡片外框，沿用 Ant Design 默认位置。标准弹窗和 AntApp 确认框的容器增加垂直内边距，分栏表单使用专用正文高度。系统设置弹窗宽 920px，正文高度由其[布局配置](../../components/systemSettings/constant/settings/README.md)统一控制。
 
-`floatingPanelStyle(token)` 供气泡、提示、下拉菜单、选项列表、页签溢出菜单及日期时间选择器使用。浮层复用二级卡片的半透明底色、圆角和细边框，外框共用向下的主题色阴影，亮色使用 14% 的主题主色，暗色使用 32%。气泡、确认气泡和提示使用无箭头外框，关闭根节点的原生投影滤镜。普通 Select 和补全候选通过 `selectPopupRootStyle(token)` 共用外框和 `paddingXXS`（4px）留白，选项沿用原生高度、圆角与内边距。可滚动列表首尾各预留一半 `paddingXXS`，水平裁切边界延伸至浮层已有的 4px 留白，供选项的焦点与按下阴影淡出。页签溢出菜单为选中项预留阴影空间。右键菜单和各级子菜单禁用文字选取。
+`floatingPanelStyle(token)` 供气泡、提示、下拉菜单、选项列表、页签溢出菜单及日期时间选择器使用。浮层复用二级卡片的半透明底色、圆角和细边框，外框统一读取 [app.scss](../../app.scss) 的 `--floating-panel-shadow`。亮色阴影向下偏移 6px，模糊半径 22px，主题色占 14%。暗色向下偏移 2px，模糊半径 8px，主题色占 8%。气泡、确认气泡和提示使用无箭头外框，关闭根节点的原生投影滤镜。普通 Select 和补全候选通过 `selectPopupRootStyle(token)` 共用外框和 `paddingXXS`（4px）留白，选项沿用原生高度、圆角与内边距。可滚动列表首尾各预留一半 `paddingXXS`，水平裁切边界延伸至浮层已有的 4px 留白，供选项的焦点与按下阴影淡出。页签溢出菜单为选中项预留阴影空间。右键菜单和各级子菜单禁用文字选取。
 
 表单的 [AutoComplete](../../components/autoComplete/README.md) 通过共享组件显式传入 `selectPopupRootStyle(token)`，补齐 Ant Design AutoComplete 自行传递语义样式时替换掉的全局 Select 浮层配置。
 

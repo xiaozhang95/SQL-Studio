@@ -13,7 +13,9 @@ import { RequestError } from '@/utils/request'
 
 type Props = { open: boolean; connection?: Connection; groups: string[]; onSaved: (connection: Connection) => void }
 type TestStatus = { type: 'success' | 'error'; message: string }
-type FormValues = Omit<ConnectionInput, 'redisNodes'> & { redisNodesText?: string }
+type FormValues = Omit<ConnectionInput, 'redisNodes'> & { redisNodesText?: string; trustServerCertificate?: boolean }
+const newConnectionSecurity = { tls: false, trustServerCertificate: false } as const
+
 /** 表单不回显已保存密码；空密码由后端按连接 ID 保留原凭据。 */
 export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) => {
   const { t } = useTranslation()
@@ -46,7 +48,8 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
               type: connection.type || initialEngine.value,
               port: initialEngine.value === DatabaseEngine.SQLServer && connection.port === 0 ? initialEngine.port : connection.port,
               database: connection.database || initialEngine.database,
-              tls: connection.tls || false,
+              tls: connection.tls ?? false,
+              trustServerCertificate: initialEngine.value === DatabaseEngine.SQLServer && connection.port !== 0 && !connection.tls,
               sqlServerAuth: connection.sqlServerAuth || undefined,
               greptimeProtocol: connection.greptimeProtocol || 'mysql',
               password: '',
@@ -56,7 +59,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
             }
           : {
               type: initialEngine.value,
-              tls: false,
+              ...newConnectionSecurity,
               name: '',
               group: defaultConnectionGroup,
               host: '',
@@ -78,7 +81,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
     if (busy || connection || type === form.getFieldValue('type')) return
 
     const profile = getDatabaseProfile(type)
-    const { name, group, host, username, password, tls } = form.getFieldsValue(true)
+    const { name, group, host, username, password } = form.getFieldsValue(true)
     // 重置字段生命周期以取消旧引擎校验，再恢复共用输入和新引擎默认值。
     form.resetFields()
     form.setFieldsValue({
@@ -90,7 +93,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
       type,
       port: profile.port,
       database: profile.database,
-      tls: profile.serverManagedTLS ? false : (profile.verifyTLSByDefault ?? tls),
+      ...newConnectionSecurity,
       redisMode: 'standalone',
       greptimeProtocol: 'mysql'
     })
@@ -145,6 +148,7 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
         redisSentinelUsername,
         redisSentinelPassword,
         sqlServerAuth = defaultSQLServerAuth,
+        trustServerCertificate = false,
         greptimeProtocol = 'mysql',
         filePath,
         ...value
@@ -160,9 +164,10 @@ export const useConnectionForm = ({ open, connection, groups, onSaved }: Props) 
         .filter(Boolean)
       return {
         ...value,
-        ...(sqlServer ? { sqlServerAuth } : {}),
+        // SQL Server TCP 始终加密，接口的 tls 表示校验证书，与“信任服务器证书”方向相反。
+        ...(sqlServer ? { sqlServerAuth, tls: !sqlServerLocal && !trustServerCertificate } : {}),
         ...(sqlServer && sqlServerAuth === 'windows' ? { username: '', password: undefined } : {}),
-        ...(sqlServerLocal ? { port: 0, tls: false } : { port: value.port ?? engine.port }),
+        port: sqlServerLocal ? 0 : (value.port ?? engine.port),
         ...(value.type === DatabaseEngine.GreptimeDB ? { greptimeProtocol } : {}),
         ...(redis ? { redisMode, database: redisMode === 'cluster' ? '0' : connection?.database || engine.database } : {}),
         ...(redis && redisMode !== 'standalone' ? { redisNodes: nodes } : {}),

@@ -367,11 +367,11 @@ export default function ConnectionModal({ open, connection, groups, onClose, onS
                           forceRender: true,
                           children: (
                             <Form.Item
-                              name="tls"
+                              name={sqlServer ? 'trustServerCertificate' : 'tls'}
                               style={{ marginBottom: 0 }}
-                              label={sqlServer ? t('验证服务器证书') : 'SSL / TLS'}
+                              label={sqlServer ? t('信任服务器证书') : 'SSL / TLS'}
                               valuePropName="checked"
-                              extra={t(sqlServer ? '始终使用加密连接。关闭校验仅适用于使用自签名证书的本地测试。' : '验证服务器证书及主机名')}
+                              extra={t(sqlServer ? '连接始终加密。开启后跳过证书校验，仅用于自签名证书的本地测试。' : '验证服务器证书及主机名')}
                             >
                               <Switch />
                             </Form.Item>

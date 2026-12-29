@@ -37,7 +37,6 @@ export interface DatabaseProfile {
   readonly databaseHelp?: string
   readonly syncScope?: 'schema'
   readonly optionalUsername?: boolean
-  readonly verifyTLSByDefault?: boolean
   readonly serverManagedTLS?: boolean
   readonly workspaceOnly?: boolean
   readonly localFile?: boolean

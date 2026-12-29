@@ -705,7 +705,9 @@ export const englishMessages: Readonly<Record<string, string>> = {
   'SQL Server 身份验证方式无效': 'Invalid SQL Server authentication mode',
   'SQL Server Windows 身份验证需要在 Windows 上运行 SQL Studio 后端': 'SQL Server Windows Authentication requires the SQL Studio backend to run on Windows',
   'GreptimeDB 时序数据库': 'GreptimeDB time-series database',
-  '始终使用加密连接。关闭校验仅适用于使用自签名证书的本地测试。': 'The connection is always encrypted. Disable certificate verification only for local testing with a self-signed certificate.',
+  信任服务器证书: 'Trust server certificate',
+  '连接始终加密。开启后跳过证书校验，仅用于自签名证书的本地测试。':
+    'The connection is always encrypted. Enabling this skips certificate verification. Use only for local testing with a self-signed certificate.',
   '暂不支持 GO 重复次数，请使用单独的 GO': 'GO repeat counts are not supported. Use GO on its own.',
   默认端口: 'Default port',
   连接凭据仅加密保存在当前电脑: 'Credentials are encrypted and stored on this computer only',

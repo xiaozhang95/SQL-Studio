@@ -16,7 +16,7 @@
 
 各引擎在前端 `src/databases` 和后端 `internal` 下独立注册，统一入口负责分派。MariaDB 使用 MySQL 线协议，GreptimeDB 支持 MySQL 和 PostgreSQL 线协议。两者各自维护 SQL 与对象能力。
 
-连接表单可选引擎，切换新建类型更新默认端口和维护库并保留其他已填信息；编辑已有连接不更换引擎。名称、主机、用户名不预填。密码仅后端 AES-GCM 保存，编辑留空保留旧密码；连接分组默认“默认分组”，只影响树布局。SSL 启用后校验证书链和主机名。SQL Server TCP 连接始终加密，证书校验方式见下文。暂不支持自定义 CA、客户端证书、SSH 隧道。
+新建连接或切换数据库类型时，SSL / TLS 开关默认关闭。切换类型保留名称、分组、主机和账号输入，重新设置端口与维护库。编辑已有连接时锁定类型并保留原有 SSL 设置。密码仅后端 AES-GCM 保存，编辑留空保留旧密码。连接分组默认“默认分组”，只影响树布局。SSL 启用后校验证书链和主机名。SQL Server TCP 连接始终加密，证书校验方式见下文。暂不支持自定义 CA、客户端证书、SSH 隧道。
 
 连接和加密密码保存在本地 connections.json，密钥位于 master.key。当前连接文件必须明确保存 type/group；未支持类型留在磁盘但不返回可用列表，不自动转换类型。
 
@@ -72,7 +72,7 @@ docker compose -f sql/oracle/docker-compose.yml up -d
 
 本地可用仓库的测试配置启动 SQL Server 2019、2022 或 2025，并自动加载 `sql_studio_demo`。 [启动与清理说明](../sql/README.md#sql-server)
 
-新建连接选择 **SQL Server**。TCP 默认端口是 `1433`，维护库是 `master`。命名实例（如 SQLEXPRESS）填写其实际 TCP 端口。TCP 连接始终加密，默认验证服务器证书和主机名。使用自签名证书的本地 TCP 实例可在 SSL 页关闭证书验证。
+新建连接选择 **SQL Server**。TCP 默认端口是 `1433`，维护库是 `master`。命名实例（如 SQLEXPRESS）填写其实际 TCP 端口。TCP 连接始终加密。SSL 页的「信任服务器证书」默认关闭，客户端会验证服务器证书和主机名。仅在本地测试自签名证书时按需开启此项。
 
 - **Windows LocalDB** 的主机填写 `(localdb)\MSSQLLocalDB` 或当前 Windows 账户的私有实例名，例如 `(localdb)\MyInstance`。认证下拉默认选 Windows 身份验证，也可使用 SQL Server 身份验证。用户名与密码须对应实例接受的 SQL 登录。端口和 SSL 页签隐藏。后端须在装有 SQL Server Express LocalDB 的 Windows x64 或 x86 上运行，使用该账户解析并启动实例，再通过本机命名管道连接。连接本机管道时允许实例不提供 TLS。[Microsoft LocalDB 说明](https://learn.microsoft.com/sql/database-engine/configure-windows/sql-server-express-localdb)
 

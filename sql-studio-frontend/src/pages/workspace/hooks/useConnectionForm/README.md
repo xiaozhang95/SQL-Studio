@@ -30,4 +30,6 @@ GreptimeDB 的 `greptimeProtocol` 缺省为 `mysql`，可切换为 `postgresql`�
 
 group 可自由输入或选择已有值，提交前去除首尾空白；清空后保存仍归入默认分组。不因仅输入或取消表单而创建分组。
 
-`selectEngine(type: DatabaseType)` 在同一弹窗切换新建连接的类型，清除旧引擎的专用字段、校验和测试状态，保留共用输入，按新引擎应用端口、维护库和 TLS 默认值，并回到常规页签。测试连接、保存及原生文件选择期间锁定引擎。
+`selectEngine(type: DatabaseType)` 切换新建连接的类型时，清除旧引擎的专用字段、校验和测试状态，保留共用输入，按新引擎应用端口和维护库，并回到常规页签。测试连接、保存及原生文件选择期间锁定引擎。
+
+新建和切换引擎时，普通连接的 `tls` 和 SQL Server 的 `trustServerCertificate` 各自重置为关闭。SQL Server TCP 的接口字段 `tls` 表示验证证书，编辑回显及测试、保存时与「信任服务器证书」取反。LocalDB 提交 `tls: false`。表单专用字段不传给后端。

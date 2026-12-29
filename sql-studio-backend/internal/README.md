@@ -1,7 +1,7 @@
 # 后端包索引
 
 - [应用装配](app/README.md)
-- [运行配置](config/README.md)
+- [运行配置](config/README.md) 统一使用用户主目录下的 `.sql-studio/`，开发和发行配置分别放在 `state-dev/` 和 `state/`。
 - [本地连接仓库](connection/README.md)
 - [Gin HTTP 接口](httpapi/README.md)
 - [Redis 引擎](redis/README.md)与[工作区服务](modules/redistools/README.md)提供连接、键、命令、发布订阅与监控。

@@ -67,7 +67,7 @@ func TestDefaultConfigurationUsesUserHome(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("USERPROFILE", home)
 	t.Setenv("HOME", home)
-	want := filepath.Join(home, ".sql-studio-dev", "state")
+	want := filepath.Join(home, ".sql-studio", "state-dev")
 	first, second := t.TempDir(), t.TempDir()
 	for _, dir := range []string{first, second} {
 		t.Chdir(dir)
@@ -91,13 +91,13 @@ func TestEnvironmentSeparatesConfigurationDirectories(t *testing.T) {
 	t.Setenv("SQLDESK_STATE_DIR", "")
 	t.Setenv("SQLDESK_DATA_DIR", "")
 	t.Setenv("SQLDESK_MYSQL_PASSWORD", "")
-	for _, tc := range []struct{ environment, directory string }{
-		{"development", ".sql-studio-dev"},
-		{"production", ".sql-studio"},
+	for _, tc := range []struct{ environment, stateFolder string }{
+		{"development", "state-dev"},
+		{"production", "state"},
 	} {
 		t.Setenv("SQLDESK_ENV", tc.environment)
 		cfg, err := Load()
-		want := filepath.Join(home, tc.directory, "state")
+		want := filepath.Join(home, ".sql-studio", tc.stateFolder)
 		if err != nil || cfg.StateDir != want || cfg.DataDir != want {
 			t.Fatal(tc.environment, cfg, err)
 		}
